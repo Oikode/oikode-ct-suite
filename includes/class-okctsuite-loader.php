@@ -32,6 +32,9 @@ final class Loader {
 		// Gutenberg-Blöcke (Registrierung auf init).
 		Blocks::instance()->run();
 
+		// Update-Check gegen GitHub-Releases (nur dev-oikode.test).
+		Updater::instance()->run();
+
 		if ( is_admin() ) {
 			Admin\Menu::instance()->run();
 			Admin\Connection::instance()->run();

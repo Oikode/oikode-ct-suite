@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.2
+
+### Added
+- Update-Checker: fragt GitHub-Releases ab und bietet Updates im WordPress-Update-System an
+- Aktiv nur auf dev-oikode.test (Hostname-Check, per `OKCTS_UPDATE_CHECK` oder Filter `okcts_update_check_enabled` steuerbar)
+
+## 0.3.1
+
+### Fixed
+- Release-Workflow: ZIP-Build korrigiert
+
 ## 0.3.0
 
 ### Added
