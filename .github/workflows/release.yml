@@ -28,11 +28,9 @@ jobs:
 
       - name: Create ZIP
         run: |
-          mkdir -p release
-          cp -r . release/oikode-ct-suite
-          rm -rf release/oikode-ct-suite/.git
-          rm -rf release/oikode-ct-suite/.github
-          rm -rf release/oikode-ct-suite/node_modules
+          mkdir -p release/oikode-ct-suite
+          # Kopiere nur Plugin-Dateien (ohne .git, .github, node_modules, etc.)
+          cp -r admin assets includes languages public *.php *.json *.txt *.md LICENSE release/oikode-ct-suite/ 2>/dev/null || true
           cd release
           zip -r oikode-ct-suite.zip oikode-ct-suite
 
