@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+### Fixed
+- Update-Checker: `response`-Einträge als Objekt übergeben (Plugin_Upgrader erwartet `->package`)
+
 ## 0.3.2
 
 ### Added

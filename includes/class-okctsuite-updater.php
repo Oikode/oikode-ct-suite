@@ -172,9 +172,9 @@ final class Updater {
 		return $release;
 	}
 
-	/** @return array<string,mixed> */
-	private function plugin_data( string $version, string $package, string $url ): array {
-		return [
+	/** WP erwartet update-Einträge als Objekt (Plugin_Upgrader greift per ->package darauf zu). */
+	private function plugin_data( string $version, string $package, string $url ): object {
+		return (object) [
 			'slug'        => 'oikode-ct-suite',
 			'plugin'      => OKCTS_BASENAME,
 			'new_version' => $version,
