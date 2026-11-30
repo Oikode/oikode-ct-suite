@@ -1,0 +1,135 @@
+<?php
+/**
+ * Cron: optionale Auto-Synchronisation per WP-Cron.
+ *
+ * Intervall kommt aus den Einstellungen (cron_enabled, cron_interval).
+ * Standardintervalle (hourly, twicedaily, daily) + eigene
+ * okcts_15min / okcts_30min über den cron_schedules-Filter.
+ *
+ * @package Oikode\CtSuite
+ */
+
+namespace Oikode\CtSuite;
+
+use Oikode\CtSuite\Api\Connection;
+use Oikode\CtSuite\Api\Logger;
+use Oikode\CtSuite\Sync\CalendarSync;
+use Oikode\CtSuite\Sync\EventSync;
+use Oikode\CtSuite\Sync\ServiceSync;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Cron {
+
+	public const HOOK = 'okcts_cron_sync';
+
+	private const CUSTOM_INTERVALS = [ 'okcts_15min', 'okcts_30min' ];
+
+	private static ?Cron $instance = null;
+
+	private function __construct() {}
+
+	public static function instance(): Cron {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	public function run(): void {
+		add_filter( 'cron_schedules', [ $this, 'add_schedules' ] );
+		add_action( self::HOOK, [ $this, 'run_sync' ] );
+		add_action( 'init', [ $this, 'maybe_reschedule' ] );
+	}
+
+	/** @param array<string,array<string,mixed>> $schedules */
+	public function add_schedules( array $schedules ): array {
+		$schedules['okcts_15min'] = [
+			'interval' => 15 * MINUTE_IN_SECONDS,
+			'display'  => __( 'Alle 15 Minuten (CT-Suite)', 'oikode-ct-suite' ),
+		];
+		$schedules['okcts_30min'] = [
+			'interval' => 30 * MINUTE_IN_SECONDS,
+			'display'  => __( 'Alle 30 Minuten (CT-Suite)', 'oikode-ct-suite' ),
+		];
+		return $schedules;
+	}
+
+	public static function valid_intervals(): array {
+		return array_merge( self::CUSTOM_INTERVALS, [ 'hourly', 'twicedaily', 'daily' ] );
+	}
+
+	public static function interval(): string {
+		$i = (string) Connection::instance()->get( 'cron_interval', 'okcts_30min' );
+		return in_array( $i, self::valid_intervals(), true ) ? $i : 'okcts_30min';
+	}
+
+	public static function enabled(): bool {
+		return (bool) Connection::instance()->get( 'cron_enabled', false );
+	}
+
+	/** Installations-/Deaktivierungs-Hooks. */
+	public static function activate(): void {
+		self::instance()->maybe_reschedule();
+	}
+
+	public static function deactivate(): void {
+		wp_clear_scheduled_hook( self::HOOK );
+	}
+
+	/** Whitelist/Blacklist: Zeitplan an enabled + interval anpassen. */
+	public function maybe_reschedule(): void {
+		$enabled   = self::enabled();
+		$interval  = self::interval();
+		$scheduled = wp_next_scheduled( self::HOOK );
+
+		if ( $enabled && ! $scheduled ) {
+			wp_schedule_event( time() + 60, $interval, self::HOOK );
+			Logger::info( 'cron', sprintf( 'Cron aktiviert (Intervall: %s)', $interval ) );
+			return;
+		}
+
+		if ( $enabled && $scheduled ) {
+			// Intervall geändert? -> umstellen.
+			$next = wp_next_scheduled( self::HOOK );
+			$args = wp_get_scheduled_event( $next );
+			if ( $args && $args->schedule !== $interval ) {
+				wp_clear_scheduled_hook( self::HOOK );
+				wp_schedule_event( time() + 60, $interval, self::HOOK );
+			}
+			return;
+		}
+
+		if ( ! $enabled && $scheduled ) {
+			wp_clear_scheduled_hook( self::HOOK );
+			Logger::info( 'cron', 'Cron deaktiviert' );
+		}
+	}
+
+	/** Cron-Event: Kalender + Termine synchronisieren. */
+	public function run_sync(): void {
+		if ( ! Connection::instance()->is_configured() ) {
+			Logger::warning( 'cron', 'Cron-Sync übersprungen: Verbindung nicht konfiguriert' );
+			return;
+		}
+
+		Logger::info( 'cron', 'Cron-Sync gestartet' );
+
+		$cal = ( new CalendarSync() )->sync();
+		if ( is_wp_error( $cal ) ) {
+			Logger::error( 'cron', 'Kalender-Sync fehlgeschlagen', [ 'error' => $cal->get_error_message() ] );
+			return;
+		}
+
+		// Dienste vor den Terminen: EventSync filtert eventServices
+		// anhand der ausgewählten Dienste.
+		$svc = new ServiceSync();
+		$svc->sync_groups();
+		$svc->sync_services();
+
+		$ev = ( new EventSync() )->sync();
+		if ( is_wp_error( $ev ) ) {
+			Logger::error( 'cron', 'Termin-Sync fehlgeschlagen', [ 'error' => $ev->get_error_message() ] );
+		}
+	}
+}

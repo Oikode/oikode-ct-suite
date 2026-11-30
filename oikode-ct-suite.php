@@ -1,0 +1,37 @@
+<?php
+/**
+ * Plugin Name:       Oikode ChurchTools Integration Suite
+ * Plugin URI:        https://github.com/Oikode/oikode-ct-suite
+ * Description:       Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr.
+ * Version:           0.3.0
+ * Requires at least: 6.4
+ * Requires PHP:      8.1
+ * Author:            Kai Naumann / Oikode
+ * Author URI:        https://oikode.de
+ * License:           GPL v3 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
+ * Text Domain:       oikode-ct-suite
+ * Domain Path:       /languages
+ * Update URI:        https://github.com/Oikode/oikode-ct-suite/releases/latest/download/oikode-ct-suite.zip
+ *
+ * Hinweis: Der Code dieses Plugins wurde mit Hilfe von Künstlicher
+ * Intelligenz (KI) erstellt und wird vor dem Produktiveinsatz geprüft.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'OKCTS_VERSION', '0.3.0' );
+define( 'OKCTS_FILE', __FILE__ );
+define( 'OKCTS_DIR', plugin_dir_path( __FILE__ ) );
+define( 'OKCTS_URL', plugin_dir_url( __FILE__ ) );
+define( 'OKCTS_BASENAME', plugin_basename( __FILE__ ) );
+
+require_once OKCTS_DIR . 'includes/autoload.php';
+
+register_activation_hook( __FILE__, [ Oikode\CtSuite\Activator::class, 'activate' ] );
+register_activation_hook( __FILE__, [ Oikode\CtSuite\Cron::class, 'activate' ] );
+register_deactivation_hook( __FILE__, [ Oikode\CtSuite\Cron::class, 'deactivate' ] );
+
+add_action( 'plugins_loaded', function () {
+	Oikode\CtSuite\Loader::instance()->run();
+} );

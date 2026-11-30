@@ -1,0 +1,1374 @@
+<?php
+/**
+ * Shortcodes: Frontend-Ausgabe der synchronisierten ChurchTools-Daten.
+ *
+ * Aktuell implementiert: [okcts_events] (Liste), [okcts_grid] (Raster),
+ * [okcts_calendar] (Monat/Woche/Tag).
+ *
+ * Alt-Pendant: churchtools_events / cts_* (churchtools-suite) – die
+ * Attribute sind bewusst verschlankt und werden schrittweise erweitert.
+ *
+ * @package Oikode\CtSuite
+ */
+
+namespace Oikode\CtSuite\Frontend;
+
+use Oikode\CtSuite\Sync\CalendarsRepository;
+use Oikode\CtSuite\Sync\EventsRepository;
+use Oikode\CtSuite\Sync\EventServicesRepository;
+use Oikode\CtSuite\Image\ImageHelper;
+use Oikode\CtSuite\Time;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Shortcodes {
+
+	private static ?Shortcodes $instance = null;
+
+	private function __construct() {}
+
+	public static function instance(): Shortcodes {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	public function run(): void {
+		add_action( 'init', [ $this, 'register' ] );
+		add_action( 'rest_api_init', [ $this, 'register_rest_routes' ] );
+	}
+
+	/** Vom Block-Renderer gesetztes Custom-CSS (umgeht Shortcode-String-Escaping). */
+	public static ?string $pending_custom_css = null;
+
+	public static function set_pending_custom_css( string $css ): void {
+		self::$pending_custom_css = $css;
+	}
+
+	public function register(): void {
+		add_shortcode( 'okcts_events', [ $this, 'events' ] );
+		add_shortcode( 'okcts_grid', [ $this, 'grid' ] );
+		add_shortcode( 'okcts_calendar', [ $this, 'calendar' ] );
+	}
+
+	public function register_rest_routes(): void {
+		register_rest_route( 'okcts/v1', '/calendar-month', [
+			'methods'             => 'GET',
+			'callback'            => [ $this, 'rest_calendar_month' ],
+			'permission_callback' => '__return_true',
+			'args'                => [
+				'view'        => [ 'type' => 'string', 'default' => 'month' ],
+				'date'        => [ 'type' => 'string', 'default' => '' ],
+				'calendar'     => [ 'type' => 'string', 'default' => '' ],
+				'show_location' => [ 'type' => 'string', 'default' => '1' ],
+				'show_time'    => [ 'type' => 'string', 'default' => '1' ],
+				'color_mode'   => [ 'type' => 'string', 'default' => '' ],
+				'use_calendar_colors' => [ 'type' => 'string', 'default' => '1' ],
+				'event_info'   => [ 'type' => 'string', 'default' => 'icon' ],
+				'tags'         => [ 'type' => 'string', 'default' => '' ],
+				'show_calendar' => [ 'type' => 'string', 'default' => '1' ],
+				'time_range'   => [ 'type' => 'string', 'default' => '0' ],
+				'show_services' => [ 'type' => 'string', 'default' => '1' ],
+			],
+		] );
+	}
+
+	/**
+	 * [okcts_grid limit="6" columns="3" grid_style="modern"]
+	 * Raster-Anzeige – eigene Shortcode-Variante von okcts_events (layout="grid").
+	 */
+	public function grid( array $atts = [], ?string $content = null, string $tag = '' ): string {
+		$atts['layout'] = 'grid';
+		return $this->events( $atts, $content, 'okcts_grid' );
+	}
+
+	/**
+	 * [okcts_events limit="5" calendar="1,2" sort="asc" show_location="1"]
+	 * Liste kommender Termine aus den synchronisierten Daten.
+	 */
+	public function events( array $atts = [], ?string $content = null, string $tag = '' ): string {
+		$raw_atts = $atts;
+		$atts = shortcode_atts( [
+			'limit'           => 5,
+			'calendar'        => '',
+			'sort'            => 'asc',
+			'archive'         => '0', // '1' = nur vergangene Termine (Archiv)
+			'date_mode'       => 'now', // 'now' = ab/bis jetzt, 'day' = ab/bis heute 0:00 Uhr
+			'show_location'   => '1',
+			'show_time'       => '1',
+			'show_calendar'   => '1',
+			'show_services'   => '0',
+			'show_image'      => '0',
+			'time_range'      => '0', // '1' = „von – bis" mit Endzeit
+			'month_separator' => '1',
+			'tags'            => '', // kommagetrennt, ODER-Filter
+			'show_info'       => '1', // Beschreibung/Detailinfos
+			'info_chars'      => '0', // max. Zeichen der Beschreibung (0 = 20 Wörter)
+			'style'           => 'modern', // modern | compact | minimal (nur layout="list")
+			'layout'          => 'list', // list | grid
+			'grid_style'      => 'modern', // modern | compact | minimal (nur layout="grid")
+			'columns'         => 3, // Grid-Spalten (1–4)
+			'color_primary'   => '', // Akzentfarbe (Datumsbox, Punkte)
+			'color_text'      => '', // Textfarbe
+			'color_bg'        => '', // Karten-Hintergrund
+			'radius'          => '', // Eckenradius in px (0 = Standard)
+			'gap'             => '', // Abstand zwischen Terminen in px (0 = Standard 16px)
+			'custom_css'      => '', // eigenes CSS (auf diesen Block begrenzt)
+			'event_info'      => '', // direct | icon | tooltip | click | none
+			'event_action'    => '', // veraltet → event_info ('modal' = click)
+			'use_calendar_colors' => '1', // Kal.-Farben (Rückwärtskompatibilität → color_mode)
+			'color_mode'      => '', // calendar | theme | custom (leer = ableiten)
+			'class'           => '',
+		], $atts, 'okcts_events' );
+
+		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', (string) $atts['calendar'] ) ) ) );
+		$sort         = 'desc' === strtolower( (string) $atts['sort'] ) ? 'start_desc' : 'start_asc';
+		$is_archive   = '1' === (string) $atts['archive'];
+		$date_mode    = 'day' === (string) $atts['date_mode'] ? 'day' : 'now';
+		// Zeitbereich: now = ab/bis jetzt, day = ab/bis heute 0:00 Uhr.
+		if ( $date_mode === 'day' ) {
+			$today = gmdate( 'Y-m-d 00:00:00' );
+			if ( $is_archive ) {
+				$from = gmdate( 'Y-m-d 00:00:00', time() - YEAR_IN_SECONDS );
+				$to   = $today;
+			} else {
+				$from = $today;
+				$to   = gmdate( 'Y-m-d 00:00:00', time() + YEAR_IN_SECONDS );
+			}
+		} else {
+			// Standard: ab/bis jetzt (Uhrzeitgenau).
+			if ( $is_archive ) {
+				$from = gmdate( 'Y-m-d H:i:s', time() - YEAR_IN_SECONDS );
+				$to   = gmdate( 'Y-m-d H:i:s' );
+			} else {
+				$from = gmdate( 'Y-m-d H:i:s' );
+				$to   = gmdate( 'Y-m-d H:i:s', time() + YEAR_IN_SECONDS );
+			}
+		}
+		$tag_filter   = array_values( array_filter( array_map( 'trim', explode( ',', (string) $atts['tags'] ) ) ) );
+		$want_limit   = max( 1, min( 100, (int) $atts['limit'] ) );
+
+		// Bei Tag-Filter mehr Events laden und PHP-seitig filtern.
+		$fetch_limit = ! empty( $tag_filter ) ? 100 : $want_limit;
+		$events      = ( new EventsRepository() )->upcoming_filtered( $from, $to, [
+			'calendar_ids' => $calendar_ids,
+			'sort'         => $sort,
+			'limit'        => $fetch_limit,
+		] );
+
+		if ( ! empty( $tag_filter ) ) {
+			$events = array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
+				$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
+				if ( ! is_array( $decoded ) ) {
+					return false;
+				}
+				$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
+				foreach ( $tag_filter as $t ) {
+					if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
+						return true;
+					}
+				}
+				return false;
+			} ) );
+			$events = array_slice( $events, 0, $want_limit );
+		}
+
+		if ( empty( $events ) ) {
+			return '';
+		}
+
+		$calendar_names = [];
+		$calendar_rows  = [];
+		foreach ( ( new CalendarsRepository() )->all() as $cal ) {
+			$calendar_names[ (string) $cal->calendar_id ] = (string) ( $cal->name_translated ?: $cal->name );
+			$calendar_rows[ (string) $cal->calendar_id ]  = $cal;
+		}
+		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
+
+		$style          = in_array( (string) $atts['style'], [ 'modern', 'compact', 'minimal' ], true ) ? (string) $atts['style'] : 'modern';
+		$layout         = 'grid' === strtolower( (string) $atts['layout'] ) ? 'grid' : 'list';
+		$grid_style     = in_array( (string) $atts['grid_style'], [ 'modern', 'compact', 'minimal' ], true ) ? (string) $atts['grid_style'] : 'modern';
+		$columns        = max( 1, min( 4, (int) $atts['columns'] ) );
+		// Im Grid ist das Bild Standard (außer explizit show_image="0").
+		$show_image_eff = '1' === (string) $atts['show_image']
+			|| ( 'grid' === $layout && ! isset( $raw_atts['show_image'] ) );
+
+		// Info-Modus: direct = Infos inline, icon/tooltip/click = Interaktion, none = keine Info.
+		$ei = strtolower( trim( (string) $atts['event_info'] ) );
+		if ( ! in_array( $ei, [ 'direct', 'icon', 'tooltip', 'click', 'none' ], true ) ) {
+			$ei = 'modal' === strtolower( (string) $atts['event_action'] ) ? 'click' : 'direct';
+		}
+		$atts['event_info'] = $ei;
+		if ( 'none' === $ei ) {
+			$atts['show_info'] = '0';
+		}
+
+		// Dienste laden (falls angezeigt oder für Modal-Details nötig).
+		// Im Minimal-Stil werden Dienste grundsätzlich nicht angezeigt.
+		$event_action   = in_array( $ei, [ 'click', 'icon' ], true ) ? 'modal' : '';
+		$color_mode     = in_array( strtolower( (string) $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
+			? strtolower( (string) $atts['color_mode'] )
+			: ( '1' === (string) $atts['use_calendar_colors'] ? 'calendar' : 'theme' );
+		$event_services = [];
+		if ( ( '1' === (string) $atts['show_services'] && 'minimal' !== $style ) || 'modal' === $event_action ) {
+			$event_ids = array_map( fn( $e ) => (int) $e->id, $events );
+			$event_services = ( new EventServicesRepository() )->by_event_ids( $event_ids );
+		}
+
+		// Design-Optionen → CSS-Variablen auf dem Wrapper.
+		$css_vars  = [];
+		$primary   = sanitize_hex_color( (string) $atts['color_primary'] );
+		$text_col  = sanitize_hex_color( (string) $atts['color_text'] );
+		$bg_col    = sanitize_hex_color( (string) $atts['color_bg'] );
+		$radius_px = (int) $atts['radius'];
+		// Individuelle Farben gelten nur im Modus „custom" (Kalenderfarben/Theme ignorieren sie).
+		if ( 'custom' === $color_mode && '' !== $primary ) {
+			$css_vars['--okcts-date-bg'] = $primary;
+			$css_vars['--okcts-accent']  = $primary;
+		}
+		if ( 'custom' === $color_mode && '' !== $text_col ) {
+			$css_vars['--okcts-text'] = $text_col;
+		}
+		if ( 'custom' === $color_mode && '' !== $bg_col ) {
+			$css_vars['--okcts-bg'] = $bg_col;
+		}
+		if ( $radius_px > 0 ) {
+			$css_vars['--okcts-radius'] = min( 40, $radius_px ) . 'px';
+		}
+		$gap_px = (int) $atts['gap'];
+		if ( $gap_px > 0 ) {
+			$css_vars['--okcts-gap'] = min( 80, $gap_px ) . 'px';
+		}
+
+		$custom_css = trim( (string) ( self::$pending_custom_css ?? $atts['custom_css'] ) );
+		self::$pending_custom_css = null;
+		$uid        = 'okcts-c-' . substr( md5( $style . '|' . wp_json_encode( $css_vars ) . '|' . $custom_css ), 0, 10 );
+
+		$wrapper = trim( 'okcts-events-wrapper okcts-events-list okcts-style-' . $style . ' ' . $uid . ' ' . sanitize_html_class( (string) $atts['class'] ) );
+
+		wp_enqueue_style(
+			'ok-ctsuite-frontend',
+			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+		);
+
+		$style_attr = '';
+		if ( ! empty( $css_vars ) ) {
+			$pairs = [];
+			foreach ( $css_vars as $k => $v ) {
+				$pairs[] = $k . ':' . $v;
+			}
+			$style_attr = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+		}
+
+		// Grid-Layout → eigener Renderer (gleiche Daten, anderes Markup).
+		if ( 'grid' === $layout ) {
+			return self::render_grid_html(
+				$events, $atts, $calendar_names, $calendar_rows, $event_services,
+				$style_attr, $uid, $custom_css, $event_action, $color_mode,
+				$columns, $show_image_eff, $dummy_url, $grid_style
+			);
+		}
+
+		$out  = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . '>';
+		$out .= '<ul class="okcts-events-items">';
+		$last_month = '';
+		foreach ( $events as $event ) {
+			// Monatstrenner (z. B. „November 2026").
+			if ( '1' === (string) $atts['month_separator'] ) {
+				$month_label = Time::month_year( (string) $event->start_datetime );
+				if ( '' !== $month_label && $month_label !== $last_month ) {
+					$last_month = $month_label;
+					$out .= '<li class="okcts-month-separator"><span class="okcts-month-label">' . esc_html( $month_label ) . '</span></li>';
+				}
+			}
+			// Datum in Tag + 3-Buchstaben-Monat für Date-Box.
+			$ok_dt_full  = Time::format( (string) $event->start_datetime, 'date' ); // "29. November 2026"
+			$ok_dt_parts = explode( ' ', $ok_dt_full );
+			$ok_dt_day   = rtrim( $ok_dt_parts[0] ?? '', '.' ); // "29"
+			$ok_dt_month = Time::month_abbr( (string) $event->start_datetime ); // „Nov"
+
+			// Kalenderfarbe aus ChurchTools (Badge-Punkt + optional Datumsbox).
+			$cal_id    = (string) $event->calendar_id;
+			$cal_row   = $calendar_rows[ $cal_id ] ?? null;
+			$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
+			$item_vars = [];
+			if ( '' !== $cal_color && 'calendar' === $color_mode ) {
+				$item_vars['--okcts-cal-color'] = $cal_color;
+				$item_vars['--okcts-date-bg']   = $cal_color;
+				$item_vars['--okcts-date-fg']   = self::is_light_hex( $cal_color ) ? '#1f2937' : '#ffffff';
+			}
+			$item_style = '';
+			if ( ! empty( $item_vars ) ) {
+				$pairs = [];
+				foreach ( $item_vars as $k => $v ) {
+					$pairs[] = $k . ':' . $v;
+				}
+				$item_style = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+			}
+
+			// Info-Modus: Tooltip-Text oder Info-Icon.
+			$tip_attr = '';
+			if ( 'tooltip' === $ei ) {
+				$tip_parts = [ (string) $event->title ];
+				if ( '1' === (string) $atts['show_time'] ) {
+					$tt = Time::format( (string) $event->start_datetime, 'time' );
+					if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+						$tt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+					}
+					if ( '' !== $tt ) {
+						$tip_parts[] = $tt;
+					}
+				}
+				if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+					$tip_parts[] = (string) $event->location_name;
+				}
+				if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ $cal_id ] ) ) {
+					$tip_parts[] = $calendar_names[ $cal_id ];
+				}
+				$tip_attr = ' data-okcts-tooltip="' . esc_attr( implode( ' • ', $tip_parts ) ) . '"';
+			}
+			$info_icon = 'icon' === $ei ? self::info_icon_html() : '';
+
+			$out .= '<li class="okcts-event-item' . ( 'modal' === $event_action ? ' okcts-event-clickable' : '' ) . '"'
+				. ( 'modal' === $event_action ? ' data-okcts-trigger role="button" tabindex="0"' : '' )
+				. $tip_attr . $item_style . '>';
+
+			// Optionales Bild (Event → Kalender, ohne Dummy).
+			if ( '1' === (string) $atts['show_image'] ) {
+				$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null );
+				if ( '' !== $img_url && $img_url !== $dummy_url ) {
+					$out .= '<div class="okcts-event-image">';
+					$out .= '<img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy">';
+					$out .= '</div>';
+				}
+			}
+
+			$out .= '<div class="okcts-event-date">';
+			$out .= '<span class="okcts-date-day">' . esc_html( $ok_dt_day ) . '</span>';
+			$out .= '<span class="okcts-date-month">' . esc_html( $ok_dt_month ) . '</span>';
+			$out .= '</div>';
+			$out .= '<div class="okcts-event-content">';
+			$out .= '<h3 class="okcts-event-title">' . esc_html( (string) $event->title ) . $info_icon . '</h3>';
+			if ( '1' === (string) $atts['show_info'] && 'minimal' !== $style && ! empty( $event->appointment_description ) ) {
+				$info_chars = (int) $atts['info_chars'];
+				$plain_text = wp_strip_all_tags( (string) $event->appointment_description );
+				$out .= '<p class="okcts-event-description">' . esc_html( $info_chars > 0
+					? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
+					: wp_trim_words( $plain_text, 20 ) ) . '</p>';
+			}
+			$out .= '<div class="okcts-event-meta">';
+			if ( '1' === (string) $atts['show_time'] ) {
+				$out .= '<span class="okcts-event-meta-item">';
+				$out .= '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 16 14"/></svg>';
+				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+					$out .= '<span class="okcts-event-time">' . esc_html( Time::format( (string) $event->start_datetime, 'time' ) ) . ' – ' . esc_html( Time::format( (string) $event->end_datetime, 'time' ) ) . '</span>';
+				} else {
+					$out .= '<span class="okcts-event-time">' . esc_html( Time::format( (string) $event->start_datetime, 'time' ) ) . '</span>';
+				}
+				$out .= '</span>';
+			}
+			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+				$out .= '<span class="okcts-event-meta-item">';
+				$out .= '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-17 13H3v5h18v-5z"/><path d="M7 18h10"/></svg>';
+				$out .= '<span class="okcts-event-location">' . esc_html( (string) $event->location_name ) . '</span>';
+				$out .= '</span>';
+			}
+			if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ (string) $event->calendar_id ] ) ) {
+				$out .= '<span class="okcts-event-calendar">' . esc_html( $calendar_names[ (string) $event->calendar_id ] ) . '</span>';
+			}
+			$out .= '</div>';
+
+			$out .= '</div>'; // .okcts-event-content
+
+			// Dienste rechts anzeigen (falls aktiviert, Stil erlaubt und vorhanden).
+			// Gruppiert nach Dienst: „Name: Person1, Person2".
+			if ( '1' === (string) $atts['show_services'] && 'minimal' !== $style ) {
+				$out .= self::render_services_html( $event_services[ (int) $event->id ] ?? [] );
+			}
+
+			// Versteckter Detail-Block für das Klick-Modal.
+			if ( 'modal' === $event_action ) {
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+			}
+
+			$out .= '</li>';
+		}
+		$out .= '</ul>';
+
+		// Modal-Container (einmal pro Shortcode-Aufruf).
+		if ( 'modal' === $event_action ) {
+			$out .= '<div class="okcts-modal" hidden>';
+			$out .= '<div class="okcts-modal-backdrop"></div>';
+			$out .= '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="Termin-Details">';
+			$out .= '<button type="button" class="okcts-modal-close" aria-label="Schließen">'
+				. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+				. '</button>';
+			$out .= '<div class="okcts-modal-content"></div>';
+			$out .= '</div></div>';
+
+			wp_enqueue_script(
+				'ok-ctsuite-events',
+				OKCTS_URL . 'assets/js/ok-ctsuite-events.js',
+				[],
+				(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-events.js' ),
+				true
+			);
+		} elseif ( 'tooltip' === $ei ) {
+			// Tooltip-Modus: gleiches Skript (Tooltip-Delegation) nötig.
+			wp_enqueue_script(
+				'ok-ctsuite-events',
+				OKCTS_URL . 'assets/js/ok-ctsuite-events.js',
+				[],
+				(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-events.js' ),
+				true
+			);
+		}
+		$out .= '</div>';
+
+		// Eigenes CSS, automatisch auf diesen Block-Beleg (.okcts-c-…) begrenzt.
+		if ( '' !== $custom_css ) {
+			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );
+			$out     .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Grid-Renderer: Karten mit Bild oben, Datum-Badge, Titel, Meta.
+	 * Nutzt dieselben Daten/Optionen wie die Liste (Filter, Modal, Farben).
+	 */
+	private static function render_grid_html(
+		array $events,
+		array $atts,
+		array $calendar_names,
+		array $calendar_rows,
+		array $event_services,
+		string $style_attr,
+		string $uid,
+		string $custom_css,
+		string $event_action,
+		string $color_mode,
+		int $columns,
+		bool $show_image,
+		string $dummy_url,
+		string $grid_style
+	): string {
+		$wrapper = trim( 'okcts-events-wrapper okcts-grid okcts-grid-cols-' . $columns . ' okcts-grid-style-' . $grid_style . ' ' . $uid . ' ' . sanitize_html_class( (string) $atts['class'] ) );
+
+		// Spaltenzahl als CSS-Variable (responsive Breakpoints im Stylesheet).
+		$grid_style = '' !== $style_attr
+			? substr( $style_attr, 0, -1 ) . ';--okcts-cols:' . $columns . '"'
+			: ' style="--okcts-cols:' . $columns . '"';
+
+		$out  = '<div class="' . esc_attr( $wrapper ) . '"' . $grid_style . '>';
+		$out .= '<div class="okcts-grid-items">';
+		$last_month = '';
+
+		foreach ( $events as $event ) {
+			// Monatstrenner (überspannt alle Spalten).
+			if ( '1' === (string) $atts['month_separator'] ) {
+				$month_label = Time::month_year( (string) $event->start_datetime );
+				if ( '' !== $month_label && $month_label !== $last_month ) {
+					$last_month = $month_label;
+					$out .= '<div class="okcts-grid-separator"><span class="okcts-grid-separator-label">' . esc_html( $month_label ) . '</span></div>';
+				}
+			}
+
+			// Kalenderfarbe (Modus „calendar").
+			$cal_id    = (string) $event->calendar_id;
+			$cal_row   = $calendar_rows[ $cal_id ] ?? null;
+			$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
+			$item_vars = [];
+			if ( '' !== $cal_color && 'calendar' === $color_mode ) {
+				$item_vars['--okcts-cal-color'] = $cal_color;
+				$item_vars['--okcts-date-bg']   = $cal_color;
+				$item_vars['--okcts-date-fg']   = self::is_light_hex( $cal_color ) ? '#1f2937' : '#ffffff';
+			}
+			$item_style = '';
+			if ( ! empty( $item_vars ) ) {
+				$pairs = [];
+				foreach ( $item_vars as $k => $v ) {
+					$pairs[] = $k . ':' . $v;
+				}
+				$item_style = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+			}
+
+			// Info-Modus: Tooltip-Text oder Info-Icon.
+			$ei_grid = (string) ( $atts['event_info'] ?? 'direct' );
+			$tip_attr = '';
+			if ( 'tooltip' === $ei_grid ) {
+				$tip_parts = [ (string) $event->title ];
+				if ( '1' === (string) $atts['show_time'] ) {
+					$tt = Time::format( (string) $event->start_datetime, 'time' );
+					if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+						$tt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+					}
+					if ( '' !== $tt ) {
+						$tip_parts[] = $tt;
+					}
+				}
+				if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+					$tip_parts[] = (string) $event->location_name;
+				}
+				if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ $cal_id ] ) ) {
+					$tip_parts[] = $calendar_names[ $cal_id ];
+				}
+				$tip_attr = ' data-okcts-tooltip="' . esc_attr( implode( ' • ', $tip_parts ) ) . '"';
+			}
+			$info_icon = 'icon' === $ei_grid ? self::info_icon_html() : '';
+
+			$out .= '<article class="okcts-grid-item' . ( 'modal' === $event_action ? ' okcts-grid-clickable' : '' ) . '"'
+				. ( 'modal' === $event_action ? ' data-okcts-trigger role="button" tabindex="0"' : '' )
+				. $tip_attr . $item_style . '>';
+
+			// Mediathek: Bild oder farbiger Platzhalter mit Datum.
+			$img_url = '';
+			if ( $show_image ) {
+				$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ $cal_id ] ?? null );
+				if ( $img_url === $dummy_url ) {
+					$img_url = '';
+				}
+			}
+			$ok_dt_full  = Time::format( (string) $event->start_datetime, 'date' );
+			$ok_dt_parts = explode( ' ', $ok_dt_full );
+			$ok_dt_day   = rtrim( $ok_dt_parts[0] ?? '', '.' );
+			$ok_dt_month = Time::month_abbr( (string) $event->start_datetime );
+
+			if ( '' !== $img_url ) {
+				$out .= '<div class="okcts-grid-media">';
+				$out .= '<img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy">';
+				$out .= '<span class="okcts-grid-badge"><b>' . esc_html( $ok_dt_day ) . '</b> ' . esc_html( $ok_dt_month ) . '</span>';
+				$out .= '</div>';
+			} else {
+				$out .= '<div class="okcts-grid-media okcts-grid-media-empty">';
+				$out .= '<span class="okcts-grid-date-big"><b>' . esc_html( $ok_dt_day ) . '</b><i>' . esc_html( $ok_dt_month ) . '</i></span>';
+				$out .= '</div>';
+			}
+
+			// Körper: Titel, Meta, Beschreibung, Dienste.
+			$out .= '<div class="okcts-grid-body">';
+			$out .= '<h3 class="okcts-grid-title">' . esc_html( (string) $event->title ) . $info_icon . '</h3>';
+
+			$out .= '<div class="okcts-grid-meta">';
+			if ( '1' === (string) $atts['show_time'] ) {
+				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
+				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+				}
+				if ( '' !== $time_txt ) {
+					$out .= '<span class="okcts-grid-meta-item">' . esc_html( $time_txt ) . '</span>';
+				}
+			}
+			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+				$out .= '<span class="okcts-grid-meta-item">' . esc_html( (string) $event->location_name ) . '</span>';
+			}
+			if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ $cal_id ] ) ) {
+				$out .= '<span class="okcts-event-calendar">' . esc_html( $calendar_names[ $cal_id ] ) . '</span>';
+			}
+			$out .= '</div>';
+
+			if ( '1' === (string) $atts['show_info'] && ! empty( $event->appointment_description ) ) {
+				$info_chars = (int) $atts['info_chars'];
+				$plain_text = wp_strip_all_tags( (string) $event->appointment_description );
+				$out .= '<p class="okcts-grid-desc">' . esc_html( $info_chars > 0
+					? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
+					: wp_trim_words( $plain_text, 20 ) ) . '</p>';
+			}
+
+			if ( '1' === (string) $atts['show_services'] && 'minimal' !== (string) $atts['style'] ) {
+				$services_html = self::render_services_html( $event_services[ (int) $event->id ] ?? [] );
+				if ( '' !== $services_html ) {
+					$out .= '<div class="okcts-grid-services">' . $services_html . '</div>';
+				}
+			}
+
+			$out .= '</div>'; // .okcts-grid-body
+
+			if ( 'modal' === $event_action ) {
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+			}
+
+			$out .= '</article>';
+		}
+
+		$out .= '</div></div>';
+
+		// Modal-Container + JS (wie Liste).
+		if ( 'modal' === $event_action ) {
+			$out .= '<div class="okcts-modal" hidden>';
+			$out .= '<div class="okcts-modal-backdrop"></div>';
+			$out .= '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="Termin-Details">';
+			$out .= '<button type="button" class="okcts-modal-close" aria-label="Schließen">'
+				. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+				. '</button>';
+			$out .= '<div class="okcts-modal-content"></div>';
+			$out .= '</div></div>';
+
+			wp_enqueue_script(
+				'ok-ctsuite-events',
+				OKCTS_URL . 'assets/js/ok-ctsuite-events.js',
+				[],
+				(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-events.js' ),
+				true
+			);
+		} elseif ( 'tooltip' === (string) ( $atts['event_info'] ?? 'direct' ) ) {
+			wp_enqueue_script(
+				'ok-ctsuite-events',
+				OKCTS_URL . 'assets/js/ok-ctsuite-events.js',
+				[],
+				(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-events.js' ),
+				true
+			);
+		}
+
+		// Eigenes CSS, automatisch auf diesen Block-Beleg begrenzt.
+		if ( '' !== $custom_css ) {
+			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );
+			$out     .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
+		}
+
+		return $out;
+	}
+
+	/** Helle Hex-Farbe? (für Kontrast-Text auf Farbflächen). */
+	private static function is_light_hex( string $hex ): bool {
+		$hex = ltrim( $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) ) {
+			return false;
+		}
+		$r = hexdec( substr( $hex, 0, 2 ) );
+		$g = hexdec( substr( $hex, 2, 2 ) );
+		$b = hexdec( substr( $hex, 4, 2 ) );
+		return ( 0.299 * $r + 0.587 * $g + 0.114 * $b ) > 150;
+	}
+
+	/**
+	 * [okcts_calendar calendar="1,2" show_location="1" show_time="1"]
+	 * Monatskalender mit Termin-Badges.
+	 */
+	public function calendar( array $atts = [], ?string $content = null, string $tag = '' ): string {
+		$atts = shortcode_atts( [
+			'calendar'      => '',
+			'show_location' => '1',
+			'show_time'     => '1',
+			'view'          => 'month', // month | week | day
+			'date'          => '', // Anker-Datum Y-m-d (Default: heute)
+			'event_action'  => 'modal', // veraltet → event_info
+			'info_icon'     => '1', // veraltet → event_info
+			'event_info'    => '', // tooltip | click | icon | none – eine Info-Art pro Termin
+			'tags'           => '', // kommagetrennt, ODER-Filter (wie okcts_events)
+			'show_calendar'  => '1', // Kalendername in Tagesansicht/Tooltip
+			'time_range'     => '0', // '1' = Endzeit in Badge/Tooltip („von – bis")
+			'show_services'  => '1', // Dienste im Detail-Modal
+			'color_mode'    => '',
+			'use_calendar_colors' => '1',
+			'color_primary' => '',
+			'color_text'    => '',
+			'color_bg'      => '',
+			'radius'        => '',
+			'gap'           => '',
+			'custom_css'    => '',
+			'class'         => '',
+		], $atts, 'okcts_calendar' );
+
+		$view   = in_array( strtolower( (string) $atts['view'] ), [ 'month', 'week', 'day' ], true )
+			? strtolower( (string) $atts['view'] ) : 'month';
+		$anchor = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $atts['date'] )
+			? (string) $atts['date'] : gmdate( 'Y-m-d' );
+		// Info-Modus: genau eine Info-Art pro Termin (tooltip | click | icon).
+		$ei = strtolower( trim( (string) $atts['event_info'] ) );
+		if ( ! in_array( $ei, [ 'direct', 'tooltip', 'click', 'icon', 'none' ], true ) ) {
+			// Rückwärtskompatibel über event_action/info_icon.
+			if ( 'modal' !== strtolower( (string) $atts['event_action'] ) ) {
+				$ei = 'tooltip';
+			} elseif ( '1' !== (string) $atts['info_icon'] ) {
+				$ei = 'click';
+			} else {
+				$ei = 'icon';
+			}
+		}
+		$atts['event_info'] = $ei;
+		$event_action = in_array( $ei, [ 'click', 'icon' ], true ) ? 'modal' : '';
+
+		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', (string) $atts['calendar'] ) ) ) );
+
+		// Zeitraum je nach View bestimmen.
+		if ( 'week' === $view ) {
+			// Montag der Anker-Woche bis Sonntag.
+			$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
+			$from = $week_start . ' 00:00:00';
+			$to   = gmdate( 'Y-m-d', strtotime( $week_start . ' +6 days' ) ) . ' 23:59:59';
+		} elseif ( 'day' === $view ) {
+			$from = $anchor . ' 00:00:00';
+			$to   = $anchor . ' 23:59:59';
+		} else {
+			$from = substr( $anchor, 0, 7 ) . '-01 00:00:00';
+			$to   = gmdate( 'Y-m-t 23:59:59', strtotime( $from ) );
+		}
+
+		$events = ( new EventsRepository() )->upcoming_filtered( $from, $to, [
+			'calendar_ids' => $calendar_ids,
+			'sort'         => 'start_asc',
+			'limit'        => 1000,
+		] );
+
+		// Tag-Filter (wie bei okcts_events: PHP-seitig auf JSON-Tags).
+		$tag_filter = array_values( array_filter( array_map( 'trim', explode( ',', (string) $atts['tags'] ) ) ) );
+		if ( ! empty( $tag_filter ) ) {
+			$events = array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
+				$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
+				if ( ! is_array( $decoded ) ) {
+					return false;
+				}
+				$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
+				foreach ( $tag_filter as $t ) {
+					if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
+						return true;
+					}
+				}
+				return false;
+			} ) );
+		}
+
+		// Kalender-Namen und Farben laden.
+		$calendar_names = [];
+		$calendar_rows  = [];
+		foreach ( ( new CalendarsRepository() )->all() as $cal ) {
+			$calendar_names[ (string) $cal->calendar_id ] = (string) ( $cal->name_translated ?: $cal->name );
+			$calendar_rows[ (string) $cal->calendar_id ]  = $cal;
+		}
+
+		$color_mode = in_array( strtolower( (string) $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
+			? strtolower( (string) $atts['color_mode'] )
+			: ( '1' === (string) $atts['use_calendar_colors'] ? 'calendar' : 'theme' );
+
+		// Dienste für Modal-Details laden.
+		$event_services = [];
+		$dummy_url      = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
+		if ( 'modal' === $event_action && '1' === (string) $atts['show_services'] && ! empty( $events ) ) {
+			$event_ids       = array_map( fn( $e ) => (int) $e->id, $events );
+			$event_services  = ( new EventServicesRepository() )->by_event_ids( $event_ids );
+		}
+
+		// CSS-Variablen für Design
+		$css_vars = [];
+		if ( 'custom' === $color_mode ) {
+			if ( ! empty( $atts['color_primary'] ) ) {
+				$css_vars['--okcts-accent'] = sanitize_hex_color( $atts['color_primary'] );
+			}
+			if ( ! empty( $atts['color_text'] ) ) {
+				$css_vars['--okcts-text'] = sanitize_hex_color( $atts['color_text'] );
+			}
+			if ( ! empty( $atts['color_bg'] ) ) {
+				$css_vars['--okcts-bg'] = sanitize_hex_color( $atts['color_bg'] );
+			}
+		}
+		$radius_px = (int) $atts['radius'];
+		if ( $radius_px > 0 ) {
+			$css_vars['--okcts-radius'] = min( 40, $radius_px ) . 'px';
+		}
+		$gap_px = (int) $atts['gap'];
+		if ( $gap_px > 0 ) {
+			$css_vars['--okcts-gap'] = min( 20, $gap_px ) . 'px';
+		}
+
+		$custom_css = trim( (string) ( self::$pending_custom_css ?? $atts['custom_css'] ) );
+		self::$pending_custom_css = null;
+		$uid        = 'okcts-cal-' . substr( md5( wp_json_encode( $atts ) . '|' . $custom_css ), 0, 10 );
+
+		$wrapper = trim( 'okcts-calendar-wrapper ' . $uid . ' ' . sanitize_html_class( (string) $atts['class'] ) );
+		$style_attr = '';
+		if ( ! empty( $css_vars ) ) {
+			$pairs = [];
+			foreach ( $css_vars as $k => $v ) {
+				$pairs[] = $k . ':' . $v;
+			}
+			$style_attr = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+		}
+
+		wp_enqueue_style(
+			'ok-ctsuite-frontend',
+			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+		);
+		wp_enqueue_script( 'ok-ctsuite-calendar' );
+
+		$out  = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . '>';
+		$out .= '<div class="okcts-calendar" data-okcts-calendar-uid="' . esc_attr( $uid ) . '"'
+			. ' data-okcts-calendar-ids="' . esc_attr( $atts['calendar'] ) . '"'
+			. ' data-okcts-show-time="' . esc_attr( $atts['show_time'] ) . '"'
+			. ' data-okcts-show-location="' . esc_attr( $atts['show_location'] ) . '"'
+			. ' data-okcts-color-mode="' . esc_attr( $atts['color_mode'] ) . '"'
+			. ' data-okcts-use-cal-colors="' . esc_attr( $atts['use_calendar_colors'] ) . '"'
+			. ' data-okcts-event-info="' . esc_attr( $atts['event_info'] ) . '"'
+			. ' data-okcts-tags="' . esc_attr( $atts['tags'] ) . '"'
+			. ' data-okcts-show-calendar="' . esc_attr( $atts['show_calendar'] ) . '"'
+			. ' data-okcts-time-range="' . esc_attr( $atts['time_range'] ) . '"'
+			. ' data-okcts-show-services="' . esc_attr( $atts['show_services'] ) . '">';
+		$out .= '<div class="okcts-calendar-header">';
+		$out .= '<button type="button" class="okcts-calendar-nav-button okcts-calendar-prev" aria-label="Zurück">';
+		$out .= '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+		$out .= '</button>';
+		$out .= '<h3 class="okcts-calendar-title">' . esc_html( self::calendar_title( $view, $anchor ) ) . '</h3>';
+		$out .= '<div class="okcts-calendar-header-right">';
+		// View-Umschalter (Monat / Woche / Tag)
+		$out .= '<div class="okcts-calendar-views">';
+		foreach ( [ 'month' => 'Monat', 'week' => 'Woche', 'day' => 'Tag' ] as $v => $vlabel ) {
+			$out .= '<button type="button" class="okcts-calendar-view-btn' . ( $v === $view ? ' active' : '' ) . '" data-okcts-view="' . esc_attr( $v ) . '">' . esc_html( $vlabel ) . '</button>';
+		}
+		$out .= '</div>';
+		$out .= '<button type="button" class="okcts-calendar-nav-button okcts-calendar-next" aria-label="Vor">';
+		$out .= '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+		$out .= '</button>';
+		$out .= '</div>';
+		$out .= '</div>';
+		$out .= '<div class="okcts-calendar-body" data-okcts-view="' . esc_attr( $view ) . '" data-okcts-date="' . esc_attr( $anchor ) . '">';
+
+		if ( 'week' === $view ) {
+			$out .= self::render_week_grid( $events, $atts, $calendar_names, $calendar_rows, $color_mode, $anchor, $event_services, $event_action, $dummy_url );
+		} elseif ( 'day' === $view ) {
+			$out .= self::render_day_list( $events, $atts, $calendar_names, $calendar_rows, $color_mode, $anchor, $event_services, $event_action, $dummy_url );
+		} else {
+			$out .= '<div class="okcts-calendar-grid">';
+			$out .= self::render_month_grid( $events, $atts, $calendar_names, $calendar_rows, $color_mode, substr( $anchor, 0, 7 ), $event_services, $event_action, $dummy_url );
+			$out .= '</div>';
+		}
+		$out .= '</div></div>'; // body + calendar
+
+		// Modal-Container (einmal pro Kalender).
+		if ( 'modal' === $event_action ) {
+			$out .= '<div class="okcts-modal" hidden>';
+			$out .= '<div class="okcts-modal-backdrop"></div>';
+			$out .= '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="Termin-Details">';
+			$out .= '<button type="button" class="okcts-modal-close" aria-label="Schließen">'
+				. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+				. '</button>';
+			$out .= '<div class="okcts-modal-content"></div>';
+			$out .= '</div></div>';
+			wp_enqueue_script(
+				'ok-ctsuite-events',
+				OKCTS_URL . 'assets/js/ok-ctsuite-events.js',
+				[],
+				(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-events.js' ),
+				true
+			);
+		}
+
+		$out .= '</div>'; // wrapper
+
+		if ( '' !== $custom_css ) {
+			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );
+			$out     .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Monatsraster-Inneres (Wochentag-Header + Tage) für einen 'Y-m'-Monat.
+	 * Wird vom Shortcode und vom REST-Endpoint (Monatsnavigation) genutzt.
+	 */
+	private static function render_month_grid(
+		array $events,
+		array $atts,
+		array $calendar_names,
+		array $calendar_rows,
+		string $color_mode,
+		string $month,
+		array $event_services = [],
+		string $event_action = '',
+		string $dummy_url = ''
+	): string {
+		$month_start = $month . '-01 00:00:00';
+		$first_day   = (int) gmdate( 'N', strtotime( $month_start ) ); // 1=Mo, 7=So
+		$days_in_month = (int) gmdate( 't', strtotime( $month_start ) );
+		$today       = gmdate( 'Y-m-d' );
+
+		$out = '';
+		// Wochentags-Header
+		$weekday_names = [ 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ];
+		foreach ( $weekday_names as $wd ) {
+			$out .= '<div class="okcts-calendar-weekday">' . esc_html( $wd ) . '</div>';
+		}
+		// Vorherige Tage (Leerzellen)
+		for ( $i = 1; $i < $first_day; $i++ ) {
+			$out .= '<div class="okcts-calendar-day okcts-calendar-day-empty"></div>';
+		}
+		// Tage des Monats
+		for ( $d = 1; $d <= $days_in_month; $d++ ) {
+			$date = sprintf( '%s-%02d', $month, $d );
+			$is_today = $date === $today;
+			$out .= '<div class="okcts-calendar-day' . ( $is_today ? ' okcts-calendar-day-today' : '' ) . '">';
+			$out .= '<div class="okcts-calendar-date">' . $d . '</div>';
+			$day_events = array_filter( $events, function ( $e ) use ( $date ) {
+				return gmdate( 'Y-m-d', strtotime( $e->start_datetime ) ) === $date;
+			} );
+			foreach ( $day_events as $event ) {
+				$cal_id    = (string) $event->calendar_id;
+				$cal_row   = $calendar_rows[ $cal_id ] ?? null;
+				$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
+				$cal_name  = $calendar_names[ $cal_id ] ?? '';
+				$time_txt  = self::event_time_text( $event, '1' === (string) ( $atts['time_range'] ?? '0' ) );
+				$style     = '';
+				if ( '' !== $cal_color && 'calendar' === $color_mode ) {
+					$style = ' style="background:' . esc_attr( $cal_color ) . ';color:' . ( self::is_light_hex( $cal_color ) ? '#1f2937' : '#ffffff' ) . '"';
+				}
+				$tooltip_parts = [ (string) $event->title ];
+				if ( '1' === (string) $atts['show_time'] && '' !== $time_txt ) {
+					$tooltip_parts[] = $time_txt;
+				}
+				if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+					$tooltip_parts[] = (string) $event->location_name;
+				}
+				if ( '1' === (string) ( $atts['show_calendar'] ?? '1' ) && ! empty( $cal_name ) ) {
+					$tooltip_parts[] = $cal_name;
+				}
+				$tooltip_text = implode( ' • ', $tooltip_parts );
+				$ei_mode      = (string) ( $atts['event_info'] ?? 'icon' );
+				$clickable    = 'modal' === $event_action ? ' okcts-event-clickable' : '';
+				$tip_attr     = 'tooltip' === $ei_mode ? ' data-okcts-tooltip="' . esc_attr( $tooltip_text ) . '"' : '';
+				$info_icon    = 'icon' === $ei_mode ? self::info_icon_html() : '';
+				$out .= '<div class="okcts-calendar-event' . $clickable . '"' . $style . $tip_attr . ( 'modal' === $event_action ? ' role="button" tabindex="0"' : '' ) . '>';
+				$out .= '<span class="okcts-calendar-event-title">' . esc_html( (string) $event->title ) . '</span>';
+				if ( '1' === (string) $atts['show_time'] && '' !== $time_txt ) {
+					$out .= '<span class="okcts-calendar-event-time">' . esc_html( $time_txt ) . '</span>';
+				}
+				if ( 'direct' === $ei_mode && '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+					$out .= '<span class="okcts-calendar-event-loc">' . esc_html( (string) $event->location_name ) . '</span>';
+				}
+				$out .= $info_icon;
+				if ( 'modal' === $event_action ) {
+					$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+				}
+				$out .= '</div>';
+			}
+			if ( count( $day_events ) > 2 ) {
+				$out .= '<div class="okcts-calendar-more">+' . ( count( $day_events ) - 2 ) . '</div>';
+			}
+			$out .= '</div>';
+		}
+		// Nachfolgende Tage (Leerzellen)
+		$remaining = ( $first_day - 1 + $days_in_month ) % 7;
+		if ( $remaining > 0 ) {
+			for ( $i = $remaining; $i < 7; $i++ ) {
+				$out .= '<div class="okcts-calendar-day okcts-calendar-day-empty"></div>';
+			}
+		}
+		return $out;
+	}
+
+	/** Titel je nach View: Monat+Jahr, Wochenbereich oder Wochentag+Datum. */
+	private static function calendar_title( string $view, string $anchor ): string {
+		if ( 'week' === $view ) {
+			$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
+			$week_end   = gmdate( 'Y-m-d', strtotime( $week_start . ' +6 days' ) );
+			$fmt        = 'd.';
+			$start_lbl  = wp_date( 'd.', strtotime( $week_start ) );
+			$end_lbl    = wp_date( 'd. F Y', strtotime( $week_end ) );
+			return $start_lbl . ' – ' . $end_lbl;
+		}
+		if ( 'day' === $view ) {
+			return wp_date( 'l, d. F Y', strtotime( $anchor ) );
+		}
+		return Time::month_year( substr( $anchor, 0, 7 ) . '-15 12:00:00' );
+	}
+
+	/**
+	 * Wochenansicht: 7 Spalten (Mo–So) mit Terminen.
+	 */
+	private static function render_week_grid(
+		array $events,
+		array $atts,
+		array $calendar_names,
+		array $calendar_rows,
+		string $color_mode,
+		string $anchor,
+		array $event_services = [],
+		string $event_action = '',
+		string $dummy_url = ''
+	): string {
+		$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
+		$today      = gmdate( 'Y-m-d' );
+		$weekday_full = [ 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag' ];
+
+		$out = '<div class="okcts-week-grid">';
+		for ( $i = 0; $i < 7; $i++ ) {
+			$date = gmdate( 'Y-m-d', strtotime( $week_start . " +{$i} days" ) );
+			$is_today = $date === $today;
+			$day_events = array_values( array_filter( $events, function ( $e ) use ( $date ) {
+				return gmdate( 'Y-m-d', strtotime( $e->start_datetime ) ) === $date;
+			} ) );
+			$out .= '<div class="okcts-week-day' . ( $is_today ? ' okcts-week-day-today' : '' ) . '">';
+			$out .= '<div class="okcts-week-day-header">';
+			$out .= '<span class="okcts-week-day-name">' . esc_html( $weekday_full[ $i ] ) . '</span>';
+			$out .= '<span class="okcts-week-day-num">' . esc_html( wp_date( 'j.', strtotime( $date ) ) ) . '</span>';
+			$out .= '</div>';
+			$out .= '<div class="okcts-week-day-events">';
+			foreach ( $day_events as $event ) {
+				$out .= self::render_calendar_event( $event, $atts, $calendar_names, $calendar_rows, $color_mode, $event_services, $event_action, $dummy_url, 'week' );
+			}
+			if ( empty( $day_events ) ) {
+				$out .= '<div class="okcts-week-empty">–</div>';
+			}
+			$out .= '</div></div>';
+		}
+		return $out . '</div>';
+	}
+
+	/**
+	 * Tagesansicht: chronologische Event-Liste des Anker-Tages.
+	 */
+	private static function render_day_list(
+		array $events,
+		array $atts,
+		array $calendar_names,
+		array $calendar_rows,
+		string $color_mode,
+		string $anchor,
+		array $event_services = [],
+		string $event_action = '',
+		string $dummy_url = ''
+	): string {
+		$day_events = array_values( array_filter( $events, function ( $e ) use ( $anchor ) {
+			return gmdate( 'Y-m-d', strtotime( $e->start_datetime ) ) === $anchor;
+		} ) );
+		if ( empty( $day_events ) ) {
+			return '<div class="okcts-day-empty">' . esc_html__( 'Keine Termine an diesem Tag.', 'oikode-ct-suite' ) . '</div>';
+		}
+		$out = '<div class="okcts-day-list">';
+		foreach ( $day_events as $event ) {
+			$out .= self::render_calendar_event( $event, $atts, $calendar_names, $calendar_rows, $color_mode, $event_services, $event_action, $dummy_url, 'day' );
+		}
+		return $out . '</div>';
+	}
+
+	/**
+	 * Einzelnes Kalender-Event (Badge für Monat/Woche, Karte für Tag).
+	 */
+	private static function render_calendar_event(
+		object $event,
+		array $atts,
+		array $calendar_names,
+		array $calendar_rows,
+		string $color_mode,
+		array $event_services,
+		string $event_action,
+		string $dummy_url,
+		string $context = 'month'
+	): string {
+		$cal_id    = (string) $event->calendar_id;
+		$cal_row   = $calendar_rows[ $cal_id ] ?? null;
+		$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
+		$cal_name  = $calendar_names[ $cal_id ] ?? '';
+		$time_txt  = self::event_time_text( $event, '1' === (string) ( $atts['time_range'] ?? '0' ) );
+
+		$tooltip_parts = [ (string) $event->title ];
+		if ( '1' === (string) $atts['show_time'] && '' !== $time_txt ) {
+			$tooltip_parts[] = $time_txt;
+		}
+		if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+			$tooltip_parts[] = (string) $event->location_name;
+		}
+		if ( '1' === (string) ( $atts['show_calendar'] ?? '1' ) && ! empty( $cal_name ) ) {
+			$tooltip_parts[] = $cal_name;
+		}
+		$tooltip_text = implode( ' • ', $tooltip_parts );
+
+		$style = '';
+		if ( 'day' !== $context && '' !== $cal_color && 'calendar' === $color_mode ) {
+			$style = ' style="background:' . esc_attr( $cal_color ) . ';color:' . ( self::is_light_hex( $cal_color ) ? '#1f2937' : '#ffffff' ) . '"';
+		}
+		$clickable = 'modal' === $event_action ? ' okcts-event-clickable' : '';
+		$ei_mode   = (string) ( $atts['event_info'] ?? 'icon' );
+		$tip_attr  = 'tooltip' === $ei_mode ? ' data-okcts-tooltip="' . esc_attr( $tooltip_text ) . '"' : '';
+		$info_icon = 'icon' === $ei_mode ? self::info_icon_html() : '';
+
+		if ( 'day' === $context ) {
+			// Tagesansicht: größere Karte mit allen Infos.
+			$time_range = $time_txt;
+			if ( ! empty( $event->end_datetime ) ) {
+				$time_range .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+			}
+			$out  = '<div class="okcts-day-event' . $clickable . '"' . ( 'modal' === $event_action ? ' role="button" tabindex="0"' : '' ) . '>';
+			$out .= '<div class="okcts-day-event-time">' . esc_html( $time_range ) . '</div>';
+			$out .= '<div class="okcts-day-event-body">';
+			$out .= '<div class="okcts-day-event-title">' . esc_html( (string) $event->title ) . $info_icon . '</div>';
+			$out .= '<div class="okcts-day-event-meta">';
+			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+				$out .= '<span>' . esc_html( (string) $event->location_name ) . '</span>';
+			}
+			if ( '1' === (string) ( $atts['show_calendar'] ?? '1' ) && ! empty( $cal_name ) ) {
+				$out .= '<span class="okcts-event-calendar">' . esc_html( $cal_name ) . '</span>';
+			}
+			$out .= '</div></div>';
+			if ( 'modal' === $event_action ) {
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+			}
+			return $out . '</div>';
+		}
+
+		// Monat/Woche: kompaktes Badge.
+		$out  = '<div class="okcts-calendar-event' . $clickable . '"' . $style . $tip_attr . ( 'modal' === $event_action ? ' role="button" tabindex="0"' : '' ) . '>';
+		$out .= '<span class="okcts-calendar-event-title">' . esc_html( (string) $event->title ) . '</span>';
+		if ( '1' === (string) $atts['show_time'] && '' !== $time_txt ) {
+			$out .= '<span class="okcts-calendar-event-time">' . esc_html( $time_txt ) . '</span>';
+		}
+		if ( 'direct' === $ei_mode && '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+			$out .= '<span class="okcts-calendar-event-loc">' . esc_html( (string) $event->location_name ) . '</span>';
+		}
+		$out .= $info_icon;
+		if ( 'modal' === $event_action ) {
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+		}
+		return $out . '</div>';
+	}
+
+	/**
+	 * Uhrzeit-Text eines Events, optional mit Endzeit („18:00 – 21:30 Uhr").
+	 */
+	private static function event_time_text( object $event, bool $with_end ): string {
+		$t = Time::format( (string) $event->start_datetime, 'time' );
+		if ( $with_end && ! empty( $event->end_datetime ) ) {
+			$t .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+		}
+		return $t;
+	}
+
+	/**
+	 * Kleines Info-Icon (Alternative zum Mouseover-Tooltip).
+	 */
+	private static function info_icon_html(): string {
+		return '<span class="okcts-cal-info" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>';
+	}
+
+	/**
+	 * REST-Endpoint: Kalendardaten für die Navigation (Monat/Woche/Tag).
+	 * GET /wp-json/okcts/v1/calendar-month?view=month|week|day&date=YYYY-MM-DD&...
+	 */
+	public function rest_calendar_month( \WP_REST_Request $request ): \WP_REST_Response {
+		$view   = in_array( strtolower( (string) $request->get_param( 'view' ) ), [ 'month', 'week', 'day' ], true )
+			? strtolower( (string) $request->get_param( 'view' ) ) : 'month';
+		$anchor = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $request->get_param( 'date' ) )
+			? (string) $request->get_param( 'date' ) : gmdate( 'Y-m-d' );
+		$atts = [
+			'calendar'      => sanitize_text_field( (string) $request->get_param( 'calendar' ) ),
+			'show_location' => $request->get_param( 'show_location' ) ? '1' : '0',
+			'show_time'     => $request->get_param( 'show_time' ) ? '1' : '0',
+			'color_mode'    => sanitize_text_field( (string) $request->get_param( 'color_mode' ) ),
+			'use_calendar_colors' => $request->get_param( 'use_calendar_colors' ) ? '1' : '0',
+		];
+		$ei = strtolower( (string) $request->get_param( 'event_info' ) );
+		$atts['event_info']    = in_array( $ei, [ 'direct', 'tooltip', 'click', 'icon', 'none' ], true ) ? $ei : 'icon';
+		$atts['tags']          = sanitize_text_field( (string) $request->get_param( 'tags' ) );
+		$atts['show_calendar'] = null === $request->get_param( 'show_calendar' ) || $request->get_param( 'show_calendar' ) ? '1' : '0';
+		$atts['time_range']    = $request->get_param( 'time_range' ) ? '1' : '0';
+		$atts['show_services'] = null === $request->get_param( 'show_services' ) || $request->get_param( 'show_services' ) ? '1' : '0';
+		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', $atts['calendar'] ) ) ) );
+		if ( 'week' === $view ) {
+			$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
+			$from = $week_start . ' 00:00:00';
+			$to   = gmdate( 'Y-m-d', strtotime( $week_start . ' +6 days' ) ) . ' 23:59:59';
+		} elseif ( 'day' === $view ) {
+			$from = $anchor . ' 00:00:00';
+			$to   = $anchor . ' 23:59:59';
+		} else {
+			$from = substr( $anchor, 0, 7 ) . '-01 00:00:00';
+			$to   = gmdate( 'Y-m-t 23:59:59', strtotime( $from ) );
+		}
+		$events = ( new EventsRepository() )->upcoming_filtered( $from, $to, [
+			'calendar_ids' => $calendar_ids,
+			'sort'         => 'start_asc',
+			'limit'        => 1000,
+		] );
+		$tag_filter = array_values( array_filter( array_map( 'trim', explode( ',', $atts['tags'] ) ) ) );
+		if ( ! empty( $tag_filter ) ) {
+			$events = array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
+				$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
+				if ( ! is_array( $decoded ) ) {
+					return false;
+				}
+				$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
+				foreach ( $tag_filter as $t ) {
+					if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
+						return true;
+					}
+				}
+				return false;
+			} ) );
+		}
+		$calendar_names = [];
+		$calendar_rows  = [];
+		foreach ( ( new CalendarsRepository() )->all() as $cal ) {
+			$calendar_names[ (string) $cal->calendar_id ] = (string) ( $cal->name_translated ?: $cal->name );
+			$calendar_rows[ (string) $cal->calendar_id ]  = $cal;
+		}
+		$color_mode = in_array( strtolower( $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
+			? strtolower( $atts['color_mode'] )
+			: ( '1' === $atts['use_calendar_colors'] ? 'calendar' : 'theme' );
+
+		// Modal-Details: Dienste laden, Detail-Blöcke in Events einbetten.
+		$event_action  = in_array( $atts['event_info'], [ 'click', 'icon' ], true ) ? 'modal' : '';
+		$event_services = [];
+		$dummy_url     = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
+		if ( 'modal' === $event_action && '1' === $atts['show_services'] && ! empty( $events ) ) {
+			$event_ids      = array_map( fn( $e ) => (int) $e->id, $events );
+			$event_services = ( new EventServicesRepository() )->by_event_ids( $event_ids );
+		}
+
+		if ( 'week' === $view ) {
+			$body = self::render_week_grid( $events, $atts, $calendar_names, $calendar_rows, $color_mode, $anchor, $event_services, $event_action, $dummy_url );
+		} elseif ( 'day' === $view ) {
+			$body = self::render_day_list( $events, $atts, $calendar_names, $calendar_rows, $color_mode, $anchor, $event_services, $event_action, $dummy_url );
+		} else {
+			$body = '<div class="okcts-calendar-grid">'
+				. self::render_month_grid( $events, $atts, $calendar_names, $calendar_rows, $color_mode, substr( $anchor, 0, 7 ), $event_services, $event_action, $dummy_url )
+				. '</div>';
+		}
+		return rest_ensure_response( [
+			'title' => self::calendar_title( $view, $anchor ),
+			'body'  => $body,
+		] );
+	}
+
+	/**
+	 * Gruppierte Dienste als HTML (rechte Spalte): „Name: Person1, Person2".
+	 */
+	private static function render_services_html( array $services ): string {
+		if ( empty( $services ) ) {
+			return '';
+		}
+		$grouped = [];
+		foreach ( $services as $es ) {
+			$svc = trim( (string) $es->service_name );
+			if ( '' === $svc ) {
+				continue;
+			}
+			$person = trim( (string) ( $es->person_name ?? '' ) );
+			if ( '' !== $person && ! in_array( $person, $grouped[ $svc ]['persons'] ?? [], true ) ) {
+				$grouped[ $svc ]['persons'][] = $person;
+			}
+			$grouped[ $svc ]['name'] = $svc;
+		}
+		if ( empty( $grouped ) ) {
+			return '';
+		}
+		$html = '<div class="okcts-event-services">';
+		foreach ( $grouped as $svc => $data ) {
+			$html .= '<span class="okcts-service-badge">';
+			$html .= '<span class="okcts-service-name">' . esc_html( $data['name'] ) . '</span>';
+			if ( ! empty( $data['persons'] ) ) {
+				$html .= '<span class="okcts-service-person">' . esc_html( implode( ', ', $data['persons'] ) ) . '</span>';
+			}
+			$html .= '</span>';
+		}
+		return $html . '</div>';
+	}
+
+	/**
+	 * Vollständige Detail-Ansicht für das Klick-Modal (versteckt im Listenelement).
+	 */
+	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url ): string {
+		$html = '<div class="okcts-event-detail" hidden>';
+
+		$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null );
+		if ( '' !== $img_url && $img_url !== $dummy_url ) {
+			$html .= '<div class="okcts-detail-image"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy"></div>';
+		}
+
+		$html .= '<div class="okcts-detail-body">';
+		$html .= '<h3 class="okcts-detail-title">' . esc_html( (string) $event->title ) . '</h3>';
+
+		$html .= '<div class="okcts-detail-meta">';
+		$weekday = Time::weekday( (string) $event->start_datetime );
+		$date    = Time::format( (string) $event->start_datetime, 'date' );
+		if ( '' !== $weekday ) {
+			$html .= '<span class="okcts-detail-date">' . esc_html( $weekday . ', ' . $date ) . '</span>';
+		} else {
+			$html .= '<span class="okcts-detail-date">' . esc_html( $date ) . '</span>';
+		}
+		$time = Time::format( (string) $event->start_datetime, 'time' );
+		if ( ! empty( $event->end_datetime ) ) {
+			$time .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+		}
+		if ( '' !== $time ) {
+			$html .= '<span class="okcts-detail-time">' . esc_html( $time ) . '</span>';
+		}
+		if ( ! empty( $event->location_name ) ) {
+			$html .= '<span class="okcts-detail-location">' . esc_html( (string) $event->location_name ) . '</span>';
+		}
+		if ( ! empty( $calendar_names[ (string) $event->calendar_id ] ) ) {
+			$html .= '<span class="okcts-event-calendar">' . esc_html( $calendar_names[ (string) $event->calendar_id ] ) . '</span>';
+		}
+		$html .= '</div>';
+
+		if ( ! empty( $event->appointment_description ) ) {
+			$html .= '<div class="okcts-detail-desc">' . wp_kses_post( wpautop( (string) $event->appointment_description ) ) . '</div>';
+		}
+
+		$services_html = self::render_services_html( $services );
+		if ( '' !== $services_html ) {
+			$html .= '<div class="okcts-detail-services">' . $services_html . '</div>';
+		}
+
+		return $html . '</div></div>';
+	}
+
+	/**
+	 * Begrenzt CSS-Regeln auf einen Scope-Selektor.
+	 * Selektoren werden mit „.scope " prefixiert (Komma-Gruppen einzeln),
+	 * @media/@supports-Blöcke bleibenfunktionsfähig.
+	 */
+	private static function scope_css( string $css, string $scope ): string {
+		$out     = '';
+		$sel     = '';
+		$stack   = [];
+		$expect  = true;
+		$length  = strlen( $css );
+
+		for ( $i = 0; $i < $length; $i++ ) {
+			$c = $css[ $i ];
+			if ( $expect ) {
+				if ( '{' === $c ) {
+					$s      = trim( $sel );
+					$sel    = '';
+					$is_at  = str_starts_with( $s, '@' );
+					$stack[] = $is_at;
+					if ( $is_at ) {
+						$out .= $s . '{';
+					} else {
+						$parts = array_filter( array_map( 'trim', explode( ',', $s ) ) );
+						$out  .= implode( ', ', array_map( fn( $p ) => $scope . ' ' . $p, $parts ) ) . '{';
+						$expect = false;
+					}
+				} elseif ( '}' === $c ) {
+					$out    .= $c;
+					array_pop( $stack );
+					$sel     = '';
+					$expect  = empty( $stack ) || true === end( $stack );
+				} else {
+					$sel .= $c;
+				}
+			} else {
+				if ( '{' === $c ) {
+					$stack[] = false;
+					$out     .= $c;
+				} elseif ( '}' === $c ) {
+					array_pop( $stack );
+					$out    .= $c;
+					$expect  = empty( $stack ) || true === end( $stack );
+				} else {
+					$out .= $c;
+				}
+			}
+		}
+		return $out . $sel;
+	}
+}

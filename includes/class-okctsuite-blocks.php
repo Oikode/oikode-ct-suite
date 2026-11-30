@@ -1,0 +1,461 @@
+<?php
+/**
+ * Blocks: Gutenberg-Block-Registrierung (Server-Seite).
+ *
+ * Block `oikode-ct-suite/events` rendert den Shortcode `[okcts_events]`
+ * serverseitig; die Editor-Oberfläche liegt in assets/js/ok-ctsuite-blocks.js.
+ * Weitere Blöcke (Kalender, Einzeltermin, Countdown) folgen, sobald die
+ * zugrundeliegenden Shortcodes existieren.
+ *
+ * @package Oikode\CtSuite
+ */
+
+namespace Oikode\CtSuite;
+
+use Oikode\CtSuite\Sync\CalendarsRepository;
+use Oikode\CtSuite\Sync\EventsRepository;
+use Oikode\CtSuite\Api\Logger;
+use Oikode\CtSuite\Frontend\Shortcodes;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Blocks {
+
+	private static ?Blocks $instance = null;
+
+	private function __construct() {}
+
+	public static function instance(): Blocks {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	public function run(): void {
+		add_action( 'init', [ $this, 'register' ] );
+		add_action( 'enqueue_block_assets', [ $this, 'enqueue_frontend_styles' ] );
+		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_editor_styles' ] );
+		add_filter( 'rest_pre_do_block_render_oikode-ct-suite/events', [ $this, 'catch_render_error' ], 10, 2 );
+	}
+
+	public function register(): void {
+		if ( ! function_exists( 'register_block_type' ) ) {
+			return;
+		}
+
+		add_filter( 'block_categories_all', [ $this, 'register_category' ], 10, 2 );
+
+		// Frontend-Interaktionen (Modal, Tooltip) zentral registrieren, damit sie
+		// auch in der Editor-Vorschau als Dependency der Block-Skripte laden.
+		$events_frontend_path = OKCTS_DIR . 'assets/js/ok-ctsuite-events.js';
+		if ( is_readable( $events_frontend_path ) ) {
+			wp_register_script(
+				'ok-ctsuite-events',
+				OKCTS_URL . 'assets/js/ok-ctsuite-events.js',
+				[],
+				(string) filemtime( $events_frontend_path ),
+				true
+			);
+		}
+
+		$script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-blocks.js';
+		if ( ! is_readable( $script_path ) ) {
+			return;
+		}
+
+		wp_register_script(
+			'ok-ctsuite-blocks',
+			OKCTS_URL . 'assets/js/ok-ctsuite-blocks.js',
+			[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events' ],
+			(string) filemtime( $script_path ),
+			false
+		);
+		wp_localize_script( 'ok-ctsuite-blocks', 'okCtSuiteBlocks', [
+			'calendars' => $this->calendar_options(),
+			'tags'      => $this->tag_options(),
+		] );
+
+		$calendar_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-calendar-blocks.js';
+		if ( is_readable( $calendar_script_path ) ) {
+			// Frontend-Interaktionen (Monatsnavigation, Tooltips) als Dependency,
+			// damit sie im Editor garantiert mit dem Block-Script laden.
+			$cal_frontend_path = OKCTS_DIR . 'assets/js/ok-ctsuite-calendar.js';
+			if ( is_readable( $cal_frontend_path ) ) {
+				wp_register_script(
+					'ok-ctsuite-calendar',
+					OKCTS_URL . 'assets/js/ok-ctsuite-calendar.js',
+					[],
+					(string) filemtime( $cal_frontend_path ),
+					true
+				);
+				wp_localize_script( 'ok-ctsuite-calendar', 'okCtSuiteCalendar', [
+					'rest_url' => esc_url_raw( rest_url( 'okcts/v1/calendar-month' ) ),
+				] );
+			}
+			wp_register_script(
+				'ok-ctsuite-calendar-blocks',
+				OKCTS_URL . 'assets/js/ok-ctsuite-calendar-blocks.js',
+				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-calendar', 'ok-ctsuite-events' ],
+				(string) filemtime( $calendar_script_path ),
+				false
+			);
+			wp_localize_script( 'ok-ctsuite-calendar-blocks', 'okCtSuiteBlocks', [
+				'calendars' => $this->calendar_options(),
+				'tags'      => $this->tag_options(),
+			] );
+		}
+
+		$grid_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-grid-blocks.js';
+		if ( is_readable( $grid_script_path ) ) {
+			wp_register_script(
+				'ok-ctsuite-grid-blocks',
+				OKCTS_URL . 'assets/js/ok-ctsuite-grid-blocks.js',
+				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events' ],
+				(string) filemtime( $grid_script_path ),
+				false
+			);
+			wp_localize_script( 'ok-ctsuite-grid-blocks', 'okCtSuiteBlocks', [
+				'calendars' => $this->calendar_options(),
+				'tags'      => $this->tag_options(),
+			] );
+		}
+
+		register_block_type( 'oikode-ct-suite/events', [
+			'api_version'      => 3,
+			'category'         => 'oikode-ct-suite',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => [
+				'limit'         => [ 'type' => 'number', 'default' => 5 ],
+				'layout'        => [ 'type' => 'string', 'default' => 'list' ],
+				'columns'       => [ 'type' => 'number', 'default' => 3 ],
+				'grid_style'    => [ 'type' => 'string', 'default' => 'modern' ],
+				'archive'       => [ 'type' => 'boolean', 'default' => false ],
+				'date_mode'     => [ 'type' => 'string', 'default' => 'now' ],
+				'calendar'      => [ 'type' => 'string', 'default' => '' ],
+				'sort'          => [ 'type' => 'string', 'default' => 'asc' ],
+				'show_location' => [ 'type' => 'boolean', 'default' => true ],
+				'show_time'     => [ 'type' => 'boolean', 'default' => true ],
+				'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
+				'show_services' => [ 'type' => 'boolean', 'default' => false ],
+				'show_image'    => [ 'type' => 'boolean', 'default' => false ],
+				'time_range'    => [ 'type' => 'boolean', 'default' => false ],
+				'month_separator' => [ 'type' => 'boolean', 'default' => true ],
+				'tags'          => [ 'type' => 'string', 'default' => '' ],
+				'show_info'     => [ 'type' => 'boolean', 'default' => true ],
+				'info_chars'    => [ 'type' => 'number', 'default' => 0 ],
+				'color_primary' => [ 'type' => 'string', 'default' => '' ],
+				'color_text'    => [ 'type' => 'string', 'default' => '' ],
+				'color_bg'      => [ 'type' => 'string', 'default' => '' ],
+				'radius'        => [ 'type' => 'number', 'default' => 0 ],
+				'gap'           => [ 'type' => 'number', 'default' => 0 ],
+				'custom_css'    => [ 'type' => 'string', 'default' => '' ],
+				'event_info'    => [ 'type' => 'string', 'default' => '' ], // direct | icon | tooltip | click | none
+				'event_action'  => [ 'type' => 'string', 'default' => '' ], // veraltet → event_info
+				'use_calendar_colors' => [ 'type' => 'boolean', 'default' => true ],
+				'color_mode'    => [ 'type' => 'string', 'default' => '' ],
+				'style'         => [ 'type' => 'string', 'default' => 'modern' ],
+				'class'         => [ 'type' => 'string', 'default' => '' ],
+			],
+			'render_callback'  => [ $this, 'render_events' ],
+			'editor_script'    => 'ok-ctsuite-blocks',
+		] );
+
+		register_block_type( 'oikode-ct-suite/calendar', [
+			'api_version'      => 3,
+			'category'         => 'oikode-ct-suite',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => [
+				'calendar'      => [ 'type' => 'string', 'default' => '' ],
+				'view'          => [ 'type' => 'string', 'default' => 'month' ],
+				'show_location' => [ 'type' => 'boolean', 'default' => true ],
+				'show_time'     => [ 'type' => 'boolean', 'default' => true ],
+				'info_icon'     => [ 'type' => 'boolean', 'default' => true ], // veraltet → event_info
+				'event_info'    => [ 'type' => 'string', 'default' => '' ], // tooltip | click | icon | none
+				'tags'          => [ 'type' => 'string', 'default' => '' ],
+				'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
+				'time_range'    => [ 'type' => 'boolean', 'default' => false ],
+				'show_services' => [ 'type' => 'boolean', 'default' => true ],
+				'color_mode'    => [ 'type' => 'string', 'default' => '' ],
+				'use_calendar_colors' => [ 'type' => 'boolean', 'default' => true ],
+				'color_primary' => [ 'type' => 'string', 'default' => '' ],
+				'color_text'    => [ 'type' => 'string', 'default' => '' ],
+				'color_bg'      => [ 'type' => 'string', 'default' => '' ],
+				'radius'        => [ 'type' => 'number', 'default' => 0 ],
+				'gap'           => [ 'type' => 'number', 'default' => 0 ],
+				'custom_css'    => [ 'type' => 'string', 'default' => '' ],
+				'class'         => [ 'type' => 'string', 'default' => '' ],
+			],
+			'render_callback'  => [ $this, 'render_calendar' ],
+			'editor_script'    => 'ok-ctsuite-calendar-blocks',
+		] );
+
+		register_block_type( 'oikode-ct-suite/grid', [
+			'api_version'      => 3,
+			'category'         => 'oikode-ct-suite',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => [
+				'limit'         => [ 'type' => 'number', 'default' => 5 ],
+				'columns'       => [ 'type' => 'number', 'default' => 3 ],
+				'grid_style'    => [ 'type' => 'string', 'default' => 'modern' ],
+				'archive'       => [ 'type' => 'boolean', 'default' => false ],
+				'date_mode'     => [ 'type' => 'string', 'default' => 'now' ],
+				'calendar'      => [ 'type' => 'string', 'default' => '' ],
+				'sort'          => [ 'type' => 'string', 'default' => 'asc' ],
+				'show_location' => [ 'type' => 'boolean', 'default' => true ],
+				'show_time'     => [ 'type' => 'boolean', 'default' => true ],
+				'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
+				'show_services' => [ 'type' => 'boolean', 'default' => false ],
+				'show_image'    => [ 'type' => 'boolean', 'default' => false ],
+				'time_range'    => [ 'type' => 'boolean', 'default' => false ],
+				'month_separator' => [ 'type' => 'boolean', 'default' => true ],
+				'tags'          => [ 'type' => 'string', 'default' => '' ],
+				'show_info'     => [ 'type' => 'boolean', 'default' => true ],
+				'info_chars'    => [ 'type' => 'number', 'default' => 0 ],
+				'color_primary' => [ 'type' => 'string', 'default' => '' ],
+				'color_text'    => [ 'type' => 'string', 'default' => '' ],
+				'color_bg'      => [ 'type' => 'string', 'default' => '' ],
+				'radius'        => [ 'type' => 'number', 'default' => 0 ],
+				'gap'           => [ 'type' => 'number', 'default' => 0 ],
+				'custom_css'    => [ 'type' => 'string', 'default' => '' ],
+				'event_info'    => [ 'type' => 'string', 'default' => '' ], // direct | icon | tooltip | click | none
+				'event_action'  => [ 'type' => 'string', 'default' => '' ], // veraltet → event_info
+				'use_calendar_colors' => [ 'type' => 'boolean', 'default' => true ],
+				'color_mode'    => [ 'type' => 'string', 'default' => '' ],
+				'class'         => [ 'type' => 'string', 'default' => '' ],
+			],
+			'render_callback'  => [ $this, 'render_grid_events' ],
+			'editor_script'    => 'ok-ctsuite-grid-blocks',
+		] );
+	}
+
+	public function register_category( array $categories ): array {
+		array_unshift( $categories, [
+			'slug'  => 'oikode-ct-suite',
+			'title' => __( 'Oikode ChurchTools', 'oikode-ct-suite' ),
+			'icon'  => '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 5h16v14H4z"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 9h16M8 3v4M16 3v4"/><circle cx="12" cy="14" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M12 14V11.5"/></svg>',
+		] );
+		return $categories;
+	}
+
+	/** @param array<string,mixed> $attributes */
+	public function render_events( array $attributes ): string {
+		Logger::info( 'block_render', 'Block-Render aufgerufen', [ 'attributes' => $attributes ] );
+		try {
+			$sort  = (string) ( $attributes['sort'] ?? 'asc' );
+			$style = in_array( (string) ( $attributes['style'] ?? 'modern' ), [ 'modern', 'compact', 'minimal' ], true ) ? (string) ( $attributes['style'] ?? 'modern' ) : 'modern';
+			$atts  = [
+				'limit'         => max( 1, min( 100, (int) ( $attributes['limit'] ?? 5 ) ) ),
+				'layout'        => 'grid' === strtolower( (string) ( $attributes['layout'] ?? 'list' ) ) ? 'grid' : 'list',
+				'columns'       => max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
+				'grid_style'    => in_array( (string) ( $attributes['grid_style'] ?? 'modern' ), [ 'modern', 'compact', 'minimal' ], true ) ? (string) ( $attributes['grid_style'] ?? 'modern' ) : 'modern',
+				'archive'       => ! empty( $attributes['archive'] ) ? '1' : '0',
+				'date_mode'     => in_array( strtolower( (string) ( $attributes['date_mode'] ?? 'now' ) ), [ 'now', 'day' ], true )
+					? strtolower( (string) ( $attributes['date_mode'] ?? 'now' ) ) : 'now',
+				'calendar'      => sanitize_text_field( (string) ( $attributes['calendar'] ?? '' ) ),
+				'sort'          => in_array( $sort, [ 'asc', 'desc' ], true ) ? $sort : 'asc',
+				'show_location' => ! empty( $attributes['show_location'] ) ? '1' : '0',
+				'show_time'     => ! empty( $attributes['show_time'] ) ? '1' : '0',
+				'show_calendar' => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
+				'show_services' => ! empty( $attributes['show_services'] ) ? '1' : '0',
+				'show_image'    => ! empty( $attributes['show_image'] ) ? '1' : '0',
+				'time_range'    => ! empty( $attributes['time_range'] ) ? '1' : '0',
+				'month_separator' => ! empty( $attributes['month_separator'] ) ? '1' : '0',
+				'tags'          => sanitize_text_field( (string) ( $attributes['tags'] ?? '' ) ),
+				'show_info'     => ! empty( $attributes['show_info'] ) ? '1' : '0',
+				'info_chars'    => max( 0, min( 2000, (int) ( $attributes['info_chars'] ?? 0 ) ) ),
+				'color_primary' => sanitize_hex_color( (string) ( $attributes['color_primary'] ?? '' ) ) ?: '',
+				'color_text'    => sanitize_hex_color( (string) ( $attributes['color_text'] ?? '' ) ) ?: '',
+				'color_bg'      => sanitize_hex_color( (string) ( $attributes['color_bg'] ?? '' ) ) ?: '',
+				'radius'        => max( 0, min( 40, (int) ( $attributes['radius'] ?? 0 ) ) ),
+				'gap'           => max( 0, min( 80, (int) ( $attributes['gap'] ?? 0 ) ) ),
+				'custom_css'    => trim( (string) ( $attributes['custom_css'] ?? '' ) ),
+				'event_info'    => in_array( strtolower( (string) ( $attributes['event_info'] ?? '' ) ), [ 'direct', 'icon', 'tooltip', 'click', 'none' ], true )
+					? strtolower( (string) $attributes['event_info'] ) : '',
+				'event_action'  => 'modal' === strtolower( (string) ( $attributes['event_action'] ?? '' ) ) ? 'modal' : '',
+				'use_calendar_colors' => ! empty( $attributes['use_calendar_colors'] ) ? '1' : '0',
+				'color_mode'    => in_array( strtolower( (string) ( $attributes['color_mode'] ?? '' ) ), [ 'calendar', 'theme', 'custom' ], true )
+					? strtolower( (string) $attributes['color_mode'] ) : '',
+				'style'         => $style,
+				'class'         => sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ),
+			];
+
+			// Custom-CSS enthält beliebige Zeichen – separat übergeben statt im Shortcode-String.
+			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
+
+			$html = do_shortcode( sprintf(
+				'[%s limit="%d" layout="%s" columns="%d" grid_style="%s" archive="%s" date_mode="%s" calendar="%s" sort="%s" show_location="%s" show_time="%s" show_calendar="%s" show_services="%s" show_image="%s" time_range="%s" month_separator="%s" tags="%s" show_info="%s" info_chars="%d" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" event_info="%s" event_action="%s" use_calendar_colors="%s" color_mode="%s" style="%s" class="%s"]',
+				'grid' === $atts['layout'] ? 'okcts_grid' : 'okcts_events',
+				$atts['limit'],
+				$atts['layout'],
+				$atts['columns'],
+				$atts['grid_style'],
+				$atts['archive'],
+				esc_attr( $atts['date_mode'] ),
+				esc_attr( $atts['calendar'] ),
+				$atts['sort'],
+				$atts['show_location'],
+				$atts['show_time'],
+				$atts['show_calendar'],
+				$atts['show_services'],
+				$atts['show_image'],
+				$atts['time_range'],
+				$atts['month_separator'],
+				esc_attr( $atts['tags'] ),
+				$atts['show_info'],
+				$atts['info_chars'],
+				$atts['color_primary'],
+				$atts['color_text'],
+				$atts['color_bg'],
+				$atts['radius'],
+				$atts['gap'],
+				esc_attr( $atts['event_info'] ),
+				$atts['event_action'],
+				$atts['use_calendar_colors'],
+				$atts['color_mode'],
+				$atts['style'],
+				esc_attr( $atts['class'] )
+			) );
+			Shortcodes::set_pending_custom_css( '' );
+			Logger::info( 'block_render', 'Block-Render erfolgreich', [ 'html_length' => strlen( $html ) ] );
+			return $html;
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '<p class="error">' . esc_html( $e->getMessage() ) . '</p>';
+		}
+	}
+
+	/** Grid-Block: immer layout="grid", grid_style wird auf style abgebildet (minimal blendet Dienste aus). */
+	public function render_grid_events( array $attributes ): string {
+		$attributes['layout'] = 'grid';
+		$attributes['style']  = $attributes['grid_style'] ?? 'modern';
+		return $this->render_events( $attributes );
+	}
+
+	/** @param array<string,mixed> $attributes */
+	public function render_calendar( array $attributes ): string {
+		Logger::info( 'block_render', 'Calendar-Block-Render aufgerufen', [ 'attributes' => $attributes ] );
+		try {
+			$atts = [
+				'calendar'      => sanitize_text_field( (string) ( $attributes['calendar'] ?? '' ) ),
+				'view'          => in_array( strtolower( (string) ( $attributes['view'] ?? 'month' ) ), [ 'month', 'week', 'day' ], true )
+					? strtolower( (string) $attributes['view'] ) : 'month',
+				'show_location' => ! empty( $attributes['show_location'] ) ? '1' : '0',
+				'show_time'     => ! empty( $attributes['show_time'] ) ? '1' : '0',
+				'info_icon'     => ! empty( $attributes['info_icon'] ) ? '1' : '0',
+				'event_info'    => in_array( strtolower( (string) ( $attributes['event_info'] ?? '' ) ), [ 'direct', 'tooltip', 'click', 'icon', 'none' ], true )
+					? strtolower( (string) $attributes['event_info'] ) : '',
+				'tags'          => sanitize_text_field( (string) ( $attributes['tags'] ?? '' ) ),
+				'show_calendar' => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
+				'time_range'    => ! empty( $attributes['time_range'] ) ? '1' : '0',
+				'show_services' => ! empty( $attributes['show_services'] ) ? '1' : '0',
+				'color_mode'    => in_array( strtolower( (string) ( $attributes['color_mode'] ?? '' ) ), [ 'calendar', 'theme', 'custom' ], true )
+					? strtolower( (string) $attributes['color_mode'] ) : '',
+				'use_calendar_colors' => ! empty( $attributes['use_calendar_colors'] ) ? '1' : '0',
+				'color_primary' => sanitize_hex_color( (string) ( $attributes['color_primary'] ?? '' ) ) ?: '',
+				'color_text'    => sanitize_hex_color( (string) ( $attributes['color_text'] ?? '' ) ) ?: '',
+				'color_bg'      => sanitize_hex_color( (string) ( $attributes['color_bg'] ?? '' ) ) ?: '',
+				'radius'        => max( 0, min( 40, (int) ( $attributes['radius'] ?? 0 ) ) ),
+				'gap'           => max( 0, min( 20, (int) ( $attributes['gap'] ?? 0 ) ) ),
+				'custom_css'    => trim( (string) ( $attributes['custom_css'] ?? '' ) ),
+				'class'         => sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ),
+			];
+
+			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
+
+			$html = do_shortcode( sprintf(
+				'[okcts_calendar calendar="%s" view="%s" show_location="%s" show_time="%s" info_icon="%s" event_info="%s" tags="%s" show_calendar="%s" time_range="%s" show_services="%s" color_mode="%s" use_calendar_colors="%s" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" class="%s"]',
+				esc_attr( $atts['calendar'] ),
+				esc_attr( $atts['view'] ),
+				$atts['show_location'],
+				$atts['show_time'],
+				$atts['info_icon'],
+				esc_attr( $atts['event_info'] ),
+				esc_attr( $atts['tags'] ),
+				$atts['show_calendar'],
+				$atts['time_range'],
+				$atts['show_services'],
+				esc_attr( $atts['color_mode'] ),
+				$atts['use_calendar_colors'],
+				$atts['color_primary'],
+				$atts['color_text'],
+				$atts['color_bg'],
+				$atts['radius'],
+				$atts['gap'],
+				esc_attr( $atts['class'] )
+			) );
+			Shortcodes::set_pending_custom_css( '' );
+			return $html;
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Calendar-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '<p class="error">' . esc_html( $e->getMessage() ) . '</p>';
+		}
+	}
+
+	/** @return array<int,array{label:string,value:string}> */
+	private function calendar_options(): array {
+		$options = [];
+		foreach ( ( new CalendarsRepository() )->all() as $cal ) {
+			$options[] = [
+				'label' => (string) ( $cal->name_translated ?: $cal->name ),
+				'value' => (string) $cal->calendar_id,
+			];
+		}
+		return $options;
+	}
+
+	/** @return array<int,array{label:string,value:string}> */
+	private function tag_options(): array {
+		$options = [];
+		foreach ( ( new EventsRepository() )->distinct_tags() as $tag ) {
+			$options[] = [ 'label' => $tag, 'value' => $tag ];
+		}
+		return $options;
+	}
+
+	/** Fängt Fehler beim REST-Render ab und loggt sie. */
+	public function catch_render_error( $pre_render, $block ) {
+		Logger::info( 'block_render', 'REST-Render aufgerufen', [ 'block' => $block ] );
+		return $pre_render;
+	}
+
+	/** Kompakte Sidebar-Styles nur im Editor. */
+	public function enqueue_editor_styles(): void {
+		$path = OKCTS_DIR . 'assets/css/ok-ctsuite-editor.css';
+		if ( is_readable( $path ) ) {
+			wp_enqueue_style(
+				'ok-ctsuite-editor',
+				OKCTS_URL . 'assets/css/ok-ctsuite-editor.css',
+				[],
+				(string) filemtime( $path )
+			);
+		}
+
+		// ok-ctsuite-calendar.js wird als Dependency des Kalender-Block-Skripts geladen.
+	}
+
+	/** Lädt Frontend-Styles auch im Gutenberg-Editor-Iframe. */
+	public function enqueue_frontend_styles(): void {
+		$style_path = OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css';
+		if ( is_readable( $style_path ) ) {
+			wp_enqueue_style(
+				'ok-ctsuite-frontend',
+				OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+				[],
+				(string) filemtime( $style_path )
+			);
+		}
+	}
+}

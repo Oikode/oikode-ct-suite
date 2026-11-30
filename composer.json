@@ -1,0 +1,13 @@
+{
+	"name": "oikode/oikode-ct-suite",
+	"description": "Oikode CT-Suite – Suite zur Anbindung an ChurchTools APIs",
+	"type": "wordpress-plugin",
+	"license": "GPL-3.0-or-later",
+	"require": { "php": ">=8.1" },
+	"require-dev": {
+		"squizlabs/php_codesniffer": "^3.10",
+		"wp-coding-standards/wpcs": "^3.1",
+		"phpstan/phpstan": "^2.1",
+		"phpunit/phpunit": "^10.5"
+	}
+}

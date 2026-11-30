@@ -1,0 +1,132 @@
+<?php
+/**
+ * Activator: legt die Plugin-Tabellen an (dbDelta).
+ *
+ * Tabellen:
+ *   {$wpdb->prefix}okct_calendars – ChurchTools-Kalender + Auswahl-Flag
+ *   {$wpdb->prefix}okct_events    – Termine/Appointments (Composite-Key:
+ *                                   appointment_id + start_datetime)
+ *
+ * @package Oikode\CtSuite
+ */
+
+namespace Oikode\CtSuite;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Activator {
+
+	public static function activate(): void {
+		global $wpdb;
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		$charset = $wpdb->get_charset_collate();
+
+		$calendars_table = $wpdb->prefix . 'okct_calendars';
+		$events_table    = $wpdb->prefix . 'okct_events';
+
+		dbDelta( "CREATE TABLE {$calendars_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			calendar_id varchar(64) NOT NULL,
+			name varchar(255) NOT NULL DEFAULT '',
+			name_translated varchar(255) DEFAULT NULL,
+			color varchar(32) DEFAULT NULL,
+			is_selected tinyint(1) NOT NULL DEFAULT 0,
+			is_public tinyint(1) NOT NULL DEFAULT 0,
+			calendar_image_id bigint(20) unsigned DEFAULT NULL,
+			sort_order int(11) DEFAULT NULL,
+			raw_payload longtext DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY calendar_id (calendar_id),
+			KEY is_selected (is_selected)
+		) {$charset};" );
+
+		dbDelta( "CREATE TABLE {$events_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			event_id bigint(20) DEFAULT NULL,
+			calendar_id varchar(64) NOT NULL DEFAULT '',
+			appointment_id varchar(64) NOT NULL DEFAULT '',
+			title varchar(255) NOT NULL DEFAULT '',
+			event_description longtext DEFAULT NULL,
+			appointment_description longtext DEFAULT NULL,
+			start_datetime datetime DEFAULT NULL,
+			end_datetime datetime DEFAULT NULL,
+			is_all_day tinyint(1) NOT NULL DEFAULT 0,
+			location_name varchar(255) DEFAULT NULL,
+			address_name varchar(255) DEFAULT NULL,
+			address_street varchar(255) DEFAULT NULL,
+			address_zip varchar(32) DEFAULT NULL,
+			address_city varchar(255) DEFAULT NULL,
+			address_latitude decimal(10,7) DEFAULT NULL,
+			address_longitude decimal(10,7) DEFAULT NULL,
+			tags longtext DEFAULT NULL,
+			image_attachment_id bigint(20) unsigned DEFAULT NULL,
+			image_url varchar(500) DEFAULT NULL,
+			status varchar(32) NOT NULL DEFAULT 'active',
+			last_modified varchar(64) DEFAULT NULL,
+			appointment_modified varchar(64) DEFAULT NULL,
+			raw_payload longtext DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY appointment_start (appointment_id, start_datetime),
+			KEY calendar_id (calendar_id),
+			KEY start_datetime (start_datetime),
+			KEY event_id (event_id)
+		) {$charset};" );
+
+		$service_groups_table = $wpdb->prefix . 'okct_service_groups';
+		$services_table       = $wpdb->prefix . 'okct_services';
+		$event_services_table = $wpdb->prefix . 'okct_event_services';
+
+		dbDelta( "CREATE TABLE {$service_groups_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			service_group_id varchar(100) NOT NULL,
+			name varchar(255) NOT NULL DEFAULT '',
+			is_selected tinyint(1) NOT NULL DEFAULT 0,
+			view_all tinyint(1) NOT NULL DEFAULT 0,
+			sort_order int(11) NOT NULL DEFAULT 0,
+			raw_payload longtext DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY service_group_id (service_group_id),
+			KEY is_selected (is_selected)
+		) {$charset};" );
+
+		dbDelta( "CREATE TABLE {$services_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			service_id varchar(100) NOT NULL,
+			service_group_id varchar(100) DEFAULT NULL,
+			name varchar(255) NOT NULL DEFAULT '',
+			name_translated varchar(255) DEFAULT NULL,
+			is_selected tinyint(1) NOT NULL DEFAULT 0,
+			sort_order int(11) NOT NULL DEFAULT 0,
+			raw_payload longtext DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY service_id (service_id),
+			KEY service_group_id (service_group_id),
+			KEY is_selected (is_selected)
+		) {$charset};" );
+
+		dbDelta( "CREATE TABLE {$event_services_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			event_id bigint(20) unsigned NOT NULL,
+			service_id varchar(100) DEFAULT NULL,
+			service_name varchar(255) DEFAULT NULL,
+			person_name varchar(255) DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			KEY event_id (event_id),
+			KEY service_name (service_name)
+		) {$charset};" );
+
+		update_option( 'okctsuite_db_version', '1.1.0' );
+	}
+}

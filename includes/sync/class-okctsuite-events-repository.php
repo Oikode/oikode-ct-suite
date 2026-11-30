@@ -1,0 +1,195 @@
+<?php
+/**
+ * EventsRepository: Zugriff auf {$wpdb->prefix}okct_events.
+ *
+ * Eindeutigkeit: Composite-Key appointment_id + start_datetime.
+ *
+ * @package Oikode\CtSuite
+ */
+
+namespace Oikode\CtSuite\Sync;
+
+defined( 'ABSPATH' ) || exit;
+
+final class EventsRepository {
+
+	/** Spalten, die upsert() schreibt. */
+	private const COLUMNS = [
+		'event_id', 'calendar_id', 'appointment_id', 'title',
+		'event_description', 'appointment_description',
+		'start_datetime', 'end_datetime', 'is_all_day',
+		'location_name', 'address_name', 'address_street', 'address_zip', 'address_city',
+		'address_latitude', 'address_longitude', 'tags',
+		'image_attachment_id', 'image_url', 'status',
+		'last_modified', 'appointment_modified', 'raw_payload',
+	];
+
+	public function table(): string {
+		global $wpdb;
+		return $wpdb->prefix . 'okct_events';
+	}
+
+	/**
+	 * Upsert anhand appointment_id + start_datetime.
+	 *
+	 * @return int Lokale DB-ID oder 0 bei Fehler.
+	 */
+	public function upsert( array $data ): int {
+		global $wpdb;
+
+		$row = [];
+		foreach ( self::COLUMNS as $col ) {
+			if ( array_key_exists( $col, $data ) ) {
+				$row[ $col ] = $data[ $col ];
+			}
+		}
+
+		$existing = $this->get_by_appointment( (string) ( $row['appointment_id'] ?? '' ), (string) ( $row['start_datetime'] ?? '' ) );
+
+		if ( $existing ) {
+			$row['updated_at'] = current_time( 'mysql' );
+			$wpdb->update( $this->table(), $row, [ 'id' => (int) $existing->id ] );
+			return (int) $existing->id;
+		}
+
+		$row['created_at'] = current_time( 'mysql' );
+		$row['updated_at'] = current_time( 'mysql' );
+		$wpdb->insert( $this->table(), $row );
+		return (int) $wpdb->insert_id;
+	}
+
+	public function exists( string $appointment_id, string $start_datetime ): bool {
+		return null !== $this->get_by_appointment( $appointment_id, $start_datetime );
+	}
+
+	public function get_by_appointment( string $appointment_id, string $start_datetime ) {
+		global $wpdb;
+		if ( '' === $appointment_id || '' === $start_datetime ) {
+			return null;
+		}
+		return $wpdb->get_row( $wpdb->prepare(
+			'SELECT * FROM ' . $this->table() . ' WHERE appointment_id = %s AND start_datetime = %s LIMIT 1',
+			$appointment_id,
+			$start_datetime
+		) );
+	}
+
+	/** Kommende Termine im Zeitfenster, nach Start sortiert. */
+	public function upcoming( string $from, string $to, int $limit = 200 ): array {
+		global $wpdb;
+		return $wpdb->get_results( $wpdb->prepare(
+			'SELECT * FROM ' . $this->table() . "
+			WHERE start_datetime >= %s AND start_datetime <= %s AND status = 'active'
+			ORDER BY start_datetime ASC LIMIT %d",
+			$from,
+			$to,
+			$limit
+		) );
+	}
+
+	/**
+	 * Gefilterte Termine: Kalender-IDs, Text-Filter, Sortierung.
+	 *
+	 * @param array $args {
+	 *     Optional. calendar_ids: string[] (leer = alle),
+	 *     title: string, location: string (LIKE-Suche),
+	 *     sort: Spalte_Richtung (z. B. start_desc, title_asc),
+	 *     limit: int
+	 * }
+	 */
+	public function upcoming_filtered( string $from, string $to, array $args = [] ): array {
+		global $wpdb;
+
+		$calendar_ids = array_values( array_map( 'strval', (array) ( $args['calendar_ids'] ?? [] ) ) );
+		$title        = trim( (string) ( $args['title'] ?? '' ) );
+		$location     = trim( (string) ( $args['location'] ?? '' ) );
+		$sort         = (string) ( $args['sort'] ?? 'start_asc' );
+		$limit        = (int) ( $args['limit'] ?? 500 );
+
+		$where  = "start_datetime >= %s AND start_datetime <= %s AND status = 'active'";
+		$params = [ $from, $to ];
+
+		if ( ! empty( $calendar_ids ) ) {
+			$placeholders = implode( ',', array_fill( 0, count( $calendar_ids ), '%s' ) );
+			$where       .= " AND calendar_id IN ({$placeholders})";
+			$params       = array_merge( $params, $calendar_ids );
+		}
+
+		if ( '' !== $title ) {
+			$where   .= ' AND title LIKE %s';
+			$params[] = '%' . $wpdb->esc_like( $title ) . '%';
+		}
+
+		if ( '' !== $location ) {
+			$where   .= ' AND location_name LIKE %s';
+			$params[] = '%' . $wpdb->esc_like( $location ) . '%';
+		}
+
+		$order_map = [
+			'start_asc'     => 'start_datetime ASC',
+			'start_desc'    => 'start_datetime DESC',
+			'end_asc'       => 'end_datetime ASC',
+			'end_desc'      => 'end_datetime DESC',
+			'title_asc'     => 'title ASC, start_datetime ASC',
+			'title_desc'    => 'title DESC, start_datetime ASC',
+			'calendar_asc'  => 'calendar_id ASC, start_datetime ASC',
+			'calendar_desc' => 'calendar_id DESC, start_datetime ASC',
+			'location_asc'  => 'location_name ASC, start_datetime ASC',
+			'location_desc' => 'location_name DESC, start_datetime ASC',
+		];
+		$order      = $order_map[ $sort ] ?? $order_map['start_asc'];
+
+		$params[] = $limit;
+
+		return $wpdb->get_results( $wpdb->prepare(
+			'SELECT * FROM ' . $this->table() . "
+			WHERE {$where}
+			ORDER BY {$order} LIMIT %d",
+			$params // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		) );
+	}
+
+	public function count_upcoming( string $from, string $to ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare(
+			'SELECT COUNT(*) FROM ' . $this->table() . "
+			WHERE start_datetime >= %s AND start_datetime <= %s AND status = 'active'",
+			$from,
+			$to
+		) );
+	}
+
+	public function total_count(): int {
+		global $wpdb;
+		return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $this->table() ); // phpcs:ignore
+	}
+
+	/**
+	 * Alle verschiedenen Tags kommender Termine (für Filter-/Block-Auswahl).
+	 *
+	 * @return string[] sortiert, eindeutige Tag-Namen
+	 */
+	public function distinct_tags(): array {
+		global $wpdb;
+		$rows = $wpdb->get_col( // phpcs:ignore
+			'SELECT DISTINCT tags FROM ' . $this->table() . "
+			WHERE tags IS NOT NULL AND tags <> '' AND status = 'active'"
+		);
+		$tags = [];
+		foreach ( $rows as $raw ) {
+			$decoded = json_decode( (string) $raw, true );
+			if ( ! is_array( $decoded ) ) {
+				continue;
+			}
+			foreach ( $decoded as $tag ) {
+				$tag = trim( (string) $tag );
+				if ( '' !== $tag ) {
+					$tags[ mb_strtolower( $tag ) ] = $tag;
+				}
+			}
+		}
+		$tags = array_values( $tags );
+		sort( $tags, SORT_NATURAL | SORT_FLAG_CASE );
+		return $tags;
+	}
+}

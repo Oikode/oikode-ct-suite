@@ -1,0 +1,192 @@
+/**
+ * oikode-ct-suite – kompakte Block-Sidebar (nur Editor).
+ * Reduziert Abstände/Polster in den Panels des „Termine"-Blocks.
+ *
+ * @package Oikode\CtSuite
+ */
+
+/* Tabs kompakter */
+.okcts-block-tabs {
+	margin-bottom: 2px !important;
+}
+
+.okcts-block-tabs button {
+	padding: 3px 2px !important;
+	font-size: 12px !important;
+}
+
+/* Panel-Abstände kompakter */
+.okcts-block-inspector .components-panel {
+	margin-bottom: 2px;
+}
+
+.okcts-block-inspector .components-panel__body {
+	padding: 4px 8px;
+}
+
+.okcts-block-inspector .components-panel__body-title {
+	padding: 2px 8px;
+	font-size: 11px;
+	min-height: 20px;
+}
+
+.okcts-block-inspector .components-panel__icon {
+	margin-right: 4px;
+}
+
+.okcts-block-inspector .components-panel__arrow {
+	width: 16px;
+	height: 16px;
+}
+
+.okcts-block-inspector .components-base-control {
+	margin-bottom: 3px;
+}
+
+.okcts-block-inspector .components-base-control:last-child {
+	margin-bottom: 0;
+}
+
+.okcts-block-inspector .components-range-control__wrapper {
+	margin-bottom: 0;
+}
+
+.okcts-block-inspector .components-toggle-control {
+	margin-bottom: 2px;
+}
+
+.okcts-block-inspector .components-select-control__components-base-control {
+	margin-bottom: 2px;
+}
+
+/* Controls: Label in eigener Zeile über der Eingabe */
+.okcts-block-inspector .components-base-control {
+	display: block;
+}
+
+.okcts-block-inspector .components-base-control__label {
+	font-size: 12px;
+	margin-bottom: 2px;
+	display: block;
+}
+
+.okcts-block-inspector .components-text-control__input {
+	font-size: 12px;
+	height: 22px;
+	padding: 1px 6px;
+	flex: 1;
+}
+
+.okcts-block-inspector .components-select-control__input {
+	font-size: 12px;
+	height: 22px;
+	padding: 1px 6px;
+	flex: 1;
+}
+
+.okcts-block-inspector .components-toggle-control {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.okcts-block-inspector .components-toggle-control__label {
+	font-size: 12px;
+	margin-bottom: 0;
+}
+
+.okcts-block-inspector .components-toggle-control__switch {
+	height: 14px;
+	width: 24px;
+	flex-shrink: 0;
+}
+
+.okcts-block-inspector .components-toggle-control__switch .components-form-toggle__thumb {
+	height: 10px;
+	width: 10px;
+	top: 2px;
+	left: 2px;
+}
+
+.okcts-block-inspector .components-toggle-control__switch .components-form-toggle__onoff {
+	font-size: 8px;
+	line-height: 14px;
+}
+
+.okcts-block-inspector .components-range-control {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.okcts-block-inspector .components-range-control__number {
+	height: 22px;
+	padding: 1px 6px;
+	font-size: 12px;
+	width: 50px;
+	flex-shrink: 0;
+}
+
+.okcts-block-inspector .components-range-control__range {
+	height: 10px;
+	flex: 1;
+}
+
+/* Segment-Auswahl (ButtonGroup statt Dropdown) */
+.okcts-seg {
+	margin-bottom: 10px;
+}
+
+.okcts-seg-label {
+	display: block;
+	font-size: 12px;
+	margin-bottom: 3px;
+}
+
+.okcts-seg .components-button-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+}
+
+.okcts-seg .components-button-group .components-button {
+	font-size: 12px !important;
+	padding: 2px 8px !important;
+	min-height: 24px !important;
+}
+
+/* Weitere Kompaktierung: Help-Texte, Checkboxen, Range */
+.okcts-block-inspector .components-base-control__help {
+	font-size: 11px;
+	margin-top: 2px;
+}
+
+.okcts-block-inspector .components-checkbox-control__label {
+	font-size: 12px;
+}
+
+.okcts-block-inspector .components-range-control {
+	margin-bottom: 4px;
+}
+
+.okcts-block-inspector .components-panel__body .components-form-token-field,
+.okcts-block-inspector input[type="number"],
+.okcts-block-inspector input[type="text"] {
+	font-size: 12px;
+	height: 24px;
+}
+
+/* Zahlenfelder kompakt (nicht volle Breite) */
+.okcts-block-inspector .components-text-control__input[type="number"],
+.okcts-block-inspector input[type="number"] {
+	max-width: 90px;
+	width: 90px;
+}
+
+/* Inhalte der Panels leicht einrücken (Titel ausgenommen) */
+.okcts-block-inspector .components-panel__body .components-panel__body-content {
+	padding-left: 6px;
+}
+.okcts-block-inspector .components-panel__body > *:not(.components-panel__body-title) {
+	padding-left: 6px;
+}

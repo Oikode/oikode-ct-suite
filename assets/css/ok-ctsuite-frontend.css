@@ -1,0 +1,1378 @@
+/**
+ * oikode-ct-suite – Frontend-Styles (Shortcodes).
+ * Moderne, cleane Listen-Ansicht für Termine, inspiriert von
+ * aktuellen Event-Plugins (The Events Calendar, EventON, Modern Events Calendar).
+ *
+ * @package Oikode\CtSuite
+ */
+
+/* === Wrapper === */
+.okcts-events-wrapper {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	line-height: 1.5;
+	color: var(--okcts-text, #1f2937);
+}
+
+.okcts-events-wrapper * {
+	box-sizing: border-box;
+}
+
+/* === Listen-Container === */
+.okcts-events-list {
+	width: 100%;
+}
+
+.okcts-events-items {
+	display: flex;
+	flex-direction: column;
+	gap: var(--okcts-gap, 16px);
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* === Monatstrenner === */
+.okcts-month-separator {
+	list-style: none;
+	padding: 8px 4px 4px;
+}
+
+.okcts-month-separator:first-child {
+	padding-top: 0;
+}
+
+.okcts-month-label {
+	display: inline-block;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #6b7280;
+	padding-bottom: 6px;
+	border-bottom: 2px solid #e5e7eb;
+}
+
+/* === Event-Card === */
+.okcts-event-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 20px;
+	background: var(--okcts-bg, #ffffff);
+	border: 1px solid #e5e7eb;
+	border-radius: var(--okcts-radius, 12px);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+	transition: all 0.2s ease;
+}
+
+.okcts-event-item:hover {
+	border-color: var(--okcts-accent, #d1d5db);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+	transform: translateY(-1px);
+}
+
+/* === Date Box (prominent) === */
+.okcts-event-date {
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-width: 96px;
+	width: 96px;
+	height: 96px;
+	padding: 8px;
+	background: var(--okcts-date-bg, linear-gradient(135deg, #3b82f6 0%, #2563eb 100%));
+	color: var(--okcts-date-fg, #ffffff);
+	border-radius: var(--okcts-radius, 14px);
+	text-align: center;
+	font-weight: 600;
+}
+
+.okcts-event-date .okcts-date-day {
+	font-size: 24px;
+	line-height: 1;
+}
+
+.okcts-event-date .okcts-date-month {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	opacity: 0.9;
+	margin-top: 2px;
+}
+
+/* === Time (small) === */
+.okcts-event-time {
+	flex-shrink: 0;
+	font-size: 13px;
+	font-weight: 500;
+	color: #6b7280;
+	min-width: 60px;
+	text-align: center;
+}
+
+/* === Content === */
+.okcts-event-content {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.okcts-event-title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--okcts-text, #111827);
+	line-height: 1.3;
+}
+
+.okcts-event-description {
+	font-size: 14px;
+	color: #6b7280;
+	line-height: 1.5;
+}
+
+/* === Meta Line (Time, Location, Calendar) === */
+.okcts-event-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.okcts-event-meta-item {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.okcts-event-meta-item svg {
+	width: 14px;
+	height: 14px;
+	color: #9ca3af;
+}
+
+.okcts-event-location {
+	color: #4b5563;
+}
+
+.okcts-event-calendar {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	background: #f3f4f6;
+	border-radius: 20px;
+	font-size: 12px;
+	font-weight: 500;
+	color: #4b5563;
+}
+
+.okcts-event-calendar::before {
+	content: '';
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--okcts-cal-color, var(--okcts-accent, #6b7280));
+}
+
+/* === Responsive === */
+@media (max-width: 640px) {
+	.okcts-event-item {
+		padding: 16px;
+		gap: 12px;
+	}
+
+	.okcts-event-date {
+		min-width: 72px;
+		width: 72px;
+		height: 72px;
+	}
+
+	.okcts-event-date .okcts-date-day {
+		font-size: 20px;
+	}
+
+	.okcts-event-date .okcts-date-month {
+		font-size: 10px;
+	}
+
+	.okcts-event-content {
+		gap: 4px;
+	}
+
+	.okcts-event-title {
+		font-size: 15px;
+	}
+
+	.okcts-event-meta {
+		gap: 8px 12px;
+		font-size: 12px;
+	}
+
+	.okcts-event-services {
+		order: 5;
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: flex-start;
+		margin-left: 0;
+	}
+
+	.okcts-service-badge {
+		flex-direction: row;
+		align-items: baseline;
+		gap: 6px;
+		text-align: left;
+	}
+}
+
+@media (max-width: 480px) {
+	.okcts-event-item {
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.okcts-event-date {
+		align-self: flex-start;
+	}
+
+	.okcts-event-time {
+		align-self: flex-start;
+		font-size: 12px;
+	}
+
+	.okcts-event-meta {
+		width: 100%;
+		justify-content: flex-start;
+	}
+}
+
+/* === Compact Style === */
+.okcts-style-compact .okcts-event-item {
+	padding: 8px 12px;
+	gap: 10px;
+}
+
+.okcts-style-compact .okcts-event-date {
+	min-width: 56px;
+	width: 56px;
+	height: 56px;
+	padding: 4px;
+	border-radius: var(--okcts-radius, 8px);
+}
+
+.okcts-style-compact .okcts-event-date .okcts-date-day {
+	font-size: 16px;
+}
+
+.okcts-style-compact .okcts-event-date .okcts-date-month {
+	font-size: 9px;
+}
+
+.okcts-style-compact .okcts-event-content {
+	gap: 3px;
+}
+
+.okcts-style-compact .okcts-event-title {
+	font-size: 13px;
+}
+
+.okcts-style-compact .okcts-event-description {
+	font-size: 11px;
+}
+
+.okcts-style-compact .okcts-event-meta {
+	font-size: 11px;
+	gap: 6px 10px;
+}
+
+.okcts-style-compact .okcts-event-calendar {
+	padding: 2px 6px;
+	font-size: 10px;
+}
+
+/* === Event Image === */
+.okcts-event-image {
+	flex-shrink: 0;
+	width: 96px;
+	height: 96px;
+	border-radius: var(--okcts-radius, 14px);
+	overflow: hidden;
+	background: #f3f4f6;
+}
+
+.okcts-event-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.okcts-style-compact .okcts-event-image {
+	width: 56px;
+	height: 56px;
+	border-radius: var(--okcts-radius, 8px);
+}
+
+@media (max-width: 640px) {
+	.okcts-event-image {
+		width: 72px;
+		height: 72px;
+	}
+
+	.okcts-style-compact .okcts-event-image {
+		width: 48px;
+		height: 48px;
+	}
+
+	.okcts-style-compact .okcts-event-date {
+		min-width: 48px;
+		width: 48px;
+		height: 48px;
+	}
+
+	.okcts-style-compact .okcts-event-date .okcts-date-day {
+		font-size: 14px;
+	}
+
+	.okcts-style-compact .okcts-event-date .okcts-date-month {
+		font-size: 8px;
+	}
+}
+
+/* === Services (rechte Spalte, schlichter Text) === */
+.okcts-event-services {
+	flex-shrink: 0;
+	margin-left: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+	max-width: 40%;
+	min-width: 100px;
+	font-size: 12px;
+	line-height: 1.4;
+	color: #6b7280;
+}
+
+.okcts-service-badge {
+	display: block;
+	text-align: right;
+	white-space: normal;
+}
+
+.okcts-service-name {
+	font-weight: 500;
+	color: #4b5563;
+}
+
+.okcts-service-person {
+	font-weight: 400;
+	color: #9ca3af;
+}
+
+.okcts-service-person::before {
+	content: ': ';
+}
+
+.okcts-style-compact .okcts-event-services {
+	font-size: 10px;
+}
+
+/* === Minimal Style (schlichte Liste) === */
+.okcts-style-minimal .okcts-event-item {
+	display: grid;
+	grid-template-columns: 90px 1fr auto;
+	align-items: baseline;
+	gap: 4px 16px;
+	padding: 10px 4px;
+	background: none;
+	border: none;
+	border-bottom: 1px solid #e5e7eb;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.okcts-style-minimal .okcts-event-item:last-child {
+	border-bottom: none;
+}
+
+.okcts-style-minimal .okcts-event-item:hover {
+	background: none;
+	box-shadow: none;
+	transform: none;
+}
+
+.okcts-style-minimal .okcts-event-date {
+	flex-direction: row;
+	align-items: baseline;
+	gap: 6px;
+	width: auto;
+	height: auto;
+	min-width: 0;
+	padding: 0;
+	background: none;
+	color: var(--okcts-text, #111827);
+}
+
+.okcts-style-minimal .okcts-event-date .okcts-date-day {
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.okcts-style-minimal .okcts-event-date .okcts-date-month {
+	font-size: 12px;
+	font-weight: 500;
+	text-transform: none;
+	letter-spacing: 0;
+	opacity: 1;
+}
+
+.okcts-style-minimal .okcts-event-time {
+	font-size: 12px;
+}
+
+.okcts-style-minimal .okcts-event-content {
+	gap: 2px;
+}
+
+.okcts-style-minimal .okcts-event-title {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.okcts-style-minimal .okcts-event-description {
+	display: none;
+}
+
+.okcts-style-minimal .okcts-event-meta {
+	font-size: 12px;
+	gap: 8px 12px;
+}
+
+.okcts-style-minimal .okcts-event-image {
+	display: none;
+}
+
+.okcts-style-minimal .okcts-month-separator {
+	border-bottom: none;
+}
+
+.okcts-style-minimal .okcts-month-label {
+	border-bottom: none;
+	padding-bottom: 0;
+	font-size: 12px;
+}
+
+/* === Klick-Modal (event_action="modal") === */
+.okcts-event-clickable {
+	cursor: pointer;
+}
+
+.okcts-event-clickable:hover {
+	border-color: var(--okcts-accent, #93c5fd);
+}
+
+.okcts-event-detail {
+	display: none;
+}
+
+.okcts-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 99990;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+}
+
+.okcts-modal[hidden] {
+	display: none;
+}
+
+.okcts-modal-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(17, 24, 39, 0.55);
+	backdrop-filter: blur(3px);
+	opacity: 0;
+	transition: opacity 0.2s ease;
+}
+
+.okcts-modal.active .okcts-modal-backdrop {
+	opacity: 1;
+}
+
+.okcts-modal-dialog {
+	position: relative;
+	width: 100%;
+	max-width: 600px;
+	max-height: 85vh;
+	overflow-y: auto;
+	background: var(--okcts-bg, #ffffff);
+	border-radius: var(--okcts-radius, 16px);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+	opacity: 0;
+	transform: translateY(12px) scale(0.98);
+	transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.okcts-modal.active .okcts-modal-dialog {
+	opacity: 1;
+	transform: none;
+}
+
+.okcts-modal-close {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	background: rgba(255, 255, 255, 0.9);
+	border: none;
+	border-radius: 50%;
+	color: #4b5563;
+	cursor: pointer;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.okcts-modal-close:hover {
+	background: #ffffff;
+	color: #111827;
+}
+
+.okcts-detail-image {
+	width: 100%;
+	height: 220px;
+	overflow: hidden;
+	border-radius: var(--okcts-radius, 16px) var(--okcts-radius, 16px) 0 0;
+	background: #f3f4f6;
+}
+
+.okcts-detail-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.okcts-detail-body {
+	padding: 24px;
+}
+
+.okcts-detail-title {
+	margin: 0 0 12px;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--okcts-text, #111827);
+	line-height: 1.3;
+}
+
+.okcts-detail-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+	margin-bottom: 16px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.okcts-detail-date {
+	font-weight: 600;
+	color: var(--okcts-text, #374151);
+}
+
+.okcts-detail-desc {
+	font-size: 14px;
+	line-height: 1.6;
+	color: #4b5563;
+}
+
+.okcts-detail-desc p {
+	margin: 0 0 10px;
+}
+
+.okcts-detail-desc p:last-child {
+	margin-bottom: 0;
+}
+
+.okcts-detail-services {
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px solid #e5e7eb;
+}
+
+.okcts-detail-services .okcts-event-services {
+	margin-left: 0;
+	max-width: 100%;
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+}
+
+.okcts-detail-services .okcts-service-badge {
+	text-align: left;
+}
+
+body.okcts-modal-open {
+	overflow: hidden;
+}
+
+@media (max-width: 640px) {
+	.okcts-modal {
+		padding: 12px;
+	}
+
+	.okcts-modal-dialog {
+		max-height: 90vh;
+	}
+
+	.okcts-detail-body {
+		padding: 18px;
+	}
+}
+
+/* ============================================================
+   Grid-Layout (layout="grid")
+   Karten mit Bild oben, Datum-Badge, Titel, Meta – wie moderne
+   Event-Raster (The Events Calendar, EventON).
+   ============================================================ */
+
+.okcts-grid-items {
+	display: grid;
+	gap: var(--okcts-gap, 16px);
+	width: 100%;
+}
+
+.okcts-grid-cols-1 .okcts-grid-items { grid-template-columns: 1fr; }
+.okcts-grid-cols-2 .okcts-grid-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.okcts-grid-cols-3 .okcts-grid-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.okcts-grid-cols-4 .okcts-grid-items { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.okcts-grid-item {
+	display: flex;
+	flex-direction: column;
+	background: var(--okcts-bg, #ffffff);
+	border: 1px solid #e5e7eb;
+	border-radius: var(--okcts-radius, 12px);
+	overflow: hidden;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+	transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.okcts-grid-item:hover {
+	border-color: var(--okcts-accent, #d1d5db);
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+	transform: translateY(-2px);
+}
+
+.okcts-grid-clickable {
+	cursor: pointer;
+}
+
+/* === Mediathek oben (Bild oder Farb-Platzhalter) === */
+.okcts-grid-media {
+	position: relative;
+	aspect-ratio: 16 / 10;
+	background: var(--okcts-date-bg, linear-gradient(135deg, #3b82f6 0%, #2563eb 100%));
+	overflow: hidden;
+}
+
+.okcts-grid-media img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.okcts-grid-media-empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.okcts-grid-date-big {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	color: var(--okcts-date-fg, #ffffff);
+}
+
+.okcts-grid-date-big b {
+	font-size: 42px;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.okcts-grid-date-big i {
+	font-size: 13px;
+	font-style: normal;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	opacity: 0.9;
+	margin-top: 4px;
+}
+
+/* Datum-Badge über dem Bild (links oben) */
+.okcts-grid-badge {
+	position: absolute;
+	left: 12px;
+	top: 12px;
+	padding: 6px 12px;
+	background: rgba(255, 255, 255, 0.92);
+	backdrop-filter: blur(4px);
+	color: #111827;
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.2;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.okcts-grid-badge b {
+	font-size: 16px;
+	font-weight: 800;
+}
+
+/* === Karten-Körper === */
+.okcts-grid-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 16px;
+	flex: 1;
+}
+
+.okcts-grid-title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--okcts-text, #111827);
+}
+
+.okcts-grid-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.okcts-grid-meta-item::before {
+	content: '·';
+	margin-right: 12px;
+	color: #d1d5db;
+}
+
+.okcts-grid-meta-item:first-child::before {
+	content: none;
+}
+
+.okcts-grid-meta .okcts-event-calendar {
+	padding: 3px 10px;
+	font-size: 12px;
+}
+
+.okcts-grid-desc {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: #6b7280;
+}
+
+/* Dienste im Grid: schlichter Textblock */
+.okcts-grid-services {
+	margin-top: auto;
+	padding-top: 8px;
+	border-top: 1px solid #f3f4f6;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #6b7280;
+}
+
+.okcts-grid-services .okcts-event-services {
+	margin-left: 0;
+	max-width: 100%;
+	align-items: flex-start;
+}
+
+.okcts-grid-services .okcts-service-badge {
+	text-align: left;
+}
+
+/* === Monatstrenner (überspannt alle Spalten) === */
+.okcts-grid-separator {
+	grid-column: 1 / -1;
+	padding: 10px 4px 4px;
+}
+
+.okcts-grid-separator-label {
+	display: inline-block;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #6b7280;
+	padding-bottom: 6px;
+	border-bottom: 2px solid #e5e7eb;
+}
+
+/* === Responsive: Spalten reduzieren === */
+@media (max-width: 1024px) {
+	.okcts-grid-cols-3 .okcts-grid-items,
+	.okcts-grid-cols-4 .okcts-grid-items {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.okcts-grid-items {
+		grid-template-columns: 1fr !important;
+	}
+
+	.okcts-grid-date-big b {
+		font-size: 36px;
+	}
+
+	.okcts-grid-body {
+		padding: 14px;
+	}
+}
+
+/* === Monatskalender === */
+.okcts-calendar-wrapper {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	line-height: 1.5;
+	color: var(--okcts-text, #1f2937);
+	width: 100%;
+	margin: 0 auto;
+}
+
+.okcts-calendar-wrapper * {
+	box-sizing: border-box;
+}
+
+.okcts-calendar {
+	background: var(--okcts-bg, #ffffff);
+	border: 1px solid #e5e7eb;
+	border-radius: var(--okcts-radius, 12px);
+	overflow: hidden;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.okcts-calendar-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 16px;
+	border-bottom: 1px solid #e5e7eb;
+	background: #f9fafb;
+	position: relative;
+}
+
+.okcts-calendar-title {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--okcts-text, #111827);
+	white-space: nowrap;
+}
+
+.okcts-calendar-header-right {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.okcts-calendar-nav {
+	display: flex;
+	gap: 4px;
+}
+
+.okcts-calendar-nav-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	color: #4b5563;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.okcts-calendar-nav-button:hover {
+	background: #f3f4f6;
+	border-color: var(--okcts-accent, #93c5fd);
+}
+
+.okcts-calendar-nav-button svg {
+	width: 16px;
+	height: 16px;
+}
+
+.okcts-calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 1px;
+	background: #e5e7eb;
+}
+
+.okcts-calendar-weekday {
+	padding: 8px 4px;
+	background: #f3f4f6;
+	font-size: 11px;
+	font-weight: 600;
+	text-align: center;
+	color: #6b7280;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.okcts-calendar-day {
+	min-height: 70px;
+	padding: 4px;
+	background: var(--okcts-bg, #ffffff);
+	position: relative;
+}
+
+.okcts-calendar-day-empty {
+	background: #f9fafb;
+}
+
+.okcts-calendar-day-today {
+	background: #f0f9ff;
+}
+
+.okcts-calendar-day-today .okcts-calendar-date {
+	background: var(--okcts-accent, #3b82f6);
+	color: #ffffff;
+}
+
+.okcts-calendar-date {
+	font-size: 13px;
+	font-weight: 600;
+	color: #374151;
+	margin-bottom: 4px;
+}
+
+.okcts-calendar-events {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.okcts-calendar-event {
+	display: block;
+	position: relative;
+	padding: 3px 6px;
+	border-radius: 4px;
+	font-size: 11px;
+	line-height: 1.3;
+	background: var(--okcts-accent, #3b82f6);
+	color: #ffffff;
+	text-decoration: none;
+	cursor: pointer;
+	transition: opacity 0.15s ease;
+	white-space: normal;
+	word-wrap: break-word;
+}
+
+.okcts-calendar-event:hover {
+	opacity: 0.85;
+}
+
+/* Info-Icon pro Event (Alternative zum Mouseover-Tooltip) */
+.okcts-cal-info {
+	position: absolute;
+	top: 3px;
+	right: 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.25);
+	color: inherit;
+	opacity: 0.85;
+	pointer-events: none;
+}
+
+.okcts-day-event-title .okcts-cal-info {
+	position: static;
+	margin-left: 6px;
+	vertical-align: middle;
+	background: #e5e7eb;
+	color: #4b5563;
+}
+
+/* Info-Icon in Event-Karten (Liste/Grid) */
+.okcts-event-item .okcts-cal-info,
+.okcts-grid-item .okcts-cal-info {
+	position: static;
+	margin-left: 6px;
+	vertical-align: middle;
+	background: #e5e7eb;
+	color: #4b5563;
+	flex-shrink: 0;
+}
+
+/* Kalender-Badge: Ort direkt im Badge (event_info="direct") */
+.okcts-calendar-event-loc {
+	display: block;
+	font-size: 10px;
+	opacity: 0.85;
+	margin-top: 1px;
+	white-space: normal;
+	word-wrap: break-word;
+}
+
+.okcts-calendar-event-title {
+	display: block;
+	font-weight: 600;
+}
+
+.okcts-calendar-event-time {
+	display: block;
+	font-size: 10px;
+	opacity: 0.9;
+	margin-top: 1px;
+}
+
+.okcts-calendar-more {
+	font-size: 10px;
+	color: #6b7280;
+	padding: 2px 4px;
+	cursor: pointer;
+}
+
+/* Tooltip für Termin-Details */
+.okcts-calendar-tooltip {
+	position: fixed;
+	z-index: 99999;
+	background: #1f2937;
+	color: #ffffff;
+	padding: 8px 12px;
+	border-radius: 6px;
+	font-size: 12px;
+	line-height: 1.4;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+	max-width: 250px;
+}
+
+.okcts-calendar-tooltip.active {
+	opacity: 1;
+}
+
+.okcts-calendar-tooltip-title {
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.okcts-calendar-tooltip-meta {
+	font-size: 11px;
+	opacity: 0.9;
+}
+
+/* View-Umschalter (Monat/Woche/Tag) */
+.okcts-calendar-views {
+	display: flex;
+	gap: 2px;
+	background: #f3f4f6;
+	border-radius: 8px;
+	padding: 2px;
+}
+
+.okcts-calendar-view-btn {
+	padding: 4px 10px;
+	font-size: 11px;
+	font-weight: 500;
+	background: transparent;
+	border: none;
+	border-radius: 6px;
+	color: #6b7280;
+	cursor: pointer;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.okcts-calendar-view-btn:hover {
+	color: #374151;
+}
+
+.okcts-calendar-view-btn.active {
+	background: var(--okcts-bg, #ffffff);
+	color: var(--okcts-accent, #3b82f6);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Wochenansicht */
+.okcts-week-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 1px;
+	background: #e5e7eb;
+}
+
+.okcts-week-day {
+	min-height: 140px;
+	padding: 6px;
+	background: var(--okcts-bg, #ffffff);
+	display: flex;
+	flex-direction: column;
+}
+
+.okcts-week-day-today {
+	background: #f0f9ff;
+}
+
+.okcts-week-day-today .okcts-week-day-num {
+	background: var(--okcts-accent, #3b82f6);
+	color: #ffffff;
+}
+
+.okcts-week-day-header {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-bottom: 6px;
+	border-bottom: 1px solid #e5e7eb;
+	margin-bottom: 6px;
+}
+
+.okcts-week-day-name {
+	font-size: 10px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #6b7280;
+}
+
+.okcts-week-day-num {
+	font-size: 14px;
+	font-weight: 700;
+	color: #374151;
+	margin-top: 2px;
+}
+
+.okcts-week-day-events {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	flex: 1;
+}
+
+.okcts-week-empty {
+	font-size: 11px;
+	color: #d1d5db;
+	text-align: center;
+	padding: 8px 0;
+}
+
+/* Tagesansicht */
+.okcts-day-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+}
+
+.okcts-day-event {
+	display: flex;
+	gap: 12px;
+	padding: 12px;
+	background: var(--okcts-bg, #ffffff);
+	border: 1px solid #e5e7eb;
+	border-radius: var(--okcts-radius, 8px);
+	transition: box-shadow 0.15s ease;
+}
+
+.okcts-day-event:hover {
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.okcts-day-event-time {
+	flex-shrink: 0;
+	min-width: 90px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--okcts-accent, #3b82f6);
+	padding-top: 2px;
+}
+
+.okcts-day-event-body {
+	flex: 1;
+}
+
+.okcts-day-event-title {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--okcts-text, #111827);
+	margin-bottom: 4px;
+}
+
+.okcts-day-event-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	font-size: 12px;
+	color: #6b7280;
+}
+
+.okcts-day-empty {
+	padding: 24px;
+	text-align: center;
+	color: #6b7280;
+	font-size: 13px;
+}
+
+@media (max-width: 900px) {
+	.okcts-week-grid {
+		grid-template-columns: repeat(7, minmax(90px, 1fr));
+		overflow-x: auto;
+	}
+}
+
+@media (max-width: 640px) {
+	.okcts-calendar-day {
+		min-height: 50px;
+		padding: 3px;
+	}
+
+	.okcts-calendar-date {
+		font-size: 11px;
+	}
+
+	.okcts-calendar-event {
+		padding: 2px 4px;
+		font-size: 9px;
+	}
+
+	.okcts-calendar-more {
+		font-size: 9px;
+	}
+}
+
+/* === Grid-Varianten (compact, minimal) === */
+
+/* Compact Grid: kleinere Bilder, kompaktere Abstände */
+.okcts-grid-style-compact .okcts-grid-media {
+	aspect-ratio: 4 / 3;
+}
+
+.okcts-grid-style-compact .okcts-grid-date-big b {
+	font-size: 32px;
+}
+
+.okcts-grid-style-compact .okcts-grid-date-big i {
+	font-size: 11px;
+}
+
+.okcts-grid-style-compact .okcts-grid-badge {
+	padding: 4px 8px;
+	font-size: 11px;
+}
+
+.okcts-grid-style-compact .okcts-grid-badge b {
+	font-size: 13px;
+}
+
+.okcts-grid-style-compact .okcts-grid-body {
+	padding: 12px;
+	gap: 6px;
+}
+
+.okcts-grid-style-compact .okcts-grid-title {
+	font-size: 14px;
+}
+
+.okcts-grid-style-compact .okcts-grid-meta {
+	font-size: 12px;
+	gap: 4px 8px;
+}
+
+.okcts-grid-style-compact .okcts-grid-desc {
+	font-size: 12px;
+}
+
+.okcts-grid-style-compact .okcts-grid-services {
+	font-size: 11px;
+}
+
+/* Minimal Grid: keine Bilder, Datum als Text, schlichte Karten */
+.okcts-grid-style-minimal .okcts-grid-media {
+	display: none;
+}
+
+.okcts-grid-style-minimal .okcts-grid-item {
+	border: none;
+	background: none;
+	box-shadow: none;
+	border-bottom: 1px solid #e5e7eb;
+	border-radius: 0;
+}
+
+.okcts-grid-style-minimal .okcts-grid-item:last-child {
+	border-bottom: none;
+}
+
+.okcts-grid-style-minimal .okcts-grid-item:hover {
+	background: none;
+	box-shadow: none;
+	transform: none;
+}
+
+.okcts-grid-style-minimal .okcts-grid-body {
+	padding: 10px 4px;
+	gap: 4px;
+}
+
+.okcts-grid-style-minimal .okcts-grid-title {
+	font-size: 14px;
+}
+
+.okcts-grid-style-minimal .okcts-grid-meta {
+	font-size: 12px;
+}
+
+.okcts-grid-style-minimal .okcts-grid-desc {
+	display: none;
+}
+
+.okcts-grid-style-minimal .okcts-grid-services {
+	border-top: none;
+	padding-top: 0;
+	margin-top: 0;
+}
