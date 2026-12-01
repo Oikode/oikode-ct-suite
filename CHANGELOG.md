@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.6
+
+### Changed
+- Plugin umbenannt in „Oikode ChurchTools Suite"
+- readme.txt für wordpress.org-Verzeichnis
+
+## 0.3.5
+
+### Fixed
+- Datumsbox (Liste + Raster) zeigte bei abweichendem WP-`date_format` (z. B. `F j, Y`) den Monatsnamen statt der Tageszahl – neuer `Time::day_num()`
+
 ## 0.3.4
 
 ### Added

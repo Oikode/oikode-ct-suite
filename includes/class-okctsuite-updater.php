@@ -103,7 +103,7 @@ final class Updater {
 		$package = ( $release && ! empty( $release['package'] ) ) ? $release['package'] : '';
 
 		$result = (object) [
-			'name'          => 'Oikode ChurchTools Integration Suite',
+			'name'          => 'Oikode ChurchTools Suite',
 			'slug'          => 'oikode-ct-suite',
 			'version'       => $version,
 			'author'        => '<a href="https://oikode.de">Kai Naumann / Oikode</a>',

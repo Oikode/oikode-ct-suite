@@ -1,33 +1,105 @@
-=== Oikode ChurchTools Integration Suite ===
+=== Oikode ChurchTools Suite ===
 Contributors: oikode
-Tags: churchtools, api, calendar, events, suite
+Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.3.4
+Stable tag: 0.3.6
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr.
+Kirchentermine, Gottesdienste und Dienste aus ChurchTools in WordPress anzeigen – als Liste, Raster oder interaktiver Kalender, per Shortcode oder Gutenberg-Block.
+
+== Description ==
+
+Oikode ChurchTools Suite verbindet WordPress mit Eurer ChurchTools-Instanz. Termine, Gottesdienste und Dienste werden synchronisiert und lassen sich flexibel auf der Website einbinden.
+
+**Highlights**
+
+* Drei Shortcodes: `[okcts_events]` (Liste), `[okcts_grid]` (Raster), `[okcts_calendar]` (Kalender mit Monats-, Wochen- und Tagesansicht)
+* Drei Gutenberg-Blöcke mit Live-Vorschau: „ChurchTools: Liste", „ChurchTools: Raster", „ChurchTools: Kalender"
+* Detail-Modal, Info-Tooltips und direkte Verlinkung – je nach Einstellung
+* Termine mit Zeit, Ort, Kalender-Zugehörigkeit, Beschreibung und zugeteilten Diensten (Personen)
+* Kalender-Bilder als Fallback für Terminbilder (Event-Bild → Kalender-Bild → Standard)
+* Automatische Synchronisation per Cron oder manuell im Admin
+* Kein ChurchTools-Account nötig: API-Token oder Login-Verfahren
+
+== Installation ==
+
+1. Plugin über „Plugins → Installieren → Plugin hochladen" als ZIP installieren oder aus dem wordpress.org-Verzeichnis installieren.
+2. Nach der Aktivierung unter **Integration Suite → Einstellungen** die ChurchTools-Verbindung eintragen (URL, API-Token oder Benutzername/Passwort).
+3. Unter **Integration Suite → Kalender** die gewünschten Kalender auswählen.
+4. Über **Integration Suite → Synchronisation** die ersten Daten abrufen (oder auf den Cron-Job warten).
+5. Shortcode oder Block auf einer Seite einfügen, z. B.:
+
+`[okcts_events limit="5" show_time="1" show_location="1"]`
+
+`[okcts_calendar view="month"]`
+
+`[okcts_grid columns="3"]`
+
+Ausführliche Anleitung mit allen Attributen: [Dokumentation](https://oikode.de).
+
+== Frequently Asked Questions ==
+
+= Welche ChurchTools-Version wird unterstützt? =
+
+Die Suite nutzt die öffentlichen ChurchTools-APIs (JSON). Getestet mit den aktuellen ChurchTools-APIs; eine bestimmte CT-Version ist nicht erforderlich.
+
+= Wie werden die Daten synchronisiert? =
+
+Über einen internen Sync-Lauf, der Kalender, Dienste und Termine in eigene Datenbanktabellen importiert. Der Sync kann manuell im Admin ausgelöst oder per WordPress-Cron automatisiert werden.
+
+= Werden meine ChurchTools-Zugangsdaten sicher gespeichert? =
+
+Zugangsdaten werden in den WordPress-Optionen gespeichert (wie bei anderen API-Plugins üblich). Es wird empfohlen, für die API einen eigenen, eingeschränkten ChurchTools-Account zu verwenden.
+
+= Kann ich mehrere Kalender gleichzeitig anzeigen? =
+
+Ja. In den Shortcode-/Block-Einstellungen lassen sich einzelne Kalender auswählen oder alle synchronisierten Kalender gemeinsam anzeigen.
+
+= Wo werden die Bilder der Termine hergeholt? =
+
+Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) → mitgeliefertes Standardbild. Ohne Bild wird ein Platzhalter angezeigt.
 
 == Changelog ==
 
+= 0.3.6 =
+* Plugin umbenannt in „Oikode ChurchTools Suite"
+* readme.txt für das wordpress.org-Verzeichnis ergänzt
+
+= 0.3.5 =
+* Fix: Datumsbox in Liste und Raster zeigte bei abweichendem WordPress-Datumsformat den Monatsnamen statt der Tageszahl
+
+= 0.3.4 =
+* Einstellungen: neue Sektion „Demo" unter Verbindung – nur auf Demo-Subsites sichtbar
+
+= 0.3.3 =
+* Fix: Plugin-Update über GitHub-Releases korrigiert
+
+= 0.3.2 =
+* Update-Checker: aktualisiert das Plugin automatisch aus den GitHub-Releases (nur auf dev-oikode.test aktiv)
+
+= 0.3.1 =
+* Fix: Release-Workflow korrigiert
+
 = 0.3.0 =
-* Neuer Shortcode `[okcts_grid]` – Raster als eigener Shortcode (1:1 zum Block „ChurchTools: Raster"); `layout="grid"` in `okcts_events` bleibt als Legacy
+* Neuer Shortcode `[okcts_grid]` – Raster als eigener Shortcode
 * Neuer Shortcode `[okcts_calendar]` mit Monats-, Wochen- und Tagesansicht (umschaltbar), AJAX-Navigation ohne Reload und Detail-Modal
-* Neuer Gutenberg-Block `oikode-ct-suite/grid` – Raster wurde vom „ChurchTools: Liste"-Block getrennt
-* Alle Blöcke umbenannt mit „ChurchTools"-Präfix: „ChurchTools: Liste", „ChurchTools: Raster", „ChurchTools: Kalender"
-* Einheitliche `event_info`-Einstellung (direct, icon, tooltip, click, none) für Termine und Kalender
-* Kompakte Block-Sidebar: Segment-Auswahl statt Dropdowns, PanelAccordion korrigiert
+* Neuer Gutenberg-Block `oikode-ct-suite/grid`
+* Alle Blöcke umbenannt mit „ChurchTools"-Präfix
+* Einheitliche `event_info`-Einstellung (direct, icon, tooltip, click, none)
 
 = 0.2.0 =
-* Shortcode `[okcts_events]` mit vielen Optionen (limit, calendar, sort, show_*, time_range, month_separator, tags, style, class)
-* Gutenberg-Block „ChurchTools Termine" mit Server-Side-Render und Live-Vorschau
+* Shortcode `[okcts_events]` mit vielen Optionen
+* Gutenberg-Block mit Server-Side-Render und Live-Vorschau
 * Drei Darstellungsstile: modern, compact, minimal
-* Dienste/Services-Anzeige (gruppiert: Dienst: Personen)
-* Kalender- und Tag-Filter
-* Terminbilder mit Fallback (Event → Kalender)
-* Monatstrenner in der Terminliste
+* Dienste-Anzeige, Kalender-/Tag-Filter, Terminbilder mit Fallback, Monatstrenner
 
 = 0.1.0 =
-* Grundstruktur angelegt (Platzhalter)
+* Grundstruktur angelegt
+
+== Upgrade Notice ==
+
+= 0.3.6 =
+Plugin-Name geändert – keine Funktionsänderungen.

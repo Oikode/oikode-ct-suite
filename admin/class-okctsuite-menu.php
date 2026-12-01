@@ -47,7 +47,7 @@ final class Menu {
 
 	public function register_menu(): void {
 		add_menu_page(
-			__( 'Oikode ChurchTools Integration Suite', 'oikode-ct-suite' ),
+			__( 'Oikode ChurchTools Suite', 'oikode-ct-suite' ),
 			__( 'Integration Suite', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG,
