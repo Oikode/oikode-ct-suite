@@ -285,9 +285,7 @@ final class Shortcodes {
 				}
 			}
 			// Datum in Tag + 3-Buchstaben-Monat für Date-Box.
-			$ok_dt_full  = Time::format( (string) $event->start_datetime, 'date' ); // "29. November 2026"
-			$ok_dt_parts = explode( ' ', $ok_dt_full );
-			$ok_dt_day   = rtrim( $ok_dt_parts[0] ?? '', '.' ); // "29"
+			$ok_dt_day   = Time::day_num( (string) $event->start_datetime );
 			$ok_dt_month = Time::month_abbr( (string) $event->start_datetime ); // „Nov"
 
 			// Kalenderfarbe aus ChurchTools (Badge-Punkt + optional Datumsbox).
@@ -533,9 +531,7 @@ final class Shortcodes {
 					$img_url = '';
 				}
 			}
-			$ok_dt_full  = Time::format( (string) $event->start_datetime, 'date' );
-			$ok_dt_parts = explode( ' ', $ok_dt_full );
-			$ok_dt_day   = rtrim( $ok_dt_parts[0] ?? '', '.' );
+			$ok_dt_day   = Time::day_num( (string) $event->start_datetime );
 			$ok_dt_month = Time::month_abbr( (string) $event->start_datetime );
 
 			if ( '' !== $img_url ) {

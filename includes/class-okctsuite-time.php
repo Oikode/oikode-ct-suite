@@ -82,6 +82,20 @@ final class Time {
 	}
 
 	/**
+	 * Tageszahl (1-31, ohne führende Null) für die UTC-MySQL-Datetime.
+	 * Respektiert den Time-Modus (WP-TZ bzw. raw/UTC).
+	 */
+	public static function day_num( string $mysql ): string {
+		$dt = self::utc_datetime( trim( $mysql ) );
+		if ( ! $dt ) {
+			return '';
+		}
+		return self::MODE_WP === self::mode()
+			? (string) wp_date( 'j', $dt->getTimestamp() )
+			: (string) $dt->format( 'j' );
+	}
+
+	/**
 	 * 3-Buchstaben-Monatsabkürzung (deutsch) für die UTC-MySQL-Datetime.
 	 * Respektiert den Time-Modus (WP-TZ bzw. raw/UTC).
 	 */
