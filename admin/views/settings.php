@@ -27,6 +27,11 @@ $ok_sections = [
 	'cron'      => [ 'label' => __( 'Automatische Synchronisation', 'oikode-ct-suite' ), 'group' => 'sync' ],
 ];
 
+// Demo-Sektion nur auf Demo-Subsites (Marker-Option wird vom oikode-demo Plugin gesetzt).
+if ( get_option( 'ok_demo_site' ) ) {
+	$ok_sections['demo'] = [ 'label' => __( 'Demo', 'oikode-ct-suite' ), 'group' => 'verbindung' ];
+}
+
 $ok_section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : 'tenant'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 if ( ! isset( $ok_sections[ $ok_section ] ) ) {
 	$ok_section = 'tenant';
@@ -169,6 +174,9 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 				</div>
 			</form>
 			<?php
+		} elseif ( 'demo' === $ok_section ) {
+			// Wird vom oikode-demo Plugin gerendert (Demo-Status + Aktionen).
+			do_action( 'okcts_settings_demo' );
 		} elseif ( 'logging' === $ok_section ) {
 			$ok_conn    = ApiConnection::instance();
 			$ok_gnotice = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended

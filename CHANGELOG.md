@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+### Added
+- Einstellungen: neue Sektion „Demo" unter Verbindung – nur auf Demo-Subsites (Marker `ok_demo_site`), Inhalt via `okcts_settings_demo`-Hook (z. B. vom oikode-demo Plugin)
+
 ## 0.3.3
 
 ### Fixed
