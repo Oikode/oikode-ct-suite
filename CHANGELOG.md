@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.8
+
+### Fixed
+- Block-Titel vereinheitlicht: „ChurchTools: Termin/Countdown/Karussell“ statt „Kirchenuhr …“
+
 ## 0.3.7
 
 ### Added

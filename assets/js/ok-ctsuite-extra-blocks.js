@@ -245,7 +245,7 @@
 	}
 
 	// Einzeltermin.
-	detailBlock( 'oikode-ct-suite/event', __( 'Kirchenuhr Termin', 'oikode-ct-suite' ), 'calendar-alt', Object.assign( {}, commonAttrs, { style: { type: 'string', default: 'card' } } ),
+	detailBlock( 'oikode-ct-suite/event', __( 'ChurchTools: Termin', 'oikode-ct-suite' ), 'calendar-alt', Object.assign( {}, commonAttrs, { style: { type: 'string', default: 'card' } } ),
 		function ( a, s ) {
 			return detailPanels( a, s, [
 				{ label: __( 'Karte', 'oikode-ct-suite' ), value: 'card' },
@@ -255,7 +255,7 @@
 		} );
 
 	// Countdown.
-	detailBlock( 'oikode-ct-suite/countdown', __( 'Kirchenuhr Countdown', 'oikode-ct-suite' ), 'clock', Object.assign( {}, commonAttrs, { style: { type: 'string', default: 'hero' } } ),
+	detailBlock( 'oikode-ct-suite/countdown', __( 'ChurchTools: Countdown', 'oikode-ct-suite' ), 'clock', Object.assign( {}, commonAttrs, { style: { type: 'string', default: 'hero' } } ),
 		function ( a, s ) {
 			return detailPanels( a, s, [
 				{ label: __( 'Hero (groß, Bild-Hintergrund)', 'oikode-ct-suite' ), value: 'hero' },
@@ -277,7 +277,7 @@
 		arrows: { type: 'boolean', default: true },
 		dots: { type: 'boolean', default: true }
 	} );
-	detailBlock( 'oikode-ct-suite/carousel', __( 'Kirchenuhr Karussell', 'oikode-ct-suite' ), 'slides', carouselAttrs,
+	detailBlock( 'oikode-ct-suite/carousel', __( 'ChurchTools: Karussell', 'oikode-ct-suite' ), 'slides', carouselAttrs,
 		function ( a, s ) {
 			var panels = detailPanels( a, s, [
 				{ label: __( 'Modern', 'oikode-ct-suite' ), value: 'modern' },
