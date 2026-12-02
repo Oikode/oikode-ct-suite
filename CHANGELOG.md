@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.7
+
+### Added
+- `okcts_event` – Einzeltermin (per `id` oder erster Filter-Treffer), Varianten `card | split | minimal` – portiert aus `cts_event`
+- `okcts_countdown` – Live-Countdown (Tage/Std/Min/Sek via JS) zum nächsten Termin, Varianten `hero | card | minimal` – portiert aus `cts_countdown`
+- `okcts_carousel` – Slider-Variante des Rasters (Scroll-Snap, Pfeile, Punkte, Autoplay/Loop), Stile `modern | compact | minimal` – portiert aus `cts_carousel`
+- 3 neue Gutenberg-Blöcke: `oikode-ct-suite/event`, `/countdown`, `/carousel` mit Inspector-Controls und SSR-Vorschau
+- `EventsRepository::get_by_id()` für ID-basierte Termin-Auflösung
+- Admin-Doku (`shortcodes.php`): alle neuen Shortcodes mit vollständigen Attributen, neuen Gruppen „Karussell" u. ä.
+
+### Changed
+- Grid-Karten-Markup in `grid_card_html()` extrahiert – wird von `okcts_grid` und `okcts_carousel` geteilt
+
 ## 0.3.6
 
 ### Changed

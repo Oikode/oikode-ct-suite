@@ -74,6 +74,18 @@ final class EventsRepository {
 		) );
 	}
 
+	/** Einzelnen Termin per lokaler DB-ID laden. */
+	public function get_by_id( int $id ) {
+		global $wpdb;
+		if ( $id <= 0 ) {
+			return null;
+		}
+		return $wpdb->get_row( $wpdb->prepare(
+			'SELECT * FROM ' . $this->table() . ' WHERE id = %d LIMIT 1',
+			$id
+		) );
+	}
+
 	/** Kommende Termine im Zeitfenster, nach Start sortiert. */
 	public function upcoming( string $from, string $to, int $limit = 200 ): array {
 		global $wpdb;

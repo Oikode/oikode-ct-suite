@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.3.6
+Stable tag: 0.3.7
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -63,6 +63,11 @@ Ja. In den Shortcode-/Block-Einstellungen lassen sich einzelne Kalender auswähl
 Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) → mitgeliefertes Standardbild. Ohne Bild wird ein Platzhalter angezeigt.
 
 == Changelog ==
+
+= 0.3.7 =
+* Neu: Shortcodes `okcts_event` (Einzeltermin: card/split/minimal), `okcts_countdown` (hero/card/minimal mit Live-Timer) und `okcts_carousel` (Slider mit Pfeilen/Punkten/Autoplay) – portiert aus cts_event/cts_countdown/cts_carousel
+* Neu: 3 passende Gutenberg-Blöcke (Kirchenuhr Termin, Countdown, Karussell)
+
 
 = 0.3.6 =
 * Plugin umbenannt in „Oikode ChurchTools Suite"

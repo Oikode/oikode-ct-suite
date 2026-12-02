@@ -50,6 +50,9 @@ final class Shortcodes {
 		add_shortcode( 'okcts_events', [ $this, 'events' ] );
 		add_shortcode( 'okcts_grid', [ $this, 'grid' ] );
 		add_shortcode( 'okcts_calendar', [ $this, 'calendar' ] );
+		add_shortcode( 'okcts_event', [ $this, 'event' ] );
+		add_shortcode( 'okcts_countdown', [ $this, 'countdown' ] );
+		add_shortcode( 'okcts_carousel', [ $this, 'carousel' ] );
 	}
 
 	public function register_rest_routes(): void {
@@ -476,119 +479,7 @@ final class Shortcodes {
 				}
 			}
 
-			// Kalenderfarbe (Modus „calendar").
-			$cal_id    = (string) $event->calendar_id;
-			$cal_row   = $calendar_rows[ $cal_id ] ?? null;
-			$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
-			$item_vars = [];
-			if ( '' !== $cal_color && 'calendar' === $color_mode ) {
-				$item_vars['--okcts-cal-color'] = $cal_color;
-				$item_vars['--okcts-date-bg']   = $cal_color;
-				$item_vars['--okcts-date-fg']   = self::is_light_hex( $cal_color ) ? '#1f2937' : '#ffffff';
-			}
-			$item_style = '';
-			if ( ! empty( $item_vars ) ) {
-				$pairs = [];
-				foreach ( $item_vars as $k => $v ) {
-					$pairs[] = $k . ':' . $v;
-				}
-				$item_style = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
-			}
-
-			// Info-Modus: Tooltip-Text oder Info-Icon.
-			$ei_grid = (string) ( $atts['event_info'] ?? 'direct' );
-			$tip_attr = '';
-			if ( 'tooltip' === $ei_grid ) {
-				$tip_parts = [ (string) $event->title ];
-				if ( '1' === (string) $atts['show_time'] ) {
-					$tt = Time::format( (string) $event->start_datetime, 'time' );
-					if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-						$tt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-					}
-					if ( '' !== $tt ) {
-						$tip_parts[] = $tt;
-					}
-				}
-				if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
-					$tip_parts[] = (string) $event->location_name;
-				}
-				if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ $cal_id ] ) ) {
-					$tip_parts[] = $calendar_names[ $cal_id ];
-				}
-				$tip_attr = ' data-okcts-tooltip="' . esc_attr( implode( ' • ', $tip_parts ) ) . '"';
-			}
-			$info_icon = 'icon' === $ei_grid ? self::info_icon_html() : '';
-
-			$out .= '<article class="okcts-grid-item' . ( 'modal' === $event_action ? ' okcts-grid-clickable' : '' ) . '"'
-				. ( 'modal' === $event_action ? ' data-okcts-trigger role="button" tabindex="0"' : '' )
-				. $tip_attr . $item_style . '>';
-
-			// Mediathek: Bild oder farbiger Platzhalter mit Datum.
-			$img_url = '';
-			if ( $show_image ) {
-				$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ $cal_id ] ?? null );
-				if ( $img_url === $dummy_url ) {
-					$img_url = '';
-				}
-			}
-			$ok_dt_day   = Time::day_num( (string) $event->start_datetime );
-			$ok_dt_month = Time::month_abbr( (string) $event->start_datetime );
-
-			if ( '' !== $img_url ) {
-				$out .= '<div class="okcts-grid-media">';
-				$out .= '<img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy">';
-				$out .= '<span class="okcts-grid-badge"><b>' . esc_html( $ok_dt_day ) . '</b> ' . esc_html( $ok_dt_month ) . '</span>';
-				$out .= '</div>';
-			} else {
-				$out .= '<div class="okcts-grid-media okcts-grid-media-empty">';
-				$out .= '<span class="okcts-grid-date-big"><b>' . esc_html( $ok_dt_day ) . '</b><i>' . esc_html( $ok_dt_month ) . '</i></span>';
-				$out .= '</div>';
-			}
-
-			// Körper: Titel, Meta, Beschreibung, Dienste.
-			$out .= '<div class="okcts-grid-body">';
-			$out .= '<h3 class="okcts-grid-title">' . esc_html( (string) $event->title ) . $info_icon . '</h3>';
-
-			$out .= '<div class="okcts-grid-meta">';
-			if ( '1' === (string) $atts['show_time'] ) {
-				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
-				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-				}
-				if ( '' !== $time_txt ) {
-					$out .= '<span class="okcts-grid-meta-item">' . esc_html( $time_txt ) . '</span>';
-				}
-			}
-			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
-				$out .= '<span class="okcts-grid-meta-item">' . esc_html( (string) $event->location_name ) . '</span>';
-			}
-			if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ $cal_id ] ) ) {
-				$out .= '<span class="okcts-event-calendar">' . esc_html( $calendar_names[ $cal_id ] ) . '</span>';
-			}
-			$out .= '</div>';
-
-			if ( '1' === (string) $atts['show_info'] && ! empty( $event->appointment_description ) ) {
-				$info_chars = (int) $atts['info_chars'];
-				$plain_text = wp_strip_all_tags( (string) $event->appointment_description );
-				$out .= '<p class="okcts-grid-desc">' . esc_html( $info_chars > 0
-					? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
-					: wp_trim_words( $plain_text, 20 ) ) . '</p>';
-			}
-
-			if ( '1' === (string) $atts['show_services'] && 'minimal' !== (string) $atts['style'] ) {
-				$services_html = self::render_services_html( $event_services[ (int) $event->id ] ?? [] );
-				if ( '' !== $services_html ) {
-					$out .= '<div class="okcts-grid-services">' . $services_html . '</div>';
-				}
-			}
-
-			$out .= '</div>'; // .okcts-grid-body
-
-			if ( 'modal' === $event_action ) {
-				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
-			}
-
-			$out .= '</article>';
+			$out .= self::grid_card_html( $event, $atts, $calendar_names, $calendar_rows, $event_services, $event_action, $color_mode, $show_image, $dummy_url );
 		}
 
 		$out .= '</div></div>';
@@ -628,6 +519,134 @@ final class Shortcodes {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Einzelne Grid-Karte (wird von okcts_grid und okcts_carousel genutzt).
+	 */
+	private static function grid_card_html(
+		object $event,
+		array $atts,
+		array $calendar_names,
+		array $calendar_rows,
+		array $event_services,
+		string $event_action,
+		string $color_mode,
+		bool $show_image,
+		string $dummy_url
+	): string {
+		$cal_id    = (string) $event->calendar_id;
+		$cal_row   = $calendar_rows[ $cal_id ] ?? null;
+		$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
+		$item_vars = [];
+		if ( '' !== $cal_color && 'calendar' === $color_mode ) {
+			$item_vars['--okcts-cal-color'] = $cal_color;
+			$item_vars['--okcts-date-bg']   = $cal_color;
+			$item_vars['--okcts-date-fg']   = self::is_light_hex( $cal_color ) ? '#1f2937' : '#ffffff';
+		}
+		$item_style = '';
+		if ( ! empty( $item_vars ) ) {
+			$pairs = [];
+			foreach ( $item_vars as $k => $v ) {
+				$pairs[] = $k . ':' . $v;
+			}
+			$item_style = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+		}
+
+		// Info-Modus: Tooltip-Text oder Info-Icon.
+		$ei_grid  = (string) ( $atts['event_info'] ?? 'direct' );
+		$tip_attr = '';
+		if ( 'tooltip' === $ei_grid ) {
+			$tip_parts = [ (string) $event->title ];
+			if ( '1' === (string) $atts['show_time'] ) {
+				$tt = Time::format( (string) $event->start_datetime, 'time' );
+				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+					$tt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+				}
+				if ( '' !== $tt ) {
+					$tip_parts[] = $tt;
+				}
+			}
+			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+				$tip_parts[] = (string) $event->location_name;
+			}
+			if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ $cal_id ] ) ) {
+				$tip_parts[] = $calendar_names[ $cal_id ];
+			}
+			$tip_attr = ' data-okcts-tooltip="' . esc_attr( implode( ' • ', $tip_parts ) ) . '"';
+		}
+		$info_icon = 'icon' === $ei_grid ? self::info_icon_html() : '';
+
+		$out = '<article class="okcts-grid-item' . ( 'modal' === $event_action ? ' okcts-grid-clickable' : '' ) . '"'
+			. ( 'modal' === $event_action ? ' data-okcts-trigger role="button" tabindex="0"' : '' )
+			. $tip_attr . $item_style . '>';
+
+		// Mediathek: Bild oder farbiger Platzhalter mit Datum.
+		$img_url = '';
+		if ( $show_image ) {
+			$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ $cal_id ] ?? null );
+			if ( $img_url === $dummy_url ) {
+				$img_url = '';
+			}
+		}
+		$ok_dt_day   = Time::day_num( (string) $event->start_datetime );
+		$ok_dt_month = Time::month_abbr( (string) $event->start_datetime );
+
+		if ( '' !== $img_url ) {
+			$out .= '<div class="okcts-grid-media">';
+			$out .= '<img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy">';
+			$out .= '<span class="okcts-grid-badge"><b>' . esc_html( $ok_dt_day ) . '</b> ' . esc_html( $ok_dt_month ) . '</span>';
+			$out .= '</div>';
+		} else {
+			$out .= '<div class="okcts-grid-media okcts-grid-media-empty">';
+			$out .= '<span class="okcts-grid-date-big"><b>' . esc_html( $ok_dt_day ) . '</b><i>' . esc_html( $ok_dt_month ) . '</i></span>';
+			$out .= '</div>';
+		}
+
+		// Körper: Titel, Meta, Beschreibung, Dienste.
+		$out .= '<div class="okcts-grid-body">';
+		$out .= '<h3 class="okcts-grid-title">' . esc_html( (string) $event->title ) . $info_icon . '</h3>';
+
+		$out .= '<div class="okcts-grid-meta">';
+		if ( '1' === (string) $atts['show_time'] ) {
+			$time_txt = Time::format( (string) $event->start_datetime, 'time' );
+			if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+				$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+			}
+			if ( '' !== $time_txt ) {
+				$out .= '<span class="okcts-grid-meta-item">' . esc_html( $time_txt ) . '</span>';
+			}
+		}
+		if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+			$out .= '<span class="okcts-grid-meta-item">' . esc_html( (string) $event->location_name ) . '</span>';
+		}
+		if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ $cal_id ] ) ) {
+			$out .= '<span class="okcts-event-calendar">' . esc_html( $calendar_names[ $cal_id ] ) . '</span>';
+		}
+		$out .= '</div>';
+
+		if ( '1' === (string) $atts['show_info'] && ! empty( $event->appointment_description ) ) {
+			$info_chars = (int) $atts['info_chars'];
+			$plain_text = wp_strip_all_tags( (string) $event->appointment_description );
+			$out .= '<p class="okcts-grid-desc">' . esc_html( $info_chars > 0
+				? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
+				: wp_trim_words( $plain_text, 20 ) ) . '</p>';
+		}
+
+		if ( '1' === (string) $atts['show_services'] && 'minimal' !== (string) $atts['style'] ) {
+			$services_html = self::render_services_html( $event_services[ (int) $event->id ] ?? [] );
+			if ( '' !== $services_html ) {
+				$out .= '<div class="okcts-grid-services">' . $services_html . '</div>';
+			}
+		}
+
+		$out .= '</div>'; // .okcts-grid-body
+
+		if ( 'modal' === $event_action ) {
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+		}
+
+		return $out . '</article>';
 	}
 
 	/** Helle Hex-Farbe? (für Kontrast-Text auf Farbflächen). */
@@ -859,6 +878,673 @@ final class Shortcodes {
 		}
 
 		$out .= '</div>'; // wrapper
+
+		if ( '' !== $custom_css ) {
+			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );
+			$out     .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Kalender-Maps (ID => Name, ID => Row) für die Detail-Shortcodes.
+	 *
+	 * @return array{0:array,1:array}
+	 */
+	private function calendar_maps(): array {
+		$names = [];
+		$rows  = [];
+		foreach ( ( new CalendarsRepository() )->all() as $cal ) {
+			$names[ (string) $cal->calendar_id ] = (string) ( $cal->name_translated ?: $cal->name );
+			$rows[ (string) $cal->calendar_id ]  = $cal;
+		}
+		return [ $names, $rows ];
+	}
+
+	/**
+	 * Gemeinsame Event-Abfrage für die Detail-Shortcodes
+	 * (okcts_event, okcts_countdown, okcts_carousel):
+	 * Datumssfenster, Kalender- und Tag-Filter wie in okcts_events.
+	 *
+	 * @return array{0:object[],1:array,2:array} [events, calendar_names, calendar_rows]
+	 */
+	private function fetch_events_context( array $atts, int $limit ): array {
+		$is_archive = '1' === (string) ( $atts['archive'] ?? '0' );
+		$date_mode  = 'day' === (string) ( $atts['date_mode'] ?? 'now' ) ? 'day' : 'now';
+		if ( 'day' === $date_mode ) {
+			$today = gmdate( 'Y-m-d 00:00:00' );
+			if ( $is_archive ) {
+				$from = gmdate( 'Y-m-d 00:00:00', time() - YEAR_IN_SECONDS );
+				$to   = $today;
+			} else {
+				$from = $today;
+				$to   = gmdate( 'Y-m-d 00:00:00', time() + YEAR_IN_SECONDS );
+			}
+		} else {
+			if ( $is_archive ) {
+				$from = gmdate( 'Y-m-d H:i:s', time() - YEAR_IN_SECONDS );
+				$to   = gmdate( 'Y-m-d H:i:s' );
+			} else {
+				$from = gmdate( 'Y-m-d H:i:s' );
+				$to   = gmdate( 'Y-m-d H:i:s', time() + YEAR_IN_SECONDS );
+			}
+		}
+		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $atts['calendar'] ?? '' ) ) ) ) );
+		$tag_filter   = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $atts['tags'] ?? '' ) ) ) ) );
+		$sort         = 'desc' === strtolower( (string) ( $atts['sort'] ?? 'asc' ) ) ? 'start_desc' : 'start_asc';
+		$fetch_limit  = ! empty( $tag_filter ) ? 100 : max( 1, min( 100, $limit ) );
+
+		$events = ( new EventsRepository() )->upcoming_filtered( $from, $to, [
+			'calendar_ids' => $calendar_ids,
+			'sort'         => $sort,
+			'limit'        => $fetch_limit,
+		] );
+
+		if ( ! empty( $tag_filter ) ) {
+			$events = array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
+				$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
+				if ( ! is_array( $decoded ) ) {
+					return false;
+				}
+				$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
+				foreach ( $tag_filter as $t ) {
+					if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
+						return true;
+					}
+				}
+				return false;
+			} ) );
+			$events = array_slice( $events, 0, $limit );
+		}
+
+		[ $calendar_names, $calendar_rows ] = $this->calendar_maps();
+		return [ $events, $calendar_names, $calendar_rows ];
+	}
+
+	/**
+	 * Einzelnen Termin auflösen: per `id` (DB-ID) oder erster Treffer
+	 * der Filter-ABfrage (Standard: nächster kommender Termin).
+	 */
+	private function resolve_single_event( array $atts ): ?object {
+		$id = (int) ( $atts['id'] ?? 0 );
+		if ( $id > 0 ) {
+			$event = ( new EventsRepository() )->get_by_id( $id );
+			return $event ?: null;
+		}
+		[ $events ] = $this->fetch_events_context( $atts, 1 );
+		return $events[0] ?? null;
+	}
+
+	/**
+	 * [okcts_event id="12" style="card"]
+	 * Einzelner Termin – Standard: der nächste kommende (bzw. erster Treffer
+	 * der Filter). Varianten: card | split | minimal.
+	 */
+	public function event( array $atts = [], ?string $content = null, string $tag = '' ): string {
+		$atts = shortcode_atts( [
+			'id'             => 0,
+			'calendar'       => '',
+			'tags'           => '',
+			'sort'           => 'asc',
+			'archive'        => '0',
+			'date_mode'      => 'now',
+			'style'          => 'card', // card | split | minimal
+			'show_image'     => '1',
+			'show_location'  => '1',
+			'show_time'      => '1',
+			'time_range'     => '0',
+			'show_calendar'  => '1',
+			'show_services'  => '0',
+			'show_info'      => '1',
+			'info_chars'     => '0',
+			'color_mode'     => '',
+			'use_calendar_colors' => '1',
+			'color_primary'  => '',
+			'color_text'     => '',
+			'color_bg'       => '',
+			'radius'         => '',
+			'gap'            => '',
+			'custom_css'     => '',
+			'class'          => '',
+		], $atts, 'okcts_event' );
+
+		$event = $this->resolve_single_event( $atts );
+		if ( ! $event ) {
+			return '';
+		}
+
+		[ $calendar_names, $calendar_rows ] = $this->calendar_maps();
+		$cal_id    = (string) $event->calendar_id;
+		$cal_row   = $calendar_rows[ $cal_id ] ?? null;
+		$cal_name  = $calendar_names[ $cal_id ] ?? '';
+		$style     = in_array( (string) $atts['style'], [ 'card', 'split', 'minimal' ], true ) ? (string) $atts['style'] : 'card';
+		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
+		$img_url   = '1' === (string) $atts['show_image'] && 'minimal' !== $style
+			? ImageHelper::get_image_url( $event, $cal_row )
+			: '';
+		if ( $img_url === $dummy_url ) {
+			$img_url = '';
+		}
+
+		$event_services = [];
+		if ( '1' === (string) $atts['show_services'] ) {
+			$event_services = ( new EventServicesRepository() )->by_event_ids( [ (int) $event->id ] );
+		}
+
+		// Design-Variablen (wie in okcts_events).
+		$color_mode = in_array( strtolower( (string) $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
+			? strtolower( (string) $atts['color_mode'] )
+			: ( '1' === (string) $atts['use_calendar_colors'] ? 'calendar' : 'theme' );
+		$css_vars   = [];
+		$primary    = sanitize_hex_color( (string) $atts['color_primary'] );
+		$text_col   = sanitize_hex_color( (string) $atts['color_text'] );
+		$bg_col     = sanitize_hex_color( (string) $atts['color_bg'] );
+		if ( 'custom' === $color_mode && '' !== $primary ) {
+			$css_vars['--okcts-date-bg'] = $primary;
+			$css_vars['--okcts-accent']  = $primary;
+		}
+		if ( 'custom' === $color_mode && '' !== $text_col ) {
+			$css_vars['--okcts-text'] = $text_col;
+		}
+		if ( 'custom' === $color_mode && '' !== $bg_col ) {
+			$css_vars['--okcts-bg'] = $bg_col;
+		}
+		if ( (int) $atts['radius'] > 0 ) {
+			$css_vars['--okcts-radius'] = min( 40, (int) $atts['radius'] ) . 'px';
+		}
+		if ( (int) $atts['gap'] > 0 ) {
+			$css_vars['--okcts-gap'] = min( 80, (int) $atts['gap'] ) . 'px';
+		}
+
+		$custom_css   = trim( (string) ( self::$pending_custom_css ?? $atts['custom_css'] ) );
+		self::$pending_custom_css = null;
+		$uid          = 'okcts-e-' . substr( md5( $style . '|' . wp_json_encode( $css_vars ) . '|' . $custom_css ), 0, 10 );
+		$style_attr   = '';
+		if ( ! empty( $css_vars ) ) {
+			$pairs = [];
+			foreach ( $css_vars as $k => $v ) {
+				$pairs[] = $k . ':' . $v;
+			}
+			$style_attr = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+		}
+
+		wp_enqueue_style(
+			'ok-ctsuite-frontend',
+			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+		);
+
+		$out = '<div class="okcts-events-wrapper okcts-single okcts-single-' . esc_attr( $style ) . ' ' . esc_attr( $uid ) . ' ' . sanitize_html_class( (string) $atts['class'] ) . '"' . $style_attr . '>';
+		$out .= self::render_single_event_card( $event, $atts, $calendar_names, $cal_row, $cal_name, $img_url, $event_services, $style, $dummy_url );
+		$out .= '</div>';
+
+		if ( '' !== $custom_css ) {
+			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );
+			$out     .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Render-Helper für okcts_event: eine Event-Karte in den Varianten
+	 * card | split | minimal.
+	 */
+	private static function render_single_event_card(
+		object $event,
+		array $atts,
+		array $calendar_names,
+		$cal_row,
+		string $cal_name,
+		string $img_url,
+		array $event_services,
+		string $style,
+		string $dummy_url
+	): string {
+		$cal_id    = (string) $event->calendar_id;
+		$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
+
+		$day   = Time::day_num( (string) $event->start_datetime );
+		$month = Time::month_abbr( (string) $event->start_datetime );
+		$year  = Time::format( (string) $event->start_datetime, 'date' );
+
+		$time_txt = Time::format( (string) $event->start_datetime, 'time' );
+		if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+			$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+		}
+
+		$meta = [];
+		if ( '1' === (string) $atts['show_time'] && '' !== $time_txt ) {
+			$meta[] = $time_txt;
+		}
+		if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+			$meta[] = (string) $event->location_name;
+		}
+		if ( '1' === (string) $atts['show_calendar'] && '' !== $cal_name ) {
+			$meta[] = $cal_name;
+		}
+
+		$desc = '';
+		if ( '1' === (string) $atts['show_info'] && ! empty( $event->appointment_description ) ) {
+			$info_chars = (int) $atts['info_chars'];
+			$plain_text = wp_strip_all_tags( (string) $event->appointment_description );
+			$desc       = $info_chars > 0
+				? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
+				: wp_trim_words( $plain_text, 30 );
+		}
+
+		$item_vars = [];
+		if ( '' !== $cal_color && 'calendar' === (string) ( $atts['color_mode'] ?? '' ) || ( '' === (string) ( $atts['color_mode'] ?? '' ) && '1' === (string) $atts['use_calendar_colors'] && '' !== $cal_color ) ) {
+			$item_vars['--okcts-cal-color'] = $cal_color;
+			$item_vars['--okcts-date-bg']   = $cal_color;
+			$item_vars['--okcts-date-fg']   = self::is_light_hex( $cal_color ) ? '#1f2937' : '#ffffff';
+		}
+		$item_style = '';
+		if ( ! empty( $item_vars ) ) {
+			$pairs = [];
+			foreach ( $item_vars as $k => $v ) {
+				$pairs[] = $k . ':' . $v;
+			}
+			$item_style = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+		}
+
+		$media = '';
+		if ( '' !== $img_url ) {
+			$media = '<div class="okcts-single-media"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy">'
+				. '<span class="okcts-single-date"><b>' . esc_html( $day ) . '</b><i>' . esc_html( $month ) . '</i></span></div>';
+		} else {
+			$media = '<div class="okcts-single-media okcts-single-media-empty">'
+				. '<span class="okcts-single-date-big"><b>' . esc_html( $day ) . '</b><i>' . esc_html( $month ) . ' ' . esc_html( $year ) . '</i></span></div>';
+		}
+
+		$body  = '<div class="okcts-single-body">';
+		$body .= '<h3 class="okcts-single-title">' . esc_html( (string) $event->title ) . '</h3>';
+		if ( ! empty( $meta ) ) {
+			$body .= '<div class="okcts-single-meta">';
+			foreach ( $meta as $m ) {
+				$body .= '<span class="okcts-single-meta-item">' . esc_html( $m ) . '</span>';
+			}
+			$body .= '</div>';
+		}
+		if ( '' !== $desc ) {
+			$body .= '<p class="okcts-single-desc">' . esc_html( $desc ) . '</p>';
+		}
+		if ( '1' === (string) $atts['show_services'] ) {
+			$services_html = self::render_services_html( $event_services[ (int) $event->id ] ?? [] );
+			if ( '' !== $services_html ) {
+				$body .= '<div class="okcts-single-services">' . $services_html . '</div>';
+			}
+		}
+		$body .= '</div>';
+
+		if ( 'split' === $style ) {
+			return '<article class="okcts-single-card okcts-single-split"' . $item_style . '>' . $media . $body . '</article>';
+		}
+		if ( 'minimal' === $style ) {
+			return '<article class="okcts-single-card okcts-single-minimal"' . $item_style . '>' . $body . '</article>';
+		}
+		return '<article class="okcts-single-card"' . $item_style . '>' . $media . $body . '</article>';
+	}
+
+	/**
+	 * [okcts_countdown style="hero"]
+	 * Countdown zum nächsten Termin (bzw. `id`-spezifisch).
+	 * Varianten: hero | card | minimal.
+	 */
+	public function countdown( array $atts = [], ?string $content = null, string $tag = '' ): string {
+		$atts = shortcode_atts( [
+			'id'             => 0,
+			'calendar'       => '',
+			'tags'           => '',
+			'sort'           => 'asc',
+			'archive'        => '0',
+			'date_mode'      => 'now',
+			'style'          => 'hero', // hero | card | minimal
+			'show_image'     => '1',
+			'show_location'  => '1',
+			'show_time'      => '1',
+			'time_range'     => '0',
+			'show_calendar'  => '1',
+			'show_info'      => '1',
+			'info_chars'     => '0',
+			'show_services'  => '0',
+			'color_mode'     => '',
+			'use_calendar_colors' => '1',
+			'color_primary'  => '',
+			'color_text'     => '',
+			'color_bg'       => '',
+			'radius'         => '',
+			'custom_css'     => '',
+			'class'          => '',
+		], $atts, 'okcts_countdown' );
+
+		$event = $this->resolve_single_event( $atts );
+		if ( ! $event ) {
+			return '<div class="okcts-countdown-empty">' . esc_html__( 'Keine anstehenden Termine.', 'oikode-ct-suite' ) . '</div>';
+		}
+
+		[ $calendar_names, $calendar_rows ] = $this->calendar_maps();
+		$cal_id    = (string) $event->calendar_id;
+		$cal_row   = $calendar_rows[ $cal_id ] ?? null;
+		$cal_name  = $calendar_names[ $cal_id ] ?? '';
+		$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
+		$style     = in_array( (string) $atts['style'], [ 'hero', 'card', 'minimal' ], true ) ? (string) $atts['style'] : 'hero';
+		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
+
+		$img_url = '1' === (string) $atts['show_image'] || 'hero' === $style
+			? ImageHelper::get_image_url( $event, $cal_row )
+			: '';
+		if ( $img_url === $dummy_url ) {
+			$img_url = '';
+		}
+
+		$target_ts = '';
+		if ( ! empty( $event->start_datetime ) ) {
+			$dt = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', (string) $event->start_datetime, new \DateTimeZone( 'UTC' ) );
+			if ( false !== $dt ) {
+				$target_ts = (string) $dt->getTimestamp();
+			}
+		}
+
+		$time_txt = Time::format( (string) $event->start_datetime, 'time' );
+		if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+			$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+		}
+		$date_txt = Time::format( (string) $event->start_datetime, 'date' );
+
+		$desc = '';
+		if ( '1' === (string) $atts['show_info'] && ! empty( $event->appointment_description ) ) {
+			$info_chars = (int) $atts['info_chars'];
+			$plain_text = wp_strip_all_tags( (string) $event->appointment_description );
+			$desc       = $info_chars > 0
+				? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
+				: wp_trim_words( $plain_text, 20 );
+		}
+
+		// Timer-Markup (in allen Varianten gleich).
+		$timer  = '<div class="okcts-cd-timer" data-okcts-countdown data-target="' . esc_attr( $target_ts ) . '">';
+		$timer .= '<div class="okcts-cd-unit"><span class="okcts-cd-value" data-unit="days">0</span><span class="okcts-cd-label">' . esc_html__( 'Tage', 'oikode-ct-suite' ) . '</span></div>';
+		$timer .= '<div class="okcts-cd-unit"><span class="okcts-cd-value" data-unit="hours">0</span><span class="okcts-cd-label">' . esc_html__( 'Std', 'oikode-ct-suite' ) . '</span></div>';
+		$timer .= '<div class="okcts-cd-unit"><span class="okcts-cd-value" data-unit="minutes">0</span><span class="okcts-cd-label">' . esc_html__( 'Min', 'oikode-ct-suite' ) . '</span></div>';
+		$timer .= '<div class="okcts-cd-unit"><span class="okcts-cd-value" data-unit="seconds">0</span><span class="okcts-cd-label">' . esc_html__( 'Sek', 'oikode-ct-suite' ) . '</span></div>';
+		$timer .= '</div>';
+
+		$meta_bits = [];
+		if ( '1' === (string) $atts['show_time'] && '' !== $time_txt ) {
+			$meta_bits[] = '<span class="okcts-cd-time">' . esc_html( $time_txt ) . '</span>';
+		}
+		if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+			$meta_bits[] = '<span class="okcts-cd-loc">' . esc_html( (string) $event->location_name ) . '</span>';
+		}
+		if ( '1' === (string) $atts['show_calendar'] && '' !== $cal_name ) {
+			$meta_bits[] = '<span class="okcts-cd-cal">' . esc_html( $cal_name ) . '</span>';
+		}
+
+		// Design-Variablen.
+		$css_vars = [];
+		$color_mode = in_array( strtolower( (string) $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
+			? strtolower( (string) $atts['color_mode'] )
+			: ( '1' === (string) $atts['use_calendar_colors'] && '' !== $cal_color ? 'calendar' : 'theme' );
+		$primary  = sanitize_hex_color( (string) $atts['color_primary'] );
+		$text_col = sanitize_hex_color( (string) $atts['color_text'] );
+		$bg_col   = sanitize_hex_color( (string) $atts['color_bg'] );
+		if ( 'custom' === $color_mode && '' !== $primary ) {
+			$css_vars['--okcts-accent'] = $primary;
+		}
+		if ( 'custom' === $color_mode && '' !== $text_col ) {
+			$css_vars['--okcts-text'] = $text_col;
+		}
+		if ( 'custom' === $color_mode && '' !== $bg_col ) {
+			$css_vars['--okcts-bg'] = $bg_col;
+		}
+		if ( 'calendar' === $color_mode && '' !== $cal_color ) {
+			$css_vars['--okcts-accent'] = $cal_color;
+		}
+		if ( (int) $atts['radius'] > 0 ) {
+			$css_vars['--okcts-radius'] = min( 40, (int) $atts['radius'] ) . 'px';
+		}
+		$style_attr = '';
+		if ( ! empty( $css_vars ) ) {
+			$pairs = [];
+			foreach ( $css_vars as $k => $v ) {
+				$pairs[] = $k . ':' . $v;
+			}
+			$style_attr = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+		}
+
+		$custom_css = trim( (string) ( self::$pending_custom_css ?? $atts['custom_css'] ) );
+		self::$pending_custom_css = null;
+		$uid        = 'okcts-cd-' . substr( md5( $style . '|' . wp_json_encode( $css_vars ) . '|' . $custom_css ), 0, 10 );
+
+		wp_enqueue_style(
+			'ok-ctsuite-frontend',
+			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+		);
+		wp_enqueue_script(
+			'ok-ctsuite-countdown',
+			OKCTS_URL . 'assets/js/ok-ctsuite-countdown.js',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-countdown.js' ),
+			true
+		);
+
+		$bg_style = '' !== $img_url ? ' style="background-image:url(' . esc_url( $img_url ) . ')"' : '';
+
+		if ( 'minimal' === $style ) {
+			$out = '<div class="okcts-events-wrapper okcts-countdown okcts-countdown-minimal ' . esc_attr( $uid ) . ' ' . sanitize_html_class( (string) $atts['class'] ) . '"' . $style_attr . '>'
+				. '<span class="okcts-cd-min-label">' . esc_html__( 'Nächster Termin:', 'oikode-ct-suite' ) . '</span> '
+				. '<strong>' . esc_html( (string) $event->title ) . '</strong>'
+				. '<span class="okcts-cd-min-date">' . esc_html( $date_txt . ( '' !== $time_txt ? ' · ' . $time_txt : '' ) ) . '</span> '
+				. $timer
+				. '</div>';
+		} elseif ( 'card' === $style ) {
+			$out = '<div class="okcts-events-wrapper okcts-countdown okcts-countdown-card ' . esc_attr( $uid ) . ' ' . sanitize_html_class( (string) $atts['class'] ) . '"' . $style_attr . '>'
+				. ( '' !== $img_url ? '<div class="okcts-cd-media" style="background-image:url(' . esc_url( $img_url ) . ')"></div>' : '' )
+				. '<div class="okcts-cd-body">'
+				. '<h3 class="okcts-cd-title">' . esc_html( (string) $event->title ) . '</h3>'
+				. '<div class="okcts-cd-sub">' . esc_html( $date_txt ) . ( '' !== $time_txt ? ' · ' . esc_html( $time_txt ) : '' ) . '</div>'
+				. ( '' !== $desc ? '<p class="okcts-cd-desc">' . esc_html( $desc ) . '</p>' : '' )
+				. ( ! empty( $meta_bits ) ? '<div class="okcts-cd-meta">' . implode( '', $meta_bits ) . '</div>' : '' )
+				. $timer
+				. '</div></div>';
+		} else {
+			// hero: Bild-Hintergrund, Info links, Timer rechts.
+			$out = '<div class="okcts-events-wrapper okcts-countdown okcts-countdown-hero ' . esc_attr( $uid ) . ' ' . sanitize_html_class( (string) $atts['class'] ) . '"' . $style_attr . $bg_style . '>'
+				. '<div class="okcts-cd-hero-inner">'
+				. '<div class="okcts-cd-hero-info">'
+				. '<div class="okcts-cd-hero-date">' . esc_html( $date_txt ) . '</div>'
+				. '<h3 class="okcts-cd-title">' . esc_html( (string) $event->title ) . '</h3>'
+				. ( ! empty( $meta_bits ) ? '<div class="okcts-cd-meta">' . implode( '', $meta_bits ) . '</div>' : '' )
+				. ( '' !== $desc ? '<p class="okcts-cd-desc">' . esc_html( $desc ) . '</p>' : '' )
+				. '</div>'
+				. '<div class="okcts-cd-hero-timer">' . $timer . '</div>'
+				. '</div></div>';
+		}
+
+		if ( '' !== $custom_css ) {
+			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );
+			$out     .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * [okcts_carousel slides="3" autoplay="1"]
+	 * Karussell-Variante des Rasters: gleiche Karten wie okcts_grid,
+	 * per Scroll-Snap + Pfeile/Punkte/Autoplay.
+	 */
+	public function carousel( array $atts = [], ?string $content = null, string $tag = '' ): string {
+		$atts = shortcode_atts( [
+			'limit'           => 6,
+			'slides'          => 3, // sichtbare Slides (1–4)
+			'style'           => 'modern', // modern | compact | minimal
+			'calendar'        => '',
+			'tags'            => '',
+			'sort'            => 'asc',
+			'archive'         => '0',
+			'date_mode'       => 'now',
+			'show_location'   => '1',
+			'show_time'       => '1',
+			'time_range'      => '0',
+			'show_calendar'   => '1',
+			'show_services'   => '0',
+			'show_image'      => '1',
+			'show_info'       => '1',
+			'info_chars'      => '0',
+			'color_mode'      => '',
+			'use_calendar_colors' => '1',
+			'color_primary'   => '',
+			'color_text'      => '',
+			'color_bg'        => '',
+			'radius'          => '',
+			'gap'             => '',
+			'custom_css'      => '',
+			'event_info'      => '',
+			'event_action'    => '',
+			'autoplay'        => '0',
+			'autoplay_delay'  => 5000,
+			'loop'            => '1',
+			'arrows'          => '1',
+			'dots'            => '1',
+			'class'           => '',
+		], $atts, 'okcts_carousel' );
+
+		$limit  = max( 1, min( 50, (int) $atts['limit'] ) );
+		$slides = max( 1, min( 4, (int) $atts['slides'] ) );
+
+		[ $events, $calendar_names, $calendar_rows ] = $this->fetch_events_context( $atts, $limit );
+		if ( empty( $events ) ) {
+			return '';
+		}
+
+		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
+		$show_image = '1' === (string) $atts['show_image'] || 'minimal' !== (string) $atts['style'];
+		$style      = in_array( (string) $atts['style'], [ 'modern', 'compact', 'minimal' ], true ) ? (string) $atts['style'] : 'modern';
+
+		// Info-Modus wie in okcts_events.
+		$ei = strtolower( trim( (string) $atts['event_info'] ) );
+		if ( ! in_array( $ei, [ 'direct', 'icon', 'tooltip', 'click', 'none' ], true ) ) {
+			$ei = 'modal' === strtolower( (string) $atts['event_action'] ) ? 'click' : 'direct';
+		}
+		if ( 'none' === $ei ) {
+			$atts['show_info'] = '0';
+		}
+		$event_action = in_array( $ei, [ 'click', 'icon' ], true ) ? 'modal' : '';
+		$color_mode   = in_array( strtolower( (string) $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
+			? strtolower( (string) $atts['color_mode'] )
+			: ( '1' === (string) $atts['use_calendar_colors'] ? 'calendar' : 'theme' );
+
+		$event_ids     = array_map( fn( $e ) => (int) $e->id, $events );
+		$event_services = '1' === (string) $atts['show_services'] || 'modal' === $event_action
+			? ( new EventServicesRepository() )->by_event_ids( $event_ids )
+			: [];
+
+		// Design-Variablen.
+		$css_vars = [];
+		$primary  = sanitize_hex_color( (string) $atts['color_primary'] );
+		$text_col = sanitize_hex_color( (string) $atts['color_text'] );
+		$bg_col   = sanitize_hex_color( (string) $atts['color_bg'] );
+		if ( 'custom' === $color_mode && '' !== $primary ) {
+			$css_vars['--okcts-date-bg'] = $primary;
+			$css_vars['--okcts-accent']  = $primary;
+		}
+		if ( 'custom' === $color_mode && '' !== $text_col ) {
+			$css_vars['--okcts-text'] = $text_col;
+		}
+		if ( 'custom' === $color_mode && '' !== $bg_col ) {
+			$css_vars['--okcts-bg'] = $bg_col;
+		}
+		if ( (int) $atts['radius'] > 0 ) {
+			$css_vars['--okcts-radius'] = min( 40, (int) $atts['radius'] ) . 'px';
+		}
+		if ( (int) $atts['gap'] > 0 ) {
+			$css_vars['--okcts-gap'] = min( 80, (int) $atts['gap'] ) . 'px';
+		}
+
+		$custom_css = trim( (string) ( self::$pending_custom_css ?? $atts['custom_css'] ) );
+		self::$pending_custom_css = null;
+		$uid        = 'okcts-cr-' . substr( md5( $style . '|' . wp_json_encode( $css_vars ) . '|' . $custom_css ), 0, 10 );
+
+		wp_enqueue_style(
+			'ok-ctsuite-frontend',
+			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+		);
+		wp_enqueue_script(
+			'ok-ctsuite-carousel',
+			OKCTS_URL . 'assets/js/ok-ctsuite-carousel.js',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-carousel.js' ),
+			true
+		);
+
+		$style_attr = '';
+		if ( ! empty( $css_vars ) ) {
+			$pairs = [];
+			foreach ( $css_vars as $k => $v ) {
+				$pairs[] = $k . ':' . $v;
+			}
+			$style_attr = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+		}
+
+		$out  = '<div class="okcts-events-wrapper okcts-carousel okcts-carousel-style-' . esc_attr( $style ) . ' ' . esc_attr( $uid ) . ' ' . sanitize_html_class( (string) $atts['class'] ) . '"' . $style_attr . '>';
+		$out .= '<div class="okcts-carousel-viewport">';
+		$out .= '<div class="okcts-carousel-track" data-okcts-carousel'
+			. ' data-slides="' . $slides . '"'
+			. ' data-loop="' . ( '1' === (string) $atts['loop'] ? '1' : '0' ) . '"'
+			. ' data-autoplay="' . ( '1' === (string) $atts['autoplay'] ? (int) $atts['autoplay_delay'] : 0 ) . '">';
+
+		foreach ( $events as $event ) {
+			$out .= '<div class="okcts-carousel-slide">';
+			$out .= self::grid_card_html( $event, $atts, $calendar_names, $calendar_rows, $event_services, $event_action, $color_mode, $show_image, $dummy_url );
+			$out .= '</div>';
+		}
+
+		$out .= '</div></div>'; // track + viewport
+
+		if ( '1' === (string) $atts['arrows'] ) {
+			$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-prev" aria-label="' . esc_attr__( 'Zurück', 'oikode-ct-suite' ) . '">‹</button>';
+			$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-next" aria-label="' . esc_attr__( 'Weiter', 'oikode-ct-suite' ) . '">›</button>';
+		}
+		if ( '1' === (string) $atts['dots'] ) {
+			$out .= '<div class="okcts-carousel-dots">';
+			for ( $i = 0; $i < count( $events ); $i++ ) {
+				$out .= '<button type="button" class="okcts-carousel-dot' . ( 0 === $i ? ' is-active' : '' ) . '" data-index="' . $i . '" aria-label="' . esc_attr( sprintf( __( 'Slide %d', 'oikode-ct-suite' ), $i + 1 ) ) . '"></button>';
+			}
+			$out .= '</div>';
+		}
+		$out .= '</div>';
+
+		// Modal-Container + JS (wie Grid).
+		if ( 'modal' === $event_action ) {
+			$out .= '<div class="okcts-modal" hidden>'
+				. '<div class="okcts-modal-backdrop"></div>'
+				. '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="Termin-Details">'
+				. '<button type="button" class="okcts-modal-close" aria-label="Schließen">'
+				. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+				. '</button><div class="okcts-modal-content"></div></div></div>';
+			wp_enqueue_script(
+				'ok-ctsuite-events',
+				OKCTS_URL . 'assets/js/ok-ctsuite-events.js',
+				[],
+				(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-events.js' ),
+				true
+			);
+		} elseif ( 'tooltip' === $ei ) {
+			wp_enqueue_script(
+				'ok-ctsuite-events',
+				OKCTS_URL . 'assets/js/ok-ctsuite-events.js',
+				[],
+				(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-events.js' ),
+				true
+			);
+		}
 
 		if ( '' !== $custom_css ) {
 			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );

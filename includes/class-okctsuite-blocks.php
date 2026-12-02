@@ -121,6 +121,21 @@ final class Blocks {
 			] );
 		}
 
+		$extra_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-extra-blocks.js';
+		if ( is_readable( $extra_script_path ) ) {
+			wp_register_script(
+				'ok-ctsuite-extra-blocks',
+				OKCTS_URL . 'assets/js/ok-ctsuite-extra-blocks.js',
+				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events' ],
+				(string) filemtime( $extra_script_path ),
+				false
+			);
+			wp_localize_script( 'ok-ctsuite-extra-blocks', 'okCtSuiteBlocks', [
+				'calendars' => $this->calendar_options(),
+				'tags'      => $this->tag_options(),
+			] );
+		}
+
 		register_block_type( 'oikode-ct-suite/events', [
 			'api_version'      => 3,
 			'category'         => 'oikode-ct-suite',
@@ -239,6 +254,87 @@ final class Blocks {
 			'render_callback'  => [ $this, 'render_grid_events' ],
 			'editor_script'    => 'ok-ctsuite-grid-blocks',
 		] );
+
+		$extra_attrs = [
+			'calendar'      => [ 'type' => 'string', 'default' => '' ],
+			'tags'          => [ 'type' => 'string', 'default' => '' ],
+			'sort'          => [ 'type' => 'string', 'default' => 'asc' ],
+			'archive'       => [ 'type' => 'boolean', 'default' => false ],
+			'date_mode'     => [ 'type' => 'string', 'default' => 'now' ],
+			'show_location' => [ 'type' => 'boolean', 'default' => true ],
+			'show_time'     => [ 'type' => 'boolean', 'default' => true ],
+			'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
+			'show_services' => [ 'type' => 'boolean', 'default' => false ],
+			'show_image'    => [ 'type' => 'boolean', 'default' => true ],
+			'show_info'     => [ 'type' => 'boolean', 'default' => true ],
+			'info_chars'    => [ 'type' => 'number', 'default' => 0 ],
+			'time_range'    => [ 'type' => 'boolean', 'default' => false ],
+			'color_primary' => [ 'type' => 'string', 'default' => '' ],
+			'color_text'    => [ 'type' => 'string', 'default' => '' ],
+			'color_bg'      => [ 'type' => 'string', 'default' => '' ],
+			'radius'        => [ 'type' => 'number', 'default' => 0 ],
+			'custom_css'    => [ 'type' => 'string', 'default' => '' ],
+			'class'         => [ 'type' => 'string', 'default' => '' ],
+			'use_calendar_colors' => [ 'type' => 'boolean', 'default' => true ],
+			'color_mode'    => [ 'type' => 'string', 'default' => '' ],
+		];
+
+		register_block_type( 'oikode-ct-suite/event', [
+			'api_version'      => 3,
+			'category'         => 'oikode-ct-suite',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => array_merge( $extra_attrs, [
+				'id'    => [ 'type' => 'number', 'default' => 0 ],
+				'style' => [ 'type' => 'string', 'default' => 'card' ], // card | split | minimal
+			] ),
+			'render_callback'  => [ $this, 'render_single_event' ],
+			'editor_script'    => 'ok-ctsuite-extra-blocks',
+		] );
+
+		register_block_type( 'oikode-ct-suite/countdown', [
+			'api_version'      => 3,
+			'category'         => 'oikode-ct-suite',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => array_merge( $extra_attrs, [
+				'id'    => [ 'type' => 'number', 'default' => 0 ],
+				'style' => [ 'type' => 'string', 'default' => 'hero' ], // hero | card | minimal
+			] ),
+			'render_callback'  => [ $this, 'render_countdown' ],
+			'editor_script'    => 'ok-ctsuite-extra-blocks',
+		] );
+
+		register_block_type( 'oikode-ct-suite/carousel', [
+			'api_version'      => 3,
+			'category'         => 'oikode-ct-suite',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => array_merge( $extra_attrs, [
+				'limit'           => [ 'type' => 'number', 'default' => 6 ],
+				'slides'          => [ 'type' => 'number', 'default' => 3 ],
+				'style'           => [ 'type' => 'string', 'default' => 'modern' ], // modern | compact | minimal
+				'gap'             => [ 'type' => 'number', 'default' => 0 ],
+				'event_info'      => [ 'type' => 'string', 'default' => '' ],
+				'event_action'    => [ 'type' => 'string', 'default' => '' ],
+				'autoplay'        => [ 'type' => 'boolean', 'default' => false ],
+				'autoplay_delay'  => [ 'type' => 'number', 'default' => 5000 ],
+				'loop'            => [ 'type' => 'boolean', 'default' => true ],
+				'arrows'          => [ 'type' => 'boolean', 'default' => true ],
+				'dots'            => [ 'type' => 'boolean', 'default' => true ],
+			] ),
+			'render_callback'  => [ $this, 'render_carousel' ],
+			'editor_script'    => 'ok-ctsuite-extra-blocks',
+		] );
 	}
 
 	public function register_category( array $categories ): array {
@@ -342,6 +438,111 @@ final class Blocks {
 		$attributes['layout'] = 'grid';
 		$attributes['style']  = $attributes['grid_style'] ?? 'modern';
 		return $this->render_events( $attributes );
+	}
+
+	/**
+	 * Gemeinsame Attribut-Übersetzung für die Detail-Blöcke
+	 * (event, countdown, carousel) → Shortcode-Attribut-Array.
+	 */
+	private function detail_atts( array $attributes ): array {
+		return [
+			'id'             => max( 0, (int) ( $attributes['id'] ?? 0 ) ),
+			'calendar'       => sanitize_text_field( (string) ( $attributes['calendar'] ?? '' ) ),
+			'tags'           => sanitize_text_field( (string) ( $attributes['tags'] ?? '' ) ),
+			'sort'           => in_array( (string) ( $attributes['sort'] ?? 'asc' ), [ 'asc', 'desc' ], true )
+				? (string) $attributes['sort'] : 'asc',
+			'archive'        => ! empty( $attributes['archive'] ) ? '1' : '0',
+			'date_mode'      => in_array( strtolower( (string) ( $attributes['date_mode'] ?? 'now' ) ), [ 'now', 'day' ], true )
+				? strtolower( (string) $attributes['date_mode'] ) : 'now',
+			'show_location'  => ! empty( $attributes['show_location'] ) ? '1' : '0',
+			'show_time'      => ! empty( $attributes['show_time'] ) ? '1' : '0',
+			'show_calendar'  => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
+			'show_services'  => ! empty( $attributes['show_services'] ) ? '1' : '0',
+			'show_image'     => ! empty( $attributes['show_image'] ) ? '1' : '0',
+			'show_info'      => ! empty( $attributes['show_info'] ) ? '1' : '0',
+			'info_chars'     => max( 0, min( 2000, (int) ( $attributes['info_chars'] ?? 0 ) ) ),
+			'time_range'     => ! empty( $attributes['time_range'] ) ? '1' : '0',
+			'color_primary'  => sanitize_hex_color( (string) ( $attributes['color_primary'] ?? '' ) ) ?: '',
+			'color_text'     => sanitize_hex_color( (string) ( $attributes['color_text'] ?? '' ) ) ?: '',
+			'color_bg'       => sanitize_hex_color( (string) ( $attributes['color_bg'] ?? '' ) ) ?: '',
+			'radius'         => max( 0, min( 40, (int) ( $attributes['radius'] ?? 0 ) ) ),
+			'custom_css'     => trim( (string) ( $attributes['custom_css'] ?? '' ) ),
+			'class'          => sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ),
+			'use_calendar_colors' => ! empty( $attributes['use_calendar_colors'] ) ? '1' : '0',
+			'color_mode'     => in_array( strtolower( (string) ( $attributes['color_mode'] ?? '' ) ), [ 'calendar', 'theme', 'custom' ], true )
+				? strtolower( (string) $attributes['color_mode'] ) : '',
+		];
+	}
+
+	/** Baut die gemeinsame Shortcode-Attribut-Zeichenkette für detail-Blöcke. */
+	private function detail_sc_string( string $name, array $atts, array $extra = [] ): string {
+		$atts = array_merge( $atts, $extra );
+		unset( $atts['custom_css'] ); // läuft über pending_custom_css, nicht im Shortcode-String
+		$parts = [];
+		foreach ( $atts as $k => $v ) {
+			$parts[] = $k . '="' . esc_attr( (string) $v ) . '"';
+		}
+		return '[' . $name . ' ' . implode( ' ', $parts ) . ']';
+	}
+
+	/** @param array<string,mixed> $attributes */
+	public function render_single_event( array $attributes ): string {
+		try {
+			$style = in_array( (string) ( $attributes['style'] ?? 'card' ), [ 'card', 'split', 'minimal' ], true )
+				? (string) $attributes['style'] : 'card';
+			$atts  = $this->detail_atts( $attributes );
+			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
+			$html  = do_shortcode( $this->detail_sc_string( 'okcts_event', $atts, [ 'style' => $style ] ) );
+			Shortcodes::set_pending_custom_css( '' );
+			return $html;
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Event-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '<p class="error">' . esc_html( $e->getMessage() ) . '</p>';
+		}
+	}
+
+	/** @param array<string,mixed> $attributes */
+	public function render_countdown( array $attributes ): string {
+		try {
+			$style = in_array( (string) ( $attributes['style'] ?? 'hero' ), [ 'hero', 'card', 'minimal' ], true )
+				? (string) $attributes['style'] : 'hero';
+			$atts  = $this->detail_atts( $attributes );
+			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
+			$html  = do_shortcode( $this->detail_sc_string( 'okcts_countdown', $atts, [ 'style' => $style ] ) );
+			Shortcodes::set_pending_custom_css( '' );
+			return $html;
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Countdown-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '<p class="error">' . esc_html( $e->getMessage() ) . '</p>';
+		}
+	}
+
+	/** @param array<string,mixed> $attributes */
+	public function render_carousel( array $attributes ): string {
+		try {
+			$atts  = $this->detail_atts( $attributes );
+			$atts['limit']          = max( 1, min( 50, (int) ( $attributes['limit'] ?? 6 ) ) );
+			$atts['slides']         = max( 1, min( 4, (int) ( $attributes['slides'] ?? 3 ) ) );
+			$atts['style']          = in_array( (string) ( $attributes['style'] ?? 'modern' ), [ 'modern', 'compact', 'minimal' ], true )
+				? (string) $attributes['style'] : 'modern';
+			$atts['gap']            = max( 0, min( 80, (int) ( $attributes['gap'] ?? 0 ) ) );
+			$atts['event_info']     = in_array( strtolower( (string) ( $attributes['event_info'] ?? '' ) ), [ 'direct', 'icon', 'tooltip', 'click', 'none' ], true )
+				? strtolower( (string) $attributes['event_info'] ) : '';
+			$atts['event_action']   = 'modal' === strtolower( (string) ( $attributes['event_action'] ?? '' ) ) ? 'modal' : '';
+			$atts['autoplay']       = ! empty( $attributes['autoplay'] ) ? '1' : '0';
+			$atts['autoplay_delay'] = max( 1000, min( 10000, (int) ( $attributes['autoplay_delay'] ?? 5000 ) ) );
+			$atts['loop']           = ! empty( $attributes['loop'] ) ? '1' : '0';
+			$atts['arrows']         = ! empty( $attributes['arrows'] ) ? '1' : '0';
+			$atts['dots']           = ! empty( $attributes['dots'] ) ? '1' : '0';
+
+			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
+			$html  = do_shortcode( $this->detail_sc_string( 'okcts_carousel', $atts ) );
+			Shortcodes::set_pending_custom_css( '' );
+			return $html;
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Carousel-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '<p class="error">' . esc_html( $e->getMessage() ) . '</p>';
+		}
 	}
 
 	/** @param array<string,mixed> $attributes */

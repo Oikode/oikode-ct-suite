@@ -1376,3 +1376,459 @@ body.okcts-modal-open {
 	padding-top: 0;
 	margin-top: 0;
 }
+
+/* ============================================================
+   Einzeltermin (okcts_event)
+   ============================================================ */
+.okcts-single {
+	max-width: 56rem;
+}
+
+.okcts-single-card {
+	background: var(--okcts-bg, #fff);
+	border: 1px solid #e5e7eb;
+	border-radius: var(--okcts-radius, 12px);
+	overflow: hidden;
+}
+
+.okcts-single-media {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	background: #e5e7eb center/cover no-repeat;
+}
+
+.okcts-single-media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.okcts-single-media-empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--okcts-date-bg, #1f2937);
+}
+
+.okcts-single-date {
+	position: absolute;
+	left: 1rem;
+	bottom: 1rem;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 3.4rem;
+	padding: 0.45rem 0.6rem;
+	background: var(--okcts-date-bg, var(--okcts-accent, #1f2937));
+	color: var(--okcts-date-fg, #fff);
+	border-radius: 8px;
+	line-height: 1.1;
+}
+
+.okcts-single-date b {
+	font-size: 1.4rem;
+}
+
+.okcts-single-date i {
+	font-style: normal;
+	font-size: 0.72rem;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.okcts-single-date-big {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	color: #fff;
+}
+
+.okcts-single-date-big b {
+	font-size: 2.6rem;
+	line-height: 1;
+}
+
+.okcts-single-date-big i {
+	font-style: normal;
+	font-size: 0.85rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	opacity: 0.85;
+}
+
+.okcts-single-body {
+	padding: 1.4rem 1.6rem;
+}
+
+.okcts-single-title {
+	margin: 0 0 0.5rem;
+	font-size: 1.35rem;
+	line-height: 1.3;
+}
+
+.okcts-single-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1.1rem;
+	font-size: 0.9rem;
+	color: #4b5563;
+	margin-bottom: 0.6rem;
+}
+
+.okcts-single-desc {
+	margin: 0 0 0.8rem;
+	font-size: 0.95rem;
+	line-height: 1.6;
+	color: #374151;
+}
+
+.okcts-single-services {
+	font-size: 0.85rem;
+	color: #6b7280;
+}
+
+/* Variante split: Bild links, Text rechts */
+.okcts-single-split {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.okcts-single-split .okcts-single-media {
+	aspect-ratio: auto;
+	min-height: 100%;
+}
+
+.okcts-single-split .okcts-single-date {
+	left: 0.9rem;
+	bottom: 0.9rem;
+}
+
+/* Variante minimal: kompakte Zeile */
+.okcts-single-minimal {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.9rem 1.2rem;
+}
+
+.okcts-single-minimal .okcts-single-body {
+	padding: 0;
+}
+
+.okcts-single-minimal .okcts-single-title {
+	font-size: 1rem;
+	margin-bottom: 0.15rem;
+}
+
+.okcts-single-minimal .okcts-single-meta {
+	font-size: 0.82rem;
+	margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+	.okcts-single-split {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ============================================================
+   Countdown (okcts_countdown)
+   ============================================================ */
+.okcts-countdown-empty {
+	padding: 1.5rem;
+	text-align: center;
+	color: #6b7280;
+	border: 1px dashed #d1d5db;
+	border-radius: var(--okcts-radius, 12px);
+}
+
+.okcts-cd-timer {
+	display: flex;
+	gap: 0.6rem;
+}
+
+.okcts-cd-unit {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 3.2rem;
+	padding: 0.55rem 0.4rem;
+	background: rgba(0, 0, 0, 0.25);
+	border-radius: 8px;
+}
+
+.okcts-countdown-card .okcts-cd-unit,
+.okcts-countdown-minimal .okcts-cd-unit {
+	background: #f3f4f6;
+}
+
+.okcts-cd-value {
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+
+.okcts-cd-label {
+	font-size: 0.68rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	opacity: 0.8;
+}
+
+/* Variante hero: Bild-Hintergrund + Overlay */
+.okcts-countdown-hero {
+	position: relative;
+	border-radius: var(--okcts-radius, 12px);
+	overflow: hidden;
+	background-color: var(--okcts-accent, #1f2937);
+	background-size: cover;
+	background-position: center;
+	color: #fff;
+}
+
+.okcts-countdown-hero::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, rgba(17, 24, 39, 0.82) 0%, rgba(17, 24, 39, 0.55) 55%, rgba(17, 24, 39, 0.35) 100%);
+}
+
+.okcts-cd-hero-inner {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.2rem;
+	padding: 2rem 2.2rem;
+	min-height: 16rem;
+}
+
+.okcts-cd-hero-info {
+	flex: 1 1 20rem;
+}
+
+.okcts-cd-hero-date {
+	font-size: 0.9rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	opacity: 0.85;
+	margin-bottom: 0.3rem;
+}
+
+.okcts-cd-title {
+	margin: 0 0 0.6rem;
+	font-size: 1.7rem;
+	line-height: 1.2;
+}
+
+.okcts-countdown-card .okcts-cd-title {
+	font-size: 1.25rem;
+}
+
+.okcts-cd-sub {
+	font-size: 0.95rem;
+	opacity: 0.9;
+	margin-bottom: 0.5rem;
+}
+
+.okcts-countdown-hero .okcts-cd-sub {
+	display: none;
+}
+
+.okcts-cd-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1rem;
+	font-size: 0.88rem;
+	opacity: 0.92;
+	margin-bottom: 0.6rem;
+}
+
+.okcts-cd-desc {
+	margin: 0;
+	font-size: 0.92rem;
+	opacity: 0.9;
+	max-width: 34rem;
+}
+
+.okcts-countdown-hero .okcts-cd-unit {
+	background: rgba(255, 255, 255, 0.16);
+}
+
+.okcts-countdown-hero .okcts-cd-value {
+	font-size: 1.9rem;
+}
+
+.okcts-cd-hero-timer .okcts-cd-timer {
+	gap: 0.8rem;
+}
+
+/* Variante card */
+.okcts-countdown-card {
+	background: var(--okcts-bg, #fff);
+	border: 1px solid #e5e7eb;
+	border-radius: var(--okcts-radius, 12px);
+	overflow: hidden;
+}
+
+.okcts-cd-media {
+	aspect-ratio: 21 / 9;
+	background-size: cover;
+	background-position: center;
+	background-color: var(--okcts-accent, #e5e7eb);
+}
+
+.okcts-cd-body {
+	padding: 1.3rem 1.5rem 1.5rem;
+}
+
+.okcts-cd-body .okcts-cd-timer {
+	margin-top: 1rem;
+}
+
+/* Variante minimal: einzeilige Zusammenfassung + Timer */
+.okcts-countdown-minimal {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	padding: 0.9rem 1.2rem;
+	background: var(--okcts-bg, #fff);
+	border: 1px solid #e5e7eb;
+	border-left: 4px solid var(--okcts-accent, #1f2937);
+	border-radius: var(--okcts-radius, 12px);
+	font-size: 0.95rem;
+}
+
+.okcts-cd-min-label {
+	font-weight: 600;
+}
+
+.okcts-cd-min-date {
+	color: #6b7280;
+}
+
+.okcts-countdown-minimal .okcts-cd-timer {
+	margin-left: auto;
+}
+
+.okcts-countdown-minimal .okcts-cd-unit {
+	min-width: 2.8rem;
+	padding: 0.35rem 0.3rem;
+}
+
+.okcts-countdown-minimal .okcts-cd-value {
+	font-size: 1.05rem;
+}
+
+@media (max-width: 640px) {
+	.okcts-cd-hero-inner {
+		padding: 1.4rem;
+	}
+
+	.okcts-cd-title {
+		font-size: 1.3rem;
+	}
+
+	.okcts-countdown-minimal .okcts-cd-timer {
+		width: 100%;
+		margin-left: 0;
+	}
+}
+
+/* ============================================================
+   Carousel (okcts_carousel)
+   ============================================================ */
+.okcts-carousel {
+	position: relative;
+}
+
+.okcts-carousel-viewport {
+	overflow: hidden;
+}
+
+.okcts-carousel-track {
+	display: flex;
+	gap: var(--okcts-gap, 16px);
+	scroll-snap-type: x mandatory;
+	scroll-behavior: smooth;
+	padding-bottom: 0.25rem;
+}
+
+.okcts-carousel-slide {
+	flex: 0 0 calc((100% - (var(--okcts-slides, 3) - 1) * var(--okcts-gap, 16px)) / var(--okcts-slides, 3));
+	scroll-snap-align: start;
+	min-width: 0;
+}
+
+.okcts-carousel-slide .okcts-grid-item {
+	height: 100%;
+}
+
+.okcts-carousel-btn {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 2.4rem;
+	height: 2.4rem;
+	border: 1px solid #d1d5db;
+	border-radius: 50%;
+	background: #fff;
+	color: #1f2937;
+	font-size: 1.2rem;
+	line-height: 1;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+	z-index: 2;
+}
+
+.okcts-carousel-btn:hover {
+	background: #f3f4f6;
+}
+
+.okcts-carousel-prev {
+	left: -0.4rem;
+}
+
+.okcts-carousel-next {
+	right: -0.4rem;
+}
+
+.okcts-carousel-dots {
+	display: flex;
+	justify-content: center;
+	gap: 0.45rem;
+	margin-top: 0.9rem;
+}
+
+.okcts-carousel-dot {
+	width: 0.55rem;
+	height: 0.55rem;
+	border: none;
+	border-radius: 50%;
+	background: #d1d5db;
+	cursor: pointer;
+	padding: 0;
+}
+
+.okcts-carousel-dot.is-active {
+	background: var(--okcts-accent, #1f2937);
+}
+
+@media (max-width: 768px) {
+	.okcts-carousel-slide {
+		flex-basis: calc((100% - var(--okcts-gap, 16px)) / min(var(--okcts-slides, 3), 2));
+	}
+}
+
+@media (max-width: 480px) {
+	.okcts-carousel-slide {
+		flex-basis: 100%;
+	}
+}
