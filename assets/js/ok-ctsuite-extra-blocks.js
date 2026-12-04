@@ -35,6 +35,14 @@
 		return opts;
 	}
 
+	function eventOptions() {
+		var opts = [ { label: __( 'Automatisch (nächster Termin)', 'oikode-ct-suite' ), value: '0' } ];
+		( blocks.events || [] ).forEach( function ( e ) {
+			opts.push( { label: e.label, value: String( e.id ) } );
+		} );
+		return opts;
+	}
+
 	var SORT_OPTS = [
 		{ label: __( 'Aufsteigend (nächste zuerst)', 'oikode-ct-suite' ), value: 'asc' },
 		{ label: __( 'Absteigend', 'oikode-ct-suite' ), value: 'desc' }
@@ -222,22 +230,25 @@
 		color_mode: { type: 'string', default: '' }
 	};
 
-	function detailPanels( attributes, setAttributes, styleOptions, extra ) {
+	function detailPanels( attributes, setAttributes, styleOptions, extra, withIdPicker ) {
+		var terminChildren = [];
+		if ( withIdPicker ) {
+			terminChildren.push( el( SelectControl, {
+				label: __( 'Termin', 'oikode-ct-suite' ),
+				help: __( 'Auswahl ersetzt die Filter – nur dieser Termin wird angezeigt.', 'oikode-ct-suite' ),
+				value: String( attributes.id || 0 ),
+				options: eventOptions(),
+				onChange: function ( v ) { setAttributes( { id: parseInt( v, 10 ) || 0 } ); }
+			} ) );
+		}
+		terminChildren.push( el( SelectControl, {
+			label: __( 'Variante', 'oikode-ct-suite' ),
+			value: attributes.style || styleOptions[0].value,
+			options: styleOptions,
+			onChange: function ( v ) { setAttributes( { style: v } ); }
+		} ) );
 		return [
-			el( PanelBody, { title: __( 'Termin', 'oikode-ct-suite' ), initialOpen: true },
-				el( TextControl, {
-					label: __( 'Termin-ID (0 = automatisch: nächster Termin)', 'oikode-ct-suite' ),
-					type: 'number',
-					value: attributes.id || 0,
-					onChange: function ( v ) { setAttributes( { id: parseInt( v, 10 ) || 0 } ); }
-				} ),
-				el( SelectControl, {
-					label: __( 'Variante', 'oikode-ct-suite' ),
-					value: attributes.style || styleOptions[0].value,
-					options: styleOptions,
-					onChange: function ( v ) { setAttributes( { style: v } ); }
-				} )
-			),
+			el( PanelBody, { title: __( 'Termin', 'oikode-ct-suite' ), initialOpen: true }, terminChildren ),
 			filterControls( attributes, setAttributes ),
 			displayControls( attributes, setAttributes ),
 			extra ? extra( attributes, setAttributes ) : null
@@ -251,7 +262,7 @@
 				{ label: __( 'Karte', 'oikode-ct-suite' ), value: 'card' },
 				{ label: __( 'Geteilt (Bild links)', 'oikode-ct-suite' ), value: 'split' },
 				{ label: __( 'Minimal (Zeile)', 'oikode-ct-suite' ), value: 'minimal' }
-			] );
+			], null, true );
 		} );
 
 	// Countdown.
@@ -261,7 +272,7 @@
 				{ label: __( 'Hero (groß, Bild-Hintergrund)', 'oikode-ct-suite' ), value: 'hero' },
 				{ label: __( 'Karte', 'oikode-ct-suite' ), value: 'card' },
 				{ label: __( 'Minimal (Zeile)', 'oikode-ct-suite' ), value: 'minimal' }
-			] );
+			], null, true );
 		} );
 
 	// Carousel.
@@ -326,7 +337,7 @@
 						onChange: function ( v ) { setAttributes( { dots: v } ); }
 					} )
 				);
-			} );
+			}, false );
 			return panels;
 		} );
 } )( window.wp );

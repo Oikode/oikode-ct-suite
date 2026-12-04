@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.9
+
+### Added
+- Termin- / Countdown-Blöcke: Dropdown zur Auswahl eines einzelnen Termins (kommende Termine, DB-ID) – ersetzt die Filter, wenn gesetzt
+
 ## 0.3.8
 
 ### Fixed

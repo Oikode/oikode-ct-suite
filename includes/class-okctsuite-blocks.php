@@ -133,6 +133,7 @@ final class Blocks {
 			wp_localize_script( 'ok-ctsuite-extra-blocks', 'okCtSuiteBlocks', [
 				'calendars' => $this->calendar_options(),
 				'tags'      => $this->tag_options(),
+				'events'    => $this->event_options(),
 			] );
 		}
 
@@ -622,6 +623,30 @@ final class Blocks {
 		$options = [];
 		foreach ( ( new EventsRepository() )->distinct_tags() as $tag ) {
 			$options[] = [ 'label' => $tag, 'value' => $tag ];
+		}
+		return $options;
+	}
+
+	/**
+	 * Zukünftige Termine als Dropdown-Optionen für die
+	 * Termin-/Countdown-Blöcke (Auswahl per id-Attribut).
+	 *
+	 * @return array<int,array{id:int,label:string}>
+	 */
+	private function event_options(): array {
+		$events = ( new EventsRepository() )->upcoming_filtered(
+			gmdate( 'Y-m-d H:i:s' ),
+			gmdate( 'Y-m-d H:i:s', time() + YEAR_IN_SECONDS ),
+			[ 'sort' => 'start_asc', 'limit' => 100 ]
+		);
+		$options = [];
+		foreach ( $events as $e ) {
+			$date = Time::format( (string) $e->start_datetime, 'date' );
+			$time = Time::format( (string) $e->start_datetime, 'time' );
+			$options[] = [
+				'id'    => (int) $e->id,
+				'label' => trim( $date . ' ' . $time ) . ' – ' . (string) $e->title,
+			];
 		}
 		return $options;
 	}
