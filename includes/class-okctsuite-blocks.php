@@ -689,7 +689,7 @@ final class Blocks {
 		// ok-ctsuite-calendar.js wird als Dependency des Kalender-Block-Skripts geladen.
 	}
 
-	/** Lädt Frontend-Styles auch im Gutenberg-Editor-Iframe. */
+	/** Lädt Frontend-Styles und -Skripte auch im Gutenberg-Editor-Iframe. */
 	public function enqueue_frontend_styles(): void {
 		$style_path = OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css';
 		if ( is_readable( $style_path ) ) {
@@ -699,6 +699,15 @@ final class Blocks {
 				[],
 				(string) filemtime( $style_path )
 			);
+		}
+
+		// Interaktions-Skripte (Countdown-Timer, Karussell, Modal/Tooltip,
+		// Kalender-Navigation) im Editor-Iframe, damit die SSR-Vorschau
+		// vollständig funktioniert.
+		foreach ( [ 'ok-ctsuite-events', 'ok-ctsuite-countdown', 'ok-ctsuite-carousel', 'ok-ctsuite-calendar' ] as $handle ) {
+			if ( wp_script_is( $handle, 'registered' ) ) {
+				wp_enqueue_script( $handle );
+			}
 		}
 	}
 }
