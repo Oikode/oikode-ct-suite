@@ -32,11 +32,11 @@ final class ImageHelper {
 		if ( ! empty( $event_data['image_attachment_id'] ) ) {
 			$url = wp_get_attachment_url( (int) $event_data['image_attachment_id'] );
 			if ( $url ) {
-				return (string) $url;
+				return self::normalize_scheme( (string) $url );
 			}
 		}
 		if ( ! empty( $event_data['image_url'] ) ) {
-			return (string) $event_data['image_url'];
+			return self::normalize_scheme( (string) $event_data['image_url'] );
 		}
 
 		// 2. Kalender-Bild.
@@ -45,7 +45,7 @@ final class ImageHelper {
 			if ( ! empty( $calendar_data['calendar_image_id'] ) ) {
 				$url = wp_get_attachment_url( (int) $calendar_data['calendar_image_id'] );
 				if ( $url ) {
-					return (string) $url;
+					return self::normalize_scheme( (string) $url );
 				}
 			}
 		}
@@ -82,5 +82,18 @@ final class ImageHelper {
 	/** CSS background-image mit Fallback-Kette. */
 	public static function get_background_css( $event, $calendar = null ): string {
 		return sprintf( 'background-image: url("%s");', esc_url( self::get_image_url( $event, $calendar ) ) );
+	}
+
+	/**
+	 * Gleiche Host wie die Site → Scheme an den aktuellen Request anpassen
+	 * (verhindert Mixed-Content, z. B. http-Bild auf https-Seite).
+	 */
+	private static function normalize_scheme( string $url ): string {
+		$site_host = wp_parse_url( home_url(), PHP_URL_HOST );
+		$url_host  = wp_parse_url( $url, PHP_URL_HOST );
+		if ( $site_host && $url_host && 0 === strcasecmp( $site_host, $url_host ) ) {
+			return set_url_scheme( $url, is_ssl() ? 'https' : 'http' );
+		}
+		return $url;
 	}
 }

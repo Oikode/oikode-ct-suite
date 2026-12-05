@@ -227,8 +227,10 @@ final class Shortcodes {
 		$radius_px = (int) $atts['radius'];
 		// Individuelle Farben gelten nur im Modus „custom" (Kalenderfarben/Theme ignorieren sie).
 		if ( 'custom' === $color_mode && '' !== $primary ) {
-			$css_vars['--okcts-date-bg'] = $primary;
-			$css_vars['--okcts-accent']  = $primary;
+			$css_vars['--okcts-date-bg']   = $primary;
+			$css_vars['--okcts-accent']    = $primary;
+			$css_vars['--okcts-date-fg']   = self::is_light_hex( $primary ) ? '#1f2937' : '#ffffff';
+			$css_vars['--okcts-on-accent'] = self::is_light_hex( $primary ) ? '#1f2937' : '#ffffff';
 		}
 		if ( 'custom' === $color_mode && '' !== $text_col ) {
 			$css_vars['--okcts-text'] = $text_col;
@@ -776,7 +778,8 @@ final class Shortcodes {
 		$css_vars = [];
 		if ( 'custom' === $color_mode ) {
 			if ( ! empty( $atts['color_primary'] ) ) {
-				$css_vars['--okcts-accent'] = sanitize_hex_color( $atts['color_primary'] );
+				$css_vars['--okcts-accent']    = sanitize_hex_color( $atts['color_primary'] );
+				$css_vars['--okcts-on-accent'] = self::is_light_hex( $css_vars['--okcts-accent'] ) ? '#1f2937' : '#ffffff';
 			}
 			if ( ! empty( $atts['color_text'] ) ) {
 				$css_vars['--okcts-text'] = sanitize_hex_color( $atts['color_text'] );
@@ -1041,8 +1044,10 @@ final class Shortcodes {
 		$text_col   = sanitize_hex_color( (string) $atts['color_text'] );
 		$bg_col     = sanitize_hex_color( (string) $atts['color_bg'] );
 		if ( 'custom' === $color_mode && '' !== $primary ) {
-			$css_vars['--okcts-date-bg'] = $primary;
-			$css_vars['--okcts-accent']  = $primary;
+			$css_vars['--okcts-date-bg']   = $primary;
+			$css_vars['--okcts-accent']    = $primary;
+			$css_vars['--okcts-date-fg']   = self::is_light_hex( $primary ) ? '#1f2937' : '#ffffff';
+			$css_vars['--okcts-on-accent'] = self::is_light_hex( $primary ) ? '#1f2937' : '#ffffff';
 		}
 		if ( 'custom' === $color_mode && '' !== $text_col ) {
 			$css_vars['--okcts-text'] = $text_col;
@@ -1291,7 +1296,8 @@ final class Shortcodes {
 		$text_col = sanitize_hex_color( (string) $atts['color_text'] );
 		$bg_col   = sanitize_hex_color( (string) $atts['color_bg'] );
 		if ( 'custom' === $color_mode && '' !== $primary ) {
-			$css_vars['--okcts-accent'] = $primary;
+			$css_vars['--okcts-accent']    = $primary;
+			$css_vars['--okcts-on-accent'] = self::is_light_hex( $primary ) ? '#1f2937' : '#ffffff';
 		}
 		if ( 'custom' === $color_mode && '' !== $text_col ) {
 			$css_vars['--okcts-text'] = $text_col;
@@ -1300,7 +1306,8 @@ final class Shortcodes {
 			$css_vars['--okcts-bg'] = $bg_col;
 		}
 		if ( 'calendar' === $color_mode && '' !== $cal_color ) {
-			$css_vars['--okcts-accent'] = $cal_color;
+			$css_vars['--okcts-accent']    = $cal_color;
+			$css_vars['--okcts-on-accent'] = self::is_light_hex( $cal_color ) ? '#1f2937' : '#ffffff';
 		}
 		if ( (int) $atts['radius'] > 0 ) {
 			$css_vars['--okcts-radius'] = min( 40, (int) $atts['radius'] ) . 'px';
@@ -1461,8 +1468,10 @@ final class Shortcodes {
 		$text_col = sanitize_hex_color( (string) $atts['color_text'] );
 		$bg_col   = sanitize_hex_color( (string) $atts['color_bg'] );
 		if ( 'custom' === $color_mode && '' !== $primary ) {
-			$css_vars['--okcts-date-bg'] = $primary;
-			$css_vars['--okcts-accent']  = $primary;
+			$css_vars['--okcts-date-bg']   = $primary;
+			$css_vars['--okcts-accent']    = $primary;
+			$css_vars['--okcts-date-fg']   = self::is_light_hex( $primary ) ? '#1f2937' : '#ffffff';
+			$css_vars['--okcts-on-accent'] = self::is_light_hex( $primary ) ? '#1f2937' : '#ffffff';
 		}
 		if ( 'custom' === $color_mode && '' !== $text_col ) {
 			$css_vars['--okcts-text'] = $text_col;
