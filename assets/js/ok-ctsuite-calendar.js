@@ -21,12 +21,25 @@
 		} );
 	}
 	document.addEventListener( 'DOMContentLoaded', scan );
-	if ( typeof MutationObserver !== 'undefined' ) {
+	function startObserver() {
+		if ( typeof MutationObserver === 'undefined' ) {
+			return;
+		}
+		// document.body kann im Editor-Kontext noch nicht existieren
+		// (Skript lädt vor </body>) – dann auf documentElement ausweichen.
 		var observer = new MutationObserver( function () { scan(); } );
-		observer.observe( document.body, { childList: true, subtree: true } );
+		observer.observe( document.body || document.documentElement, { childList: true, subtree: true } );
+	}
+	if ( document.body ) {
+		startObserver();
+	} else {
+		document.addEventListener( 'DOMContentLoaded', startObserver );
 	}
 
 	function initCalendar( cal ) {
+		if ( ! document.body ) {
+			return; // DOMContentLoaded-Scan initialisiert später.
+		}
 		var body    = cal.querySelector( '.okcts-calendar-body' );
 		var title   = cal.querySelector( '.okcts-calendar-title' );
 		var prevBtn = cal.querySelector( '.okcts-calendar-prev' );

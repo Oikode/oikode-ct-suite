@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.13
+
+### Fixed
+- `ok-ctsuite-calendar.js`: `MutationObserver.observe(document.body)` schlug fehl, wenn das Skript vor `</body>` lief (Editor-Kontext) – Observer startet jetzt sicher nach DOMContentLoaded bzw. auf `document.documentElement`; `initCalendar` wartet auf vorhandenes `document.body`
+
 ## 0.3.12
 
 ### Changed

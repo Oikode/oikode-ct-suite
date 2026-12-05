@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.3.12
+Stable tag: 0.3.13
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -63,6 +63,10 @@ Ja. In den Shortcode-/Block-Einstellungen lassen sich einzelne Kalender auswähl
 Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) → mitgeliefertes Standardbild. Ohne Bild wird ein Platzhalter angezeigt.
 
 == Changelog ==
+
+= 0.3.13 =
+* Fix: JS-Fehler im Editor – ok-ctsuite-calendar.js beobachtete document.body bevor es existierte (MutationObserver TypeError). Observer startet jetzt nach DOMContentLoaded bzw. auf documentElement.
+
 
 = 0.3.12 =
 * Geaendert: Termin- & Countdown-Bloecke – Filter-Panel jetzt vor der Terminauswahl; Kalender-/Tag-Auswahl filtert die Termin-Liste live, Termin-Auswahl ersetzt Filter.
