@@ -1332,7 +1332,18 @@ final class Shortcodes {
 			true
 		);
 
-		$bg_style = '' !== $img_url ? ' style="background-image:url(' . esc_url( $img_url ) . ')"' : '';
+		// Hintergrundbild für hero in dasselbe style-Attribut wie die CSS-Vars packen
+		// (zwei style-Attribute wären ungültig – das zweite würde ignoriert).
+		$bg_decl = '' !== $img_url && 'hero' === $style
+			? 'background-image:url(' . esc_url( $img_url ) . ');'
+			: '';
+		if ( '' !== $bg_decl ) {
+			if ( '' !== $style_attr ) {
+				$style_attr = substr( $style_attr, 0, -1 ) . ';' . $bg_decl . '"';
+			} else {
+				$style_attr = ' style="' . $bg_decl . '"';
+			}
+		}
 
 		if ( 'minimal' === $style ) {
 			$out = '<div class="okcts-events-wrapper okcts-countdown okcts-countdown-minimal ' . esc_attr( $uid ) . ' ' . sanitize_html_class( (string) $atts['class'] ) . '"' . $style_attr . '>'
@@ -1353,7 +1364,7 @@ final class Shortcodes {
 				. '</div></div>';
 		} else {
 			// hero: Bild-Hintergrund, Info links, Timer rechts.
-			$out = '<div class="okcts-events-wrapper okcts-countdown okcts-countdown-hero ' . esc_attr( $uid ) . ' ' . sanitize_html_class( (string) $atts['class'] ) . '"' . $style_attr . $bg_style . '>'
+			$out = '<div class="okcts-events-wrapper okcts-countdown okcts-countdown-hero ' . esc_attr( $uid ) . ' ' . sanitize_html_class( (string) $atts['class'] ) . '"' . $style_attr . '>'
 				. '<div class="okcts-cd-hero-inner">'
 				. '<div class="okcts-cd-hero-info">'
 				. '<div class="okcts-cd-hero-date">' . esc_html( $date_txt ) . '</div>'

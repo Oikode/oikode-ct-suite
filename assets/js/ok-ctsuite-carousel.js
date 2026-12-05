@@ -115,6 +115,28 @@
 	} else {
 		initAll();
 	}
-	// Für dynamisch nachgeladene Blöcke (Editor-Vorschau).
+	// Für dynamisch nachgeladene Blöcke (Editor-Vorschau, AJAX).
 	document.addEventListener( 'okcts:carousel-init', function () { initAll(); } );
+	if ( 'MutationObserver' in window ) {
+		var mo = new MutationObserver( function ( mutations ) {
+			for ( var i = 0; i < mutations.length; i++ ) {
+				var nodes = mutations[ i ].addedNodes;
+				for ( var j = 0; j < nodes.length; j++ ) {
+					var n = nodes[ j ];
+					if ( n.nodeType !== 1 ) {
+						continue;
+					}
+					if ( n.matches && n.matches( '[data-okcts-carousel]' ) ) {
+						initAll();
+						return;
+					}
+					if ( n.querySelector && n.querySelector( '[data-okcts-carousel]' ) ) {
+						initAll();
+						return;
+					}
+				}
+			}
+		} );
+		mo.observe( document.body || document.documentElement, { childList: true, subtree: true } );
+	}
 })();

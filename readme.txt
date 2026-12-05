@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.3.9
+Stable tag: 0.3.10
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -63,6 +63,10 @@ Ja. In den Shortcode-/Block-Einstellungen lassen sich einzelne Kalender auswähl
 Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) → mitgeliefertes Standardbild. Ohne Bild wird ein Platzhalter angezeigt.
 
 == Changelog ==
+
+= 0.3.10 =
+* Fix: Countdown-Hero zeigte kein Hintergrundbild (doppeltes style-Attribut) und der Timer blieb in der Editor-Vorschau auf 0 – Countdown-/Carousel-JS werden jetzt auch als Block-Dependencies geladen, Carousel initialisiert per MutationObserver dynamische Inhalte.
+
 
 = 0.3.9 =
 * Neu: Termin- & Countdown-Blöcke bieten jetzt eine Termin-Auswahl (Dropdown mit kommenden Terminen) statt nur der Filter – Auswahl ersetzt die Filter.

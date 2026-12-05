@@ -123,10 +123,24 @@ final class Blocks {
 
 		$extra_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-extra-blocks.js';
 		if ( is_readable( $extra_script_path ) ) {
+			// Frontend-Skripte für Countdown/Carousel ebenfalls registrieren –
+			// als Dependencies laden sie auch in der Editor-Vorschau (SSR).
+			foreach ( [ 'countdown', 'carousel' ] as $extra_js ) {
+				$js_path = OKCTS_DIR . "assets/js/ok-ctsuite-{$extra_js}.js";
+				if ( is_readable( $js_path ) ) {
+					wp_register_script(
+						"ok-ctsuite-{$extra_js}",
+						OKCTS_URL . "assets/js/ok-ctsuite-{$extra_js}.js",
+						[],
+						(string) filemtime( $js_path ),
+						true
+					);
+				}
+			}
 			wp_register_script(
 				'ok-ctsuite-extra-blocks',
 				OKCTS_URL . 'assets/js/ok-ctsuite-extra-blocks.js',
-				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events' ],
+				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events', 'ok-ctsuite-countdown', 'ok-ctsuite-carousel' ],
 				(string) filemtime( $extra_script_path ),
 				false
 			);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.10
+
+### Fixed
+- Countdown-Variante „hero“: Hintergrundbild fehlte (zwei `style`-Attribute – das zweite wurde vom Browser ignoriert); jetzt ein zusammengeführtes Attribut
+- Countdown-Timer + Carousel in der Gutenberg-Vorschau: Frontend-JS werden als Dependencies der Extra-Blocks geladen; Carousel initialisiert per MutationObserver auch nach SSR-Nachladen
+
 ## 0.3.9
 
 ### Added
