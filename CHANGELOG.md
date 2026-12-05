@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.12
+
+### Changed
+- Termin- / Countdown-Blöcke: Filter-Panel (Kalender, Tags, Sortierung, Zeitraum) steht jetzt VOR der Terminauswahl; Kalender- und Tag-Auswahl filtern die Termin-Liste live – Auswahl eines Terms ersetzt die Filter; nicht mehr passende Auswahl wird automatisch zurückgesetzt
+
 ## 0.3.11
 
 ### Fixed

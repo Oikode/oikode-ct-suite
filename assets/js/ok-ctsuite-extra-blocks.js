@@ -35,12 +35,43 @@
 		return opts;
 	}
 
-	function eventOptions() {
+	/** Passt der Termin zum gewählten Kalender-/Tag-Filter? */
+	function eventMatches( e, attributes ) {
+		var cal = attributes.calendar || '';
+		var tag = attributes.tags || '';
+		if ( cal && String( e.calendar ) !== String( cal ) ) {
+			return false;
+		}
+		if ( tag && ( e.tags || [] ).map( function ( t ) { return String( t ).toLowerCase(); } ).indexOf( String( tag ).toLowerCase() ) === -1 ) {
+			return false;
+		}
+		return true;
+	}
+
+	/** Termin-Optionen, gefiltert nach Kalender/Tag-Auswahl. */
+	function eventOptions( attributes ) {
+		attributes = attributes || {};
 		var opts = [ { label: __( 'Automatisch (nächster Termin)', 'oikode-ct-suite' ), value: '0' } ];
 		( blocks.events || [] ).forEach( function ( e ) {
-			opts.push( { label: e.label, value: String( e.id ) } );
+			if ( eventMatches( e, attributes ) ) {
+				opts.push( { label: e.label, value: String( e.id ) } );
+			}
 		} );
 		return opts;
+	}
+
+	/** Setzt id zurück, falls der gewählte Termin den neuen Filter nicht mehr erfüllt. */
+	function resetIdIfFilteredOut( attributes, setAttributes, patch ) {
+		var na = Object.assign( {}, attributes, patch );
+		if ( attributes.id > 0 ) {
+			var stillThere = ( blocks.events || [] ).some( function ( e ) {
+				return String( e.id ) === String( attributes.id ) && eventMatches( e, na );
+			} );
+			if ( ! stillThere ) {
+				patch.id = 0;
+			}
+		}
+		setAttributes( patch );
 	}
 
 	var SORT_OPTS = [
@@ -65,13 +96,13 @@
 				label: __( 'Kalender', 'oikode-ct-suite' ),
 				value: attributes.calendar || '',
 				options: calendarsOptions(),
-				onChange: function ( v ) { setAttributes( { calendar: v } ); }
+				onChange: function ( v ) { resetIdIfFilteredOut( attributes, setAttributes, { calendar: v } ); }
 			} ),
 			el( SelectControl, {
 				label: __( 'Tags', 'oikode-ct-suite' ),
 				value: attributes.tags || '',
 				options: tagsOptions(),
-				onChange: function ( v ) { setAttributes( { tags: v } ); }
+				onChange: function ( v ) { resetIdIfFilteredOut( attributes, setAttributes, { tags: v } ); }
 			} ),
 			el( SelectControl, {
 				label: __( 'Sortierung', 'oikode-ct-suite' ),
@@ -235,9 +266,9 @@
 		if ( withIdPicker ) {
 			terminChildren.push( el( SelectControl, {
 				label: __( 'Termin', 'oikode-ct-suite' ),
-				help: __( 'Auswahl ersetzt die Filter – nur dieser Termin wird angezeigt.', 'oikode-ct-suite' ),
+				help: __( 'Optional: Kalender/Tag oben als Vorfilter – die Liste zeigt nur passende Termine. Bei Auswahl ersetzt der Termin die Filter.', 'oikode-ct-suite' ),
 				value: String( attributes.id || 0 ),
-				options: eventOptions(),
+				options: eventOptions( attributes ),
 				onChange: function ( v ) { setAttributes( { id: parseInt( v, 10 ) || 0 } ); }
 			} ) );
 		}
@@ -248,8 +279,8 @@
 			onChange: function ( v ) { setAttributes( { style: v } ); }
 		} ) );
 		return [
-			el( PanelBody, { title: __( 'Termin', 'oikode-ct-suite' ), initialOpen: true }, terminChildren ),
 			filterControls( attributes, setAttributes ),
+			el( PanelBody, { title: withIdPicker ? __( 'Termin', 'oikode-ct-suite' ) : __( 'Variante', 'oikode-ct-suite' ), initialOpen: true }, terminChildren ),
 			displayControls( attributes, setAttributes ),
 			extra ? extra( attributes, setAttributes ) : null
 		];
