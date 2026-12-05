@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.19
+
+### Fixed
+- Ping-URL auf `https://oikode.de/api/ct-suite/ping.php` korrigiert (Endpoint ist auf dem statischen oikode.de als PHP-Datei deployed)
+
 ## 0.3.18
 
 ### Added

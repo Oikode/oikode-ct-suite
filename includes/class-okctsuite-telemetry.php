@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 final class Telemetry {
 
 	private const OPTION   = 'okcts_install_info';
-	private const PING_URL = 'https://oikode.de/api/ct-suite/ping';
+	private const PING_URL = 'https://oikode.de/api/ct-suite/ping.php';
 
 	private static ?Telemetry $instance = null;
 
