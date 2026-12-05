@@ -394,11 +394,11 @@ final class Blocks {
 				'gap'           => max( 0, min( 80, (int) ( $attributes['gap'] ?? 0 ) ) ),
 				'custom_css'    => trim( (string) ( $attributes['custom_css'] ?? '' ) ),
 				'event_info'    => in_array( strtolower( (string) ( $attributes['event_info'] ?? '' ) ), [ 'direct', 'icon', 'tooltip', 'click', 'none' ], true )
-					? strtolower( (string) $attributes['event_info'] ) : '',
+					? strtolower( (string) ( $attributes['event_info'] ?? '' ) ) : '',
 				'event_action'  => 'modal' === strtolower( (string) ( $attributes['event_action'] ?? '' ) ) ? 'modal' : '',
 				'use_calendar_colors' => ! empty( $attributes['use_calendar_colors'] ) ? '1' : '0',
 				'color_mode'    => in_array( strtolower( (string) ( $attributes['color_mode'] ?? '' ) ), [ 'calendar', 'theme', 'custom' ], true )
-					? strtolower( (string) $attributes['color_mode'] ) : '',
+					? strtolower( (string) ( $attributes['color_mode'] ?? '' ) ) : '',
 				'style'         => $style,
 				'class'         => sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ),
 			];
@@ -465,10 +465,10 @@ final class Blocks {
 			'calendar'       => sanitize_text_field( (string) ( $attributes['calendar'] ?? '' ) ),
 			'tags'           => sanitize_text_field( (string) ( $attributes['tags'] ?? '' ) ),
 			'sort'           => in_array( (string) ( $attributes['sort'] ?? 'asc' ), [ 'asc', 'desc' ], true )
-				? (string) $attributes['sort'] : 'asc',
+				? (string) ( $attributes['sort'] ?? 'asc' ) : 'asc',
 			'archive'        => ! empty( $attributes['archive'] ) ? '1' : '0',
 			'date_mode'      => in_array( strtolower( (string) ( $attributes['date_mode'] ?? 'now' ) ), [ 'now', 'day' ], true )
-				? strtolower( (string) $attributes['date_mode'] ) : 'now',
+				? strtolower( (string) ( $attributes['date_mode'] ?? 'now' ) ) : 'now',
 			'show_location'  => ! empty( $attributes['show_location'] ) ? '1' : '0',
 			'show_time'      => ! empty( $attributes['show_time'] ) ? '1' : '0',
 			'show_calendar'  => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
@@ -485,7 +485,7 @@ final class Blocks {
 			'class'          => sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ),
 			'use_calendar_colors' => ! empty( $attributes['use_calendar_colors'] ) ? '1' : '0',
 			'color_mode'     => in_array( strtolower( (string) ( $attributes['color_mode'] ?? '' ) ), [ 'calendar', 'theme', 'custom' ], true )
-				? strtolower( (string) $attributes['color_mode'] ) : '',
+				? strtolower( (string) ( $attributes['color_mode'] ?? '' ) ) : '',
 		];
 	}
 
@@ -539,10 +539,10 @@ final class Blocks {
 			$atts['limit']          = max( 1, min( 50, (int) ( $attributes['limit'] ?? 6 ) ) );
 			$atts['slides']         = max( 1, min( 4, (int) ( $attributes['slides'] ?? 3 ) ) );
 			$atts['style']          = in_array( (string) ( $attributes['style'] ?? 'modern' ), [ 'modern', 'compact', 'minimal' ], true )
-				? (string) $attributes['style'] : 'modern';
+				? (string) ( $attributes['style'] ?? 'modern' ) : 'modern';
 			$atts['gap']            = max( 0, min( 80, (int) ( $attributes['gap'] ?? 0 ) ) );
 			$atts['event_info']     = in_array( strtolower( (string) ( $attributes['event_info'] ?? '' ) ), [ 'direct', 'icon', 'tooltip', 'click', 'none' ], true )
-				? strtolower( (string) $attributes['event_info'] ) : '';
+				? strtolower( (string) ( $attributes['event_info'] ?? '' ) ) : '';
 			$atts['event_action']   = 'modal' === strtolower( (string) ( $attributes['event_action'] ?? '' ) ) ? 'modal' : '';
 			$atts['autoplay']       = ! empty( $attributes['autoplay'] ) ? '1' : '0';
 			$atts['autoplay_delay'] = max( 1000, min( 10000, (int) ( $attributes['autoplay_delay'] ?? 5000 ) ) );
@@ -567,18 +567,18 @@ final class Blocks {
 			$atts = [
 				'calendar'      => sanitize_text_field( (string) ( $attributes['calendar'] ?? '' ) ),
 				'view'          => in_array( strtolower( (string) ( $attributes['view'] ?? 'month' ) ), [ 'month', 'week', 'day' ], true )
-					? strtolower( (string) $attributes['view'] ) : 'month',
+					? strtolower( (string) ( $attributes['view'] ?? 'month' ) ) : 'month',
 				'show_location' => ! empty( $attributes['show_location'] ) ? '1' : '0',
 				'show_time'     => ! empty( $attributes['show_time'] ) ? '1' : '0',
 				'info_icon'     => ! empty( $attributes['info_icon'] ) ? '1' : '0',
 				'event_info'    => in_array( strtolower( (string) ( $attributes['event_info'] ?? '' ) ), [ 'direct', 'tooltip', 'click', 'icon', 'none' ], true )
-					? strtolower( (string) $attributes['event_info'] ) : '',
+					? strtolower( (string) ( $attributes['event_info'] ?? '' ) ) : '',
 				'tags'          => sanitize_text_field( (string) ( $attributes['tags'] ?? '' ) ),
 				'show_calendar' => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
 				'time_range'    => ! empty( $attributes['time_range'] ) ? '1' : '0',
 				'show_services' => ! empty( $attributes['show_services'] ) ? '1' : '0',
 				'color_mode'    => in_array( strtolower( (string) ( $attributes['color_mode'] ?? '' ) ), [ 'calendar', 'theme', 'custom' ], true )
-					? strtolower( (string) $attributes['color_mode'] ) : '',
+					? strtolower( (string) ( $attributes['color_mode'] ?? '' ) ) : '',
 				'use_calendar_colors' => ! empty( $attributes['use_calendar_colors'] ) ? '1' : '0',
 				'color_primary' => sanitize_hex_color( (string) ( $attributes['color_primary'] ?? '' ) ) ?: '',
 				'color_text'    => sanitize_hex_color( (string) ( $attributes['color_text'] ?? '' ) ) ?: '',

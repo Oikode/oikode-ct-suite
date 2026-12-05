@@ -276,6 +276,8 @@
 		} );
 
 	// Carousel.
+	// Carousel: kein id-Attribut (Keyword-Auswahl nicht sinnvoll – REST lehnt
+	// unbekannte Attribute sonst mit rest_additional_properties_forbidden ab).
 	var carouselAttrs = Object.assign( {}, commonAttrs, {
 		limit: { type: 'number', default: 6 },
 		slides: { type: 'number', default: 3 },
@@ -288,6 +290,7 @@
 		arrows: { type: 'boolean', default: true },
 		dots: { type: 'boolean', default: true }
 	} );
+	delete carouselAttrs.id;
 	detailBlock( 'oikode-ct-suite/carousel', __( 'ChurchTools: Karussell', 'oikode-ct-suite' ), 'slides', carouselAttrs,
 		function ( a, s ) {
 			var panels = detailPanels( a, s, [

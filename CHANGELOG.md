@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.11
+
+### Fixed
+- Karussell-Block: „Fehler beim Laden des Blocks“ im Editor – JS-Attribut `id` fehlte in der PHP-Definition (REST `rest_additional_properties_forbidden`); `id` aus den Carousel-Block-Attributen entfernt
+- PHP-Warnings `Undefined array key` in den Render-Callbacks bei fehlenden Attributen (`??`-Fallbacks)
+
 ## 0.3.10
 
 ### Fixed
