@@ -2,7 +2,7 @@
 /**
  * Autoloader: Oikode\CtSuite\<Name> -> includes/class-okctsuite-<name>.php
  * Oikode\CtSuite\<Dir>\<Name> -> <dir>/class-okctsuite-<name>.php
- *   (Dir = admin | public | includes | integrations)
+ *   (Dir = admin | includes)
  *
  * @package Oikode\CtSuite
  */
@@ -20,7 +20,7 @@ spl_autoload_register( function ( string $class ) {
 	$name     = array_pop( $parts );
 
 	// Erstes Segment kann einem Top-Level-Verzeichnis entsprechen.
-	$dirs = [ 'admin', 'public', 'includes', 'integrations' ];
+	$dirs = [ 'admin', 'includes' ];
 	$base = OKCTS_DIR . 'includes/';
 	if ( $parts && in_array( strtolower( $parts[0] ), $dirs, true ) ) {
 		$base = OKCTS_DIR . strtolower( array_shift( $parts ) ) . '/';

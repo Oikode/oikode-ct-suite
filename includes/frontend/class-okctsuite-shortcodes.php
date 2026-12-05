@@ -125,68 +125,13 @@ final class Shortcodes {
 			'class'           => '',
 		], $atts, 'okcts_events' );
 
-		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', (string) $atts['calendar'] ) ) ) );
-		$sort         = 'desc' === strtolower( (string) $atts['sort'] ) ? 'start_desc' : 'start_asc';
-		$is_archive   = '1' === (string) $atts['archive'];
-		$date_mode    = 'day' === (string) $atts['date_mode'] ? 'day' : 'now';
-		// Zeitbereich: now = ab/bis jetzt, day = ab/bis heute 0:00 Uhr.
-		if ( $date_mode === 'day' ) {
-			$today = gmdate( 'Y-m-d 00:00:00' );
-			if ( $is_archive ) {
-				$from = gmdate( 'Y-m-d 00:00:00', time() - YEAR_IN_SECONDS );
-				$to   = $today;
-			} else {
-				$from = $today;
-				$to   = gmdate( 'Y-m-d 00:00:00', time() + YEAR_IN_SECONDS );
-			}
-		} else {
-			// Standard: ab/bis jetzt (Uhrzeitgenau).
-			if ( $is_archive ) {
-				$from = gmdate( 'Y-m-d H:i:s', time() - YEAR_IN_SECONDS );
-				$to   = gmdate( 'Y-m-d H:i:s' );
-			} else {
-				$from = gmdate( 'Y-m-d H:i:s' );
-				$to   = gmdate( 'Y-m-d H:i:s', time() + YEAR_IN_SECONDS );
-			}
-		}
-		$tag_filter   = array_values( array_filter( array_map( 'trim', explode( ',', (string) $atts['tags'] ) ) ) );
-		$want_limit   = max( 1, min( 100, (int) $atts['limit'] ) );
-
-		// Bei Tag-Filter mehr Events laden und PHP-seitig filtern.
-		$fetch_limit = ! empty( $tag_filter ) ? 100 : $want_limit;
-		$events      = ( new EventsRepository() )->upcoming_filtered( $from, $to, [
-			'calendar_ids' => $calendar_ids,
-			'sort'         => $sort,
-			'limit'        => $fetch_limit,
-		] );
-
-		if ( ! empty( $tag_filter ) ) {
-			$events = array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
-				$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
-				if ( ! is_array( $decoded ) ) {
-					return false;
-				}
-				$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
-				foreach ( $tag_filter as $t ) {
-					if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
-						return true;
-					}
-				}
-				return false;
-			} ) );
-			$events = array_slice( $events, 0, $want_limit );
-		}
+		$want_limit = max( 1, min( 100, (int) $atts['limit'] ) );
+		[ $events, $calendar_names, $calendar_rows ] = $this->fetch_events_context( $atts, $want_limit );
 
 		if ( empty( $events ) ) {
 			return '';
 		}
 
-		$calendar_names = [];
-		$calendar_rows  = [];
-		foreach ( ( new CalendarsRepository() )->all() as $cal ) {
-			$calendar_names[ (string) $cal->calendar_id ] = (string) ( $cal->name_translated ?: $cal->name );
-			$calendar_rows[ (string) $cal->calendar_id ]  = $cal;
-		}
 		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
 
 		$style          = in_array( (string) $atts['style'], [ 'modern', 'compact', 'minimal' ], true ) ? (string) $atts['style'] : 'modern';
@@ -651,6 +596,23 @@ final class Shortcodes {
 		return $out . '</article>';
 	}
 
+	/** ODER-Tag-Filter: Event passt, wenn mindestens ein Filter-Tag trifft. */
+	private static function filter_events_by_tags( array $events, array $tag_filter ): array {
+		return array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
+			$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
+			if ( ! is_array( $decoded ) ) {
+				return false;
+			}
+			$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
+			foreach ( $tag_filter as $t ) {
+				if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
+					return true;
+				}
+			}
+			return false;
+		} ) );
+	}
+
 	/** Helle Hex-Farbe? (für Kontrast-Text auf Farbflächen). */
 	private static function is_light_hex( string $hex ): bool {
 		$hex = ltrim( $hex, '#' );
@@ -714,8 +676,6 @@ final class Shortcodes {
 		$atts['event_info'] = $ei;
 		$event_action = in_array( $ei, [ 'click', 'icon' ], true ) ? 'modal' : '';
 
-		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', (string) $atts['calendar'] ) ) ) );
-
 		// Zeitraum je nach View bestimmen.
 		if ( 'week' === $view ) {
 			// Montag der Anker-Woche bis Sonntag.
@@ -730,37 +690,8 @@ final class Shortcodes {
 			$to   = gmdate( 'Y-m-t 23:59:59', strtotime( $from ) );
 		}
 
-		$events = ( new EventsRepository() )->upcoming_filtered( $from, $to, [
-			'calendar_ids' => $calendar_ids,
-			'sort'         => 'start_asc',
-			'limit'        => 1000,
-		] );
-
-		// Tag-Filter (wie bei okcts_events: PHP-seitig auf JSON-Tags).
-		$tag_filter = array_values( array_filter( array_map( 'trim', explode( ',', (string) $atts['tags'] ) ) ) );
-		if ( ! empty( $tag_filter ) ) {
-			$events = array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
-				$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
-				if ( ! is_array( $decoded ) ) {
-					return false;
-				}
-				$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
-				foreach ( $tag_filter as $t ) {
-					if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
-						return true;
-					}
-				}
-				return false;
-			} ) );
-		}
-
-		// Kalender-Namen und Farben laden.
-		$calendar_names = [];
-		$calendar_rows  = [];
-		foreach ( ( new CalendarsRepository() )->all() as $cal ) {
-			$calendar_names[ (string) $cal->calendar_id ] = (string) ( $cal->name_translated ?: $cal->name );
-			$calendar_rows[ (string) $cal->calendar_id ]  = $cal;
-		}
+		$events = $this->fetch_range_events( $from, $to, $atts );
+		[ $calendar_names, $calendar_rows ] = $this->calendar_maps();
 
 		$color_mode = in_array( strtolower( (string) $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
 			? strtolower( (string) $atts['color_mode'] )
@@ -933,36 +864,40 @@ final class Shortcodes {
 				$to   = gmdate( 'Y-m-d H:i:s', time() + YEAR_IN_SECONDS );
 			}
 		}
-		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $atts['calendar'] ?? '' ) ) ) ) );
 		$tag_filter   = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $atts['tags'] ?? '' ) ) ) ) );
 		$sort         = 'desc' === strtolower( (string) ( $atts['sort'] ?? 'asc' ) ) ? 'start_desc' : 'start_asc';
 		$fetch_limit  = ! empty( $tag_filter ) ? 100 : max( 1, min( 100, $limit ) );
 
-		$events = ( new EventsRepository() )->upcoming_filtered( $from, $to, [
-			'calendar_ids' => $calendar_ids,
-			'sort'         => $sort,
-			'limit'        => $fetch_limit,
-		] );
+		$events = $this->fetch_range_events( $from, $to, $atts, $sort, $fetch_limit );
 
 		if ( ! empty( $tag_filter ) ) {
-			$events = array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
-				$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
-				if ( ! is_array( $decoded ) ) {
-					return false;
-				}
-				$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
-				foreach ( $tag_filter as $t ) {
-					if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
-						return true;
-					}
-				}
-				return false;
-			} ) );
 			$events = array_slice( $events, 0, $limit );
 		}
 
 		[ $calendar_names, $calendar_rows ] = $this->calendar_maps();
 		return [ $events, $calendar_names, $calendar_rows ];
+	}
+
+	/**
+	 * Events im Zeitraum mit Kalender- (UND) und Tag-Filter (ODER,
+	 * PHP-seitig auf JSON-Tags). Sortierung/Limit parametrisiert.
+	 *
+	 * @return object[]
+	 */
+	private function fetch_range_events( string $from, string $to, array $atts, string $sort = 'start_asc', int $limit = 1000 ): array {
+		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $atts['calendar'] ?? '' ) ) ) ) );
+		$tag_filter   = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $atts['tags'] ?? '' ) ) ) ) );
+
+		$events = ( new EventsRepository() )->upcoming_filtered( $from, $to, [
+			'calendar_ids' => $calendar_ids,
+			'sort'         => $sort,
+			'limit'        => $limit,
+		] );
+
+		if ( ! empty( $tag_filter ) ) {
+			$events = self::filter_events_by_tags( $events, $tag_filter );
+		}
+		return $events;
 	}
 
 	/**
@@ -1873,7 +1808,6 @@ final class Shortcodes {
 		$atts['show_calendar'] = null === $request->get_param( 'show_calendar' ) || $request->get_param( 'show_calendar' ) ? '1' : '0';
 		$atts['time_range']    = $request->get_param( 'time_range' ) ? '1' : '0';
 		$atts['show_services'] = null === $request->get_param( 'show_services' ) || $request->get_param( 'show_services' ) ? '1' : '0';
-		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', $atts['calendar'] ) ) ) );
 		if ( 'week' === $view ) {
 			$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
 			$from = $week_start . ' 00:00:00';
@@ -1885,33 +1819,8 @@ final class Shortcodes {
 			$from = substr( $anchor, 0, 7 ) . '-01 00:00:00';
 			$to   = gmdate( 'Y-m-t 23:59:59', strtotime( $from ) );
 		}
-		$events = ( new EventsRepository() )->upcoming_filtered( $from, $to, [
-			'calendar_ids' => $calendar_ids,
-			'sort'         => 'start_asc',
-			'limit'        => 1000,
-		] );
-		$tag_filter = array_values( array_filter( array_map( 'trim', explode( ',', $atts['tags'] ) ) ) );
-		if ( ! empty( $tag_filter ) ) {
-			$events = array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
-				$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
-				if ( ! is_array( $decoded ) ) {
-					return false;
-				}
-				$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
-				foreach ( $tag_filter as $t ) {
-					if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
-						return true;
-					}
-				}
-				return false;
-			} ) );
-		}
-		$calendar_names = [];
-		$calendar_rows  = [];
-		foreach ( ( new CalendarsRepository() )->all() as $cal ) {
-			$calendar_names[ (string) $cal->calendar_id ] = (string) ( $cal->name_translated ?: $cal->name );
-			$calendar_rows[ (string) $cal->calendar_id ]  = $cal;
-		}
+		$events = $this->fetch_range_events( $from, $to, $atts );
+		[ $calendar_names, $calendar_rows ] = $this->calendar_maps();
 		$color_mode = in_array( strtolower( $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
 			? strtolower( $atts['color_mode'] )
 			: ( '1' === $atts['use_calendar_colors'] ? 'calendar' : 'theme' );

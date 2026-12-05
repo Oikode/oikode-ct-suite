@@ -59,6 +59,19 @@ final class Blocks {
 			);
 		}
 
+		// Gemeinsame Editor-UI-Bausteine (Tabs, Segmente, Filter, Farbümodus)
+		// als Dependency aller Block-Editor-Skripte.
+		$ui_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-block-ui.js';
+		if ( is_readable( $ui_script_path ) ) {
+			wp_register_script(
+				'ok-ctsuite-block-ui',
+				OKCTS_URL . 'assets/js/ok-ctsuite-block-ui.js',
+				[ 'wp-element', 'wp-components', 'wp-block-editor', 'wp-i18n' ],
+				(string) filemtime( $ui_script_path ),
+				false
+			);
+		}
+
 		$script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-blocks.js';
 		if ( ! is_readable( $script_path ) ) {
 			return;
@@ -67,7 +80,7 @@ final class Blocks {
 		wp_register_script(
 			'ok-ctsuite-blocks',
 			OKCTS_URL . 'assets/js/ok-ctsuite-blocks.js',
-			[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events' ],
+			[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events', 'ok-ctsuite-block-ui' ],
 			(string) filemtime( $script_path ),
 			false
 		);
@@ -96,7 +109,7 @@ final class Blocks {
 			wp_register_script(
 				'ok-ctsuite-calendar-blocks',
 				OKCTS_URL . 'assets/js/ok-ctsuite-calendar-blocks.js',
-				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-calendar', 'ok-ctsuite-events' ],
+				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-calendar', 'ok-ctsuite-events', 'ok-ctsuite-block-ui' ],
 				(string) filemtime( $calendar_script_path ),
 				false
 			);
@@ -111,7 +124,7 @@ final class Blocks {
 			wp_register_script(
 				'ok-ctsuite-grid-blocks',
 				OKCTS_URL . 'assets/js/ok-ctsuite-grid-blocks.js',
-				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events' ],
+				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events', 'ok-ctsuite-block-ui' ],
 				(string) filemtime( $grid_script_path ),
 				false
 			);
@@ -140,7 +153,7 @@ final class Blocks {
 			wp_register_script(
 				'ok-ctsuite-extra-blocks',
 				OKCTS_URL . 'assets/js/ok-ctsuite-extra-blocks.js',
-				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events', 'ok-ctsuite-countdown', 'ok-ctsuite-carousel' ],
+				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events', 'ok-ctsuite-countdown', 'ok-ctsuite-carousel', 'ok-ctsuite-block-ui' ],
 				(string) filemtime( $extra_script_path ),
 				false
 			);

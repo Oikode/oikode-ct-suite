@@ -2,7 +2,7 @@
  * oikode-ct-suite – Editor-UI für die Detail-Blöcke:
  * oikode-ct-suite/event, /countdown, /carousel.
  * Serverseitige Vorschau via ServerSideRender.
- * Aufbau spiegelt den „ChurchTools: Liste"-Block (Tabs, Panels, Segment-Controls).
+ * Aufbau + Bausteine: ok-ctsuite-block-ui.js (wie die anderen Blöcke).
  */
 ( function ( wp ) {
 	'use strict';
@@ -10,45 +10,17 @@
 	var el = wp.element.createElement;
 	var useBlockProps = wp.blockEditor.useBlockProps;
 	var InspectorControls = wp.blockEditor.InspectorControls;
-	var PanelBody = wp.components.PanelBody;
-	var PanelColorSettings = wp.blockEditor.PanelColorSettings;
-	var Button = wp.components.Button;
-	var ButtonGroup = wp.components.ButtonGroup;
 	var ToggleControl = wp.components.ToggleControl;
-	var CheckboxControl = wp.components.CheckboxControl;
 	var TextControl = wp.components.TextControl;
 	var TextareaControl = wp.components.TextareaControl;
 	var SelectControl = wp.components.SelectControl;
 	var ServerSideRender = wp.serverSideRender;
-	var useState = wp.element.useState;
 	var __ = wp.i18n.__;
 	var blocks = okCtSuiteBlocks || {};
 
-	var calendars = blocks.calendars || [];
-	var tags = blocks.tags || [];
-
-	// Kompakte Segment-Auswahl (wie im Liste-Block).
-	function segControl( label, value, options, onChange ) {
-		return el( 'div', { className: 'okcts-seg' },
-			el( 'span', { className: 'okcts-seg-label' }, label ),
-			el( ButtonGroup, {},
-				options.map( function ( o ) {
-					var active = value === o.value;
-					return el( Button, {
-						key: String( o.value ),
-						size: 'small',
-						isPrimary: active,
-						isDefault: !active,
-						onClick: function () { if ( ! active ) { onChange( o.value ); } }
-					}, o.label );
-				} )
-			)
-		);
-	}
-
-	function listAttr( v ) {
-		return String( v || '' ).split( ',' ).map( function ( s ) { return s.trim(); } ).filter( Boolean );
-	}
+	var UI = window.OkCtSuiteBlockUI;
+	var segControl = UI.segControl;
+	var listAttr = UI.listAttr;
 
 	/** Passt der Termin zu den gewählten Kalendern (ODER) und Tags (ODER)? */
 	function eventMatches( e, attributes ) {
@@ -109,62 +81,8 @@
 		{ label: __( 'Keine', 'oikode-ct-suite' ), value: 'none' }
 	];
 
-	/** Filter-Panel: Kalender- + Tag-Checkboxen (Multi, wie im Liste-Block). */
-	function filterPanel( attributes, setAttributes ) {
-		var selected = listAttr( attributes.calendar );
-		var selectedTags = listAttr( attributes.tags );
-
-		function toggleIn( attr, value, checked ) {
-			var next = listAttr( attributes[ attr ] );
-			var idx = next.indexOf( value );
-			if ( checked && idx === -1 ) {
-				next.push( value );
-			} else if ( ! checked && idx !== -1 ) {
-				next.splice( idx, 1 );
-			}
-			var patch = {};
-			patch[ attr ] = next.join( ',' );
-			resetIdIfFilteredOut( attributes, setAttributes, patch );
-		}
-
-		var calendarControls = calendars.length
-			? calendars.map( function ( cal ) {
-				return el( CheckboxControl, {
-					key: cal.value,
-					label: cal.label,
-					checked: selected.indexOf( cal.value ) !== -1,
-					onChange: function ( checked ) { toggleIn( 'calendar', cal.value, checked ); }
-				} );
-			} )
-			: [ el( 'p', { key: 'none', style: { fontSize: '12px', color: '#999', fontStyle: 'italic' } },
-				__( 'Keine Kalender synchronisiert.', 'oikode-ct-suite' ) ) ];
-
-		var tagControls = tags.length
-			? tags.map( function ( tag ) {
-				return el( CheckboxControl, {
-					key: tag.value,
-					label: tag.label,
-					checked: selectedTags.indexOf( tag.value ) !== -1,
-					onChange: function ( checked ) { toggleIn( 'tags', tag.value, checked ); }
-				} );
-			} )
-			: [ el( 'p', { key: 'none', style: { fontSize: '12px', color: '#999', fontStyle: 'italic' } },
-				__( 'Keine Tags in den synchronisierten Terminen.', 'oikode-ct-suite' ) ) ];
-
-		return el( PanelBody, { title: __( 'Filter', 'oikode-ct-suite' ), initialOpen: false },
-			el( 'p', { style: { fontSize: '11px', color: '#666', marginBottom: '8px' } },
-				__( 'Keine Auswahl = alle synchronisierten Kalender. Tags: ODER-Filter.', 'oikode-ct-suite' )
-			),
-			calendarControls,
-			el( 'p', { style: { fontSize: '11px', color: '#666', marginTop: '16px', marginBottom: '4px', fontWeight: 600 } },
-				__( 'Tags', 'oikode-ct-suite' )
-			),
-			tagControls
-		);
-	}
-
 	/** Anzeige-Panel: dieselben Toggles wie im Liste-Block. */
-	function displayPanel( attributes, setAttributes, opts ) {
+	function displayPanel( attributes, setAttributes, opts, state ) {
 		opts = opts || {};
 		var isMinimal = attributes.style === 'minimal';
 		var children = [];
@@ -228,16 +146,16 @@
 				EVENT_INFO_OPTS,
 				function ( v ) { setAttributes( { event_info: v } ); } ) );
 		}
-		return el( PanelBody, { title: __( 'Anzeige', 'oikode-ct-suite' ), initialOpen: false }, children );
+		return UI.panel( __( 'Anzeige', 'oikode-ct-suite' ), 'anzeige', state, children );
 	}
 
 	/** Inhalt-Panel: Termin-Auswahl (event/countdown) bzw. Anzahl (carousel). */
-	function contentPanel( attributes, setAttributes, cfg ) {
+	function contentPanel( attributes, setAttributes, cfg, state ) {
 		var children = [];
 		if ( cfg.withIdPicker ) {
 			children.push( el( SelectControl, {
 				label: __( 'Termin', 'oikode-ct-suite' ),
-				help: __( 'Optional: „Automatisch" = erster Treffer der Filter. Kalender/Tags oben als Vorfilter.', 'oikode-ct-suite' ),
+				help: __( 'Optional: „Automatisch" = erster Treffer der Filter. Kalender/Tags unten als Vorfilter.', 'oikode-ct-suite' ),
 				value: String( attributes.id || 0 ),
 				options: eventOptions( attributes ),
 				onChange: function ( v ) { setAttributes( { id: parseInt( v, 10 ) || 0 } ); }
@@ -264,12 +182,12 @@
 			segControl( __( 'Sortierung', 'oikode-ct-suite' ), attributes.sort || 'asc', SORT_OPTS,
 				function ( v ) { setAttributes( { sort: v } ); } )
 		);
-		return el( PanelBody, { title: __( 'Inhalt', 'oikode-ct-suite' ), initialOpen: false }, children );
+		return UI.panel( __( 'Inhalt', 'oikode-ct-suite' ), 'inhalt', state, children );
 	}
 
 	/** Karussell-Panel (nur Carousel-Block). */
-	function carouselPanel( attributes, setAttributes ) {
-		return el( PanelBody, { title: __( 'Karussell', 'oikode-ct-suite' ), initialOpen: false },
+	function carouselPanel( attributes, setAttributes, state ) {
+		return UI.panel( __( 'Karussell', 'oikode-ct-suite' ), 'karussell', state, [
 			el( TextControl, {
 				label: __( 'Sichtbare Slides', 'oikode-ct-suite' ),
 				type: 'number',
@@ -306,7 +224,7 @@
 				checked: attributes.dots !== false,
 				onChange: function ( v ) { setAttributes( { dots: v } ); }
 			} )
-		);
+		] );
 	}
 
 	/** Gemeinsame edit()-Funktion für alle drei Detail-Blöcke. */
@@ -315,78 +233,45 @@
 			var attributes = props.attributes;
 			var setAttributes = props.setAttributes;
 			var blockProps = useBlockProps();
-			var tabState = useState( 'einstellungen' );
-			var activeTab = tabState[0];
-			var setActiveTab = tabState[1];
-			var openPanelState = useState( 'stil' );
-			var openPanel = openPanelState[0];
-			var setOpenPanel = openPanelState[1];
-			var openDesignPanelState = useState( 'farbmodus' );
-			var openDesignPanel = openDesignPanelState[0];
-			var setOpenDesignPanel = openDesignPanelState[1];
+			var state = UI.useInspectorState( 'stil' );
 
-			var colorMode = attributes.color_mode
-				|| ( attributes.use_calendar_colors ? 'calendar' : 'theme' );
-
-			var tabs = [
-				{ id: 'einstellungen', label: __( 'Einstellungen', 'oikode-ct-suite' ) },
-				{ id: 'design', label: __( 'Design', 'oikode-ct-suite' ) }
-			];
+			// Filter-Checkboxen setzen id zurück, falls der Termin nicht mehr passt.
+			var filterSetAttributes = function ( patch ) {
+				resetIdIfFilteredOut( attributes, setAttributes, patch );
+			};
 
 			var einstellungenPanels = [
-				el( PanelBody, {
-					title: __( 'Stil', 'oikode-ct-suite' ),
-					initialOpen: true,
-					opened: openPanel === 'stil',
-					onToggle: function ( isOpen ) { setOpenPanel( isOpen ? 'stil' : '' ); }
-				}, segControl( __( 'Stil', 'oikode-ct-suite' ), attributes.style, cfg.styleOptions,
-					function ( v ) { setAttributes( { style: v } ); } ) ),
-				contentPanel( attributes, setAttributes, cfg ),
-				cfg.carousel ? carouselPanel( attributes, setAttributes ) : null,
-				displayPanel( attributes, setAttributes, { eventInfo: cfg.eventInfo } ),
-				filterPanel( attributes, setAttributes )
+				UI.panel( __( 'Stil', 'oikode-ct-suite' ), 'stil', state, [
+					segControl( __( 'Stil', 'oikode-ct-suite' ), attributes.style, cfg.styleOptions,
+						function ( v ) { setAttributes( { style: v } ); } )
+				], true ),
+				contentPanel( attributes, setAttributes, cfg, state ),
+				cfg.carousel ? carouselPanel( attributes, setAttributes, state ) : null,
+				displayPanel( attributes, setAttributes, { eventInfo: cfg.eventInfo }, state ),
+				UI.filterPanel(
+					attributes,
+					filterSetAttributes,
+					state.openPanel === 'filter',
+					function ( isOpen ) { state.setOpenPanel( isOpen ? 'filter' : '' ); },
+					null,
+					__( 'Keine Auswahl = alle synchronisierten Kalender. Tags: ODER-Filter. Als Vorfilter für die Termin-Auswahl.', 'oikode-ct-suite' )
+				)
 			];
 
 			var designPanels = [
-				el( PanelBody, {
-					title: __( 'Farbmodus', 'oikode-ct-suite' ),
-					initialOpen: true,
-					opened: openDesignPanel === 'farbmodus',
-					onToggle: function ( isOpen ) { setOpenDesignPanel( isOpen ? 'farbmodus' : '' ); }
-				}, segControl( __( 'Farbe', 'oikode-ct-suite' ), colorMode, [
-					{ label: __( 'Kalender', 'oikode-ct-suite' ), value: 'calendar' },
-					{ label: __( 'Theme', 'oikode-ct-suite' ), value: 'theme' },
-					{ label: __( 'Individuell', 'oikode-ct-suite' ), value: 'custom' }
-				], function ( v ) { setAttributes( { color_mode: v } ); } ) ),
-				'custom' === colorMode && el( PanelColorSettings, {
-					title: __( 'Individuelle Farben', 'oikode-ct-suite' ),
-					initialOpen: true,
-					opened: openDesignPanel === 'individuelle_farben',
-					onToggle: function ( isOpen ) { setOpenDesignPanel( isOpen ? 'individuelle_farben' : '' ); },
-					colorSettings: [
-						{
-							value: attributes.color_primary,
-							onChange: function ( v ) { setAttributes( { color_primary: v } ); },
-							label: __( 'Akzentfarbe', 'oikode-ct-suite' )
-						},
-						{
-							value: attributes.color_text,
-							onChange: function ( v ) { setAttributes( { color_text: v } ); },
-							label: __( 'Textfarbe', 'oikode-ct-suite' )
-						},
-						{
-							value: attributes.color_bg,
-							onChange: function ( v ) { setAttributes( { color_bg: v } ); },
-							label: __( 'Hintergrund', 'oikode-ct-suite' )
-						}
-					]
-				} ),
-				el( PanelBody, {
-					title: __( 'Design-Details', 'oikode-ct-suite' ),
-					initialOpen: false,
-					opened: openDesignPanel === 'design_details',
-					onToggle: function ( isOpen ) { setOpenDesignPanel( isOpen ? 'design_details' : '' ); }
-				},
+				UI.farbmodusPanel(
+					attributes,
+					setAttributes,
+					state.openDesignPanel === 'farbmodus',
+					function ( isOpen ) { state.setOpenDesignPanel( isOpen ? 'farbmodus' : '' ); }
+				),
+				UI.customColorsPanel(
+					attributes,
+					setAttributes,
+					state.openDesignPanel === 'individuelle_farben',
+					function ( isOpen ) { state.setOpenDesignPanel( isOpen ? 'individuelle_farben' : '' ); }
+				),
+				UI.designPanel( __( 'Design-Details', 'oikode-ct-suite' ), 'design_details', state, [
 					cfg.carousel ? el( TextControl, {
 						label: __( 'Abstand', 'oikode-ct-suite' ),
 						type: 'number',
@@ -411,43 +296,12 @@
 						placeholder: '.okcts-event-title { color: #cc0000; }',
 						help: __( 'Nur für diesen Block.', 'oikode-ct-suite' )
 					} )
-				)
+				] )
 			];
 
 			return el( 'div', blockProps,
 				el( InspectorControls, {},
-					el( 'div', { className: 'okcts-block-inspector' },
-						el( 'div', {
-							className: 'okcts-block-tabs',
-							style: {
-								display: 'flex',
-								borderBottom: '1px solid #c3c4c7',
-								marginBottom: '16px'
-							}
-						},
-							tabs.map( function ( t ) {
-								var isActive = activeTab === t.id;
-								return el( 'button', {
-									key: t.id,
-									type: 'button',
-									onClick: function () { setActiveTab( t.id ); },
-									style: {
-										flex: '1',
-										padding: '8px 4px',
-										marginBottom: '-1px',
-										background: 'none',
-										border: 'none',
-										borderBottom: '2px solid ' + ( isActive ? '#007cba' : 'transparent' ),
-										color: isActive ? '#007cba' : '#50575e',
-										fontSize: '13px',
-										fontWeight: isActive ? 600 : 400,
-										cursor: 'pointer'
-									}
-								}, t.label );
-							} )
-						),
-						'einstellungen' === activeTab ? einstellungenPanels : designPanels
-					)
+					UI.inspector( state, einstellungenPanels, designPanels )
 				),
 				el( ServerSideRender, {
 					block: cfg.name,

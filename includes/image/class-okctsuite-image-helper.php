@@ -55,36 +55,6 @@ final class ImageHelper {
 	}
 
 	/**
-	 * Bild-URL als HTML-img-Tag.
-	 *
-	 * @param array $img_attrs Zusätzliche Attribute (class, width, …)
-	 */
-	public static function render_image_with_fallback( $event, $calendar = null, array $img_attrs = [] ): string {
-		$event_data = is_array( $event ) ? $event : (array) $event;
-		$alt        = (string) ( $event_data['title'] ?? 'Termin' );
-		$url        = self::get_image_url( $event, $calendar );
-
-		$attributes = array_merge( [
-			'src'     => esc_url( $url ),
-			'alt'     => esc_attr( $alt ),
-			'loading' => 'lazy',
-		], $img_attrs );
-
-		$html = '<img';
-		foreach ( $attributes as $key => $value ) {
-			if ( '' !== (string) $value ) {
-				$html .= sprintf( ' %s="%s"', esc_attr( $key ), esc_attr( $value ) );
-			}
-		}
-		return $html . '>';
-	}
-
-	/** CSS background-image mit Fallback-Kette. */
-	public static function get_background_css( $event, $calendar = null ): string {
-		return sprintf( 'background-image: url("%s");', esc_url( self::get_image_url( $event, $calendar ) ) );
-	}
-
-	/**
 	 * Gleiche Host wie die Site → Scheme an den aktuellen Request anpassen
 	 * (verhindert Mixed-Content, z. B. http-Bild auf https-Seite).
 	 */
