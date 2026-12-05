@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.18
+
+### Added
+- `Telemetry`: anonyme Installations-Info (Site-URL, WP-/PHP-/Plugin-Version, Locale, Multisite) wird bei Aktivierung und bei Versions-Updates non-blocking an `oikode.de/api/ct-suite/ping` gesendet; lokal in Option `okcts_install_info`, sichtbar unter *Debug & Logs → Installations-Info*
+- `server/ct-suite-ping.php`: Empfangs-Endpunkt für oikode.de (JSON-Store `ping-data/installs.json`, Dedup pro Site, optionaler Token-Schutz)
+
 ## 0.3.17
 
 ### Removed

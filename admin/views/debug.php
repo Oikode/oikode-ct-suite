@@ -6,11 +6,13 @@
  */
 
 use Oikode\CtSuite\Api\Logger;
+use Oikode\CtSuite\Telemetry;
 
 defined( 'ABSPATH' ) || exit;
 
 $entries    = Logger::get_log_content( 200 );
 $stats      = Logger::get_statistics();
+$install    = Telemetry::install_info();
 $notice_key = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : '';
 ?>
 
@@ -22,6 +24,31 @@ $notice_key = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['
 <?php if ( 'cleared' === $notice_key ) : ?>
 	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Log wurde geleert.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>
+
+<div class="ok-card">
+	<div class="ok-card-header">
+		<h3><?php esc_html_e( 'Installations-Info', 'oikode-ct-suite' ); ?></h3>
+	</div>
+	<div class="ok-card-body">
+		<?php if ( empty( $install ) ) : ?>
+			<p class="ok-form-description"><?php esc_html_e( 'Noch keine Installations-Info erfasst.', 'oikode-ct-suite' ); ?></p>
+		<?php else : ?>
+			<table class="ok-table">
+				<tbody>
+					<tr><th><?php esc_html_e( 'Site', 'oikode-ct-suite' ); ?></th><td><code><?php echo esc_html( (string) ( $install['site_url'] ?? '' ) ); ?></code></td></tr>
+					<tr><th><?php esc_html_e( 'Plugin-Version', 'oikode-ct-suite' ); ?></th><td><?php echo esc_html( (string) ( $install['plugin_version'] ?? '' ) ); ?></td></tr>
+					<tr><th><?php esc_html_e( 'WordPress', 'oikode-ct-suite' ); ?></th><td><?php echo esc_html( (string) ( $install['wp_version'] ?? '' ) ); ?></td></tr>
+					<tr><th><?php esc_html_e( 'PHP', 'oikode-ct-suite' ); ?></th><td><?php echo esc_html( (string) ( $install['php_version'] ?? '' ) ); ?></td></tr>
+					<tr><th><?php esc_html_e( 'Erstmals gesehen', 'oikode-ct-suite' ); ?></th><td><?php echo esc_html( (string) ( $install['first_seen'] ?? '' ) ); ?></td></tr>
+					<tr><th><?php esc_html_e( 'Zuletzt gemeldet', 'oikode-ct-suite' ); ?></th><td><?php echo esc_html( (string) ( $install['last_seen'] ?? '' ) ); ?></td></tr>
+				</tbody>
+			</table>
+			<p class="ok-form-description" style="margin-top:8px;">
+				<?php esc_html_e( 'Beim Aktivieren und bei Updates wird eine anonyme Installations-Info (Site-URL, WP-/PHP-/Plugin-Version, Locale) an oikode.de gesendet, damit die Verbreitung nachvollzogen werden kann.', 'oikode-ct-suite' ); ?>
+			</p>
+		<?php endif; ?>
+	</div>
+</div>
 
 <div class="ok-card">
 	<div class="ok-card-header">
