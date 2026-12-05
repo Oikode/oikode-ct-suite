@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.3.19
+Stable tag: 0.3.20
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -62,7 +62,19 @@ Ja. In den Shortcode-/Block-Einstellungen lassen sich einzelne Kalender auswähl
 
 Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) → mitgeliefertes Standardbild. Ohne Bild wird ein Platzhalter angezeigt.
 
+= Werden Daten an den Plugin-Entwickler übertragen? =
+
+Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine anonyme Installations-Meldung** an oikode.de (Site-URL, WordPress-/PHP-/Plugin-Version, Locale, Multisite-Flag – keine Inhalte, keine Nutzerdaten, keine ChurchTools-Zugangsdaten). Die Meldung dient ausschließlich der Statistik. Die Übertragung kann mit `define( 'OKCTS_NO_PING', true );` in wp-config.php deaktiviert werden; der lokale Eintrag bleibt unter „Debug & Logs → Installations-Info" einsehbar.
+
 == Changelog ==
+
+= 0.3.20 =
+* Neu: Karussell-Variante `layout="carousel"` für [okcts_events] (Pfeile, Punkte, optionaler Autoplay) – auch im Block „ChurchTools: Liste" unter Darstellung wählbar
+* Neu: Shortcode-Presets (Einstellungen → Allgemein → Shortcode-Presets) – speicherbare Attribut-Kombinationen, im Block-Editor unter „Preset“ anwendbar
+* Neu: Sync-Verlauf im Admin (Daten → Synchronisation) mit Zeitpunkt, Auslöser und Status
+* Neu: Rate-Limit-Handling (HTTP 429/Retry-After) und Sync-Lock gegen parallele Syncs
+* Neu: Opt-out für Installations-Ping via `define( 'OKCTS_NO_PING', true );`
+
 
 = 0.3.19 =
 * Fix: Ping-URL auf oikode.de um .php-Endung ergänzt (Endpoint ist live)

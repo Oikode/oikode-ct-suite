@@ -203,6 +203,16 @@ final class CtClient {
 			$response = wp_remote_request( $url, $args );
 		}
 
+		// Rate-Limit (HTTP 429): Retry-After respektieren, einmal warten + wiederholen.
+		if ( ! is_wp_error( $response ) && 429 === (int) wp_remote_retrieve_response_code( $response ) ) {
+			Logger::warning( 'api', 'Rate-Limit erreicht (HTTP 429), warte und wiederhole.', [ 'url' => $url ] );
+			$wait = self::retry_after_seconds( $response );
+			if ( $wait > 0 && $wait <= 30 ) {
+				sleep( $wait );
+				$response = wp_remote_request( $url, $args );
+			}
+		}
+
 		if ( is_wp_error( $response ) ) {
 			Logger::error( 'api', 'Request fehlgeschlagen: ' . $response->get_error_message(), [ 'url' => $url ] );
 			return $response;
@@ -251,6 +261,19 @@ final class CtClient {
 		}
 
 		return $decoded;
+	}
+
+	/** Retry-After-Header auswerten (Sekunden oder HTTP-Datum), max. 30s. */
+	private static function retry_after_seconds( $response ): int {
+		$ra = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+		if ( '' === $ra ) {
+			return 5; // CT-Standard: kurze Pause
+		}
+		if ( ctype_digit( $ra ) ) {
+			return min( 30, max( 1, (int) $ra ) );
+		}
+		$ts = strtotime( $ra );
+		return false !== $ts ? min( 30, max( 1, $ts - time() ) ) : 5;
 	}
 
 	/** Session-Cookies als WP-HTTP-Cookie-Array aufbereiten. */

@@ -67,6 +67,12 @@ final class Telemetry {
 
 		update_option( self::OPTION, $info, false );
 
+		// Opt-out: define( 'OKCTS_NO_PING', true ); in wp-config.php
+		// verhindert die Übertragung an oikode.de (lokale Info bleibt).
+		if ( defined( 'OKCTS_NO_PING' ) && OKCTS_NO_PING ) {
+			return;
+		}
+
 		wp_remote_post(
 			self::PING_URL,
 			[

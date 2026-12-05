@@ -189,3 +189,70 @@ $ok_sync_actions = [
 	</div>
 
 </div>
+
+<div class="ok-card" style="margin-top:16px;">
+	<div class="ok-card-header">
+		<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span>
+		<h3><?php esc_html_e( 'Sync-Verlauf', 'oikode-ct-suite' ); ?></h3>
+	</div>
+	<div class="ok-card-body">
+		<?php
+		$ok_history = SyncState::history( 15 );
+		$ok_hist_labels = [
+			'service_groups' => __( 'Dienst-Gruppen', 'oikode-ct-suite' ),
+			'services'       => __( 'Dienste', 'oikode-ct-suite' ),
+			'calendars'      => __( 'Kalender', 'oikode-ct-suite' ),
+			'events'         => __( 'Termine', 'oikode-ct-suite' ),
+		];
+		?>
+		<?php if ( empty( $ok_history ) ) : ?>
+			<p class="ok-card-detail"><?php esc_html_e( 'Noch keine Synchronisation aufgezeichnet.', 'oikode-ct-suite' ); ?></p>
+		<?php else : ?>
+			<table class="ok-table ok-table-compact">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Zeitpunkt', 'oikode-ct-suite' ); ?></th>
+						<th><?php esc_html_e( 'Bereich', 'oikode-ct-suite' ); ?></th>
+						<th><?php esc_html_e( 'Auslöser', 'oikode-ct-suite' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'oikode-ct-suite' ); ?></th>
+						<th><?php esc_html_e( 'Details', 'oikode-ct-suite' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $ok_history as $ok_h ) : ?>
+						<tr>
+							<td><?php echo esc_html( mysql2date( 'd.m.Y H:i', (string) ( $ok_h['time'] ?? '' ) ) ); ?></td>
+							<td><?php echo esc_html( $ok_hist_labels[ $ok_h['kind'] ?? '' ] ?? ( $ok_h['kind'] ?? '' ) ); ?></td>
+							<td><?php echo esc_html( 'cron' === ( $ok_h['trigger'] ?? '' ) ? __( 'Automatisch', 'oikode-ct-suite' ) : __( 'Manuell', 'oikode-ct-suite' ) ); ?></td>
+							<td>
+								<?php if ( 'ok' === ( $ok_h['status'] ?? '' ) ) : ?>
+									<span class="ok-badge ok-badge-success"><?php esc_html_e( 'OK', 'oikode-ct-suite' ); ?></span>
+								<?php else : ?>
+									<span class="ok-badge ok-badge-danger"><?php esc_html_e( 'Fehler', 'oikode-ct-suite' ); ?></span>
+								<?php endif; ?>
+							</td>
+							<td>
+								<?php if ( 'ok' === ( $ok_h['status'] ?? '' ) ) : ?>
+									<?php
+									$ok_hs = $ok_h['stats'] ?? [];
+									$ok_hparts = [];
+									foreach ( ( $ok_stat_labels[ $ok_h['kind'] ?? '' ] ?? [] ) as $ok_hk => $ok_hl ) {
+										$ok_hv = $ok_hs[ $ok_hk ] ?? null;
+										if ( null === $ok_hv || ( 'errors' !== $ok_hk && 0 === (int) $ok_hv ) ) {
+											continue;
+										}
+										$ok_hparts[] = (int) $ok_hv . ' ' . $ok_hl;
+									}
+									echo esc_html( implode( ' · ', $ok_hparts ) );
+									?>
+								<?php else : ?>
+									<?php echo esc_html( (string) ( $ok_h['error'] ?? '' ) ); ?>
+								<?php endif; ?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
+	</div>
+</div>

@@ -29,7 +29,8 @@ $ok_shortcodes = [
 		'example'     => '[okcts_events limit="5" layout="list" date_mode="day" archive="0" calendar="" sort="asc" show_location="1" show_time="1" show_calendar="1" show_services="0" show_image="0" time_range="0" month_separator="1" tags="" style="modern"]',
 		'attributes'  => [
 			[ 'limit', '5', __( 'Maximale Anzahl Einträge (1–100).', 'oikode-ct-suite' ) ],
-			[ 'layout', '"list"', __( 'Veraltet → okcts_grid; „grid" funktioniert noch als Legacy, neue Nutzung: eigener Shortcode/Block „ChurchTools: Raster".', 'oikode-ct-suite' ) ],
+			[ 'layout', '"list"', __( '„list" = Liste, „carousel" = Karussell (Pfeile, Punkte, optionaler Autoplay). „grid" ist veraltet → eigener Shortcode okcts_grid.', 'oikode-ct-suite' ) ],
+			[ 'carousel_autoplay', '"0"', __( 'Autoplay-Intervall in Sekunden (0–60, 0 = aus) – nur bei layout="carousel"; pausiert bei Hover/Fokus.', 'oikode-ct-suite' ) ],
 			[ 'columns', '3', __( 'Veraltet → okcts_grid (Grid-Spalten 1–4).', 'oikode-ct-suite' ) ],
 			[ 'grid_style', '"modern"', __( 'Veraltet → okcts_grid; „modern" = große Bilder, „compact" = kleinere Bilder, „minimal" = ohne Bilder.', 'oikode-ct-suite' ) ],
 			[ 'archive', '"0"', __( '„1" = nur vergangene Termine (Archiv, bis heute), „0" = kommende Termine (ab heute).', 'oikode-ct-suite' ) ],

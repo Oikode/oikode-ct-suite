@@ -58,6 +58,19 @@ final class Blocks {
 			);
 		}
 
+		// Karussell-Frontend-Skript (layout="carousel") – ebenfalls Dependency,
+		// damit es in der Editor-Vorschau mitlädt.
+		$carousel_path = OKCTS_DIR . 'assets/js/ok-ctsuite-carousel.js';
+		if ( is_readable( $carousel_path ) ) {
+			wp_register_script(
+				'ok-ctsuite-carousel',
+				OKCTS_URL . 'assets/js/ok-ctsuite-carousel.js',
+				[],
+				(string) filemtime( $carousel_path ),
+				true
+			);
+		}
+
 		// Gemeinsame Editor-UI-Bausteine (Tabs, Segmente, Filter, Farbümodus)
 		// als Dependency aller Block-Editor-Skripte.
 		$ui_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-block-ui.js';
@@ -79,13 +92,14 @@ final class Blocks {
 		wp_register_script(
 			'ok-ctsuite-blocks',
 			OKCTS_URL . 'assets/js/ok-ctsuite-blocks.js',
-			[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events', 'ok-ctsuite-block-ui' ],
+			[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events', 'ok-ctsuite-carousel', 'ok-ctsuite-block-ui' ],
 			(string) filemtime( $script_path ),
 			false
 		);
 		wp_localize_script( 'ok-ctsuite-blocks', 'okCtSuiteBlocks', [
 			'calendars' => $this->calendar_options(),
 			'tags'      => $this->tag_options(),
+			'presets'   => Presets::for_editor(),
 		] );
 
 		$calendar_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-calendar-blocks.js';
@@ -159,7 +173,8 @@ final class Blocks {
 			],
 			'attributes'       => [
 				'limit'         => [ 'type' => 'number', 'default' => 5 ],
-				'layout'        => [ 'type' => 'string', 'default' => 'list' ],
+				'layout'        => [ 'type' => 'string', 'default' => 'list' ], // list | carousel (grid = eigener Block/Shortcode)
+				'carousel_autoplay' => [ 'type' => 'number', 'default' => 0 ], // Sekunden, 0 = aus
 				'columns'       => [ 'type' => 'number', 'default' => 3 ],
 				'grid_style'    => [ 'type' => 'string', 'default' => 'modern' ],
 				'archive'       => [ 'type' => 'boolean', 'default' => false ],
@@ -326,7 +341,9 @@ final class Blocks {
 			$style = in_array( (string) ( $attributes['style'] ?? 'modern' ), [ 'modern', 'compact', 'minimal' ], true ) ? (string) ( $attributes['style'] ?? 'modern' ) : 'modern';
 			$atts  = [
 				'limit'         => max( 1, min( 100, (int) ( $attributes['limit'] ?? 5 ) ) ),
-				'layout'        => 'grid' === strtolower( (string) ( $attributes['layout'] ?? 'list' ) ) ? 'grid' : 'list',
+				'layout'        => in_array( strtolower( (string) ( $attributes['layout'] ?? 'list' ) ), [ 'grid', 'carousel' ], true )
+					? strtolower( (string) ( $attributes['layout'] ?? 'list' ) ) : 'list',
+				'carousel_autoplay' => max( 0, min( 60, (int) ( $attributes['carousel_autoplay'] ?? 0 ) ) ),
 				'columns'       => max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
 				'grid_style'    => in_array( (string) ( $attributes['grid_style'] ?? 'modern' ), [ 'modern', 'compact', 'minimal' ], true ) ? (string) ( $attributes['grid_style'] ?? 'modern' ) : 'modern',
 				'archive'       => ! empty( $attributes['archive'] ) ? '1' : '0',
@@ -364,10 +381,11 @@ final class Blocks {
 			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
 
 			$html = do_shortcode( sprintf(
-				'[%s limit="%d" layout="%s" columns="%d" grid_style="%s" archive="%s" date_mode="%s" calendar="%s" sort="%s" show_location="%s" show_time="%s" show_calendar="%s" show_services="%s" show_image="%s" time_range="%s" month_separator="%s" tags="%s" show_info="%s" info_chars="%d" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" event_info="%s" event_action="%s" use_calendar_colors="%s" color_mode="%s" style="%s" class="%s"]',
+				'[%s limit="%d" layout="%s" carousel_autoplay="%d" columns="%d" grid_style="%s" archive="%s" date_mode="%s" calendar="%s" sort="%s" show_location="%s" show_time="%s" show_calendar="%s" show_services="%s" show_image="%s" time_range="%s" month_separator="%s" tags="%s" show_info="%s" info_chars="%d" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" event_info="%s" event_action="%s" use_calendar_colors="%s" color_mode="%s" style="%s" class="%s"]',
 				'grid' === $atts['layout'] ? 'okcts_grid' : 'okcts_events',
 				$atts['limit'],
 				$atts['layout'],
+				$atts['carousel_autoplay'],
 				$atts['columns'],
 				$atts['grid_style'],
 				$atts['archive'],

@@ -10,6 +10,7 @@ namespace Oikode\CtSuite\Admin;
 use Oikode\CtSuite\Sync\CalendarSync;
 use Oikode\CtSuite\Sync\EventSync;
 use Oikode\CtSuite\Sync\ServiceSync;
+use Oikode\CtSuite\Sync\SyncState;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -74,6 +75,17 @@ final class Sync {
 	}
 
 	private function run_sync( string $kind ): void {
+		// Lock: verhindert parallele/überlappende Syncs (Doppelklick, Cron + manuell).
+		if ( get_transient( 'okcts_sync_lock' ) ) {
+			set_transient( 'okcts_sync_notice_' . get_current_user_id(), [
+				'type'    => 'warning',
+				'message' => __( 'Eine Synchronisation läuft bereits – bitte kurz warten.', 'oikode-ct-suite' ),
+			], MINUTE_IN_SECONDS );
+			$this->back( [ 'okcts_notice' => 'sync_locked' ] );
+			return;
+		}
+		set_transient( 'okcts_sync_lock', 1, 10 * MINUTE_IN_SECONDS );
+
 		$result = match ( $kind ) {
 			'calendars'        => ( new CalendarSync() )->sync(),
 			'events'           => ( new EventSync() )->sync(),
@@ -83,10 +95,12 @@ final class Sync {
 		};
 
 		if ( is_wp_error( $result ) ) {
+			SyncState::record_error( $kind, $result->get_error_message() );
 			set_transient( 'okcts_sync_notice_' . get_current_user_id(), [
 				'type'    => 'error',
 				'message' => $result->get_error_message(),
 			], MINUTE_IN_SECONDS );
+			delete_transient( 'okcts_sync_lock' );
 			$this->back( [ 'okcts_notice' => 'sync_error' ] );
 			return;
 		}
@@ -96,6 +110,7 @@ final class Sync {
 			'message' => $this->format_stats( $kind, $result ),
 		], MINUTE_IN_SECONDS );
 
+		delete_transient( 'okcts_sync_lock' );
 		$this->back( [ 'okcts_notice' => 'sync_done' ] );
 	}
 

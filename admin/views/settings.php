@@ -22,6 +22,7 @@ $ok_groups = [
 // Sektionen: label, group ('' = ohne Gruppe, direkte Ebene).
 $ok_sections = [
 	'logging'   => [ 'label' => __( 'Logging', 'oikode-ct-suite' ),                  'group' => 'allgemein' ],
+	'presets'   => [ 'label' => __( 'Shortcode-Presets', 'oikode-ct-suite' ),         'group' => 'allgemein' ],
 	'tenant'    => [ 'label' => __( 'Tenant', 'oikode-ct-suite' ),                    'group' => 'verbindung' ],
 	'passwort'  => [ 'label' => __( 'Passwort / Token', 'oikode-ct-suite' ),           'group' => 'verbindung' ],
 	'cron'      => [ 'label' => __( 'Automatische Synchronisation', 'oikode-ct-suite' ), 'group' => 'sync' ],
@@ -177,6 +178,99 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 		} elseif ( 'demo' === $ok_section ) {
 			// Wird vom oikode-demo Plugin gerendert (Demo-Status + Aktionen).
 			do_action( 'okcts_settings_demo' );
+		} elseif ( 'presets' === $ok_section ) {
+			$ok_pnotice = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$ok_presets = \Oikode\CtSuite\Presets::all();
+			?>
+			<?php if ( 'preset_saved' === $ok_pnotice ) : ?>
+				<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Preset gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+			<?php elseif ( 'preset_deleted' === $ok_pnotice ) : ?>
+				<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Preset gelöscht.', 'oikode-ct-suite' ); ?></p></div>
+			<?php elseif ( 'preset_error' === $ok_pnotice ) : ?>
+				<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Preset konnte nicht gespeichert werden (Name fehlt oder Limit erreicht).', 'oikode-ct-suite' ); ?></p></div>
+			<?php endif; ?>
+
+			<div class="ok-card">
+				<div class="ok-card-header">
+					<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span>
+					<h3><?php esc_html_e( 'Gespeicherte Presets', 'oikode-ct-suite' ); ?></h3>
+				</div>
+				<div class="ok-card-body">
+					<p class="ok-form-description" style="margin-bottom:12px;">
+						<?php esc_html_e( 'Presets speichern häufig genutzte Attribut-Kombinationen für den Shortcode [okcts_events] bzw. den Block „ChurchTools: Liste". Im Block-Editor wählbar unter „Preset"; hier als Shortcode kopierbar.', 'oikode-ct-suite' ); ?>
+					</p>
+					<?php if ( empty( $ok_presets ) ) : ?>
+						<p class="ok-form-description"><?php esc_html_e( 'Noch keine Presets angelegt.', 'oikode-ct-suite' ); ?></p>
+					<?php else : ?>
+						<table class="ok-table">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Name', 'oikode-ct-suite' ); ?></th>
+									<th><?php esc_html_e( 'Shortcode', 'oikode-ct-suite' ); ?></th>
+									<th></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $ok_presets as $ok_pid => $ok_p ) : ?>
+									<tr>
+										<td><strong><?php echo esc_html( $ok_p['name'] ); ?></strong></td>
+										<td><code style="word-break:break-all;"><?php echo esc_html( \Oikode\CtSuite\Presets::to_shortcode( (array) $ok_p['atts'] ) ); ?></code></td>
+										<td style="white-space:nowrap;">
+											<button type="button" class="ok-button ok-button-secondary ok-button-small" onclick="navigator.clipboard && navigator.clipboard.writeText(this.closest('tr').querySelector('code').textContent)"><?php esc_html_e( 'Kopieren', 'oikode-ct-suite' ); ?></button>
+											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline;" onsubmit="return confirm('<?php echo esc_js( __( 'Preset wirklich löschen?', 'oikode-ct-suite' ) ); ?>');">
+												<input type="hidden" name="action" value="okcts_settings" />
+												<input type="hidden" name="okcts_section" value="presets" />
+												<input type="hidden" name="preset_delete" value="<?php echo esc_attr( $ok_pid ); ?>" />
+												<?php wp_nonce_field( 'okcts_settings' ); ?>
+												<button type="submit" class="ok-button ok-button-secondary ok-button-small"><?php esc_html_e( 'Löschen', 'oikode-ct-suite' ); ?></button>
+											</form>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					<?php endif; ?>
+				</div>
+			</div>
+
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="okcts_settings" />
+				<input type="hidden" name="okcts_section" value="presets" />
+				<?php wp_nonce_field( 'okcts_settings' ); ?>
+
+				<div class="ok-card">
+					<div class="ok-card-header">
+						<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+						<h3><?php esc_html_e( 'Preset anlegen', 'oikode-ct-suite' ); ?></h3>
+					</div>
+					<div class="ok-card-body">
+						<table class="ok-form-table">
+							<tr>
+								<th scope="row"><label for="preset_name"><?php esc_html_e( 'Name', 'oikode-ct-suite' ); ?></label></th>
+								<td>
+									<input type="text" id="preset_name" name="preset_name" class="regular-text" placeholder="<?php esc_attr_e( 'z. B. Gottesdienste (4 Wochen)', 'oikode-ct-suite' ); ?>" required>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="preset_atts"><?php esc_html_e( 'Attribute', 'oikode-ct-suite' ); ?></label></th>
+								<td>
+									<input type="text" id="preset_atts" name="preset_atts" class="large-text" placeholder='limit="4" calendar="1,2" sort="asc" show_image="1"'>
+									<span class="ok-form-description">
+										<?php esc_html_e( 'Attribut-String ohne eckige Klammern (key="wert" …). Erlaubt sind die okcts_events-Attribute; eine vollständige [okcts_events …]-Schreibweise wird ebenfalls akzeptiert.', 'oikode-ct-suite' ); ?>
+									</span>
+								</td>
+							</tr>
+						</table>
+					</div>
+					<div class="ok-submit">
+						<button type="submit" class="ok-button ok-button-primary">
+							<svg class="ok-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+							<?php esc_html_e( 'Speichern', 'oikode-ct-suite' ); ?>
+						</button>
+					</div>
+				</div>
+			</form>
+			<?php
 		} elseif ( 'logging' === $ok_section ) {
 			$ok_conn    = ApiConnection::instance();
 			$ok_gnotice = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended

@@ -42,6 +42,11 @@ final class Settings {
 			return;
 		}
 
+		if ( 'presets' === $section ) {
+			$this->save_presets();
+			return;
+		}
+
 		ApiConnection::instance()->update( [
 			'debug_logging' => ! empty( $_POST['debug_logging'] ),
 		] );
@@ -52,6 +57,34 @@ final class Settings {
 			'okcts_notice' => 'general_saved',
 		], admin_url( 'admin.php' ) ) );
 		exit;
+	}
+
+	private function save_presets(): void {
+		$back = static function ( string $notice ) {
+			wp_safe_redirect( add_query_arg( [
+				'page'         => Menu::SLUG_SETTINGS,
+				'section'      => 'presets',
+				'okcts_notice' => $notice,
+			], admin_url( 'admin.php' ) ) );
+			exit;
+		};
+
+		// Löschen hat Vorrang.
+		if ( ! empty( $_POST['preset_delete'] ) ) {
+			\Oikode\CtSuite\Presets::delete( sanitize_text_field( wp_unslash( $_POST['preset_delete'] ) ) );
+			$back( 'preset_deleted' );
+		}
+
+		$input = isset( $_POST['preset_atts'] ) ? sanitize_textarea_field( wp_unslash( $_POST['preset_atts'] ) ) : '';
+		$atts  = \Oikode\CtSuite\Presets::parse_atts_string( $input );
+		$id    = isset( $_POST['preset_id'] ) ? sanitize_text_field( wp_unslash( $_POST['preset_id'] ) ) : '';
+
+		$result = \Oikode\CtSuite\Presets::save(
+			$id,
+			isset( $_POST['preset_name'] ) ? sanitize_text_field( wp_unslash( $_POST['preset_name'] ) ) : '',
+			$atts
+		);
+		$back( false !== $result ? 'preset_saved' : 'preset_error' );
 	}
 
 	private function save_cron(): void {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.20
+
+### Added
+- `layout="carousel"` für `[okcts_events]`: Karussell-Variante mit Pfeilen, Punkten und optionalem Autoplay (`carousel_autoplay` in Sekunden); auch im Block „ChurchTools: Liste“ unter „Darstellung“ wählbar
+- Shortcode-Presets: speicherbare Attribut-Kombinationen (`Presets`, Option `ok_ctsuite_presets`), Verwaltung unter Einstellungen → Allgemein → Shortcode-Presets, Anwendung im Block-Editor
+- Sync-Verlauf im Admin (Daten → Synchronisation): Zeitpunkt, Auslöser (manuell/Cron), Status und Details, capped auf 50 Einträge
+- CT-Client: HTTP-429/Retry-After-Handling mit einmaligem Backoff-Replay; Sync-Lock (`okcts_sync_lock`) verhindert parallele/überlappende Syncs
+- Telemetry: Opt-out-Konstante `OKCTS_NO_PING`
+
 ## 0.3.19
 
 ### Fixed

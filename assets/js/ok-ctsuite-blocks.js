@@ -14,10 +14,31 @@
 	var ToggleControl = wp.components.ToggleControl;
 	var TextControl = wp.components.TextControl;
 	var TextareaControl = wp.components.TextareaControl;
+	var SelectControl = wp.components.SelectControl;
 	var __ = wp.i18n.__;
 
 	var UI = window.OkCtSuiteBlockUI;
 	var segControl = UI.segControl;
+	var presets = ( window.okCtSuiteBlocks && window.okCtSuiteBlocks.presets ) || [];
+
+	//Preset-Attributwerte (Strings) auf die deklarierten Attribut-Typen abbilden.
+	function applyPreset( preset, attributes, setAttributes ) {
+		var next = {};
+		Object.keys( preset.atts || {} ).forEach( function ( key ) {
+			if ( ! Object.prototype.hasOwnProperty.call( attributes, key ) ) {
+				return;
+			}
+			var raw = preset.atts[ key ];
+			if ( typeof attributes[ key ] === 'boolean' ) {
+				next[ key ] = raw === '1' || raw === 'true' || raw === true || raw === 1;
+			} else if ( typeof attributes[ key ] === 'number' ) {
+				next[ key ] = parseInt( raw, 10 ) || 0;
+			} else {
+				next[ key ] = String( raw );
+			}
+		} );
+		setAttributes( next );
+	}
 
 	// Eigenes Icon: Kalender mit Uhr (Termine).
 	var blockIcon = el('svg', {
@@ -41,7 +62,8 @@
 
 		attributes: {
 			limit: { type: 'number', default: 5 },
-			layout: { type: 'string', default: 'list' },
+			layout: { type: 'string', default: 'list' }, // list | carousel
+			carousel_autoplay: { type: 'number', default: 0 }, // Sekunden, 0 = aus
 			columns: { type: 'number', default: 3 },
 			archive: { type: 'boolean', default: false },
 			date_mode: { type: 'string', default: 'now' },
@@ -79,13 +101,44 @@
 			var state = UI.useInspectorState( 'layout_stil' );
 
 			var einstellungenPanels = [
+				presets.length > 0 && UI.panel( __( 'Preset', 'oikode-ct-suite' ), 'preset', state, [
+					el( SelectControl, {
+						label: __( 'Preset anwenden', 'oikode-ct-suite' ),
+						value: '',
+						options: [ { label: __( '— Preset wählen —', 'oikode-ct-suite' ), value: '' } ].concat(
+							presets.map( function ( p ) { return { label: p.name, value: p.id }; } )
+						),
+						onChange: function ( v ) {
+							var preset = presets.find( function ( p ) { return p.id === v; } );
+							if ( preset ) {
+								applyPreset( preset, attributes, setAttributes );
+							}
+						},
+						help: __( 'Überschreibt die Attribute mit der gespeicherten Kombination.', 'oikode-ct-suite' )
+					} )
+				], true ),
 				UI.panel( __( 'Stil', 'oikode-ct-suite' ), 'layout_stil', state, [
+					segControl( __( 'Darstellung', 'oikode-ct-suite' ), attributes.layout || 'list', [
+						{ label: __( 'Liste', 'oikode-ct-suite' ), value: 'list' },
+						{ label: __( 'Karussell', 'oikode-ct-suite' ), value: 'carousel' }
+					], function ( v ) { setAttributes( { layout: v } ); } ),
 					segControl( __( 'Stil', 'oikode-ct-suite' ), attributes.style, [
 						{ label: __( 'Modern', 'oikode-ct-suite' ), value: 'modern' },
 						{ label: __( 'Kompakt', 'oikode-ct-suite' ), value: 'compact' },
 						{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
 					], function ( v ) { setAttributes( { style: v } ); } )
 				], true ),
+				'carousel' === ( attributes.layout || 'list' ) && UI.panel( __( 'Karussell', 'oikode-ct-suite' ), 'karussell', state, [
+					el( TextControl, {
+						label: __( 'Autoplay (Sekunden)', 'oikode-ct-suite' ),
+						type: 'number',
+						value: attributes.carousel_autoplay,
+						onChange: function ( v ) { setAttributes( { carousel_autoplay: Math.max( 0, Math.min( 60, parseInt( v, 10 ) || 0 ) ) } ); },
+						min: 0,
+						max: 60,
+						help: __( '0 = Autoplay aus. Pausiert bei Hover/Fokus.', 'oikode-ct-suite' )
+					} )
+				] ),
 				UI.panel( __( 'Inhalt', 'oikode-ct-suite' ), 'inhalt', state, [
 					el( TextControl, {
 						label: __( 'Anzahl', 'oikode-ct-suite' ),

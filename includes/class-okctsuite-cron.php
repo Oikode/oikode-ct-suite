@@ -16,6 +16,7 @@ use Oikode\CtSuite\Api\Logger;
 use Oikode\CtSuite\Sync\CalendarSync;
 use Oikode\CtSuite\Sync\EventSync;
 use Oikode\CtSuite\Sync\ServiceSync;
+use Oikode\CtSuite\Sync\SyncState;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -108,6 +109,16 @@ final class Cron {
 
 	/** Cron-Event: Kalender + Termine synchronisieren. */
 	public function run_sync(): void {
+		// Lock: kein Cron-Sync, solange ein anderer Sync läuft.
+		if ( get_transient( 'okcts_sync_lock' ) ) {
+			Logger::info( 'cron', 'Cron-Sync übersprungen: Sync läuft bereits' );
+			return;
+		}
+		set_transient( 'okcts_sync_lock', 1, 10 * MINUTE_IN_SECONDS );
+		register_shutdown_function( function () {
+			delete_transient( 'okcts_sync_lock' );
+		} );
+
 		if ( ! Connection::instance()->is_configured() ) {
 			Logger::warning( 'cron', 'Cron-Sync übersprungen: Verbindung nicht konfiguriert' );
 			return;
@@ -117,6 +128,7 @@ final class Cron {
 
 		$cal = ( new CalendarSync() )->sync();
 		if ( is_wp_error( $cal ) ) {
+			SyncState::record_error( 'calendars', $cal->get_error_message() );
 			Logger::error( 'cron', 'Kalender-Sync fehlgeschlagen', [ 'error' => $cal->get_error_message() ] );
 			return;
 		}
@@ -124,11 +136,16 @@ final class Cron {
 		// Dienste vor den Terminen: EventSync filtert eventServices
 		// anhand der ausgewählten Dienste.
 		$svc = new ServiceSync();
-		$svc->sync_groups();
-		$svc->sync_services();
+		foreach ( [ 'service_groups' => $svc->sync_groups(), 'services' => $svc->sync_services() ] as $kind => $res ) {
+			if ( is_wp_error( $res ) ) {
+				SyncState::record_error( $kind, $res->get_error_message() );
+				Logger::error( 'cron', 'Dienst-Sync fehlgeschlagen', [ 'kind' => $kind, 'error' => $res->get_error_message() ] );
+			}
+		}
 
 		$ev = ( new EventSync() )->sync();
 		if ( is_wp_error( $ev ) ) {
+			SyncState::record_error( 'events', $ev->get_error_message() );
 			Logger::error( 'cron', 'Termin-Sync fehlgeschlagen', [ 'error' => $ev->get_error_message() ] );
 		}
 	}
