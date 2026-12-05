@@ -1,7 +1,7 @@
 <?php
 /**
  * View: Shortcodes – Side-Nav mit Ansichts-Gruppen (analog zur
- * Ansichten-Demo-Struktur: Liste, Kalender, Einzeltermin, Countdown),
+ * Ansichten-Demo-Struktur: Liste, Kalender, Einzeltermin),
  * je Sektion Beschreibung, Attribute, Beispiel und Vorschau.
  *
  * @package Oikode\CtSuite
@@ -17,8 +17,6 @@ $ok_groups = [
 	'raster'     => __( 'Raster-Ansichten', 'oikode-ct-suite' ),
 	'kalender'   => __( 'Kalender-Ansichten', 'oikode-ct-suite' ),
 	'einzel'     => __( 'Einzeltermin-Ansichten', 'oikode-ct-suite' ),
-	'countdown'  => __( 'Countdown-Ansichten', 'oikode-ct-suite' ),
-	'karussell'  => __( 'Karussell-Ansichten', 'oikode-ct-suite' ),
 ];
 
 $ok_shortcodes = [
@@ -136,7 +134,7 @@ $ok_shortcodes = [
 		'group'       => 'einzel',
 		'nav_label'   => __( 'Einzeltermin', 'oikode-ct-suite' ),
 		'status'      => 'verfuegbar',
-		'description' => __( 'Einzelner Termin als Karte: Standard ist der nächste kommende Termin (bzw. erster Treffer der Filter); mit id="…" ein bestimmter Termin per Datenbank-ID. Varianten: card | split | minimal. Auch als Gutenberg-Blöcke „ChurchTools: Termin" und „ChurchTools: Countdown" verfügbar. Portiert aus cts_event.', 'oikode-ct-suite' ),
+		'description' => __( 'Einzelner Termin als Karte: Standard ist der nächste kommende Termin (bzw. erster Treffer der Filter); mit id="…" ein bestimmter Termin per Datenbank-ID. Varianten: card | split | minimal. Auch als Gutenberg-Block „ChurchTools: Termin" verfügbar. Portiert aus cts_event.', 'oikode-ct-suite' ),
 		'example'     => '[okcts_event id="" calendar="" style="card"]',
 		'attributes'  => [
 			[ 'id', '0', __( 'Datenbank-ID des Termins; 0 = automatisch (nächster kommender bzw. erster Treffer der Filter).', 'oikode-ct-suite' ) ],
@@ -165,83 +163,6 @@ $ok_shortcodes = [
 			[ 'class', '""', __( 'Zusätzliche CSS-Klasse für den Wrapper.', 'oikode-ct-suite' ) ],
 		],
 		'preview'     => '[okcts_event style="card" show_image="1"]',
-	],
-	'okcts_countdown' => [
-		'label'       => 'okcts_countdown',
-		'group'       => 'countdown',
-		'nav_label'   => __( 'Countdown', 'oikode-ct-suite' ),
-		'status'      => 'verfuegbar',
-		'description' => __( 'Live-Countdown (Tage/Std/Min/Sek) zum nächsten Termin – automatisch per JavaScript. Mit id="…" auf einen bestimmten Termin, sonst erster Treffer der Filter. Varianten: hero | card | minimal. Auch als Gutenberg-Block „ChurchTools: Countdown" verfügbar. Portiert aus cts_countdown.', 'oikode-ct-suite' ),
-		'example'     => '[okcts_countdown style="hero" show_image="1"]',
-		'attributes'  => [
-			[ 'id', '0', __( 'Datenbank-ID des Termins; 0 = nächster kommender Termin.', 'oikode-ct-suite' ) ],
-			[ 'style', '"hero"', __( 'Variante: „hero" = großes Banner mit Bild-Hintergrund, „card" = Karte, „minimal" = einzeilige Zusammenfassung.', 'oikode-ct-suite' ) ],
-			[ 'calendar', '""', __( 'Kommagetrennte ChurchTools-Kalender-IDs; leer = alle.', 'oikode-ct-suite' ) ],
-			[ 'tags', '""', __( 'Kommagetrennte Tags (ODER-Filter).', 'oikode-ct-suite' ) ],
-			[ 'sort', '"asc"', __( '„asc" = chronologisch aufsteigend, „desc" = absteigend.', 'oikode-ct-suite' ) ],
-			[ 'archive', '"0"', __( '„1" = auch vergangene Termine berücksichtigen.', 'oikode-ct-suite' ) ],
-			[ 'date_mode', '"now"', __( '„now" = ab aktueller Uhrzeit, „day" = ab heute 00:00 Uhr.', 'oikode-ct-suite' ) ],
-			[ 'show_image', '"1"', __( '„1" = Termin-/Kalenderbild als Hintergrund/oben anzeigen.', 'oikode-ct-suite' ) ],
-			[ 'show_location', '"1"', __( '„1" = Ort anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'show_time', '"1"', __( '„1" = Uhrzeit anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'time_range', '"0"', __( '„1" = Zeitraum („von – bis") anzeigen.', 'oikode-ct-suite' ) ],
-			[ 'show_calendar', '"1"', __( '„1" = Kalendername anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'show_info', '"1"', __( '„1" = Beschreibung anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'info_chars', '"0"', __( 'Max. Zeichen der Beschreibung (0 = automatisch).', 'oikode-ct-suite' ) ],
-			[ 'show_services', '"0"', __( '„1" = zugewiesene Dienste anzeigen (Karte-Variante).', 'oikode-ct-suite' ) ],
-			[ 'color_mode', '""', __( 'Farbmodus: „calendar" = Kalenderfarben, „theme" = Standard, „custom" = eigene Farben.', 'oikode-ct-suite' ) ],
-			[ 'color_primary', '""', __( 'Akzentfarbe (nur color_mode="custom").', 'oikode-ct-suite' ) ],
-			[ 'color_text', '""', __( 'Textfarbe (nur color_mode="custom").', 'oikode-ct-suite' ) ],
-			[ 'color_bg', '""', __( 'Hintergrundfarbe (nur color_mode="custom").', 'oikode-ct-suite' ) ],
-			[ 'radius', '""', __( 'Eckenradius in px (0–40, leer = Standard).', 'oikode-ct-suite' ) ],
-			[ 'use_calendar_colors', '"1"', __( '„1" = Kalenderfarben verwenden (wenn color_mode leer).', 'oikode-ct-suite' ) ],
-			[ 'custom_css', '""', __( 'Eigenes CSS – wird automatisch auf diesen Block begrenzt.', 'oikode-ct-suite' ) ],
-			[ 'class', '""', __( 'Zusätzliche CSS-Klasse für den Wrapper.', 'oikode-ct-suite' ) ],
-		],
-		'preview'     => '[okcts_countdown style="card"]',
-	],
-	'okcts_carousel' => [
-		'label'       => 'okcts_carousel',
-		'group'       => 'karussell',
-		'nav_label'   => __( 'Karussell', 'oikode-ct-suite' ),
-		'status'      => 'verfuegbar',
-		'description' => __( 'Slider-Variante des Rasters: gleiche Karten wie okcts_grid, per Scroll-Snap mit Pfeilen, Punkten und optionalem Autoplay. Auch als Gutenberg-Block „ChurchTools: Karussell" verfügbar. Portiert aus cts_carousel.', 'oikode-ct-suite' ),
-		'example'     => '[okcts_carousel limit="6" slides="3" style="modern" autoplay="1"]',
-		'attributes'  => [
-			[ 'limit', '6', __( 'Maximale Anzahl der Termine im Karussell (1–50).', 'oikode-ct-suite' ) ],
-			[ 'slides', '3', __( 'Sichtbare Slides gleichzeitig (1–4).', 'oikode-ct-suite' ) ],
-			[ 'style', '"modern"', __( 'Karten-Stil: „modern" | „compact" | „minimal" (wie okcts_grid).', 'oikode-ct-suite' ) ],
-			[ 'calendar', '""', __( 'Kommagetrennte ChurchTools-Kalender-IDs; leer = alle.', 'oikode-ct-suite' ) ],
-			[ 'tags', '""', __( 'Kommagetrennte Tags (ODER-Filter).', 'oikode-ct-suite' ) ],
-			[ 'sort', '"asc"', __( '„asc" = chronologisch aufsteigend, „desc" = absteigend.', 'oikode-ct-suite' ) ],
-			[ 'archive', '"0"', __( '„1" = auch vergangene Termine berücksichtigen.', 'oikode-ct-suite' ) ],
-			[ 'date_mode', '"now"', __( '„now" = ab aktueller Uhrzeit, „day" = ab heute 00:00 Uhr.', 'oikode-ct-suite' ) ],
-			[ 'show_image', '"1"', __( '„1" = Termin-/Kalenderbild anzeigen.', 'oikode-ct-suite' ) ],
-			[ 'show_location', '"1"', __( '„1" = Ort anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'show_time', '"1"', __( '„1" = Uhrzeit anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'time_range', '"0"', __( '„1" = Zeitraum („von – bis") anzeigen.', 'oikode-ct-suite' ) ],
-			[ 'show_calendar', '"1"', __( '„1" = Kalendername anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'show_services', '"0"', __( '„1" = zugewiesene Dienste anzeigen.', 'oikode-ct-suite' ) ],
-			[ 'show_info', '"1"', __( '„1" = Beschreibung anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'info_chars', '"0"', __( 'Max. Zeichen der Beschreibung (0 = automatisch).', 'oikode-ct-suite' ) ],
-			[ 'event_info', '""', __( 'Info-Art pro Termin: „direct" | „icon" | „tooltip" | „click" (Modal) | „none".', 'oikode-ct-suite' ) ],
-			[ 'event_action', '""', __( 'Veraltet → event_info; „modal" öffnet das Detail-Modal.', 'oikode-ct-suite' ) ],
-			[ 'color_mode', '""', __( 'Farbmodus: „calendar" = Kalenderfarben, „theme" = Standard, „custom" = eigene Farben.', 'oikode-ct-suite' ) ],
-			[ 'color_primary', '""', __( 'Akzentfarbe (nur color_mode="custom").', 'oikode-ct-suite' ) ],
-			[ 'color_text', '""', __( 'Textfarbe (nur color_mode="custom").', 'oikode-ct-suite' ) ],
-			[ 'color_bg', '""', __( 'Hintergrundfarbe (nur color_mode="custom").', 'oikode-ct-suite' ) ],
-			[ 'radius', '""', __( 'Eckenradius in px (0–40, leer = Standard).', 'oikode-ct-suite' ) ],
-			[ 'gap', '""', __( 'Abstand zwischen Slides in px (0–80, leer = Standard).', 'oikode-ct-suite' ) ],
-			[ 'use_calendar_colors', '"1"', __( '„1" = Kalenderfarben verwenden (wenn color_mode leer).', 'oikode-ct-suite' ) ],
-			[ 'autoplay', '"0"', __( '„1" = automatisches Weiterblättern.', 'oikode-ct-suite' ) ],
-			[ 'autoplay_delay', '5000', __( 'Autoplay-Intervall in ms (1000–10000).', 'oikode-ct-suite' ) ],
-			[ 'loop', '"1"', __( '„1" = endloses Durchlaufen, „0" = am Ende stoppen.', 'oikode-ct-suite' ) ],
-			[ 'arrows', '"1"', __( '„1" = Pfeil-Buttons anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'dots', '"1"', __( '„1" = Punkt-Navigation anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
-			[ 'custom_css', '""', __( 'Eigenes CSS – wird automatisch auf diesen Block begrenzt.', 'oikode-ct-suite' ) ],
-			[ 'class', '""', __( 'Zusätzliche CSS-Klasse für den Wrapper.', 'oikode-ct-suite' ) ],
-		],
-		'preview'     => '[okcts_carousel limit="3" slides="3"]',
 	],
 ];
 
@@ -300,6 +221,11 @@ $ok_sec_url = static function ( string $sec ) {
 					<td><strong><?php esc_html_e( 'ChurchTools: Kalender', 'oikode-ct-suite' ); ?></strong></td>
 					<td><code>okcts_calendar</code></td>
 					<td><?php esc_html_e( 'Monats-, Wochen- und Tagesansicht mit AJAX-Navigation, Info-Modi (Icon, Tooltip, Klick, Direkt) und Detail-Modal.', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Termin', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_event</code></td>
+					<td><?php esc_html_e( 'Einzelner Termin als Karte (Karte, Geteilt, Minimal) – automatisch der nächste Treffer oder per Termin-Auswahl.', 'oikode-ct-suite' ); ?></td>
 				</tr>
 			</tbody>
 		</table>

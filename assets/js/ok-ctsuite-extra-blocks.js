@@ -1,6 +1,6 @@
 /**
- * oikode-ct-suite – Editor-UI für die Detail-Blöcke:
- * oikode-ct-suite/event, /countdown, /carousel.
+ * oikode-ct-suite – Editor-UI für den Detail-Block:
+ * oikode-ct-suite/event (Einzeltermin).
  * Serverseitige Vorschau via ServerSideRender.
  * Aufbau + Bausteine: ok-ctsuite-block-ui.js (wie die anderen Blöcke).
  */
@@ -149,7 +149,7 @@
 		return UI.panel( __( 'Anzeige', 'oikode-ct-suite' ), 'anzeige', state, children );
 	}
 
-	/** Inhalt-Panel: Termin-Auswahl (event/countdown) bzw. Anzahl (carousel). */
+	/** Inhalt-Panel: Termin-Auswahl (event). */
 	function contentPanel( attributes, setAttributes, cfg, state ) {
 		var children = [];
 		if ( cfg.withIdPicker ) {
@@ -159,16 +159,6 @@
 				value: String( attributes.id || 0 ),
 				options: eventOptions( attributes ),
 				onChange: function ( v ) { setAttributes( { id: parseInt( v, 10 ) || 0 } ); }
-			} ) );
-		}
-		if ( cfg.withLimit ) {
-			children.push( el( TextControl, {
-				label: __( 'Anzahl', 'oikode-ct-suite' ),
-				type: 'number',
-				value: attributes.limit,
-				onChange: function ( v ) { setAttributes( { limit: Math.max( 1, Math.min( 50, parseInt( v, 10 ) || 1 ) ) } ); },
-				min: 1,
-				max: 50
 			} ) );
 		}
 		children.push(
@@ -185,49 +175,7 @@
 		return UI.panel( __( 'Inhalt', 'oikode-ct-suite' ), 'inhalt', state, children );
 	}
 
-	/** Karussell-Panel (nur Carousel-Block). */
-	function carouselPanel( attributes, setAttributes, state ) {
-		return UI.panel( __( 'Karussell', 'oikode-ct-suite' ), 'karussell', state, [
-			el( TextControl, {
-				label: __( 'Sichtbare Slides', 'oikode-ct-suite' ),
-				type: 'number',
-				value: attributes.slides,
-				onChange: function ( v ) { setAttributes( { slides: Math.max( 1, Math.min( 4, parseInt( v, 10 ) || 1 ) ) } ); },
-				min: 1,
-				max: 4
-			} ),
-			el( ToggleControl, {
-				label: __( 'Autoplay', 'oikode-ct-suite' ),
-				checked: !! attributes.autoplay,
-				onChange: function ( v ) { setAttributes( { autoplay: v } ); }
-			} ),
-			attributes.autoplay ? el( TextControl, {
-				label: __( 'Autoplay-Intervall (ms)', 'oikode-ct-suite' ),
-				type: 'number',
-				value: attributes.autoplay_delay,
-				onChange: function ( v ) { setAttributes( { autoplay_delay: Math.max( 1000, Math.min( 10000, parseInt( v, 10 ) || 5000 ) ) } ); },
-				min: 1000,
-				max: 10000
-			} ) : null,
-			el( ToggleControl, {
-				label: __( 'Endlos (Loop)', 'oikode-ct-suite' ),
-				checked: attributes.loop !== false,
-				onChange: function ( v ) { setAttributes( { loop: v } ); }
-			} ),
-			el( ToggleControl, {
-				label: __( 'Pfeile', 'oikode-ct-suite' ),
-				checked: attributes.arrows !== false,
-				onChange: function ( v ) { setAttributes( { arrows: v } ); }
-			} ),
-			el( ToggleControl, {
-				label: __( 'Punkte', 'oikode-ct-suite' ),
-				checked: attributes.dots !== false,
-				onChange: function ( v ) { setAttributes( { dots: v } ); }
-			} )
-		] );
-	}
-
-	/** Gemeinsame edit()-Funktion für alle drei Detail-Blöcke. */
+	/** Gemeinsame edit()-Funktion für den Detail-Block. */
 	function makeEdit( cfg ) {
 		return function ( props ) {
 			var attributes = props.attributes;
@@ -246,7 +194,6 @@
 						function ( v ) { setAttributes( { style: v } ); } )
 				], true ),
 				contentPanel( attributes, setAttributes, cfg, state ),
-				cfg.carousel ? carouselPanel( attributes, setAttributes, state ) : null,
 				displayPanel( attributes, setAttributes, { eventInfo: cfg.eventInfo }, state ),
 				UI.filterPanel(
 					attributes,
@@ -272,14 +219,6 @@
 					function ( isOpen ) { state.setOpenDesignPanel( isOpen ? 'individuelle_farben' : '' ); }
 				),
 				UI.designPanel( __( 'Design-Details', 'oikode-ct-suite' ), 'design_details', state, [
-					cfg.carousel ? el( TextControl, {
-						label: __( 'Abstand', 'oikode-ct-suite' ),
-						type: 'number',
-						value: attributes.gap,
-						onChange: function ( v ) { setAttributes( { gap: Math.max( 0, Math.min( 80, parseInt( v, 10 ) || 0 ) ) } ); },
-						min: 0,
-						max: 80
-					} ) : null,
 					el( TextControl, {
 						label: __( 'Radius', 'oikode-ct-suite' ),
 						type: 'number',
@@ -362,52 +301,6 @@
 				{ label: __( 'Karte', 'oikode-ct-suite' ), value: 'card' },
 				{ label: __( 'Geteilt (Bild links)', 'oikode-ct-suite' ), value: 'split' },
 				{ label: __( 'Minimal (Zeile)', 'oikode-ct-suite' ), value: 'minimal' }
-			]
-		} );
-
-	// Countdown.
-	detailBlock( 'oikode-ct-suite/countdown', __( 'ChurchTools: Countdown', 'oikode-ct-suite' ), 'clock',
-		Object.assign( {}, commonAttrs, {
-			id: { type: 'number', default: 0 },
-			style: { type: 'string', default: 'hero' }
-		} ),
-		{
-			withIdPicker: true,
-			withLimit: false,
-			eventInfo: false,
-			carousel: false,
-			styleOptions: [
-				{ label: __( 'Hero (groß, Bild-Hintergrund)', 'oikode-ct-suite' ), value: 'hero' },
-				{ label: __( 'Karte', 'oikode-ct-suite' ), value: 'card' },
-				{ label: __( 'Minimal (Zeile)', 'oikode-ct-suite' ), value: 'minimal' }
-			]
-		} );
-
-	// Karussell.
-	// Kein id-Attribut (REST lehnt unbekannte Attribute sonst ab).
-	detailBlock( 'oikode-ct-suite/carousel', __( 'ChurchTools: Karussell', 'oikode-ct-suite' ), 'slides',
-		Object.assign( {}, commonAttrs, {
-			limit: { type: 'number', default: 6 },
-			slides: { type: 'number', default: 3 },
-			style: { type: 'string', default: 'modern' },
-			gap: { type: 'number', default: 0 },
-			event_info: { type: 'string', default: '' },
-			event_action: { type: 'string', default: '' },
-			autoplay: { type: 'boolean', default: false },
-			autoplay_delay: { type: 'number', default: 5000 },
-			loop: { type: 'boolean', default: true },
-			arrows: { type: 'boolean', default: true },
-			dots: { type: 'boolean', default: true }
-		} ),
-		{
-			withIdPicker: false,
-			withLimit: true,
-			eventInfo: true,
-			carousel: true,
-			styleOptions: [
-				{ label: __( 'Modern', 'oikode-ct-suite' ), value: 'modern' },
-				{ label: __( 'Kompakt', 'oikode-ct-suite' ), value: 'compact' },
-				{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
 			]
 		} );
 } )( window.wp );

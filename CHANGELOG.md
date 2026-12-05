@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.3.17
+
+### Removed
+- `okcts_countdown` + `okcts_carousel` Shortcodes und die Blöcke „ChurchTools: Countdown" / „ChurchTools: Karussell" entfernt (funktionierten nicht zuverlässig) – inklusive `ok-ctsuite-countdown.js`, `ok-ctsuite-carousel.js` und zugehörigem CSS
+- `ok-ctsuite-extra-blocks.js` registriert jetzt nur noch den Termin-Block
+
+## 0.3.16
+
+### Changed
+- Neues gemeinsames Editor-Modul `ok-ctsuite-block-ui.js` (Tabs, Segment-Controls, Kalender-/Tag-Filter, Farbümodus-Panels) – ~1.100 Zeilen duplizierter Inspector-Code aus den 4 Block-Skripten entfernt
+- `class-okctsuite-shortcodes.php`: gemeinsamer Tag-Filter-Helper; `events()`/`calendar()`/`rest_calendar_month()` nutzen die vereinheitlichte Fetch-Pipeline
+- Tote Dateien entfernt (`public/`-Stub, Migrator-Stub, `integrations/`), ungenutzte `ImageHelper`-Methoden gelöscht, Autoloader-Scan bereinigt
+- README.md auf 6 Shortcodes/Blöcke aktualisiert
+
+## 0.3.15
+
+### Changed
+- Detail-Blöcke (Termin, Countdown, Karussell): Sidebar-Struktur an den Liste-Block angeglichen (Tabs „Einstellungen/Design", Segment-Controls, PanelBody-Akkordeons, Multi-Checkboxen für Kalender/Tags)
+
+### Fixed
+- Countdown-Timer und Karussell in der Editor-Vorschau: Frontend-Skripte werden jetzt auch als `enqueue_block_assets`-Dependencies geladen; Carousel per MutationObserver initialisiert
+
+## 0.3.14
+
+### Fixed
+- Weiß-auf-Weiß-Darstellung bei hellen Kalenderfarben: neue CSS-Variablen `--okcts-on-accent`/`--okcts-date-fg` (Kontrasttext via `is_light_hex()`), Hero-Overlay verdunkelt
+- `ImageHelper::get_image_url()` normalisiert das URL-Schema (http→https), damit Bilder auf HTTPS-Seiten laden
+
 ## 0.3.13
 
 ### Fixed

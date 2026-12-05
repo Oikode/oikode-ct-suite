@@ -1,6 +1,6 @@
 /**
  * oikode-ct-suite – Gemeinsame Editor-UI-Bausteine für alle
- * ChurchTools-Blöcke (Liste, Raster, Kalender, Termin, Countdown, Karussell).
+ * ChurchTools-Blöcke (Liste, Raster, Kalender, Termin).
  * Zentral: Tabs, Segment-Controls, Filter-Checkboxen, Farbümodus-Panels.
  * Wird als Dependency der Block-Editor-Skripte geladen.
  */

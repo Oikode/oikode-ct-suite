@@ -47,9 +47,9 @@ defined( 'ABSPATH' ) || exit;
 				<div class="ok-migration-card">
 					<h4><?php esc_html_e( 'Neues Plugin', 'oikode-ct-suite' ); ?></h4>
 					<ul>
-						<li><?php esc_html_e( '3 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag)', 'oikode-ct-suite' ); ?></li>
+						<li><?php esc_html_e( '4 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin)', 'oikode-ct-suite' ); ?></li>
 						<li><?php esc_html_e( '3 Stile (modern, compact, minimal)', 'oikode-ct-suite' ); ?></li>
-						<li><?php esc_html_e( '3 Gutenberg-Blöcke: ChurchTools: Liste, Raster, Kalender', 'oikode-ct-suite' ); ?></li>
+						<li><?php esc_html_e( '4 Gutenberg-Blöcke: ChurchTools: Liste, Raster, Kalender, Termin', 'oikode-ct-suite' ); ?></li>
 						<li><?php esc_html_e( 'Design-Tab (Farben, Custom-CSS)', 'oikode-ct-suite' ); ?></li>
 					</ul>
 				</div>
@@ -94,8 +94,8 @@ defined( 'ABSPATH' ) || exit;
 					</tr>
 					<tr>
 						<td><code>cts_event</code></td>
-						<td><code>[okcts_events event_info="click"]</code></td>
-						<td class="ok-status-success"><?php esc_html_e( 'Alternativ als Modal', 'oikode-ct-suite' ); ?></td>
+						<td><code>[okcts_event]</code></td>
+						<td class="ok-status-success"><?php esc_html_e( 'Portiert (Karte/Zeile, id oder automatisch)', 'oikode-ct-suite' ); ?></td>
 					</tr>
 					<tr>
 						<td><code>churchtools_events</code></td>
@@ -105,7 +105,7 @@ defined( 'ABSPATH' ) || exit;
 				</tbody>
 			</table>
 			<p style="margin-top:12px;">
-				<?php esc_html_e( '3 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag). Dazu 3 Gutenberg-Blöcke in der Kategorie „Oikode ChurchTools": ChurchTools: Liste, ChurchTools: Raster, ChurchTools: Kalender – alle mit Live-Vorschau und Design-Tab.', 'oikode-ct-suite' ); ?>
+				<?php esc_html_e( '4 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin). Dazu 4 Gutenberg-Blöcke in der Kategorie „Oikode ChurchTools": ChurchTools: Liste, ChurchTools: Raster, ChurchTools: Kalender, ChurchTools: Termin – alle mit Live-Vorschau und Design-Tab.', 'oikode-ct-suite' ); ?>
 			</p>
 		</section>
 

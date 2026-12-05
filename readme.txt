@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.3.16
+Stable tag: 0.3.17
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -16,8 +16,8 @@ Oikode ChurchTools Suite verbindet WordPress mit Eurer ChurchTools-Instanz. Term
 
 **Highlights**
 
-* Drei Shortcodes: `[okcts_events]` (Liste), `[okcts_grid]` (Raster), `[okcts_calendar]` (Kalender mit Monats-, Wochen- und Tagesansicht)
-* Drei Gutenberg-Blöcke mit Live-Vorschau: „ChurchTools: Liste", „ChurchTools: Raster", „ChurchTools: Kalender"
+* Vier Shortcodes: `[okcts_events]` (Liste), `[okcts_grid]` (Raster), `[okcts_calendar]` (Kalender mit Monats-, Wochen- und Tagesansicht), `[okcts_event]` (Einzeltermin)
+* Vier Gutenberg-Blöcke mit Live-Vorschau: „ChurchTools: Liste", „ChurchTools: Raster", „ChurchTools: Kalender", „ChurchTools: Termin"
 * Detail-Modal, Info-Tooltips und direkte Verlinkung – je nach Einstellung
 * Termine mit Zeit, Ort, Kalender-Zugehörigkeit, Beschreibung und zugeteilten Diensten (Personen)
 * Kalender-Bilder als Fallback für Terminbilder (Event-Bild → Kalender-Bild → Standard)
@@ -63,6 +63,25 @@ Ja. In den Shortcode-/Block-Einstellungen lassen sich einzelne Kalender auswähl
 Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) → mitgeliefertes Standardbild. Ohne Bild wird ein Platzhalter angezeigt.
 
 == Changelog ==
+
+= 0.3.17 =
+* Entfernt: Shortcodes `okcts_countdown` und `okcts_carousel` sowie die Blöcke „ChurchTools: Countdown" und „ChurchTools: Karussell" (funktionierten nicht zuverlässig)
+* Code-Bereinigung: gemeinsames Block-UI-Modul, vereinheitlichte Termin-Abfrage, entfernte ungenutzte Dateien
+
+
+= 0.3.16 =
+* Interne Umstellung: gemeinsames Editor-Modul für alle Blöcke, gemeinsame Filter-/Farblogik in den Shortcodes, entfernte ungenutzte Dateien und Methoden – keine Funktionsänderung
+
+
+= 0.3.15 =
+* Geaendert: Termin-, Countdown- und Karussell-Bloecke nutzen jetzt denselben Sidebar-Aufbau wie der Listen-Block (Tabs, Segment-Auswahl, Filter-Checkboxen)
+* Fix: Countdown-Timer und Karussell in der Editor-Vorschau (Frontend-Skripte werden jetzt auch im Editor geladen)
+
+
+= 0.3.14 =
+* Fix: Weiße Schrift auf weißen Hintergründen bei hellen Kalenderfarben – Kontrastfarbe wird jetzt automatisch berechnet
+* Fix: Terminbilder werden auf HTTPS-Seiten korrekt geladen (URL-Schema-Normalisierung)
+
 
 = 0.3.13 =
 * Fix: JS-Fehler im Editor – ok-ctsuite-calendar.js beobachtete document.body bevor es existierte (MutationObserver TypeError). Observer startet jetzt nach DOMContentLoaded bzw. auf documentElement.

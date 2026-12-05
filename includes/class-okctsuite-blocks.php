@@ -4,8 +4,7 @@
  *
  * Block `oikode-ct-suite/events` rendert den Shortcode `[okcts_events]`
  * serverseitig; die Editor-Oberfläche liegt in assets/js/ok-ctsuite-blocks.js.
- * Weitere Blöcke (Kalender, Einzeltermin, Countdown) folgen, sobald die
- * zugrundeliegenden Shortcodes existieren.
+ * Blöcke: Liste, Raster, Kalender und Einzeltermin.
  *
  * @package Oikode\CtSuite
  */
@@ -136,24 +135,10 @@ final class Blocks {
 
 		$extra_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-extra-blocks.js';
 		if ( is_readable( $extra_script_path ) ) {
-			// Frontend-Skripte für Countdown/Carousel ebenfalls registrieren –
-			// als Dependencies laden sie auch in der Editor-Vorschau (SSR).
-			foreach ( [ 'countdown', 'carousel' ] as $extra_js ) {
-				$js_path = OKCTS_DIR . "assets/js/ok-ctsuite-{$extra_js}.js";
-				if ( is_readable( $js_path ) ) {
-					wp_register_script(
-						"ok-ctsuite-{$extra_js}",
-						OKCTS_URL . "assets/js/ok-ctsuite-{$extra_js}.js",
-						[],
-						(string) filemtime( $js_path ),
-						true
-					);
-				}
-			}
 			wp_register_script(
 				'ok-ctsuite-extra-blocks',
 				OKCTS_URL . 'assets/js/ok-ctsuite-extra-blocks.js',
-				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events', 'ok-ctsuite-countdown', 'ok-ctsuite-carousel', 'ok-ctsuite-block-ui' ],
+				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-events', 'ok-ctsuite-block-ui' ],
 				(string) filemtime( $extra_script_path ),
 				false
 			);
@@ -322,47 +307,6 @@ final class Blocks {
 			'render_callback'  => [ $this, 'render_single_event' ],
 			'editor_script'    => 'ok-ctsuite-extra-blocks',
 		] );
-
-		register_block_type( 'oikode-ct-suite/countdown', [
-			'api_version'      => 3,
-			'category'         => 'oikode-ct-suite',
-			'supports'         => [
-				'html'           => false,
-				'customClassName' => true,
-				'anchor'         => true,
-			],
-			'attributes'       => array_merge( $extra_attrs, [
-				'id'    => [ 'type' => 'number', 'default' => 0 ],
-				'style' => [ 'type' => 'string', 'default' => 'hero' ], // hero | card | minimal
-			] ),
-			'render_callback'  => [ $this, 'render_countdown' ],
-			'editor_script'    => 'ok-ctsuite-extra-blocks',
-		] );
-
-		register_block_type( 'oikode-ct-suite/carousel', [
-			'api_version'      => 3,
-			'category'         => 'oikode-ct-suite',
-			'supports'         => [
-				'html'           => false,
-				'customClassName' => true,
-				'anchor'         => true,
-			],
-			'attributes'       => array_merge( $extra_attrs, [
-				'limit'           => [ 'type' => 'number', 'default' => 6 ],
-				'slides'          => [ 'type' => 'number', 'default' => 3 ],
-				'style'           => [ 'type' => 'string', 'default' => 'modern' ], // modern | compact | minimal
-				'gap'             => [ 'type' => 'number', 'default' => 0 ],
-				'event_info'      => [ 'type' => 'string', 'default' => '' ],
-				'event_action'    => [ 'type' => 'string', 'default' => '' ],
-				'autoplay'        => [ 'type' => 'boolean', 'default' => false ],
-				'autoplay_delay'  => [ 'type' => 'number', 'default' => 5000 ],
-				'loop'            => [ 'type' => 'boolean', 'default' => true ],
-				'arrows'          => [ 'type' => 'boolean', 'default' => true ],
-				'dots'            => [ 'type' => 'boolean', 'default' => true ],
-			] ),
-			'render_callback'  => [ $this, 'render_carousel' ],
-			'editor_script'    => 'ok-ctsuite-extra-blocks',
-		] );
 	}
 
 	public function register_category( array $categories ): array {
@@ -470,7 +414,7 @@ final class Blocks {
 
 	/**
 	 * Gemeinsame Attribut-Übersetzung für die Detail-Blöcke
-	 * (event, countdown, carousel) → Shortcode-Attribut-Array.
+	 * (event) → Shortcode-Attribut-Array.
 	 */
 	private function detail_atts( array $attributes ): array {
 		return [
@@ -525,50 +469,6 @@ final class Blocks {
 			return $html;
 		} catch ( \Throwable $e ) {
 			Logger::error( 'block_render', 'Event-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
-			return '<p class="error">' . esc_html( $e->getMessage() ) . '</p>';
-		}
-	}
-
-	/** @param array<string,mixed> $attributes */
-	public function render_countdown( array $attributes ): string {
-		try {
-			$style = in_array( (string) ( $attributes['style'] ?? 'hero' ), [ 'hero', 'card', 'minimal' ], true )
-				? (string) $attributes['style'] : 'hero';
-			$atts  = $this->detail_atts( $attributes );
-			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
-			$html  = do_shortcode( $this->detail_sc_string( 'okcts_countdown', $atts, [ 'style' => $style ] ) );
-			Shortcodes::set_pending_custom_css( '' );
-			return $html;
-		} catch ( \Throwable $e ) {
-			Logger::error( 'block_render', 'Countdown-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
-			return '<p class="error">' . esc_html( $e->getMessage() ) . '</p>';
-		}
-	}
-
-	/** @param array<string,mixed> $attributes */
-	public function render_carousel( array $attributes ): string {
-		try {
-			$atts  = $this->detail_atts( $attributes );
-			$atts['limit']          = max( 1, min( 50, (int) ( $attributes['limit'] ?? 6 ) ) );
-			$atts['slides']         = max( 1, min( 4, (int) ( $attributes['slides'] ?? 3 ) ) );
-			$atts['style']          = in_array( (string) ( $attributes['style'] ?? 'modern' ), [ 'modern', 'compact', 'minimal' ], true )
-				? (string) ( $attributes['style'] ?? 'modern' ) : 'modern';
-			$atts['gap']            = max( 0, min( 80, (int) ( $attributes['gap'] ?? 0 ) ) );
-			$atts['event_info']     = in_array( strtolower( (string) ( $attributes['event_info'] ?? '' ) ), [ 'direct', 'icon', 'tooltip', 'click', 'none' ], true )
-				? strtolower( (string) ( $attributes['event_info'] ?? '' ) ) : '';
-			$atts['event_action']   = 'modal' === strtolower( (string) ( $attributes['event_action'] ?? '' ) ) ? 'modal' : '';
-			$atts['autoplay']       = ! empty( $attributes['autoplay'] ) ? '1' : '0';
-			$atts['autoplay_delay'] = max( 1000, min( 10000, (int) ( $attributes['autoplay_delay'] ?? 5000 ) ) );
-			$atts['loop']           = ! empty( $attributes['loop'] ) ? '1' : '0';
-			$atts['arrows']         = ! empty( $attributes['arrows'] ) ? '1' : '0';
-			$atts['dots']           = ! empty( $attributes['dots'] ) ? '1' : '0';
-
-			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
-			$html  = do_shortcode( $this->detail_sc_string( 'okcts_carousel', $atts ) );
-			Shortcodes::set_pending_custom_css( '' );
-			return $html;
-		} catch ( \Throwable $e ) {
-			Logger::error( 'block_render', 'Carousel-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
 			return '<p class="error">' . esc_html( $e->getMessage() ) . '</p>';
 		}
 	}
@@ -655,8 +555,8 @@ final class Blocks {
 	}
 
 	/**
-	 * Zukünftige Termine als Dropdown-Optionen für die
-	 * Termin-/Countdown-Blöcke (Auswahl per id-Attribut).
+	 * Zukünftige Termine als Dropdown-Optionen für den
+	 * Termin-Block (Auswahl per id-Attribut).
 	 *
 	 * @return array<int,array{id:int,label:string}>
 	 */
@@ -714,10 +614,9 @@ final class Blocks {
 			);
 		}
 
-		// Interaktions-Skripte (Countdown-Timer, Karussell, Modal/Tooltip,
-		// Kalender-Navigation) im Editor-Iframe, damit die SSR-Vorschau
-		// vollständig funktioniert.
-		foreach ( [ 'ok-ctsuite-events', 'ok-ctsuite-countdown', 'ok-ctsuite-carousel', 'ok-ctsuite-calendar' ] as $handle ) {
+		// Interaktions-Skripte (Modal/Tooltip, Kalender-Navigation)
+		// im Editor-Iframe, damit die SSR-Vorschau vollständig funktioniert.
+		foreach ( [ 'ok-ctsuite-events', 'ok-ctsuite-calendar' ] as $handle ) {
 			if ( wp_script_is( $handle, 'registered' ) ) {
 				wp_enqueue_script( $handle );
 			}
