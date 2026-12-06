@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.7
+
+### Changed
+- **Agenda-Filter umgedreht: Whitelist statt Blacklist.** Das Feld „Immer ausblenden" (agenda_exclude) wurde ersetzt durch **„Nur einblenden"** (agenda_include): Ist die Freigabeliste gesetzt, erscheinen grundsätzlich nur Einträge, deren Titel auf die Muster passen – alles andere bleibt verborgen. Fail-closed für die öffentliche Website: neue oder umbenannte Einträge in ChurchTools sind automatisch unsichtbar, bis sie freigegeben werden. Leer = keine Einschränkung (unverändertes Verhalten). Ein evtl. gepflegter alter Ausschluss-Wert bleibt ohne Wirkung – bitte als Freigabeliste neu aufsetzen.
+
+### Added
+- **Titel-Vorschläge aus echten Sync-Daten:** In der Ablauf-Konfiguration listet ein aufklappbarer Bereich die tatsächlich synchronisierten Eintrags-Titel (mit Typ und Häufigkeit) – per Klick in die Freigabeliste übernehmbar.
+- Neues Attribut global_filter="0" (Shortcode) bzw. Toggle „Globale Freigabeliste anwenden" (Block): umgeht die Whitelist, z. B. für interne Seiten mit vollem Ablauf.
+
 ## 0.5.6
 
 ### Fixed

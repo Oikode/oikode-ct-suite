@@ -349,6 +349,7 @@
 				types: { type: 'string', default: '' },
 				only: { type: 'string', default: '' },
 				exclude: { type: 'string', default: '' },
+				global_filter: { type: 'boolean', default: true },
 				color_primary: { type: 'string', default: '' },
 				class: { type: 'string', default: '' }
 			},
@@ -453,6 +454,12 @@
 										value: attributes.exclude || '',
 										placeholder: __( 'z. B. Musikprobe, Zeit:', 'oikode-ct-suite' ),
 										onChange: function ( v ) { setAttributes( { exclude: v } ); }
+									} ),
+									el( ToggleControl, {
+										label: __( 'Globale Freigabeliste anwenden', 'oikode-ct-suite' ),
+										help: __( 'Aus = alle synchronisierten Einträge zeigen (nur für interne Seiten).', 'oikode-ct-suite' ),
+										checked: attributes.global_filter !== false,
+										onChange: function ( v ) { setAttributes( { global_filter: v } ); }
 									} )
 								);
 							} )()

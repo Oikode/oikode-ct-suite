@@ -416,6 +416,7 @@ final class Blocks {
 				'types'        => [ 'type' => 'string', 'default' => '' ],
 				'only'         => [ 'type' => 'string', 'default' => '' ],
 				'exclude'      => [ 'type' => 'string', 'default' => '' ],
+				'global_filter' => [ 'type' => 'boolean', 'default' => true ],
 				'color_primary' => [ 'type' => 'string', 'default' => '' ],
 				'class'        => [ 'type' => 'string', 'default' => '' ],
 			],
@@ -605,7 +606,7 @@ final class Blocks {
 			$bool     = static fn( $k ) => ! empty( $attributes[ $k ] ) ? '1' : '0';
 
 			$sc = sprintf(
-				'[okcts_agenda event="%d" calendar="%s" title="%s" show_title="%s" show_times="%s" show_songs="%s" show_headers="%s" show_before="%s" show_note="%s" types="%s" only="%s" exclude="%s" class="%s"]',
+				'[okcts_agenda event="%d" calendar="%s" title="%s" show_title="%s" show_times="%s" show_songs="%s" show_headers="%s" show_before="%s" show_note="%s" types="%s" only="%s" exclude="%s" global_filter="%s" class="%s"]',
 				$event,
 				esc_attr( $calendar ),
 				esc_attr( $title ),
@@ -618,6 +619,7 @@ final class Blocks {
 				esc_attr( sanitize_text_field( (string) ( $attributes['types'] ?? '' ) ) ),
 				esc_attr( sanitize_text_field( (string) ( $attributes['only'] ?? '' ) ) ),
 				esc_attr( sanitize_text_field( (string) ( $attributes['exclude'] ?? '' ) ) ),
+				$bool( 'global_filter' ),
 				esc_attr( $class )
 			);
 

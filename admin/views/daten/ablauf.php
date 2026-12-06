@@ -91,12 +91,43 @@ if ( $ok_aenabled ) {
 				</tr>
 				<?php endif; ?>
 				<tr>
-					<th scope="row"><label for="agenda_exclude"><?php esc_html_e( 'Immer ausblenden', 'oikode-ct-suite' ); ?></label></th>
+					<th scope="row"><label for="agenda_include"><?php esc_html_e( 'Nur einblenden', 'oikode-ct-suite' ); ?></label></th>
 					<td>
-						<input type="text" id="agenda_exclude" name="agenda_exclude" class="regular-text" value="<?php echo esc_attr( (string) ( $ok_asettings['agenda_exclude'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'z. B. Musikprobe, Zeit:, Besetzung', 'oikode-ct-suite' ); ?>" />
+						<input type="text" id="agenda_include" name="agenda_include" class="regular-text" value="<?php echo esc_attr( (string) ( $ok_asettings['agenda_include'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'z. B. Begrüßung, Predigt, Lesung, Gebet', 'oikode-ct-suite' ); ?>" />
 						<p class="ok-form-description">
-							<?php esc_html_e( 'Einträge, deren Titel eines dieser Muster enthält, erscheinen grundsätzlich nicht in der Ausgabe – egal welche Attribute der Shortcode/Block hat. Kommasepariert, Teilstring-Suche, „*" als Platzhalter. Für interne Abläufe (Proben, Besetzungslisten), die nie öffentlich sein sollen. Platzierungs-spezifische Ausschnitte (z. B. „nur Predigttext") steuerst du dagegen pro Shortcode/Block.', 'oikode-ct-suite' ); ?>
+							<?php esc_html_e( 'Freigabeliste (Whitelist): Ist sie gesetzt, erscheinen grundsätzlich nur Einträge, deren Titel eines dieser Muster enthält – alles andere bleibt verborgen, egal an welcher Stelle. Leer = keine Einschränkung. Kommasepariert, Teilstring-Suche, „*" als Platzhalter. Sicherer Ansatz für die öffentliche Website: Neue/umbenannte Einträge in ChurchTools (etwa mit Personennamen) sind damit automatisch unsichtbar, bis sie freigegeben werden. Für interne Seiten kann ein Shortcode die Liste mit global_filter="0" umgehen.', 'oikode-ct-suite' ); ?>
 						</p>
+						<?php
+						// Vorschläge aus den tatsächlich synchronisierten Einträgen.
+						global $wpdb;
+						$ok_title_rows = $wpdb->get_results( "SELECT title, type, COUNT(*) AS cnt FROM {$wpdb->prefix}okct_agenda_items WHERE title != '' GROUP BY title ORDER BY cnt DESC, title LIMIT 60" ); // phpcs:ignore
+						if ( $ok_title_rows ) :
+							?>
+						<details style="margin-top:8px;">
+							<summary style="cursor:pointer;"><?php
+								printf(
+									/* translators: %d: Anzahl verschiedener Eintrags-Titel */
+									esc_html__( 'Titel in den synchronisierten Agenden (%d) – anklicken zum Übernehmen', 'oikode-ct-suite' ),
+									count( $ok_title_rows )
+								);
+							?></summary>
+							<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">
+								<?php foreach ( $ok_title_rows as $ok_tr ) : ?>
+									<button type="button" class="ok-button ok-button-secondary ok-button-small okcts-include-suggestion" data-title="<?php echo esc_attr( trim( (string) $ok_tr->title ) ); ?>" title="<?php echo esc_attr( sprintf( '%s · %dx', $ok_tr->type, (int) $ok_tr->cnt ) ); ?>"><?php echo esc_html( mb_strimwidth( trim( (string) $ok_tr->title ), 0, 40, '…' ) ); ?></button>
+								<?php endforeach; ?>
+							</div>
+						</details>
+						<script>
+						document.addEventListener('click',function(e){
+							var b=e.target.closest('.okcts-include-suggestion');
+							if(!b)return;
+							var f=document.getElementById('agenda_include');
+							var parts=f.value.split(',').map(function(s){return s.trim();}).filter(Boolean);
+							if(parts.indexOf(b.dataset.title)===-1){parts.push(b.dataset.title);}
+							f.value=parts.join(', ');
+						});
+						</script>
+						<?php endif; ?>
 					</td>
 				</tr>
 			</table>

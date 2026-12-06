@@ -44,7 +44,7 @@ final class Connection {
 		'time_uhr'         => true,
 		'agenda_enabled'   => true,
 		'agenda_calendars' => [],
-		'agenda_exclude'   => '',
+		'agenda_include'   => '',
 	];
 
 	private static ?Connection $instance = null;

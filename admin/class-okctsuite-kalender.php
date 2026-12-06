@@ -68,7 +68,7 @@ final class Kalender {
 		\Oikode\CtSuite\Api\Connection::instance()->update( [
 			'agenda_enabled'   => ! empty( $_POST['agenda_enabled'] ),
 			'agenda_calendars' => $calendars,
-			'agenda_exclude'   => isset( $_POST['agenda_exclude'] ) ? sanitize_text_field( wp_unslash( $_POST['agenda_exclude'] ) ) : '',
+			'agenda_include'   => isset( $_POST['agenda_include'] ) ? sanitize_text_field( wp_unslash( $_POST['agenda_include'] ) ) : '',
 		] );
 
 		$this->back( [ 'okcts_notice' => 'selection_saved' ] );

@@ -2004,6 +2004,7 @@ final class Shortcodes {
 			'types'         => '',   // nur diese Item-Typen (header,text,song – kommasepariert)
 			'only'          => '',   // nur Items, deren Titel auf ein Muster passt (z. B. "Predigt*,Lesung*")
 			'exclude'       => '',   // Items mit passendem Titel ausblenden (z. B. "Musikprobe,Zeit:*")
+			'global_filter' => '1',  // globale Freigabeliste anwenden ("0" = umgehen, für interne Seiten)
 			'class'         => '',
 		], $atts, 'okcts_agenda' );
 
@@ -2040,10 +2041,17 @@ final class Shortcodes {
 		if ( $only ) {
 			$items = array_values( array_filter( $items, fn( $it ) => self::agenda_title_matches( (string) $it->title, $only ) ) );
 		}
-		// Ausschlüsse kaskadieren: die globale Sperrliste (Kalender & Termine
-		// ▸ Ablauf ▸ Konfiguration) gilt immer, die Shortcode-Liste obendrauf.
-		$global_exclude = self::agenda_patterns( (string) \Oikode\CtSuite\Api\Connection::instance()->get( 'agenda_exclude', '' ) );
-		$exclude        = array_merge( $global_exclude, self::agenda_patterns( (string) ( $atts['exclude'] ?? '' ) ) );
+		// Globale Freigabeliste (Kalender & Termine ▸ Ablauf ▸ Konfiguration):
+		// Ist sie gesetzt, bilden ihre Einträge die harte Obergrenze – nur sie
+		// können erscheinen. Ausnahme: global_filter="0" (interne Seiten).
+		if ( '0' !== (string) ( $atts['global_filter'] ?? '1' ) ) {
+			$global_include = self::agenda_patterns( (string) \Oikode\CtSuite\Api\Connection::instance()->get( 'agenda_include', '' ) );
+			if ( $global_include ) {
+				$items = array_values( array_filter( $items, fn( $it ) => self::agenda_title_matches( (string) $it->title, $global_include ) ) );
+			}
+		}
+
+		$exclude = self::agenda_patterns( (string) ( $atts['exclude'] ?? '' ) );
 		if ( $exclude ) {
 			$items = array_values( array_filter( $items, fn( $it ) => ! self::agenda_title_matches( (string) $it->title, $exclude ) ) );
 		}
