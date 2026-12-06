@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.24
+
+### Changed
+- Karussell-CSS komplett überarbeitet – klassisches Slider-Layout
+  - Slides jetzt 85% (Mobile) / 70% (Desktop) Breite – Teaser des nächsten Slides sichtbar
+  - Event-Items im Karussell-Modus als Karten mit gleicher Höhe
+  - Pfeile vergrößert (44px), stärkerer Schatten, Hover-Effekte
+  - Dots vergrößert (12px), aktiver Dot skaliert (1.2x)
+  - Karussell-CSS in separates File ausgelagert (ok-ctsuite-carousel.css)
+  - Karussell-CSS wird im Editor-IFrame via enqueue_block_assets geladen
+
 ## 0.3.23
 
 ### Fixed

@@ -1,0 +1,123 @@
+/* Karussell-spezifisches CSS – klassisches Slider-Layout */
+.okcts-carousel {
+	position: relative;
+}
+
+.okcts-carousel-viewport {
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.okcts-carousel-viewport::-webkit-scrollbar {
+	display: none;
+}
+
+.okcts-carousel .okcts-events-items {
+	display: flex;
+	gap: var(--okcts-gap, 16px);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.okcts-carousel .okcts-carousel-slide {
+	flex: 0 0 85%; /* Slides zu 85% – 15% des nächsten sichtbar */
+	scroll-snap-align: start;
+	min-width: 0;
+}
+
+@media (min-width: 768px) {
+	.okcts-carousel .okcts-carousel-slide {
+		flex: 0 0 70%; /* Desktop: 70% – 30% des nächsten sichtbar */
+	}
+}
+
+/* Event-Items im Karussell-Modus: Karten mit gleicher Höhe */
+.okcts-carousel .okcts-event-item {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+.okcts-carousel .okcts-event-body {
+	flex: 1;
+}
+
+.okcts-carousel-btn {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border: none;
+	border-radius: 50%;
+	background: var(--okcts-bg, #fff);
+	color: var(--okcts-text, #1f2937);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	cursor: pointer;
+	z-index: 2;
+	transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.okcts-carousel-btn:hover {
+	background: var(--okcts-accent, #2f6ea8);
+	color: var(--okcts-on-accent, #fff);
+	transform: translateY(-50%) scale(1.1);
+}
+
+.okcts-carousel-btn:focus-visible {
+	outline: 2px solid var(--okcts-accent, #2f6ea8);
+	outline-offset: 2px;
+}
+
+.okcts-carousel-prev {
+	left: 8px;
+}
+
+.okcts-carousel-next {
+	right: 8px;
+}
+
+.okcts-carousel-dots {
+	display: flex;
+	justify-content: center;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+.okcts-carousel-dot {
+	width: 12px;
+	height: 12px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.25);
+	cursor: pointer;
+	transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.okcts-carousel-dot:hover {
+	background: rgba(0, 0, 0, 0.4);
+}
+
+.okcts-carousel-dot.is-active {
+	background: var(--okcts-accent, #2f6ea8);
+	transform: scale(1.2);
+}
+
+@media (max-width: 640px) {
+	.okcts-carousel .okcts-carousel-slide {
+		flex: 0 0 92%;
+	}
+	.okcts-carousel-btn {
+		width: 36px;
+		height: 36px;
+	}
+	.okcts-carousel-prev { left: 4px; }
+	.okcts-carousel-next { right: 4px; }
+}

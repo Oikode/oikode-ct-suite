@@ -135,15 +135,12 @@ final class Shortcodes {
 		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
 
 		$style          = in_array( (string) $atts['style'], [ 'modern', 'compact', 'minimal' ], true ) ? (string) $atts['style'] : 'modern';
-		$layout         = in_array( strtolower( (string) $atts['layout'] ), [ 'grid', 'carousel' ], true )
-			? strtolower( (string) $atts['layout'] ) : 'list';
-		$is_carousel    = 'carousel' === $layout;
-		$carousel_autoplay = max( 0, min( 60, (int) $atts['carousel_autoplay'] ) );
+		// Layout wird später bestimmt (nach CSS-Loading).
 		$grid_style     = in_array( (string) $atts['grid_style'], [ 'modern', 'compact', 'minimal' ], true ) ? (string) $atts['grid_style'] : 'modern';
 		$columns        = max( 1, min( 4, (int) $atts['columns'] ) );
 		// Im Grid ist das Bild Standard (außer explizit show_image="0").
 		$show_image_eff = '1' === (string) $atts['show_image']
-			|| ( 'grid' === $layout && ! isset( $raw_atts['show_image'] ) );
+			|| ( 'grid' === strtolower( (string) $atts['layout'] ) && ! isset( $raw_atts['show_image'] ) );
 
 		// Info-Modus: direct = Infos inline, icon/tooltip/click = Interaktion, none = keine Info.
 		$ei = strtolower( trim( (string) $atts['event_info'] ) );
@@ -198,6 +195,14 @@ final class Shortcodes {
 		self::$pending_custom_css = null;
 		$uid        = 'okcts-c-' . substr( md5( $style . '|' . wp_json_encode( $css_vars ) . '|' . $custom_css ), 0, 10 );
 
+		// Layout vor CSS-Loading bestimmen (Karussell-CSS nur bei layout="carousel").
+		$layout         = in_array( strtolower( (string) $atts['layout'] ), [ 'grid', 'carousel' ], true )
+			? strtolower( (string) $atts['layout'] ) : 'list';
+		$is_carousel    = 'carousel' === $layout;
+		$carousel_autoplay = max( 0, min( 60, (int) $atts['carousel_autoplay'] ) );
+		$grid_style     = in_array( (string) $atts['grid_style'], [ 'modern', 'compact', 'minimal' ], true ) ? (string) $atts['grid_style'] : 'modern';
+		$columns        = max( 1, min( 4, (int) $atts['columns'] ) );
+
 		$wrapper = trim( 'okcts-events-wrapper okcts-events-list okcts-style-' . $style . ' ' . $uid . ' ' . sanitize_html_class( (string) $atts['class'] ) );
 
 		wp_enqueue_style(
@@ -206,6 +211,15 @@ final class Shortcodes {
 			[],
 			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
 		);
+
+		if ( $is_carousel ) {
+			wp_enqueue_style(
+				'ok-ctsuite-carousel',
+				OKCTS_URL . 'assets/css/ok-ctsuite-carousel.css',
+				[ 'ok-ctsuite-frontend' ],
+				(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-carousel.css' )
+			);
+		}
 
 		$style_attr = '';
 		if ( ! empty( $css_vars ) ) {

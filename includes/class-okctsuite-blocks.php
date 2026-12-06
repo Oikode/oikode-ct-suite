@@ -761,9 +761,19 @@ final class Blocks {
 			);
 		}
 
-		// Interaktions-Skripte (Modal/Tooltip, Kalender-Navigation)
+		$carousel_style_path = OKCTS_DIR . 'assets/css/ok-ctsuite-carousel.css';
+		if ( is_readable( $carousel_style_path ) ) {
+			wp_enqueue_style(
+				'ok-ctsuite-carousel',
+				OKCTS_URL . 'assets/css/ok-ctsuite-carousel.css',
+				[ 'ok-ctsuite-frontend' ],
+				(string) filemtime( $carousel_style_path )
+			);
+		}
+
+		// Interaktions-Skripte (Modal/Tooltip, Kalender-Navigation, Karussell)
 		// im Editor-Iframe, damit die SSR-Vorschau vollständig funktioniert.
-		foreach ( [ 'ok-ctsuite-events', 'ok-ctsuite-calendar' ] as $handle ) {
+		foreach ( [ 'ok-ctsuite-events', 'ok-ctsuite-calendar', 'ok-ctsuite-carousel' ] as $handle ) {
 			if ( wp_script_is( $handle, 'registered' ) ) {
 				wp_enqueue_script( $handle );
 			}
