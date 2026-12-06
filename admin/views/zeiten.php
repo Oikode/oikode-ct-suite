@@ -1,6 +1,10 @@
 <?php
 /**
- * Partial: Kalender-Konfiguration (Sektion ?section=kalender-konfiguration).
+ * Partial: Zeiten (Einstellungen, Sektion ?section=zeiten).
+ *
+ * Wie UTC-Zeiten aus ChurchTools auf der Website und im Admin
+ * angezeigt werden. Umgezogen aus „Kalender & Termine ▸ Konfiguration"
+ * in die allgemeinen Einstellungen.
  *
  * @package Oikode\CtSuite
  */
@@ -11,7 +15,11 @@ defined( 'ABSPATH' ) || exit;
 
 $ok_tsettings = ApiConnection::instance()->settings();
 $ok_wp_tfmt   = (string) get_option( 'time_format', 'H:i' );
+$ok_gnotice   = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
+<?php if ( 'general_saved' === $ok_gnotice ) : ?>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Zeiten gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+<?php endif; ?>
 <div class="ok-card">
 	<div class="ok-card-header">
 		<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
@@ -22,10 +30,9 @@ $ok_wp_tfmt   = (string) get_option( 'time_format', 'H:i' );
 			<?php esc_html_e( 'ChurchTools liefert Zeiten in UTC. Hier legst du fest, wie sie auf der Website und im Admin angezeigt werden.', 'oikode-ct-suite' ); ?>
 		</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="okcts_kalender" />
-			<input type="hidden" name="okcts_do" value="save_time_config" />
-			<input type="hidden" name="okcts_section" value="kalender-konfiguration" />
-			<?php wp_nonce_field( 'okcts_kalender' ); ?>
+			<input type="hidden" name="action" value="okcts_settings" />
+			<input type="hidden" name="okcts_section" value="zeiten" />
+			<?php wp_nonce_field( 'okcts_settings' ); ?>
 			<table class="ok-form-table">
 				<tr>
 					<th scope="row"><label for="time_mode"><?php esc_html_e( 'Zeitzone', 'oikode-ct-suite' ); ?></label></th>

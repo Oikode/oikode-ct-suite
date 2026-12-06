@@ -37,6 +37,11 @@ final class Settings {
 
 		$section = isset( $_POST['okcts_section'] ) ? sanitize_key( wp_unslash( $_POST['okcts_section'] ) ) : 'logging';
 
+		if ( 'zeiten' === $section ) {
+			$this->save_zeiten();
+			return;
+		}
+
 		if ( 'cron' === $section ) {
 			$this->save_cron();
 			return;
@@ -98,6 +103,23 @@ final class Settings {
 			$atts
 		);
 		$back( false !== $result ? 'preset_saved' : 'preset_error' );
+	}
+
+	private function save_zeiten(): void {
+		$mode = isset( $_POST['time_mode'] ) ? sanitize_key( wp_unslash( $_POST['time_mode'] ) ) : 'wp';
+
+		ApiConnection::instance()->update( [
+			'time_mode'   => in_array( $mode, [ 'wp', 'raw' ], true ) ? $mode : 'wp',
+			'time_format' => isset( $_POST['time_format'] ) ? sanitize_text_field( wp_unslash( $_POST['time_format'] ) ) : '',
+			'time_uhr'    => ! empty( $_POST['time_uhr'] ),
+		] );
+
+		wp_safe_redirect( add_query_arg( [
+			'page'         => Menu::SLUG_SETTINGS,
+			'section'      => 'zeiten',
+			'okcts_notice' => 'general_saved',
+		], admin_url( 'admin.php' ) ) );
+		exit;
 	}
 
 	private function save_cron(): void {

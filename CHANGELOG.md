@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+### Changed
+- Zeiten-Einstellungen (Zeitzone, Zeitformat, „Uhr"-Zusatz) umgezogen: von „Kalender & Termine ▸ Konfiguration" nach **Einstellungen ▸ Allgemein ▸ Zeiten**. Die Sektion „Konfiguration" unter Kalender & Termine entfällt, gespeicherte Werte bleiben unverändert erhalten.
+
 ## 0.4.0
 
 ### Changed

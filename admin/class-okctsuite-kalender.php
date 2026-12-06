@@ -31,7 +31,7 @@ final class Kalender {
 
 	private function back( array $args = [] ): void {
 		$section = isset( $_POST['okcts_section'] ) ? sanitize_key( wp_unslash( $_POST['okcts_section'] ) ) : 'kalender';
-		if ( ! in_array( $section, [ 'kalender', 'kalender-konfiguration', 'sync' ], true ) ) {
+		if ( ! in_array( $section, [ 'kalender', 'sync' ], true ) ) {
 			$section = 'kalender';
 		}
 		wp_safe_redirect( add_query_arg( array_merge( [
@@ -51,10 +51,6 @@ final class Kalender {
 
 		if ( 'save_selection' === $do ) {
 			$this->save_selection();
-			return;
-		}
-		if ( 'save_time_config' === $do ) {
-			$this->save_time_config();
 			return;
 		}
 		$this->back( [ 'okcts_notice' => 'invalid' ] );
@@ -81,17 +77,5 @@ final class Kalender {
 		}
 
 		$this->back( [ 'okcts_notice' => 'selection_saved' ] );
-	}
-
-	private function save_time_config(): void {
-		$mode = isset( $_POST['time_mode'] ) ? sanitize_key( wp_unslash( $_POST['time_mode'] ) ) : 'wp';
-
-		Connection::instance()->update( [
-			'time_mode'   => in_array( $mode, [ 'wp', 'raw' ], true ) ? $mode : 'wp',
-			'time_format' => isset( $_POST['time_format'] ) ? sanitize_text_field( wp_unslash( $_POST['time_format'] ) ) : '',
-			'time_uhr'    => ! empty( $_POST['time_uhr'] ),
-		] );
-
-		$this->back( [ 'okcts_notice' => 'settings_saved' ] );
 	}
 }

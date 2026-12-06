@@ -21,6 +21,7 @@ $ok_groups = [
 
 // Sektionen: label, group ('' = ohne Gruppe, direkte Ebene).
 $ok_sections = [
+	'zeiten'    => [ 'label' => __( 'Zeiten', 'oikode-ct-suite' ),                    'group' => 'allgemein' ],
 	'logging'   => [ 'label' => __( 'Logging', 'oikode-ct-suite' ),                  'group' => 'allgemein' ],
 	'presets'   => [ 'label' => __( 'Shortcode-Presets', 'oikode-ct-suite' ),         'group' => 'allgemein' ],
 	'daten'     => [ 'label' => __( 'Daten & Deinstallation', 'oikode-ct-suite' ),    'group' => 'allgemein' ],
@@ -87,6 +88,8 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 		<?php
 		if ( 'tenant' === $ok_section ) {
 			require __DIR__ . '/tenant.php';
+		} elseif ( 'zeiten' === $ok_section ) {
+			require __DIR__ . '/zeiten.php';
 		} elseif ( 'passwort' === $ok_section ) {
 			require __DIR__ . '/zugang.php';
 		} elseif ( 'cron' === $ok_section ) {

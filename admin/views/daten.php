@@ -25,7 +25,6 @@ $ok_groups = [
 // Sektionen: label, group ('' = direkter Side-Nav-Punkt), partial.
 $ok_sections = [
 	'kalender'               => [ 'label' => __( 'Kalender & Auswahl', 'oikode-ct-suite' ), 'group' => 'kalender', 'partial' => 'kalender-auswahl' ],
-	'kalender-konfiguration' => [ 'label' => __( 'Konfiguration', 'oikode-ct-suite' ),       'group' => 'kalender', 'partial' => 'kalender-konfiguration' ],
 	'termine'                => [ 'label' => __( 'Termine', 'oikode-ct-suite' ),              'group' => 'termine',  'partial' => 'termine' ],
 	'dienste'                => [ 'label' => __( 'Auswahl', 'oikode-ct-suite' ),              'group' => 'dienste',  'partial' => 'dienste-auswahl' ],
 	'dienste-importierte'    => [ 'label' => __( 'Importierte', 'oikode-ct-suite' ),          'group' => 'dienste',  'partial' => 'dienste-importierte' ],
