@@ -42,6 +42,11 @@ final class Settings {
 			return;
 		}
 
+		if ( 'agenda' === $section ) {
+			$this->save_agenda();
+			return;
+		}
+
 		if ( 'cron' === $section ) {
 			$this->save_cron();
 			return;
@@ -103,6 +108,24 @@ final class Settings {
 			$atts
 		);
 		$back( false !== $result ? 'preset_saved' : 'preset_error' );
+	}
+
+	private function save_agenda(): void {
+		$calendars = isset( $_POST['agenda_calendars'] ) && is_array( $_POST['agenda_calendars'] )
+			? array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['agenda_calendars'] ) ) ) )
+			: [];
+
+		ApiConnection::instance()->update( [
+			'agenda_enabled'   => ! empty( $_POST['agenda_enabled'] ),
+			'agenda_calendars' => $calendars,
+		] );
+
+		wp_safe_redirect( add_query_arg( [
+			'page'         => Menu::SLUG_SETTINGS,
+			'section'      => 'agenda',
+			'okcts_notice' => 'general_saved',
+		], admin_url( 'admin.php' ) ) );
+		exit;
 	}
 
 	private function save_zeiten(): void {

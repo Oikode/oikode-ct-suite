@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3
+
+### Added
+- **Einstellungsbereich „Ablauf (Agenda)"** (Einstellungen ▸ Allgemein): Agenda-Synchronisation ein-/ausschaltbar, optional auf bestimmte Kalender beschränkbar, mit Sync-Statistik (Agenden/Einträge/Lieder). Die Ausgabe-Ausschnitte bleiben Shortcode-/Block-Attribute (types/only/exclude) und sind dort dokumentiert.
+
 ## 0.5.2
 
 ### Added

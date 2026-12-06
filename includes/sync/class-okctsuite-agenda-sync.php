@@ -43,6 +43,12 @@ final class AgendaSync {
 	public function sync( array $args = [] ): array|\WP_Error {
 		$settings = Connection::instance()->settings();
 
+		if ( empty( $settings['agenda_enabled'] ) ) {
+			$stats = [ 'events_checked' => 0, 'agendas_synced' => 0, 'items_imported' => 0, 'songs_imported' => 0, 'without_agenda' => 0, 'errors' => 0, 'disabled' => 1 ];
+			Logger::info( 'agenda_sync', 'Agenda-Sync übersprungen (in den Einstellungen deaktiviert)' );
+			return $stats;
+		}
+
 		$args = wp_parse_args( $args, [
 			'from' => date( 'Y-m-d', current_time( 'timestamp' ) - absint( $settings['sync_days_past'] ?? 7 ) * DAY_IN_SECONDS ),
 			'to'   => date( 'Y-m-d', current_time( 'timestamp' ) + absint( $settings['sync_days_future'] ?? 90 ) * DAY_IN_SECONDS ),
@@ -51,6 +57,12 @@ final class AgendaSync {
 		Logger::info( 'agenda_sync', 'Agenda-Sync gestartet', [ 'from' => $args['from'], 'to' => $args['to'] ] );
 
 		$events = $this->events->with_event_id( (string) $args['from'], (string) $args['to'] );
+
+		// Optionale Kalender-Beschränkung (Einstellungen ▸ Ablauf).
+		$allowed_calendars = array_filter( array_map( 'absint', (array) ( $settings['agenda_calendars'] ?? [] ) ) );
+		if ( $allowed_calendars ) {
+			$events = array_values( array_filter( $events, fn( $ev ) => in_array( (int) $ev->calendar_id, $allowed_calendars, true ) ) );
+		}
 
 		$stats = [
 			'events_checked'    => count( $events ),

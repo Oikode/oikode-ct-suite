@@ -42,6 +42,8 @@ final class Connection {
 		'time_mode'        => 'wp',
 		'time_format'      => '',
 		'time_uhr'         => true,
+		'agenda_enabled'   => true,
+		'agenda_calendars' => [],
 	];
 
 	private static ?Connection $instance = null;
