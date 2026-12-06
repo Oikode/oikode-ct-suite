@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.21
+
+### Added
+- Eigener Block „ChurchTools: Karussell" (`oikode-ct-suite/carousel`) – `layout="carousel"` aus der Liste ausgegliedert; identischer Render-Pfad, eigenes Icon, scroll-basiertes JS
+- Eigener Block „ChurchTools: Countdown" (`oikode-ct-suite/countdown`) – einzelner Termin mit Countdown-Timer (Tage/Std/Min/Sek), Varianten Hero/Card/Minimal, JS-Timer mit `data-target` und MutationObserver
+- Shortcode `okcts_countdown` (verwendet dieselbe Fetch-Logik wie `okcts_event`)
+
 ## 0.3.20
 
 ### Added

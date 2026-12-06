@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.3.20
+Stable tag: 0.3.21
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -67,6 +67,12 @@ Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) �
 Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine anonyme Installations-Meldung** an oikode.de (Site-URL, WordPress-/PHP-/Plugin-Version, Locale, Multisite-Flag – keine Inhalte, keine Nutzerdaten, keine ChurchTools-Zugangsdaten). Die Meldung dient ausschließlich der Statistik. Die Übertragung kann mit `define( 'OKCTS_NO_PING', true );` in wp-config.php deaktiviert werden; der lokale Eintrag bleibt unter „Debug & Logs → Installations-Info" einsehbar.
 
 == Changelog ==
+
+= 0.3.21 =
+* Neu: Eigener Block „ChurchTools: Karussell" – aus der Liste ausgegliedert, eigener Block mit scroll-basiertem JS
+* Neu: Eigener Block „ChurchTools: Countdown" – einzelner Termin mit Countdown-Timer (Hero/Card/Minimal), auch als Shortcode okcts_countdown
+* Changelog: Karussell-Variante layout="carousel" für [okcts_events] (Liste → Karussell umgestellt auf eigene Blöcke)
+
 
 = 0.3.20 =
 * Neu: Karussell-Variante `layout="carousel"` für [okcts_events] (Pfeile, Punkte, optionaler Autoplay) – auch im Block „ChurchTools: Liste" unter Darstellung wählbar

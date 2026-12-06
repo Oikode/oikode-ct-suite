@@ -51,6 +51,7 @@ final class Shortcodes {
 		add_shortcode( 'okcts_grid', [ $this, 'grid' ] );
 		add_shortcode( 'okcts_calendar', [ $this, 'calendar' ] );
 		add_shortcode( 'okcts_event', [ $this, 'event' ] );
+		add_shortcode( 'okcts_countdown', [ $this, 'countdown' ] );
 	}
 
 	public function register_rest_routes(): void {
@@ -659,6 +660,188 @@ final class Shortcodes {
 		$g = hexdec( substr( $hex, 2, 2 ) );
 		$b = hexdec( substr( $hex, 4, 2 ) );
 		return ( 0.299 * $r + 0.587 * $g + 0.114 * $b ) > 150;
+	}
+
+	/**
+	 * [okcts_countdown id="0" style="hero" show_image="1"]
+	 * Einzelner Termin mit Countdown-Timer (Tage, Stunden, Minuten, Sekunden).
+	 * Nutzt dieselbe Fetch-Logik wie okcts_event, rendert aber das data-target für den JS-Timer.
+	 */
+	public function countdown( array $atts = [], ?string $content = null, string $tag = '' ): string {
+		$atts = shortcode_atts( [
+			'id'            => 0,
+			'calendar'      => '',
+			'tags'          => '',
+			'sort'          => 'asc',
+			'archive'       => '0',
+			'date_mode'     => 'now',
+			'show_location' => '1',
+			'show_time'     => '1',
+			'show_calendar' => '1',
+			'show_services' => '0',
+			'show_image'    => '1',
+			'time_range'    => '0',
+			'show_info'     => '1',
+			'info_chars'    => '0',
+			'color_primary' => '',
+			'color_text'    => '',
+			'color_bg'      => '',
+			'radius'        => '',
+			'gap'           => '',
+			'custom_css'    => '',
+			'use_calendar_colors' => '1',
+			'color_mode'    => '',
+			'style'         => 'hero', // hero | card | minimal
+			'class'         => '',
+		], $atts, 'okcts_countdown' );
+
+		[ $events, $calendar_names, $calendar_rows ] = $this->fetch_events_context( $atts, 1 );
+		if ( empty( $events ) ) {
+			return '';
+		}
+		$event = $events[0];
+
+		$style = in_array( (string) $atts['style'], [ 'hero', 'card', 'minimal' ], true ) ? (string) $atts['style'] : 'hero';
+		$cal_id = (string) $event->calendar_id;
+		$cal_row = $calendar_rows[ $cal_id ] ?? null;
+		$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
+
+		// CSS-Variablen
+		$css_vars = [];
+		$color_mode = in_array( strtolower( (string) $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
+			? strtolower( (string) $atts['color_mode'] )
+			: ( '1' === (string) $atts['use_calendar_colors'] ? 'calendar' : 'theme' );
+		if ( 'custom' === $color_mode ) {
+			if ( '' !== sanitize_hex_color( (string) $atts['color_primary'] ) ) {
+				$css_vars['--okcts-accent'] = sanitize_hex_color( (string) $atts['color_primary'] );
+				$css_vars['--okcts-on-accent'] = self::is_light_hex( $css_vars['--okcts-accent'] ) ? '#1f2937' : '#ffffff';
+			}
+			if ( '' !== sanitize_hex_color( (string) $atts['color_text'] ) ) {
+				$css_vars['--okcts-text'] = sanitize_hex_color( (string) $atts['color_text'] );
+			}
+			if ( '' !== sanitize_hex_color( (string) $atts['color_bg'] ) ) {
+				$css_vars['--okcts-bg'] = sanitize_hex_color( (string) $atts['color_bg'] );
+			}
+		}
+		if ( '' !== $cal_color && 'calendar' === $color_mode ) {
+			$css_vars['--okcts-accent'] = $cal_color;
+			$css_vars['--okcts-on-accent'] = self::is_light_hex( $cal_color ) ? '#1f2937' : '#ffffff';
+		}
+		$radius_px = (int) $atts['radius'];
+		if ( $radius_px > 0 ) {
+			$css_vars['--okcts-radius'] = min( 40, $radius_px ) . 'px';
+		}
+		$gap_px = (int) $atts['gap'];
+		if ( $gap_px > 0 ) {
+			$css_vars['--okcts-gap'] = min( 80, $gap_px ) . 'px';
+		}
+
+		$custom_css = trim( (string) ( self::$pending_custom_css ?? $atts['custom_css'] ) );
+		self::$pending_custom_css = null;
+		$uid = 'okcts-c-' . substr( md5( $style . '|' . wp_json_encode( $css_vars ) . '|' . $custom_css ), 0, 10 );
+
+		$wrapper = trim( 'okcts-countdown-wrapper okcts-style-' . $style . ' ' . $uid . ' ' . sanitize_html_class( (string) $atts['class'] ) );
+
+		wp_enqueue_style(
+			'ok-ctsuite-frontend',
+			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+		);
+
+		$style_attr = '';
+		if ( ! empty( $css_vars ) ) {
+			$pairs = [];
+			foreach ( $css_vars as $k => $v ) {
+				$pairs[] = $k . ':' . $v;
+			}
+			$style_attr = ' style="' . esc_attr( implode( ';', $pairs ) ) . '"';
+		}
+
+		// data-target für den Countdown-Timer (ISO-String der Startzeit).
+		$target_iso = gmdate( 'c', strtotime( (string) $event->start_datetime ) );
+
+		$img_url = '1' === (string) $atts['show_image']
+			? ImageHelper::get_image_url( $event, $cal_row )
+			: '';
+		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
+
+		$ok_dt_day   = Time::day_num( (string) $event->start_datetime );
+		$ok_dt_month = Time::month_abbr( (string) $event->start_datetime );
+
+		$out = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . ' data-okcts-target="' . esc_attr( $target_iso ) . '">';
+
+		if ( 'hero' === $style ) {
+			// Hero: Hintergrundbild + Overlay mit Timer rechts.
+			$bg_style = $img_url && $img_url !== $dummy_url
+				? 'background-image:url(' . esc_url( $img_url ) . ');'
+				: '';
+			$out .= '<div class="okcts-countdown-hero" style="' . esc_attr( $bg_style ) . '">';
+			$out .= '<div class="okcts-countdown-overlay">';
+			$out .= '<div class="okcts-countdown-timer">';
+			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-days">0</span><span class="okcts-timer-label">' . esc_html__( 'Tage', 'oikode-ct-suite' ) . '</span></div>';
+			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-hours">00</span><span class="okcts-timer-label">' . esc_html__( 'Std', 'oikode-ct-suite' ) . '</span></div>';
+			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-minutes">00</span><span class="okcts-timer-label">' . esc_html__( 'Min', 'oikode-ct-suite' ) . '</span></div>';
+			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-seconds">00</span><span class="okcts-timer-label">' . esc_html__( 'Sek', 'oikode-ct-suite' ) . '</span></div>';
+			$out .= '</div></div>';
+			$out .= '<div class="okcts-countdown-content">';
+			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
+			if ( '1' === (string) $atts['show_time'] ) {
+				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
+				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+				}
+				$out .= '<p class="okcts-countdown-time">' . esc_html( $time_txt ) . '</p>';
+			}
+			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+				$out .= '<p class="okcts-countdown-location">' . esc_html( (string) $event->location_name ) . '</p>';
+			}
+			$out .= '</div></div>';
+		} else {
+			// Card / Minimal: kompakte Darstellung mit Timer links/oben.
+			$out .= '<div class="okcts-countdown-card">';
+			if ( 'minimal' !== $style && $img_url && $img_url !== $dummy_url ) {
+				$out .= '<div class="okcts-countdown-image"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy"></div>';
+			}
+			$out .= '<div class="okcts-countdown-main">';
+			$out .= '<div class="okcts-countdown-timer">';
+			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-days">0</span><span class="okcts-timer-label">' . esc_html__( 'T', 'oikode-ct-suite' ) . '</span></div>';
+			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-hours">00</span><span class="okcts-timer-label">' . esc_html__( 'H', 'oikode-ct-suite' ) . '</span></div>';
+			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-minutes">00</span><span class="okcts-timer-label">' . esc_html__( 'M', 'oikode-ct-suite' ) . '</span></div>';
+			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-seconds">00</span><span class="okcts-timer-label">' . esc_html__( 'S', 'oikode-ct-suite' ) . '</span></div>';
+			$out .= '</div>';
+			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
+			if ( '1' === (string) $atts['show_time'] ) {
+				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
+				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+				}
+				$out .= '<p class="okcts-countdown-time">' . esc_html( $time_txt ) . '</p>';
+			}
+			if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ $cal_id ] ) ) {
+				$out .= '<p class="okcts-countdown-calendar">' . esc_html( $calendar_names[ $cal_id ] ) . '</p>';
+			}
+			$out .= '</div></div>';
+		}
+
+		$out .= '</div>';
+
+		// Countdown-JS laden.
+		wp_enqueue_script(
+			'ok-ctsuite-countdown',
+			OKCTS_URL . 'assets/js/ok-ctsuite-countdown.js',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-countdown.js' ),
+			true
+		);
+
+		// Eigenes CSS.
+		if ( '' !== $custom_css ) {
+			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );
+			$out .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
+		}
+
+		return $out;
 	}
 
 	/**

@@ -53,16 +53,11 @@
 		el('path', { d: 'M12 13.2V15l1.4 1', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' })
 	);
 
-	registerBlockType('oikode-ct-suite/events', {
-		title: __('ChurchTools: Liste', 'oikode-ct-suite'),
-		description: __('Kommende Termine aus ChurchTools als Liste anzeigen', 'oikode-ct-suite'),
-		icon: blockIcon,
-		category: 'oikode-ct-suite',
-		keywords: ['termine', 'events', 'kalender', 'churchtools'],
-
-		attributes: {
+	// Geteilte Attribute für Liste + Karussell (layout-Default je Block).
+	var eventsAttributes = function ( layoutDefault ) {
+		return {
 			limit: { type: 'number', default: 5 },
-			layout: { type: 'string', default: 'list' }, // list | carousel
+			layout: { type: 'string', default: layoutDefault }, // list | carousel
 			carousel_autoplay: { type: 'number', default: 0 }, // Sekunden, 0 = aus
 			columns: { type: 'number', default: 3 },
 			archive: { type: 'boolean', default: false },
@@ -92,16 +87,20 @@
 			color_mode: { type: 'string', default: '' },
 			style: { type: 'string', default: 'modern' },
 			class: { type: 'string', default: '' }
-		},
+		};
+	};
 
-		edit: function (props) {
+	// Edit-Komponente für beide Blöcke; forceCarousel = eigener Karussell-Block.
+	function eventsEdit( forceCarousel, blockName ) {
+		return function ( props ) {
 			var attributes = props.attributes;
 			var setAttributes = props.setAttributes;
 			var blockProps = useBlockProps();
 			var state = UI.useInspectorState( 'layout_stil' );
+			var isCarousel = forceCarousel || 'carousel' === ( attributes.layout || 'list' );
 
 			var einstellungenPanels = [
-				presets.length > 0 && UI.panel( __( 'Preset', 'oikode-ct-suite' ), 'preset', state, [
+				! forceCarousel && presets.length > 0 && UI.panel( __( 'Preset', 'oikode-ct-suite' ), 'preset', state, [
 					el( SelectControl, {
 						label: __( 'Preset anwenden', 'oikode-ct-suite' ),
 						value: '',
@@ -118,7 +117,7 @@
 					} )
 				], true ),
 				UI.panel( __( 'Stil', 'oikode-ct-suite' ), 'layout_stil', state, [
-					segControl( __( 'Darstellung', 'oikode-ct-suite' ), attributes.layout || 'list', [
+					! forceCarousel && segControl( __( 'Darstellung', 'oikode-ct-suite' ), attributes.layout || 'list', [
 						{ label: __( 'Liste', 'oikode-ct-suite' ), value: 'list' },
 						{ label: __( 'Karussell', 'oikode-ct-suite' ), value: 'carousel' }
 					], function ( v ) { setAttributes( { layout: v } ); } ),
@@ -128,7 +127,7 @@
 						{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
 					], function ( v ) { setAttributes( { style: v } ); } )
 				], true ),
-				'carousel' === ( attributes.layout || 'list' ) && UI.panel( __( 'Karussell', 'oikode-ct-suite' ), 'karussell', state, [
+				isCarousel && UI.panel( __( 'Karussell', 'oikode-ct-suite' ), 'karussell', state, [
 					el( TextControl, {
 						label: __( 'Autoplay (Sekunden)', 'oikode-ct-suite' ),
 						type: 'number',
@@ -214,7 +213,7 @@
 						{ label: __( 'Klick', 'oikode-ct-suite' ), value: 'click' },
 						{ label: __( 'Keine', 'oikode-ct-suite' ), value: 'none' }
 					], function ( v ) { setAttributes( { event_info: v } ); } ),
-					el( ToggleControl, {
+					! isCarousel && el( ToggleControl, {
 						label: __( 'Monatstrenner', 'oikode-ct-suite' ),
 						checked: attributes.month_separator,
 						onChange: function ( v ) { setAttributes( { month_separator: v } ); }
@@ -276,14 +275,47 @@
 					UI.inspector( state, einstellungenPanels, designPanels )
 				),
 				el(ServerSideRender, {
-					block: 'oikode-ct-suite/events',
+					block: blockName,
 					attributes: attributes
 				})
 			);
-		},
+		};
+	}
 
-		save: function () {
-			return null; // Dynamischer Block – Ausgabe serverseitig.
-		}
+	var eventsSave = function () {
+		return null; // Dynamischer Block – Ausgabe serverseitig.
+	};
+
+	registerBlockType('oikode-ct-suite/events', {
+		title: __('ChurchTools: Liste', 'oikode-ct-suite'),
+		description: __('Kommende Termine aus ChurchTools als Liste anzeigen', 'oikode-ct-suite'),
+		icon: blockIcon,
+		category: 'oikode-ct-suite',
+		keywords: ['termine', 'events', 'kalender', 'churchtools'],
+		attributes: eventsAttributes( 'list' ),
+		edit: eventsEdit( false, 'oikode-ct-suite/events' ),
+		save: eventsSave
+	});
+
+	// Eigenes Icon: Karussell (Pfeile).
+	var carouselIcon = el('svg', {
+		viewBox: '0 0 24 24',
+		xmlns: 'http://www.w3.org/2000/svg',
+		width: 24,
+		height: 24
+	},
+		el('rect', { x: 3, y: 5, width: 18, height: 14, rx: 2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6 }),
+		el('path', { d: 'M8 12h8M8 9l-3 3 3 3M16 9l3 3-3 3', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' })
+	);
+
+	registerBlockType('oikode-ct-suite/carousel', {
+		title: __('ChurchTools: Karussell', 'oikode-ct-suite'),
+		description: __('Kommende Termine aus ChurchTools als Karussell anzeigen', 'oikode-ct-suite'),
+		icon: carouselIcon,
+		category: 'oikode-ct-suite',
+		keywords: ['termine', 'events', 'karussell', 'slider', 'churchtools'],
+		attributes: eventsAttributes( 'carousel' ),
+		edit: eventsEdit( true, 'oikode-ct-suite/carousel' ),
+		save: eventsSave
 	});
 })();

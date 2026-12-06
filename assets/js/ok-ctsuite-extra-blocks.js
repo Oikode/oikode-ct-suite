@@ -303,4 +303,33 @@
 				{ label: __( 'Minimal (Zeile)', 'oikode-ct-suite' ), value: 'minimal' }
 			]
 		} );
+
+	// Countdown-Block.
+	var countdownIcon = el( 'svg', {
+		viewBox: '0 0 24 24',
+		xmlns: 'http://www.w3.org/2000/svg',
+		width: 24,
+		height: 24
+	},
+		el( 'circle', { cx: '12', cy: '12', r: '10', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6 } ),
+		el( 'polyline', { points: '12 6 12 12 12 12', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' } ),
+		el( 'path', { d: 'M12 12v-3.5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' } )
+	);
+
+	detailBlock( 'oikode-ct-suite/countdown', __( 'ChurchTools: Countdown', 'oikode-ct-suite' ), countdownIcon,
+		Object.assign( {}, commonAttrs, {
+			id: { type: 'number', default: 0 },
+			style: { type: 'string', default: 'hero' }
+		} ),
+		{
+			withIdPicker: true,
+			withLimit: false,
+			eventInfo: false,
+			carousel: false,
+			styleOptions: [
+				{ label: __( 'Hero (Vollbild)', 'oikode-ct-suite' ), value: 'hero' },
+				{ label: __( 'Karte', 'oikode-ct-suite' ), value: 'card' },
+				{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
+			]
+		} );
 } )( window.wp );
