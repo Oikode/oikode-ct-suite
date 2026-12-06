@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.26
+
+### Fixed
+- ok-ctsuite-countdown.js war nie registriert (Edit damals fehlgeschlagen) –
+  die Dependency des Extra-Editor-Skripts hing ins Leere; jetzt registriert
+- Countdown-Timer-Skript lädt jetzt auch im Editor-Iframe (Timer tickt in der Vorschau)
+- Karussell-Block: Bilder jetzt standardmäßig an (show_image-Default true,
+  wie im Raster) – vorher zeigten neue Karussell-Blöcke nur Datumsplatzhalter
+
 ## 0.3.25
 
 ### Added

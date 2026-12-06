@@ -71,6 +71,19 @@ final class Blocks {
 			);
 		}
 
+		// Countdown-Timer-Skript – Dependency des Extra-Editor-Skripts,
+		// damit der Timer auch in der Editor-Vorschau tickt.
+		$countdown_path = OKCTS_DIR . 'assets/js/ok-ctsuite-countdown.js';
+		if ( is_readable( $countdown_path ) ) {
+			wp_register_script(
+				'ok-ctsuite-countdown',
+				OKCTS_URL . 'assets/js/ok-ctsuite-countdown.js',
+				[],
+				(string) filemtime( $countdown_path ),
+				true
+			);
+		}
+
 		// Gemeinsame Editor-UI-Bausteine (Tabs, Segmente, Filter, Farbümodus)
 		// als Dependency aller Block-Editor-Skripte.
 		$ui_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-block-ui.js';
@@ -216,6 +229,7 @@ final class Blocks {
 		$carousel_attrs                 = $events_attrs;
 		$carousel_attrs['layout']       = [ 'type' => 'string', 'default' => 'carousel' ];
 		$carousel_attrs['month_separator'] = [ 'type' => 'boolean', 'default' => false ];
+		$carousel_attrs['show_image']       = [ 'type' => 'boolean', 'default' => true ];
 
 		register_block_type( 'oikode-ct-suite/carousel', [
 			'api_version'      => 3,
@@ -779,7 +793,7 @@ final class Blocks {
 
 		// Interaktions-Skripte (Modal/Tooltip, Kalender-Navigation, Karussell)
 		// im Editor-Iframe, damit die SSR-Vorschau vollständig funktioniert.
-		foreach ( [ 'ok-ctsuite-events', 'ok-ctsuite-calendar', 'ok-ctsuite-carousel' ] as $handle ) {
+		foreach ( [ 'ok-ctsuite-events', 'ok-ctsuite-calendar', 'ok-ctsuite-carousel', 'ok-ctsuite-countdown' ] as $handle ) {
 			if ( wp_script_is( $handle, 'registered' ) ) {
 				wp_enqueue_script( $handle );
 			}

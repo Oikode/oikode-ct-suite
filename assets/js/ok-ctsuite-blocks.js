@@ -69,7 +69,7 @@
 			show_time: { type: 'boolean', default: true },
 			show_calendar: { type: 'boolean', default: true },
 			show_services: { type: 'boolean', default: false },
-			show_image: { type: 'boolean', default: false },
+			show_image: { type: 'boolean', default: layoutDefault === 'carousel' },
 			time_range: { type: 'boolean', default: false },
 			month_separator: { type: 'boolean', default: true },
 			tags: { type: 'string', default: '' },
