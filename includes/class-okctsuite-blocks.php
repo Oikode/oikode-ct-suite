@@ -95,6 +95,18 @@ final class Blocks {
 				(string) filemtime( $ui_script_path ),
 				false
 			);
+			// Die Block-Daten (Kalender/Tags/Termine/Presets) gehören an das
+			// FRÜHESTE Script der Dependency-Kette: wp_localize_script druckt
+			// sie erst vor dem jeweiligen Hauptscript – hingen sie an den
+			// Block-Skripten selbst, läge block-ui.js (als Dependency schon
+			// vorher ausgeführt) beim Lesen von okCtSuiteBlocks noch leer aus
+			// („Keine Kalender synchronisiert" trotz synchronisierter Kalender).
+			wp_localize_script( 'ok-ctsuite-block-ui', 'okCtSuiteBlocks', [
+				'calendars' => $this->calendar_options(),
+				'tags'      => $this->tag_options(),
+				'presets'   => Presets::for_editor(),
+				'events'    => $this->event_options(),
+			] );
 		}
 
 		$script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-blocks.js';
@@ -109,12 +121,6 @@ final class Blocks {
 			(string) filemtime( $script_path ),
 			false
 		);
-		wp_localize_script( 'ok-ctsuite-blocks', 'okCtSuiteBlocks', [
-			'calendars' => $this->calendar_options(),
-			'tags'      => $this->tag_options(),
-			'presets'   => Presets::for_editor(),
-		] );
-
 		$calendar_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-calendar-blocks.js';
 		if ( is_readable( $calendar_script_path ) ) {
 			// Frontend-Interaktionen (Monatsnavigation, Tooltips) als Dependency,
@@ -139,10 +145,6 @@ final class Blocks {
 				(string) filemtime( $calendar_script_path ),
 				false
 			);
-			wp_localize_script( 'ok-ctsuite-calendar-blocks', 'okCtSuiteBlocks', [
-				'calendars' => $this->calendar_options(),
-				'tags'      => $this->tag_options(),
-			] );
 		}
 
 		$grid_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-grid-blocks.js';
@@ -154,10 +156,6 @@ final class Blocks {
 				(string) filemtime( $grid_script_path ),
 				false
 			);
-			wp_localize_script( 'ok-ctsuite-grid-blocks', 'okCtSuiteBlocks', [
-				'calendars' => $this->calendar_options(),
-				'tags'      => $this->tag_options(),
-			] );
 		}
 
 		$extra_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-extra-blocks.js';
@@ -169,11 +167,6 @@ final class Blocks {
 				(string) filemtime( $extra_script_path ),
 				false
 			);
-			wp_localize_script( 'ok-ctsuite-extra-blocks', 'okCtSuiteBlocks', [
-				'calendars' => $this->calendar_options(),
-				'tags'      => $this->tag_options(),
-				'events'    => $this->event_options(),
-			] );
 		}
 
 		// Gemeinsame Attribute für Liste + Karussell (identischer Render-Pfad).

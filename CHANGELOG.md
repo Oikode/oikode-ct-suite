@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.6
+
+### Fixed
+- **Block-Editor zeigte „Keine Kalender synchronisiert"** trotz synchronisierter Kalender: ok-ctsuite-block-ui.js liest die Block-Daten beim Laden, wurde aber als Dependency VOR den Block-Skripten ausgeführt – zu dem Zeitpunkt existierten die per wp_localize_script an die Hauptskripte gehängten Daten noch nicht. Die Daten (Kalender/Tags/Termine/Presets) hängen jetzt am frühesten Script der Kette (block-ui selbst); die redundanten Einzel-Lokalisierungen entfallen. Betraf alle Blöcke mit Kalender-/Tag-Filtern.
+
 ## 0.5.5
 
 ### Added
