@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+### Added
+- **Agenda-Ausschnitte:** Der Ablauf lässt sich filtern – im Shortcode [okcts_agenda] über die neuen Attribute types (header,text,song), only (nur Titel mit …) und exclude (Titel ausschließen), im Block „ChurchTools: Ablauf" über das neue Panel „Ausschnitt (Filter)". Muster sind kommasepariert, Teilstring-Suche („predigt" trifft auch „Predigttext: …"), „*" als Platzhalter möglich. Beispiel nur Predigttext: [okcts_agenda only="predigt"]. Gefiltert wird bewusst bei der Ausgabe, nicht beim Sync – dieselbe Agenda kann so an verschiedenen Stellen unterschiedlich beschnitten werden.
+
 ## 0.5.1
 
 ### Fixed

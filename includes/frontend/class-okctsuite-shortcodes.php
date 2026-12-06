@@ -1949,11 +1949,46 @@ final class Shortcodes {
 	}
 
 	/**
+	 * Kommaseparierte Muster-Liste für only/exclude normalisieren.
+	 *
+	 * @return array<int,string>
+	 */
+	private static function agenda_patterns( string $raw ): array {
+		return array_values( array_filter( array_map( 'trim', explode( ',', $raw ) ), fn( $p ) => '' !== $p ) );
+	}
+
+	/**
+	 * Titel gegen Muster prüfen (case-insensitiv, ODER-Logik: ein Treffer
+	 * reicht). Muster ohne „*" wirken als Teilstring-Suche („predigt"
+	 * trifft auch „Predigttext: Johannes 3"); mit „*" als Platzhalter
+	 * wird exakt auf das Muster geprüft („predigt* – *" etc.).
+	 *
+	 * @param array<int,string> $patterns
+	 */
+	private static function agenda_title_matches( string $title, array $patterns ): bool {
+		$title = trim( $title );
+		foreach ( $patterns as $pattern ) {
+			if ( str_contains( $pattern, '*' ) ) {
+				$regex = '#^' . str_replace( '\\*', '.*', preg_quote( $pattern, '#' ) ) . '$#iu';
+				if ( preg_match( $regex, $title ) ) {
+					return true;
+				}
+			} elseif ( mb_stripos( $title, $pattern ) !== false ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * [okcts_agenda event="0" calendar="" show_times="1" show_songs="1"]
 	 *
 	 * Gottesdienst-Ablauf (Agenda) eines Termins. Ohne event-Attribut
 	 * wird der nächste kommende Termin mit Agenda verwendet.
 	 * Enthält bewusst keine Personendaten (Sichtbarkeitskonzept).
+	 *
+	 * Ausschnitte per types/only/exclude, z. B. nur der Predigttext:
+	 * [okcts_agenda only="Predigt*" types="text"]
 	 */
 	public function agenda( array $atts = [] ): string {
 		$atts = shortcode_atts( [
@@ -1966,6 +2001,9 @@ final class Shortcodes {
 			'show_before'   => '0',  // Vor dem Gottesdienst (Probe etc.) anzeigen
 			'show_note'     => '1',  // Notizen der Einträge
 			'show_headers'  => '1',  // Zwischenüberschriften (header-Items)
+			'types'         => '',   // nur diese Item-Typen (header,text,song – kommasepariert)
+			'only'          => '',   // nur Items, deren Titel auf ein Muster passt (z. B. "Predigt*,Lesung*")
+			'exclude'       => '',   // Items mit passendem Titel ausblenden (z. B. "Musikprobe,Zeit:*")
 			'class'         => '',
 		], $atts, 'okcts_agenda' );
 
@@ -1989,6 +2027,24 @@ final class Shortcodes {
 		if ( '1' !== (string) $atts['show_before'] ) {
 			$items = array_values( array_filter( $items, fn( $it ) => ! (int) $it->is_before_event ) );
 		}
+
+		// Inhaltsfilter: nur Ausschnitte der Agenda zeigen (z. B. nur den
+		// Predigttext oder nur die Lieder). Gefiltert wird bewusst bei der
+		// Ausgabe, nicht beim Sync – so kann dieselbe synchronisierte Agenda
+		// an verschiedenen Stellen unterschiedlich beschnitten werden.
+		$types = array_filter( array_map( 'trim', explode( ',', strtolower( (string) ( $atts['types'] ?? '' ) ) ) ) );
+		if ( $types ) {
+			$items = array_values( array_filter( $items, fn( $it ) => in_array( strtolower( (string) $it->type ), $types, true ) ) );
+		}
+		$only = self::agenda_patterns( (string) ( $atts['only'] ?? '' ) );
+		if ( $only ) {
+			$items = array_values( array_filter( $items, fn( $it ) => self::agenda_title_matches( (string) $it->title, $only ) ) );
+		}
+		$exclude = self::agenda_patterns( (string) ( $atts['exclude'] ?? '' ) );
+		if ( $exclude ) {
+			$items = array_values( array_filter( $items, fn( $it ) => ! self::agenda_title_matches( (string) $it->title, $exclude ) ) );
+		}
+
 		if ( empty( $items ) ) {
 			return '';
 		}

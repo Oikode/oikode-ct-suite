@@ -346,6 +346,9 @@
 				show_headers: { type: 'boolean', default: true },
 				show_before: { type: 'boolean', default: false },
 				show_note: { type: 'boolean', default: true },
+				types: { type: 'string', default: '' },
+				only: { type: 'string', default: '' },
+				exclude: { type: 'string', default: '' },
 				color_primary: { type: 'string', default: '' },
 				class: { type: 'string', default: '' }
 			},
@@ -417,6 +420,42 @@
 								checked: attributes.show_note !== false,
 								onChange: function ( v ) { setAttributes( { show_note: v } ); }
 							} )
+						),
+						el( PanelBody, { title: __( 'Ausschnitt (Filter)', 'oikode-ct-suite' ), initialOpen: false },
+							( function () {
+								var typeList = ( attributes.types || '' ).split( ',' ).map( function ( t ) { return t.trim(); } ).filter( Boolean );
+								var typeToggle = function ( slug, label ) {
+									return el( ToggleControl, {
+										label: label,
+										checked: typeList.length === 0 || typeList.indexOf( slug ) !== -1,
+										onChange: function ( v ) {
+											var cur = typeList.length === 0 ? [ 'header', 'text', 'song' ] : typeList.slice();
+											if ( v && cur.indexOf( slug ) === -1 ) { cur.push( slug ); }
+											if ( ! v ) { cur = cur.filter( function ( t ) { return t !== slug; } ); }
+											setAttributes( { types: cur.length === 3 ? '' : cur.join( ',' ) } );
+										}
+									} );
+								};
+								return el( 'div', {},
+									el( 'p', { className: 'components-base-control__label', style: { marginBottom: '4px' } }, __( 'Eintrags-Typen', 'oikode-ct-suite' ) ),
+									typeToggle( 'header', __( 'Überschriften', 'oikode-ct-suite' ) ),
+									typeToggle( 'text', __( 'Texte', 'oikode-ct-suite' ) ),
+									typeToggle( 'song', __( 'Lieder', 'oikode-ct-suite' ) ),
+									el( TextControl, {
+										label: __( 'Nur Titel mit … (kommasepariert)', 'oikode-ct-suite' ),
+										value: attributes.only || '',
+										placeholder: __( 'z. B. Predigt, Lesung', 'oikode-ct-suite' ),
+										help: __( 'Teilstring-Suche; „*" als Platzhalter möglich.', 'oikode-ct-suite' ),
+										onChange: function ( v ) { setAttributes( { only: v } ); }
+									} ),
+									el( TextControl, {
+										label: __( 'Titel ausschließen …', 'oikode-ct-suite' ),
+										value: attributes.exclude || '',
+										placeholder: __( 'z. B. Musikprobe, Zeit:', 'oikode-ct-suite' ),
+										onChange: function ( v ) { setAttributes( { exclude: v } ); }
+									} )
+								);
+							} )()
 						),
 						el( PanelBody, { title: __( 'Design', 'oikode-ct-suite' ), initialOpen: false },
 							el( 'p', { className: 'components-base-control__label' }, __( 'Akzentfarbe (leer = Standard)', 'oikode-ct-suite' ) ),
