@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.33
+
+### Fixed
+- Debug-Log: Login-Meldungen enthalten jetzt die verwendete ChurchTools-URL (api/login-Endpunkt).
+
 ## 0.3.32
 
 ### Added
