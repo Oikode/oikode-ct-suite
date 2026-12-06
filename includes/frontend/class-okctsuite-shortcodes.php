@@ -13,6 +13,7 @@
 
 namespace Oikode\CtSuite\Frontend;
 
+use Oikode\CtSuite\Sync\AgendasRepository;
 use Oikode\CtSuite\Sync\CalendarsRepository;
 use Oikode\CtSuite\Sync\EventsRepository;
 use Oikode\CtSuite\Sync\EventServicesRepository;
@@ -52,6 +53,7 @@ final class Shortcodes {
 		add_shortcode( 'okcts_calendar', [ $this, 'calendar' ] );
 		add_shortcode( 'okcts_event', [ $this, 'event' ] );
 		add_shortcode( 'okcts_countdown', [ $this, 'countdown' ] );
+		add_shortcode( 'okcts_agenda', [ $this, 'agenda' ] );
 	}
 
 	public function register_rest_routes(): void {
@@ -1944,5 +1946,126 @@ final class Shortcodes {
 			}
 		}
 		return $out . $sel;
+	}
+
+	/**
+	 * [okcts_agenda event="0" calendar="" show_times="1" show_songs="1"]
+	 *
+	 * Gottesdienst-Ablauf (Agenda) eines Termins. Ohne event-Attribut
+	 * wird der nächste kommende Termin mit Agenda verwendet.
+	 * Enthält bewusst keine Personendaten (Sichtbarkeitskonzept).
+	 */
+	public function agenda( array $atts = [] ): string {
+		$atts = shortcode_atts( [
+			'event'         => 0,    // lokale Termin-ID (okct_events.id), 0 = nächster mit Agenda
+			'calendar'      => '',   // Kalenderfilter bei automatischer Wahl
+			'show_title'    => '1',  // Kopfzeile mit Titel + Datum
+			'title'         => '',   // eigener Titel statt Termin-Titel
+			'show_times'    => '1',
+			'show_songs'    => '1',  // Lieder hervorheben
+			'show_before'   => '0',  // Vor dem Gottesdienst (Probe etc.) anzeigen
+			'show_note'     => '1',  // Notizen der Einträge
+			'show_headers'  => '1',  // Zwischenüberschriften (header-Items)
+			'class'         => '',
+		], $atts, 'okcts_agenda' );
+
+		$repo     = new AgendasRepository();
+		$event_id = (int) $atts['event'];
+
+		if ( $event_id > 0 ) {
+			$data  = $repo->get_for_local_event( $event_id );
+			$event = ( new EventsRepository() )->get_by_id( $event_id );
+		} else {
+			$calendar_ids = array_filter( array_map( 'trim', explode( ',', (string) $atts['calendar'] ) ) );
+			$event        = $repo->next_event_with_agenda( $calendar_ids );
+			$data         = $event ? $repo->get_for_local_event( (int) $event->id ) : null;
+		}
+
+		if ( ! $data || empty( $data['items'] ) || ! $event ) {
+			return '';
+		}
+
+		$items = $data['items'];
+		if ( '1' !== (string) $atts['show_before'] ) {
+			$items = array_values( array_filter( $items, fn( $it ) => ! (int) $it->is_before_event ) );
+		}
+		if ( empty( $items ) ) {
+			return '';
+		}
+
+		wp_enqueue_style(
+			'ok-ctsuite-frontend',
+			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+		);
+
+		$show_times   = '1' === (string) $atts['show_times'];
+		$show_songs   = '1' === (string) $atts['show_songs'];
+		$show_note    = '1' === (string) $atts['show_note'];
+		$show_headers = '1' === (string) $atts['show_headers'];
+		$show_title   = '1' === (string) $atts['show_title'];
+
+		$wrapper = trim( 'okcts-agenda-wrapper ' . sanitize_html_class( (string) $atts['class'] ) );
+
+		$out = '<div class="' . esc_attr( $wrapper ) . '">';
+
+		if ( $show_title ) {
+			$custom = trim( (string) $atts['title'] );
+			$label  = '' !== $custom ? $custom : (string) $event->title;
+			$out   .= '<div class="okcts-agenda-head">';
+			$out   .= '<h3 class="okcts-agenda-title">' . esc_html( $label ) . '</h3>';
+			if ( '' !== (string) $event->start_datetime ) {
+				$out .= '<div class="okcts-agenda-date">' . esc_html( Time::weekday( (string) $event->start_datetime ) . ', ' . Time::format( (string) $event->start_datetime, 'date' ) . ' · ' . Time::format( (string) $event->start_datetime, 'time' ) ) . '</div>';
+			}
+			$out .= '</div>';
+		}
+
+		$out .= '<ol class="okcts-agenda-list">';
+
+		foreach ( $items as $item ) {
+			$type  = (string) $item->type;
+			$title = trim( (string) $item->title );
+
+			if ( 'header' === $type ) {
+				if ( $show_headers && '' !== $title ) {
+					$out .= '<li class="okcts-agenda-item okcts-agenda-header"><span class="okcts-agenda-header-text">' . esc_html( $title ) . '</span></li>';
+				}
+				continue;
+			}
+
+			$is_song = 'song' === $type;
+			$classes = 'okcts-agenda-item okcts-agenda-' . $type;
+			if ( $is_song && $show_songs ) {
+				$classes .= ' okcts-agenda-is-song';
+			}
+
+			$out .= '<li class="' . esc_attr( $classes ) . '">';
+
+			if ( $show_times && ! empty( $item->start_datetime ) ) {
+				$out .= '<span class="okcts-agenda-time">' . esc_html( Time::format( (string) $item->start_datetime, 'time' ) ) . '</span>';
+			}
+
+			$out .= '<span class="okcts-agenda-body">';
+			if ( $is_song && $show_songs ) {
+				$out .= '<span class="okcts-agenda-song">';
+				$out .= '<svg class="okcts-agenda-song-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+				$out .= esc_html( '' !== $title ? $title : (string) $item->song_title );
+				$out .= '</span>';
+			} elseif ( '' !== $title ) {
+				$out .= '<span class="okcts-agenda-text">' . esc_html( $title ) . '</span>';
+			}
+
+			if ( $show_note && ! empty( $item->note ) ) {
+				$out .= '<span class="okcts-agenda-note">' . esc_html( (string) $item->note ) . '</span>';
+			}
+			$out .= '</span>';
+
+			$out .= '</li>';
+		}
+
+		$out .= '</ol></div>';
+
+		return $out;
 	}
 }

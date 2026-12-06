@@ -7,11 +7,16 @@
  */
 
 use Oikode\CtSuite\Admin\Menu;
+use Oikode\CtSuite\Sync\AgendasRepository;
 use Oikode\CtSuite\Sync\CalendarsRepository;
 use Oikode\CtSuite\Sync\EventsRepository;
 use Oikode\CtSuite\Time;
 
 defined( 'ABSPATH' ) || exit;
+
+$ok_agenda_repo = new AgendasRepository();
+$ok_with_agenda = array_flip( $ok_agenda_repo->local_event_ids_with_agenda() );
+$ok_agenda_view = isset( $_GET['agenda'] ) ? absint( $_GET['agenda'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 $ok_settings = $ok_conn->settings();
 // DB-Zeiten sind UTC – die Sync-Grenzen müssen ebenfalls UTC sein.
@@ -178,6 +183,16 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 			<?php endif; ?>
 		</p>
 
+		<?php if ( $ok_agenda_view > 0 && isset( $ok_with_agenda[ $ok_agenda_view ] ) ) : ?>
+			<div class="ok-agenda-detail" style="margin-bottom:20px;padding:16px;border:1px solid var(--ok-admin-border,#e2e8f0);border-radius:8px;background:#fff;">
+				<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+					<strong><?php esc_html_e( 'Ablauf (Agenda)', 'oikode-ct-suite' ); ?></strong>
+					<a href="<?php echo esc_url( $ok_sec_url( 'termine' ) ); ?>" class="ok-button ok-button-secondary ok-button-small"><?php esc_html_e( 'Schließen', 'oikode-ct-suite' ); ?></a>
+				</div>
+				<?php echo do_shortcode( '[okcts_agenda event="' . $ok_agenda_view . '" show_before="1"]' ); ?>
+			</div>
+		<?php endif; ?>
+
 		<?php if ( empty( $ok_events ) ) : ?>
 			<p class="ok-card-detail"><?php echo $ok_has_filter ? esc_html__( 'Keine Termine für die gewählten Filter.', 'oikode-ct-suite' ) : esc_html__( 'Keine Termine im Zeitraum – zuerst unter „Kalender → Synchronisation" synchronisieren.', 'oikode-ct-suite' ); ?></p>
 		<?php else : ?>
@@ -189,6 +204,7 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 						<th><?php echo $ok_render_th( __( 'Titel', 'oikode-ct-suite' ), 'title', 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
 						<th><?php echo $ok_render_th( __( 'Kalender', 'oikode-ct-suite' ), 'calendar', 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
 						<th><?php echo $ok_render_th( __( 'Ort', 'oikode-ct-suite' ), 'location', 'location' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
+						<th><?php esc_html_e( 'Ablauf', 'oikode-ct-suite' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -208,6 +224,16 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 							</td>
 							<td><?php echo esc_html( $ok_cal_name ); ?></td>
 							<td><?php echo esc_html( (string) ( $ok_ev->location_name ?? '' ) ); ?></td>
+							<td>
+								<?php if ( isset( $ok_with_agenda[ (int) $ok_ev->id ] ) ) : ?>
+									<a href="<?php echo esc_url( add_query_arg( 'agenda', (int) $ok_ev->id, $ok_sec_url( 'termine' ) ) ); ?>" class="ok-button ok-button-secondary ok-button-small" title="<?php esc_attr_e( 'Ablauf anzeigen', 'oikode-ct-suite' ); ?>">
+										<svg class="ok-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+										<?php esc_html_e( 'Agenda', 'oikode-ct-suite' ); ?>
+									</a>
+								<?php else : ?>
+									<span class="ok-form-description">–</span>
+								<?php endif; ?>
+							</td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>

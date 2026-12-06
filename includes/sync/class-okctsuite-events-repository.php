@@ -74,6 +74,38 @@ final class EventsRepository {
 		) );
 	}
 
+	/**
+	 * ChurchTools-Event-ID an einem Termin setzen (Verknüpfung für
+	 * Agenda/Events-API). Nur schreiben, wenn abweichend.
+	 */
+	public function set_event_id( int $id, int $ct_event_id ): void {
+		global $wpdb;
+		if ( $id <= 0 || $ct_event_id <= 0 ) {
+			return;
+		}
+		$wpdb->query( $wpdb->prepare(
+			'UPDATE ' . $this->table() . ' SET event_id = %d WHERE id = %d AND ( event_id IS NULL OR event_id != %d )', // phpcs:ignore
+			$ct_event_id,
+			$id,
+			$ct_event_id
+		) );
+	}
+
+	/**
+	 * Termine mit gesetzter ChurchTools-Event-ID im Zeitfenster
+	 * (Kandidaten für Agenda-Sync).
+	 *
+	 * @return array<int,object>
+	 */
+	public function with_event_id( string $from, string $to ): array {
+		global $wpdb;
+		return $wpdb->get_results( $wpdb->prepare(
+			'SELECT * FROM ' . $this->table() . ' WHERE event_id IS NOT NULL AND event_id > 0 AND start_datetime >= %s AND start_datetime <= %s ORDER BY start_datetime ASC', // phpcs:ignore
+			$from . ' 00:00:00',
+			$to . ' 23:59:59'
+		) );
+	}
+
 	/** Einzelnen Termin per lokaler DB-ID laden. */
 	public function get_by_id( int $id ) {
 		global $wpdb;

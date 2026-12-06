@@ -44,6 +44,14 @@ $ok_stat_labels = [
 		'services_imported'   => __( 'Dienste zugeordnet', 'oikode-ct-suite' ),
 		'errors'              => __( 'Fehler', 'oikode-ct-suite' ),
 	],
+	'agendas' => [
+		'events_checked' => __( 'Termine geprüft', 'oikode-ct-suite' ),
+		'agendas_synced' => __( 'Abläufe', 'oikode-ct-suite' ),
+		'items_imported' => __( 'Einträge', 'oikode-ct-suite' ),
+		'songs_imported' => __( 'Lieder', 'oikode-ct-suite' ),
+		'without_agenda' => __( 'ohne Ablauf', 'oikode-ct-suite' ),
+		'errors'         => __( 'Fehler', 'oikode-ct-suite' ),
+	],
 ];
 
 // Sync-Aktionen in empfohlener Reihenfolge: do, Label, Beschreibung,
@@ -80,6 +88,14 @@ $ok_sync_actions = [
 			? __( 'ChurchTools-Verbindung fehlt', 'oikode-ct-suite' )
 			: ( $ok_cals_selected < 1 ? __( 'Zuerst Kalender auswählen', 'oikode-ct-suite' ) : null ),
 	],
+	'sync_agendas' => [
+		'label'       => __( 'Abläufe synchronisieren', 'oikode-ct-suite' ),
+		'description' => __( 'Gottesdienst-Abläufe (Agenden) und Lieder zu den Terminen laden.', 'oikode-ct-suite' ),
+		'page'        => 'termine',
+		'prereq'      => ! $ok_conn->is_configured()
+			? __( 'ChurchTools-Verbindung fehlt', 'oikode-ct-suite' )
+			: ( $ok_cals_selected < 1 ? __( 'Zuerst Kalender auswählen und Termine synchronisieren', 'oikode-ct-suite' ) : null ),
+	],
 ];
 ?>
 <div class="ok-grid ok-grid-2">
@@ -96,6 +112,7 @@ $ok_sync_actions = [
 					'services'       => __( 'Dienste', 'oikode-ct-suite' ),
 					'calendars'      => __( 'Kalender', 'oikode-ct-suite' ),
 					'events'         => __( 'Termine', 'oikode-ct-suite' ),
+					'agendas'        => __( 'Abläufe', 'oikode-ct-suite' ),
 				] as $ok_kind => $ok_label ) : ?>
 					<?php
 					$ok_last  = SyncState::last_sync( $ok_kind );

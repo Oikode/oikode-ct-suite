@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+### Added
+- **Events-Tiefe: Agenda + Lieder** (KONZEPT §2a, erstes Modul der Datenplattform-Erweiterung)
+  - Neue Tabellen okct_agendas, okct_agenda_items, okct_songs inkl. DB-Upgrade-Pfad (Versionierung über okctsuite_db_version - Upgrades laufen künftig automatisch, nicht nur bei Aktivierung)
+  - AgendaSync: zieht Ablaufpläne + Lieder für Termine mit ChurchTools-Event-Verknüpfung; Statistik in der Sync-Uebersicht, Integration in manuellen Sync und Cron
+  - Termine bekommen beim Sync ihre CT-Event-ID zugeordnet (Grundlage für alle Agenda-Endpunkte)
+  - Neuer Shortcode [okcts_agenda]: Gottesdienst-Ablauf mit Liedern, Uhrzeiten, Zwischenüberschriften; Attribute event/calendar/title/show_title/show_times/show_songs/show_headers/show_before/show_note/class; automatische Wahl des nächsten Termins mit Agenda
+  - Neuer Gutenberg-Block "ChurchTools: Ablauf" mit Termin-Auswahl, Anzeige-Optionen und Akzentfarbe
+  - Admin: Terminliste zeigt Ablauf-Indikator, Agenda pro Termin direkt in der Terminvorschau einsehbar
+  - Sichtbarkeitskonzept umgesetzt: nur öffentliche Daten (Ablauf, Liedtitel), keine Personendaten
+
 ## 0.4.1
 
 ### Changed

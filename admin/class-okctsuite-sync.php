@@ -7,6 +7,7 @@
 
 namespace Oikode\CtSuite\Admin;
 
+use Oikode\CtSuite\Sync\AgendaSync;
 use Oikode\CtSuite\Sync\CalendarSync;
 use Oikode\CtSuite\Sync\EventSync;
 use Oikode\CtSuite\Sync\ServiceSync;
@@ -63,6 +64,10 @@ final class Sync {
 			$this->run_sync( 'events' );
 			return;
 		}
+		if ( 'sync_agendas' === $do ) {
+			$this->run_sync( 'agendas' );
+			return;
+		}
 		if ( 'sync_service_groups' === $do ) {
 			$this->run_sync( 'service_groups' );
 			return;
@@ -89,6 +94,8 @@ final class Sync {
 		$result = match ( $kind ) {
 			'calendars'        => ( new CalendarSync() )->sync(),
 			'events'           => ( new EventSync() )->sync(),
+			'agendas'          => ( new AgendaSync() )->sync(),
+			'agendas'          => ( new AgendaSync() )->sync(),
 			'service_groups'   => ( new ServiceSync() )->sync_groups(),
 			'services'         => ( new ServiceSync() )->sync_services(),
 			default            => new \WP_Error( 'unknown_sync', __( 'Unbekannter Sync-Typ.', 'oikode-ct-suite' ) ),
@@ -115,6 +122,18 @@ final class Sync {
 	}
 
 	private function format_stats( string $kind, array $stats ): string {
+		if ( 'agendas' === $kind ) {
+			return sprintf(
+				/* translators: 1: geprüfte Events, 2: Agenden, 3: Ablauf-Einträge, 4: Lieder, 5: Fehler */
+				__( '%1$d Termine geprüft, %2$d Abläufe synchronisiert (%3$d Einträge, %4$d Lieder%5$s)', 'oikode-ct-suite' ),
+				(int) $stats['events_checked'],
+				(int) $stats['agendas_synced'],
+				(int) $stats['items_imported'],
+				(int) $stats['songs_imported'],
+				(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d Fehler', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
+			);
+		}
+
 		if ( 'service_groups' === $kind ) {
 			return sprintf(
 				/* translators: 1: Gesamt, 2: neu, 3: aktualisiert, 4: Fehler */

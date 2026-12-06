@@ -434,6 +434,11 @@ final class EventSync {
 				continue;
 			}
 
+			// CT-Event-ID am Termin verankern (Verknüpfung für Agenda-Sync).
+			if ( ! empty( $event['id'] ) ) {
+				$this->events->set_event_id( (int) $local->id, (int) $event['id'] );
+			}
+
 			$stats['services_imported'] += $this->process_event_services( (int) $local->id, $event, $selected_service_ids );
 		}
 

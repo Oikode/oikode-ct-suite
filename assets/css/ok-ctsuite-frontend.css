@@ -1949,3 +1949,123 @@ body.okcts-modal-open {
 		padding: 24px 0;
 	}
 }
+
+/* -------------------------------------------------------------------------
+ * Agenda (Gottesdienst-Ablauf) — [okcts_agenda]
+ * ------------------------------------------------------------------------- */
+
+.okcts-agenda-wrapper {
+	--okcts-agenda-accent: var(--okcts-accent, #1f4e79);
+	--okcts-agenda-text: var(--okcts-text, #1f2937);
+	--okcts-agenda-muted: #6b7280;
+	--okcts-agenda-border: #e5e7eb;
+	--okcts-agenda-song-bg: #f8fafc;
+	font-size: 1rem;
+	line-height: 1.5;
+	color: var(--okcts-agenda-text);
+}
+
+.okcts-agenda-head {
+	margin-bottom: 14px;
+	padding-bottom: 12px;
+	border-bottom: 2px solid var(--okcts-agenda-accent);
+}
+
+.okcts-agenda-title {
+	margin: 0 0 4px;
+	font-size: 1.3rem;
+	font-weight: 700;
+	color: var(--okcts-agenda-text);
+}
+
+.okcts-agenda-date {
+	font-size: 0.92rem;
+	color: var(--okcts-agenda-muted);
+}
+
+.okcts-agenda-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.okcts-agenda-item {
+	display: flex;
+	gap: 12px;
+	align-items: baseline;
+	padding: 6px 10px;
+	border-radius: 6px;
+}
+
+.okcts-agenda-item + .okcts-agenda-item {
+	margin-top: 2px;
+}
+
+.okcts-agenda-time {
+	flex: 0 0 64px;
+	font-variant-numeric: tabular-nums;
+	font-size: 0.88rem;
+	font-weight: 600;
+	color: var(--okcts-agenda-muted);
+}
+
+.okcts-agenda-body {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+
+.okcts-agenda-text {
+	font-size: 0.98rem;
+}
+
+.okcts-agenda-header {
+	margin-top: 14px;
+	padding: 0 10px;
+}
+
+.okcts-agenda-item:first-child {
+	margin-top: 0;
+}
+
+.okcts-agenda-header-text {
+	font-size: 0.8rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--okcts-agenda-accent);
+}
+
+.okcts-agenda-is-song {
+	background: var(--okcts-agenda-song-bg);
+	border-left: 3px solid var(--okcts-agenda-accent);
+}
+
+.okcts-agenda-song {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	font-weight: 600;
+}
+
+.okcts-agenda-song-icon {
+	flex: 0 0 auto;
+	color: var(--okcts-agenda-accent);
+}
+
+.okcts-agenda-note {
+	font-size: 0.85rem;
+	color: var(--okcts-agenda-muted);
+}
+
+@media (max-width: 520px) {
+	.okcts-agenda-time {
+		flex-basis: 52px;
+		font-size: 0.82rem;
+	}
+	.okcts-agenda-item {
+		gap: 8px;
+		padding: 5px 6px;
+	}
+}

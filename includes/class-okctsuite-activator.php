@@ -16,6 +16,8 @@ defined( 'ABSPATH' ) || exit;
 
 final class Activator {
 
+	public const DB_VERSION = '1.2.0';
+
 	public static function activate(): void {
 		global $wpdb;
 
@@ -127,6 +129,76 @@ final class Activator {
 			KEY service_name (service_name)
 		) {$charset};" );
 
-		update_option( 'okctsuite_db_version', '1.1.0' );
+		$agendas_table = $wpdb->prefix . 'okct_agendas';
+		$items_table   = $wpdb->prefix . 'okct_agenda_items';
+		$songs_table   = $wpdb->prefix . 'okct_songs';
+
+		// Agenden (Gottesdienst-Abläufe). Sichtbarkeit public: keine
+		// Personendaten – responsible/serviceGroupNotes werden bewusst
+		// nicht synchronisiert (Sichtbarkeitskonzept, KONZEPT §2a).
+		dbDelta( "CREATE TABLE {$agendas_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			agenda_id bigint(20) unsigned NOT NULL,
+			ct_event_id bigint(20) unsigned DEFAULT NULL,
+			name varchar(255) NOT NULL DEFAULT '',
+			is_final tinyint(1) NOT NULL DEFAULT 0,
+			is_locked tinyint(1) NOT NULL DEFAULT 0,
+			total_items int(11) NOT NULL DEFAULT 0,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY agenda_id (agenda_id),
+			KEY ct_event_id (ct_event_id)
+		) {$charset};" );
+
+		dbDelta( "CREATE TABLE {$items_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			agenda_id bigint(20) unsigned NOT NULL,
+			item_id bigint(20) unsigned NOT NULL,
+			position int(11) NOT NULL DEFAULT 0,
+			type varchar(20) NOT NULL DEFAULT 'text',
+			title varchar(500) NOT NULL DEFAULT '',
+			note text DEFAULT NULL,
+			duration int(11) NOT NULL DEFAULT 0,
+			start_datetime datetime DEFAULT NULL,
+			is_before_event tinyint(1) NOT NULL DEFAULT 0,
+			song_id bigint(20) unsigned DEFAULT NULL,
+			song_title varchar(500) DEFAULT NULL,
+			arrangement_id bigint(20) unsigned DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY agenda_item (agenda_id, item_id),
+			KEY agenda_id (agenda_id),
+			KEY song_id (song_id)
+		) {$charset};" );
+
+		dbDelta( "CREATE TABLE {$songs_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			song_id bigint(20) unsigned NOT NULL,
+			title varchar(500) NOT NULL DEFAULT '',
+			author varchar(500) DEFAULT NULL,
+			copyright varchar(500) DEFAULT NULL,
+			ccli varchar(64) DEFAULT NULL,
+			category varchar(255) DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY song_id (song_id)
+		) {$charset};" );
+
+		update_option( 'okctsuite_db_version', self::DB_VERSION );
+	}
+
+	/**
+	 * DB-Upgrade-Pfad für bestehende Installationen: dbDelta läuft
+	 * sonst nur bei Aktivierung – neue Tabellen/Spalten würden bei
+	 * Plugin-Updates fehlen. Vergleicht die gespeicherte DB-Version
+	 * und legt fehlende Strukturen nach (dbDelta ist idempotent).
+	 */
+	public static function maybe_upgrade(): void {
+		if ( version_compare( (string) get_option( 'okctsuite_db_version', '0' ), self::DB_VERSION, '<' ) ) {
+			self::activate();
+		}
 	}
 }

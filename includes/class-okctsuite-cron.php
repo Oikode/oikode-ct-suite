@@ -148,5 +148,13 @@ final class Cron {
 			SyncState::record_error( 'events', $ev->get_error_message() );
 			Logger::error( 'cron', 'Termin-Sync fehlgeschlagen', [ 'error' => $ev->get_error_message() ] );
 		}
+
+		// Agenden nach den Terminen: erst jetzt sind die CT-Event-IDs
+		// an den Terminen verankert.
+		$ag = ( new \Oikode\CtSuite\Sync\AgendaSync() )->sync();
+		if ( is_wp_error( $ag ) ) {
+			SyncState::record_error( 'agendas', $ag->get_error_message() );
+			Logger::error( 'cron', 'Agenda-Sync fehlgeschlagen', [ 'error' => $ag->get_error_message() ] );
+		}
 	}
 }

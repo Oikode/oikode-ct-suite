@@ -397,6 +397,35 @@ final class Blocks {
 			'render_callback'  => [ $this, 'render_countdown' ],
 			'editor_script'    => 'ok-ctsuite-extra-blocks',
 		] );
+
+		// Agenda-Block: Ablauf (Agenda) eines Termins mit Liedern.
+		register_block_type( 'oikode-ct-suite/agenda', [
+			'api_version'      => 3,
+			'example'          => [ 'attributes' => [] ],
+			'title'            => esc_html__( 'ChurchTools: Ablauf', 'oikode-ct-suite' ),
+			'icon'             => 'list-view',
+			'category'         => 'oikode-ct-suite',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => [
+				'event'        => [ 'type' => 'number', 'default' => 0 ], // 0 = automatisch (naechster Termin mit Agenda)
+				'calendar'     => [ 'type' => 'string', 'default' => '' ],
+				'title'        => [ 'type' => 'string', 'default' => '' ],
+				'show_title'   => [ 'type' => 'boolean', 'default' => true ],
+				'show_times'   => [ 'type' => 'boolean', 'default' => true ],
+				'show_songs'   => [ 'type' => 'boolean', 'default' => true ],
+				'show_headers' => [ 'type' => 'boolean', 'default' => true ],
+				'show_before'  => [ 'type' => 'boolean', 'default' => false ],
+				'show_note'    => [ 'type' => 'boolean', 'default' => true ],
+				'color_primary' => [ 'type' => 'string', 'default' => '' ],
+				'class'        => [ 'type' => 'string', 'default' => '' ],
+			],
+			'render_callback'  => [ $this, 'render_agenda' ],
+			'editor_script'    => 'ok-ctsuite-extra-blocks',
+		] );
 	}
 
 	public function register_category( array $categories ): array {
@@ -570,6 +599,45 @@ final class Blocks {
 	}
 
 	/** Karussell-Block: layout="carousel" erzwingen, Rest wie events. */
+	/** @param array<string,mixed> $attributes */
+	public function render_agenda( array $attributes ): string {
+		try {
+			$event    = max( 0, (int) ( $attributes['event'] ?? 0 ) );
+			$calendar = sanitize_text_field( (string) ( $attributes['calendar'] ?? '' ) );
+			$title    = sanitize_text_field( (string) ( $attributes['title'] ?? '' ) );
+			$class    = sanitize_html_class( (string) ( $attributes['class'] ?? '' ) );
+			$bool     = static fn( $k ) => ! empty( $attributes[ $k ] ) ? '1' : '0';
+
+			$sc = sprintf(
+				'[okcts_agenda event="%d" calendar="%s" title="%s" show_title="%s" show_times="%s" show_songs="%s" show_headers="%s" show_before="%s" show_note="%s" class="%s"]',
+				$event,
+				esc_attr( $calendar ),
+				esc_attr( $title ),
+				$bool( 'show_title' ),
+				$bool( 'show_times' ),
+				$bool( 'show_songs' ),
+				$bool( 'show_headers' ),
+				$bool( 'show_before' ),
+				$bool( 'show_note' ),
+				esc_attr( $class )
+			);
+
+			if ( ! empty( $attributes['color_primary'] ) ) {
+				$color = sanitize_hex_color( (string) $attributes['color_primary'] );
+				if ( $color ) {
+					$html  = do_shortcode( $sc );
+					$style = '--okcts-primary:' . $color . ';';
+					return $html ? '<div style="' . esc_attr( $style ) . '">' . $html . '</div>' : '';
+				}
+			}
+
+			return do_shortcode( $sc );
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Agenda-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '';
+		}
+	}
+
 	public function render_carousel_events( array $attributes ): string {
 		$attributes['layout'] = 'carousel';
 		return $this->render_events( $attributes );
