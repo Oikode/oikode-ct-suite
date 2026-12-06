@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+### Fixed
+- **Event-Beschreibung wurde nie synchronisiert:** okct_events.event_description war hardcodiert null – die Beschreibung des CT-Events (/events-Payload) ging verloren. Sie wird jetzt im selben Lauf wie die Event-Verknüpfung geschrieben (keine Extra-Requests). Der interne Vermerk „note" bleibt bewusst außen vor (Sichtbarkeitskonzept).
+- **/events-Lauf lief nur bei ausgewählten Diensten:** Ohne Dienstauswahl wurden weder CT-Event-Verknüpfung (Grundlage des Agenda-Sync!) noch Event-Beschreibung geschrieben. Der Lauf läuft jetzt immer; nur der Dienste-Import bleibt von der Auswahl abhängig.
+
 ## 0.5.0
 
 ### Added

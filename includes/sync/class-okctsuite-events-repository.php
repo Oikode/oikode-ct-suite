@@ -92,6 +92,27 @@ final class EventsRepository {
 	}
 
 	/**
+	 * Event-Beschreibung aus dem /events-Payload am Termin setzen.
+	 * CT ist die Quelle – leer in CT bedeutet leer bei uns. Nur schreiben,
+	 * wenn abweichend (vermeidet UPDATE-Rauschen im Sync-Lauf).
+	 */
+	public function set_event_description( int $id, ?string $description ): void {
+		global $wpdb;
+		if ( $id <= 0 ) {
+			return;
+		}
+		$description = null !== $description && '' !== trim( $description ) ? $description : null;
+		// <=> ist der null-sichere MySQL-Vergleich: NOT(a <=> b) trifft genau
+		// dann zu, wenn sich die Werte unterscheiden (inkl. null-Wechsel).
+		$wpdb->query( $wpdb->prepare(
+			'UPDATE ' . $this->table() . ' SET event_description = %s WHERE id = %d AND NOT ( event_description <=> %s )', // phpcs:ignore
+			$description,
+			$id,
+			$description
+		) );
+	}
+
+	/**
 	 * Termine mit gesetzter ChurchTools-Event-ID im Zeitfenster
 	 * (Kandidaten für Agenda-Sync).
 	 *

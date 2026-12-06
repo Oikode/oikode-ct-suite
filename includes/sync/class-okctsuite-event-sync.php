@@ -395,11 +395,13 @@ final class EventSync {
 	 */
 	private function sync_event_services( string $from, string $to ): array|\WP_Error {
 		$selected_service_ids = $this->services->selected_ids();
+		$services_active      = ! empty( $selected_service_ids );
 
-		if ( empty( $selected_service_ids ) ) {
+		if ( ! $services_active ) {
 			// Keine Dienste ausgewählt: vorhandene Zuordnungen sind hinfällig.
+			// Der /events-Lauf selbst läuft trotzdem – er liefert auch die
+			// CT-Event-Verknüpfung (Agenda-Sync) und die Event-Beschreibung.
 			$this->event_services->delete_all();
-			return [ 'services_imported' => 0 ];
 		}
 
 		// get_all_pages: /events paginiert (default 10/Seite) – ohne
@@ -439,7 +441,17 @@ final class EventSync {
 				$this->events->set_event_id( (int) $local->id, (int) $event['id'] );
 			}
 
-			$stats['services_imported'] += $this->process_event_services( (int) $local->id, $event, $selected_service_ids );
+			// Event-Beschreibung aus dem /events-Payload übernehmen
+			// (öffentliche Beschreibung des CT-Events; „note" bleibt bewusst
+			// außen vor – interner Vermerk, Sichtbarkeitskonzept).
+			$this->events->set_event_description(
+				(int) $local->id,
+				isset( $event['description'] ) && is_string( $event['description'] ) ? $event['description'] : null
+			);
+
+			if ( $services_active ) {
+				$stats['services_imported'] += $this->process_event_services( (int) $local->id, $event, $selected_service_ids );
+			}
 		}
 
 		Logger::info( 'event_sync', 'Event-Dienste-Lauf abgeschlossen', $stats );
