@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.22
+
+### Fixed
+- Countdown-Block: Icon vereinfacht (WordPress-Standard „clock" statt fehlerhaftem SVG)
+
 ## 0.3.21
 
 ### Added
