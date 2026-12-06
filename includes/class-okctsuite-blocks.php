@@ -370,7 +370,7 @@ final class Blocks {
 		// Countdown-Block: einzelner Termin mit Countdown-Timer.
 		$countdown_attrs = array_merge( $extra_attrs, [
 			'id'            => [ 'type' => 'number', 'default' => 0 ],
-			'style'         => [ 'type' => 'string', 'default' => 'hero' ], // hero | card | minimal
+			'style'         => [ 'type' => 'string', 'default' => 'hero' ], // hero | card | minimal | ring | banner | split
 			'show_location' => [ 'type' => 'boolean', 'default' => true ],
 			'show_time'     => [ 'type' => 'boolean', 'default' => true ],
 			'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
@@ -526,7 +526,7 @@ final class Blocks {
 				'use_calendar_colors' => ! empty( $attributes['use_calendar_colors'] ) ? '1' : '0',
 				'color_mode'    => in_array( strtolower( (string) ( $attributes['color_mode'] ?? '' ) ), [ 'calendar', 'theme', 'custom' ], true )
 					? strtolower( (string) ( $attributes['color_mode'] ?? '' ) ) : '',
-				'style'         => in_array( (string) ( $attributes['style'] ?? 'hero' ), [ 'hero', 'card', 'minimal' ], true ) ? (string) ( $attributes['style'] ?? 'hero' ) : 'hero',
+				'style'         => in_array( (string) ( $attributes['style'] ?? 'hero' ), [ 'hero', 'card', 'minimal', 'ring', 'banner', 'split' ], true ) ? (string) ( $attributes['style'] ?? 'hero' ) : 'hero',
 				'class'         => sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ),
 			];
 

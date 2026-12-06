@@ -170,11 +170,11 @@ $ok_shortcodes = [
 		'group'       => 'einzel',
 		'nav_label'   => __( 'Countdown', 'oikode-ct-suite' ),
 		'status'      => 'verfuegbar',
-		'description' => __( 'Einzelner Termin mit Countdown-Timer (Tage/Std/Min/Sek). Hero/Card/Minimal-Varianten mit Hintergrundbild. Auch als Gutenberg-Block „ChurchTools: Countdown".', 'oikode-ct-suite' ),
+		'description' => __( 'Einzelner Termin mit Countdown-Timer (Tage/Std/Min/Sek). Sechs Varianten: hero, card, ring, split, banner, minimal. Auch als Gutenberg-Block „ChurchTools: Countdown".', 'oikode-ct-suite' ),
 		'example'     => '[okcts_countdown id="" style="hero"]',
 		'attributes'  => [
 			[ 'id', '0', __( 'Datenbank-ID des Termins; 0 = automatisch (nächster kommender bzw. erster Treffer der Filter).', 'oikode-ct-suite' ) ],
-			[ 'style', '"hero"', __( 'Variante: „hero" = Vollbild-Hintergrund, „card" = Karte, „minimal" = kompakt.', 'oikode-ct-suite' ) ],
+			[ 'style', '"hero"', __( 'Variante: „hero" = Vollbild (Timer links), „card" = Karte, „ring" = zentrierte Kreise, „split" = Bild links + Timer rechts, „banner" = schmale Leiste, „minimal" = kompakt.', 'oikode-ct-suite' ) ],
 			[ 'calendar', '""', __( 'Kommagetrennte ChurchTools-Kalender-IDs; leer = alle synchronisierten Kalender.', 'oikode-ct-suite' ) ],
 			[ 'tags', '""', __( 'Kommagetrennte Tags (ODER-Filter).', 'oikode-ct-suite' ) ],
 			[ 'sort', '"asc"', __( '„asc" = chronologisch aufsteigend, „desc" = absteigend.', 'oikode-ct-suite' ) ],

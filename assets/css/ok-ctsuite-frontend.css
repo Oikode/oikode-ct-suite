@@ -1732,3 +1732,220 @@ body.okcts-modal-open {
 		height: 160px;
 	}
 }
+
+/* ---------- Countdown: Ring (zentrierte Kreise) ---------- */
+.okcts-style-ring {
+	padding: 28px 20px;
+}
+.okcts-countdown-ring {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 18px;
+}
+.okcts-countdown-ring-img {
+	width: 100%;
+	max-width: 420px;
+	height: 160px;
+	border-radius: var(--okcts-radius, 12px);
+	overflow: hidden;
+}
+.okcts-countdown-ring-img img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.okcts-countdown-ring .okcts-countdown-timer {
+	display: flex;
+	gap: 16px;
+}
+.okcts-countdown-ring .okcts-timer-block {
+	width: 92px;
+	height: 92px;
+	border-radius: 50%;
+	border: 4px solid var(--okcts-accent, #2f6ea8);
+	background: var(--okcts-countdown-bg, #fff);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+.okcts-countdown-ring .okcts-timer-value {
+	font-size: 1.7rem;
+	color: var(--okcts-accent, #2f6ea8);
+}
+.okcts-countdown-ring .okcts-timer-label {
+	font-size: 0.62rem;
+	margin-top: 2px;
+}
+.okcts-countdown-ring-info {
+	text-align: center;
+}
+.okcts-countdown-ring-info .okcts-countdown-title {
+	font-size: 1.25rem;
+}
+.okcts-countdown-ring-info .okcts-countdown-time,
+.okcts-countdown-ring-info .okcts-countdown-location {
+	margin: 2px 0 0;
+}
+
+/* ---------- Countdown: Banner (schmale Leiste) ---------- */
+.okcts-countdown-banner {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	padding: 12px 18px;
+	background: var(--okcts-countdown-bg);
+	border-radius: var(--okcts-radius, 12px);
+	border-left: 4px solid var(--okcts-accent, #2f6ea8);
+	box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+.okcts-countdown-banner-date {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-width: 56px;
+	padding: 8px 10px;
+	border-radius: var(--okcts-radius, 10px);
+	background: var(--okcts-accent, #2f6ea8);
+	color: var(--okcts-on-accent, #fff);
+	line-height: 1;
+	flex: 0 0 auto;
+}
+.okcts-cd-day {
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+.okcts-cd-month {
+	font-size: 0.68rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	margin-top: 3px;
+}
+.okcts-countdown-banner-info {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.okcts-countdown-banner-info .okcts-countdown-title {
+	font-size: 1.02rem;
+	font-weight: 700;
+	color: var(--okcts-countdown-text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.okcts-countdown-banner-info .okcts-countdown-time {
+	font-size: 0.85rem;
+	color: #4b5563;
+}
+.okcts-countdown-banner .okcts-countdown-timer {
+	display: flex;
+	gap: 6px;
+	flex: 0 0 auto;
+}
+.okcts-countdown-banner .okcts-timer-block {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 46px;
+	padding: 6px 8px;
+	border-radius: 8px;
+	background: #f3f4f6;
+	border-top: 3px solid var(--okcts-accent, #2f6ea8);
+}
+.okcts-countdown-banner .okcts-timer-value { font-size: 1.1rem; }
+.okcts-countdown-banner .okcts-timer-label { font-size: 0.6rem; margin-top: 1px; }
+
+/* ---------- Countdown: Split (Bild links, Timer rechts) ---------- */
+.okcts-countdown-split {
+	display: flex;
+	gap: 0;
+	background: var(--okcts-countdown-bg);
+	border-radius: var(--okcts-radius, 12px);
+	overflow: hidden;
+	border: 1px solid rgba(0, 0, 0, 0.07);
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+.okcts-countdown-split .okcts-countdown-image {
+	flex: 0 0 40%;
+	min-height: 220px;
+	border-radius: 0;
+	height: auto;
+}
+.okcts-countdown-split .okcts-countdown-image-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(135deg,
+		var(--okcts-accent, #2f6ea8) 0%,
+		color-mix(in srgb, var(--okcts-accent, #2f6ea8) 60%, #000 40%) 100%);
+	color: var(--okcts-on-accent, #fff);
+}
+.okcts-countdown-image-empty .okcts-cd-day {
+	font-size: 3rem;
+}
+.okcts-countdown-image-empty .okcts-cd-month {
+	font-size: 0.9rem;
+}
+.okcts-countdown-split-body {
+	flex: 1 1 auto;
+	padding: 24px 26px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 6px;
+	min-width: 0;
+}
+.okcts-countdown-split-body .okcts-countdown-title {
+	font-size: 1.3rem;
+}
+.okcts-countdown-split-body .okcts-countdown-timer {
+	display: flex;
+	gap: 8px;
+	margin-top: 8px;
+}
+.okcts-countdown-split-body .okcts-timer-block {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 58px;
+	padding: 8px 10px;
+	border-radius: var(--okcts-radius, 8px);
+	background: #f3f4f6;
+	border-top: 3px solid var(--okcts-accent, #2f6ea8);
+}
+.okcts-countdown-split-body .okcts-timer-value { font-size: 1.35rem; }
+.okcts-countdown-split-body .okcts-timer-label { font-size: 0.65rem; }
+
+/* ---------- Countdown: Responsive (neue Varianten) ---------- */
+@media (max-width: 640px) {
+	.okcts-countdown-ring .okcts-timer-block {
+		width: 68px;
+		height: 68px;
+		border-width: 3px;
+	}
+	.okcts-countdown-ring .okcts-timer-value { font-size: 1.2rem; }
+	.okcts-countdown-banner {
+		flex-wrap: wrap;
+	}
+	.okcts-countdown-banner .okcts-countdown-timer {
+		margin-left: auto;
+	}
+	.okcts-countdown-split {
+		flex-direction: column;
+	}
+	.okcts-countdown-split .okcts-countdown-image {
+		flex: 0 0 100%;
+		height: 160px;
+		min-height: 0;
+	}
+	.okcts-countdown-split .okcts-countdown-image-empty {
+		height: auto;
+		padding: 24px 0;
+	}
+}

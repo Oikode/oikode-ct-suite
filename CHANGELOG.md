@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.29
+
+### Added
+- Countdown: drei neue Varianten (jetzt 6 insgesamt):
+  - `ring` - zentrierte Kreise mit Akzent-Ring (klassischer Countdown-Look)
+  - `split` - Bild links, Timer + Infos rechts (mit Akzent-Datumspanel ohne Bild)
+  - `banner` - schmale Leiste mit Datums-Chip, Titel + kompaktem Timer
+- `countdown_timer_html()`-Helper für das Timer-Markup
+- Editor: Banner blendet Bild/Dienste-Toggles aus
+
 ## 0.3.28
 
 ### Changed

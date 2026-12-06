@@ -84,7 +84,8 @@
 	/** Anzeige-Panel: dieselben Toggles wie im Liste-Block. */
 	function displayPanel( attributes, setAttributes, opts, state ) {
 		opts = opts || {};
-		var isMinimal = attributes.style === 'minimal';
+		var noExtras = attributes.style === 'minimal' || attributes.style === 'banner';
+		var isMinimal = noExtras;
 		var children = [];
 		if ( ! isMinimal ) {
 			children.push( el( ToggleControl, {
@@ -318,6 +319,9 @@
 			styleOptions: [
 				{ label: __( 'Hero (Vollbild)', 'oikode-ct-suite' ), value: 'hero' },
 				{ label: __( 'Karte', 'oikode-ct-suite' ), value: 'card' },
+				{ label: __( 'Ringe (zentriert)', 'oikode-ct-suite' ), value: 'ring' },
+				{ label: __( 'Geteilt (Bild links)', 'oikode-ct-suite' ), value: 'split' },
+				{ label: __( 'Banner (Leiste)', 'oikode-ct-suite' ), value: 'banner' },
 				{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
 			]
 		} );

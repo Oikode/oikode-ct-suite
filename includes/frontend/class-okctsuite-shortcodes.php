@@ -741,7 +741,7 @@ final class Shortcodes {
 			'custom_css'    => '',
 			'use_calendar_colors' => '1',
 			'color_mode'    => '',
-			'style'         => 'hero', // hero | card | minimal
+			'style'         => 'hero', // hero | card | minimal | ring | banner | split
 			'class'         => '',
 		], $atts, 'okcts_countdown' );
 
@@ -751,7 +751,7 @@ final class Shortcodes {
 		}
 		$event = $events[0];
 
-		$style = in_array( (string) $atts['style'], [ 'hero', 'card', 'minimal' ], true ) ? (string) $atts['style'] : 'hero';
+		$style = in_array( (string) $atts['style'], [ 'hero', 'card', 'minimal', 'ring', 'banner', 'split' ], true ) ? (string) $atts['style'] : 'hero';
 		$cal_id = (string) $event->calendar_id;
 		$cal_row = $calendar_rows[ $cal_id ] ?? null;
 		$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
@@ -848,6 +848,68 @@ final class Shortcodes {
 				$out .= '<p class="okcts-countdown-location">' . esc_html( (string) $event->location_name ) . '</p>';
 			}
 			$out .= '</div></div></div>';
+		} elseif ( 'ring' === $style ) {
+			// Ring: zentrierte Kreise, Bild optional darüber – klassischer Countdown-Look.
+			$out .= '<div class="okcts-countdown-ring">';
+			if ( $img_url && $img_url !== $dummy_url ) {
+				$out .= '<div class="okcts-countdown-ring-img"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy"></div>';
+			}
+			$out .= $this->countdown_timer_html( [ __( 'Tage', 'oikode-ct-suite' ), __( 'Std', 'oikode-ct-suite' ), __( 'Min', 'oikode-ct-suite' ), __( 'Sek', 'oikode-ct-suite' ) ] );
+			$out .= '<div class="okcts-countdown-ring-info">';
+			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
+			if ( '1' === (string) $atts['show_time'] ) {
+				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
+				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+				}
+				$out .= '<p class="okcts-countdown-time">' . esc_html( $time_txt ) . '</p>';
+			}
+			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+				$out .= '<p class="okcts-countdown-location">' . esc_html( (string) $event->location_name ) . '</p>';
+			}
+			$out .= '</div></div>';
+		} elseif ( 'banner' === $style ) {
+			// Banner: schmale Leiste – Datum links, Titel/Zeit Mitte, Timer rechts.
+			$out .= '<div class="okcts-countdown-banner">';
+			$out .= '<div class="okcts-countdown-banner-date"><span class="okcts-cd-day">' . esc_html( $ok_dt_day ) . '</span><span class="okcts-cd-month">' . esc_html( $ok_dt_month ) . '</span></div>';
+			$out .= '<div class="okcts-countdown-banner-info">';
+			$out .= '<span class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</span>';
+			$meta_bits = [];
+			if ( '1' === (string) $atts['show_time'] ) {
+				$meta_bits[] = Time::format( (string) $event->start_datetime, 'time' );
+			}
+			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+				$meta_bits[] = (string) $event->location_name;
+			}
+			if ( ! empty( $meta_bits ) ) {
+				$out .= '<span class="okcts-countdown-time">' . esc_html( implode( ' · ', $meta_bits ) ) . '</span>';
+			}
+			$out .= '</div>';
+			$out .= $this->countdown_timer_html( [ __( 'T', 'oikode-ct-suite' ), __( 'H', 'oikode-ct-suite' ), __( 'M', 'oikode-ct-suite' ), __( 'S', 'oikode-ct-suite' ) ] );
+			$out .= '</div>';
+		} elseif ( 'split' === $style ) {
+			// Split: Bild links, Timer + Infos rechts (oder Akzent-Panel ohne Bild).
+			$has_image = ( $img_url && $img_url !== $dummy_url );
+			$out .= '<div class="okcts-countdown-split">';
+			if ( $has_image ) {
+				$out .= '<div class="okcts-countdown-image"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy"></div>';
+			} else {
+				$out .= '<div class="okcts-countdown-image okcts-countdown-image-empty"><span class="okcts-cd-day">' . esc_html( $ok_dt_day ) . '</span><span class="okcts-cd-month">' . esc_html( $ok_dt_month ) . '</span></div>';
+			}
+			$out .= '<div class="okcts-countdown-split-body">';
+			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
+			if ( '1' === (string) $atts['show_time'] ) {
+				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
+				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
+					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+				}
+				$out .= '<p class="okcts-countdown-time">' . esc_html( $time_txt ) . '</p>';
+			}
+			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
+				$out .= '<p class="okcts-countdown-location">' . esc_html( (string) $event->location_name ) . '</p>';
+			}
+			$out .= $this->countdown_timer_html( [ __( 'Tage', 'oikode-ct-suite' ), __( 'Std', 'oikode-ct-suite' ), __( 'Min', 'oikode-ct-suite' ), __( 'Sek', 'oikode-ct-suite' ) ] );
+			$out .= '</div></div>';
 		} else {
 			// Card / Minimal: kompakte Darstellung mit Timer links/oben.
 			$out .= '<div class="okcts-countdown-card">';
@@ -892,6 +954,19 @@ final class Shortcodes {
 			$out .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
 		}
 
+		return $out;
+	}
+
+	/** Timer-Markup: 4 Blöcke (Tage/Std/Min/Sek) mit übersetzbaren Labels. */
+	private function countdown_timer_html( array $labels ): string {
+		$units = [ 'days', 'hours', 'minutes', 'seconds' ];
+		$out   = '<div class="okcts-countdown-timer">';
+		foreach ( $units as $i => $unit ) {
+			$label = isset( $labels[ $i ] ) ? (string) $labels[ $i ] : '';
+			$init  = 'days' === $unit ? '0' : '00';
+			$out  .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-' . esc_attr( $unit ) . '">' . esc_html( $init ) . '</span><span class="okcts-timer-label">' . esc_html( $label ) . '</span></div>';
+		}
+		$out .= '</div>';
 		return $out;
 	}
 
