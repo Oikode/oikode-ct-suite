@@ -1,9 +1,18 @@
 <?php
 /**
- * CtClient: ChurchTools API-Client (Token- und Passwort-Auth).
+ * CtClient: Generischer ChurchTools API-Client (Token- und Passwort-Auth).
  *
- * Portiert aus churchtools-suite CT_Client, verschlankt:
- * kein Rate-Limiter/Logger (kommt mit den ersten Features).
+ * Zentrale, einzige HTTP-Schnittstelle der Suite – alle Module und
+ * Sync-Services gehen ausschließlich hierdurch (vgl. KONZEPT §2a).
+ *
+ * Ebenen:
+ *   raw()           volle decodierte Antwort inkl. meta (Basis)
+ *   get/post/put/patch/delete()  nur den data-Teil, WP_Error bei Fehlern
+ *   get_all_pages() Auto-Paginierung (meta.pagination ODER count-only)
+ *
+ * Eingebaut: proaktives Rate-Limit (Mindestabstand), 429-Retry mit
+ * Retry-After (max. 3 Versuche), GET-Netzwerk-Retry, Bearer-Fallback,
+ * 401-Re-Login im Passwort-Modus.
  *
  * @package Oikode\CtSuite
  */
@@ -16,9 +25,16 @@ final class CtClient {
 
 	private Connection $conn;
 
+	/** @var float|null microtime() des letzten Requests (prozesslokal). */
+	private static ?float $last_request_at = null;
+
 	public function __construct() {
 		$this->conn = Connection::instance();
 	}
+
+	// ---------------------------------------------------------------------
+	// Auth
+	// ---------------------------------------------------------------------
 
 	/**
 	 * Authentifizieren: Token = Validierung, Passwort = Session-Login.
@@ -113,7 +129,7 @@ final class CtClient {
 			return $login;
 		}
 
-		$result = $this->api_request( 'whoami', 'GET' );
+		$result = $this->raw( 'whoami', 'GET' );
 		if ( is_wp_error( $result ) ) {
 			return [ 'success' => false, 'message' => $result->get_error_message() ];
 		}
@@ -144,15 +160,137 @@ final class CtClient {
 		];
 	}
 
+	// ---------------------------------------------------------------------
+	// High-Level-API (data-Teil oder WP_Error)
+	// ---------------------------------------------------------------------
+
 	/**
-	 * Generische API-Anfrage.
+	 * GET: liefert direkt den data-Teil der Antwort.
 	 *
-	 * @param string $endpoint z. B. 'calendars' oder 'events/?from=...'
+	 * @return array|\WP_Error Liste oder Objekt je nach Endpunkt.
+	 */
+	public function get( string $endpoint, array $params = [] ): array|\WP_Error {
+		return $this->data_request( $endpoint, 'GET', $params );
+	}
+
+	/** POST mit JSON-Body, liefert data-Teil. */
+	public function post( string $endpoint, array $data = [] ): array|\WP_Error {
+		return $this->data_request( $endpoint, 'POST', $data );
+	}
+
+	/** PUT mit JSON-Body, liefert data-Teil. */
+	public function put( string $endpoint, array $data = [] ): array|\WP_Error {
+		return $this->data_request( $endpoint, 'PUT', $data );
+	}
+
+	/** PATCH mit JSON-Body, liefert data-Teil. */
+	public function patch( string $endpoint, array $data = [] ): array|\WP_Error {
+		return $this->data_request( $endpoint, 'PATCH', $data );
+	}
+
+	/** DELETE, liefert data-Teil (meist leer). */
+	public function delete( string $endpoint ): array|\WP_Error {
+		return $this->data_request( $endpoint, 'DELETE', [] );
+	}
+
+	/**
+	 * Alle Seiten eines paginierenden GET-Endpunkts zusammenführen.
+	 *
+	 * ChurchTools paginiert zweierlei:
+	 *  - meta.pagination.lastPage vorhanden → Seiten 1..lastPage
+	 *  - nur meta.count → blättern, bis eine Seite < limit liefert
+	 *
+	 * @param array $params Query-Parameter (page/limit werden verwaltet)
+	 * @param int   $limit  Einträge pro Seite
+	 * @return array|\WP_Error Zusammengeführte data-Zeilen
+	 */
+	public function get_all_pages( string $endpoint, array $params = [], int $limit = 100 ): array|\WP_Error {
+		$params['limit'] = $limit;
+		$params['page']  = 1;
+
+		$all        = [];
+		$guard      = 0;
+		$first_page_sig = null;
+
+		do {
+			$response = $this->raw( $endpoint, 'GET', $params );
+			if ( is_wp_error( $response ) ) {
+				return $response;
+			}
+
+			$data = $response['data'] ?? [];
+			if ( ! is_array( $data ) ) {
+				return new \WP_Error( 'invalid_response', __( 'Paginierung: data ist kein Array.', 'oikode-ct-suite' ), [ 'endpoint' => $endpoint ] );
+			}
+
+			// Endpunkte ohne Paginierung liefern auf jeder Seite dasselbe:
+			// Signatur der ersten Zeile vergleichen und abbrechen.
+			$sig = isset( $data[0] ) ? wp_json_encode( $data[0] ) : '';
+			if ( null !== $first_page_sig && $sig === $first_page_sig && [] !== $data ) {
+				break;
+			}
+			if ( null === $first_page_sig ) {
+				$first_page_sig = $sig;
+			}
+
+			$all = array_merge( $all, $data );
+
+			$pagination = $response['meta']['pagination'] ?? null;
+			if ( is_array( $pagination ) ) {
+				$current   = (int) ( $pagination['current'] ?? 1 );
+				$last_page = (int) ( $pagination['lastPage'] ?? 1 );
+				if ( $current >= $last_page ) {
+					break;
+				}
+			} elseif ( count( $data ) < $limit ) {
+				break;
+			}
+
+			$params['page']++;
+			if ( ++$guard >= 100 ) {
+				Logger::warning( 'api', sprintf( 'Paginierung abgebrochen nach 100 Seiten (%s).', $endpoint ) );
+				break;
+			}
+		} while ( true );
+
+		return $all;
+	}
+
+	/**
+	 * Gemeinsamer Wrapper: raw() aufrufen, data-Teil zurückgeben.
+	 */
+	private function data_request( string $endpoint, string $method, array $data ): array|\WP_Error {
+		$response = $this->raw( $endpoint, $method, $data );
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+		$result = $response['data'] ?? [];
+		return is_array( $result ) ? $result : [];
+	}
+
+	// ---------------------------------------------------------------------
+	// Low-Level
+	// ---------------------------------------------------------------------
+
+	/**
+	 * BC-Alias für raw() – bestehende Sync-Services nutzen diesen Namen.
+	 *
+	 * @deprecated 0.4.0 raw() verwenden
+	 */
+	public function api_request( string $endpoint, string $method = 'GET', array $data = [] ) {
+		return $this->raw( $endpoint, $method, $data );
+	}
+
+	/**
+	 * Generische API-Anfrage, volle decodierte Antwort inkl. meta.
+	 *
+	 * @param string $endpoint z. B. 'calendars' oder 'events'
 	 * @param string $method   GET|POST|PUT|PATCH|DELETE
 	 * @param array  $data     Query-Parameter (GET) bzw. JSON-Body
 	 * @return array|\WP_Error Decodiertes Response-Array oder Fehler
 	 */
-	public function api_request( string $endpoint, string $method = 'GET', array $data = [] ) {
+	public function raw( string $endpoint, string $method = 'GET', array $data = [] ) {
+		$method      = strtoupper( $method );
 		$using_token = 'token' === $this->conn->auth_method();
 
 		if ( $using_token && ! $this->conn->is_configured() ) {
@@ -166,24 +304,26 @@ final class CtClient {
 		}
 
 		$url = trailingslashit( $this->conn->url() ) . 'api/' . ltrim( $endpoint, '/' );
-		Logger::debug( 'api', sprintf( '%s %s', strtoupper( $method ), $url ) );
+		Logger::debug( 'api', sprintf( '%s %s', $method, $url ) );
 
 		if ( 'GET' === $method && ! empty( $data ) ) {
 			$parts = [];
 			foreach ( $data as $key => $value ) {
 				if ( is_array( $value ) ) {
 					foreach ( $value as $item ) {
-						$parts[] = urlencode( $key ) . '[]=' . urlencode( $item );
+						$parts[] = urlencode( $key ) . '[]=' . urlencode( (string) $item );
 					}
+				} elseif ( is_bool( $value ) ) {
+					$parts[] = urlencode( $key ) . '=' . ( $value ? 'true' : 'false' );
 				} else {
-					$parts[] = urlencode( $key ) . '=' . urlencode( $value );
+					$parts[] = urlencode( $key ) . '=' . urlencode( (string) $value );
 				}
 			}
 			$url .= '?' . implode( '&', $parts );
 		}
 
 		$args = [
-			'method'  => strtoupper( $method ),
+			'method'  => $method,
 			'headers' => [
 				'Content-Type' => 'application/json',
 				'Accept'       => 'application/json',
@@ -193,7 +333,7 @@ final class CtClient {
 
 		if ( $using_token ) {
 			$token = trim( $this->conn->token() );
-			$args['headers']['Authorization']     = 'Login ' . $token;
+			$args['headers']['Authorization']       = 'Login ' . $token;
 			$args['headers']['X-ChurchTools-Token'] = $token;
 		} else {
 			$args['cookies'] = $this->prepare_cookies();
@@ -203,22 +343,39 @@ final class CtClient {
 			$args['body'] = wp_json_encode( $data );
 		}
 
-		$response = wp_remote_request( $url, $args );
-
-		// Bearer-Fallback für CT-Installationen, die Bearer erwarten.
-		if ( ! is_wp_error( $response ) && $using_token && 401 === (int) wp_remote_retrieve_response_code( $response ) ) {
-			$args['headers']['Authorization'] = 'Bearer ' . trim( $this->conn->token() );
+		// Retry-Schleife: 429 (Rate-Limit) und GET-Netzwerkfehler, max. 3 Versuche.
+		$response    = null;
+		$max_retries = 3;
+		for ( $attempt = 1; $attempt <= $max_retries; $attempt++ ) {
+			self::throttle();
 			$response = wp_remote_request( $url, $args );
-		}
 
-		// Rate-Limit (HTTP 429): Retry-After respektieren, einmal warten + wiederholen.
-		if ( ! is_wp_error( $response ) && 429 === (int) wp_remote_retrieve_response_code( $response ) ) {
-			Logger::warning( 'api', 'Rate-Limit erreicht (HTTP 429), warte und wiederhole.', [ 'url' => $url ] );
-			$wait = self::retry_after_seconds( $response );
-			if ( $wait > 0 && $wait <= 30 ) {
-				sleep( $wait );
+			// Bearer-Fallback für CT-Installationen, die Bearer erwarten.
+			if ( 1 === $attempt && ! is_wp_error( $response ) && $using_token && 401 === (int) wp_remote_retrieve_response_code( $response ) ) {
+				$args['headers']['Authorization'] = 'Bearer ' . trim( $this->conn->token() );
+				self::throttle();
 				$response = wp_remote_request( $url, $args );
 			}
+
+			// Rate-Limit (HTTP 429): Retry-After respektieren und wiederholen.
+			if ( ! is_wp_error( $response ) && 429 === (int) wp_remote_retrieve_response_code( $response ) ) {
+				if ( $attempt < $max_retries ) {
+					$wait = self::retry_after_seconds( $response );
+					Logger::warning( 'api', sprintf( 'Rate-Limit erreicht (HTTP 429), warte %ds und wiederhole (Versuch %d/%d).', $wait, $attempt, $max_retries ), [ 'url' => $url ] );
+					sleep( $wait );
+					continue;
+				}
+				Logger::error( 'api', 'Rate-Limit: alle Versuche erschöpft (HTTP 429).', [ 'url' => $url ] );
+			}
+
+			// Netzwerkfehler bei GET: einmal kurz warten und wiederholen.
+			if ( is_wp_error( $response ) && 'GET' === $method && $attempt < $max_retries ) {
+				Logger::warning( 'api', sprintf( 'Netzwerkfehler bei GET, wiederhole in 2s (Versuch %d/%d): %s', $attempt, $max_retries, $response->get_error_message() ), [ 'url' => $url ] );
+				sleep( 2 );
+				continue;
+			}
+
+			break;
 		}
 
 		if ( is_wp_error( $response ) ) {
@@ -234,14 +391,15 @@ final class CtClient {
 			Logger::error( 'api', sprintf( 'Ungültige Antwort (HTTP %d, kein JSON).', $code ), [ 'url' => $url ] );
 			return new \WP_Error(
 				'invalid_response',
-				sprintf( __( 'ChurchTools API lieferte eine ungültige Antwort (HTTP %d).', 'oikode-ct-suite' ), $code )
+				sprintf( __( 'ChurchTools API lieferte eine ungültige Antwort (HTTP %d).', 'oikode-ct-suite' ), $code ),
+				[ 'status' => $code, 'url' => $url ]
 			);
 		}
 
 		$decoded = json_decode( $body, true );
 		if ( null === $decoded && JSON_ERROR_NONE !== json_last_error() ) {
 			Logger::error( 'api', 'Antwort ist kein gültiges JSON.', [ 'url' => $url ] );
-			return new \WP_Error( 'json_decode_failed', __( 'API-Antwort ist kein gültiges JSON.', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'json_decode_failed', __( 'API-Antwort ist kein gültiges JSON.', 'oikode-ct-suite' ), [ 'status' => $code, 'url' => $url ] );
 		}
 
 		// 401 im Passwort-Modus: einmal neu einloggen und wiederholen.
@@ -249,6 +407,7 @@ final class CtClient {
 			$login = $this->login();
 			if ( $login['success'] ) {
 				$args['cookies'] = $this->prepare_cookies();
+				self::throttle();
 				$response = wp_remote_request( $url, $args );
 				if ( ! is_wp_error( $response ) ) {
 					$code    = (int) wp_remote_retrieve_response_code( $response );
@@ -260,15 +419,39 @@ final class CtClient {
 
 		if ( $code < 200 || $code >= 300 ) {
 			$msg = $decoded['message'] ?? $decoded['data']['message'] ?? '';
-			Logger::error( 'api', sprintf( 'API-Fehler HTTP %d: %s', $code, $msg ), [ 'url' => $url ] );
+			Logger::error( 'api', sprintf( 'API-Fehler HTTP %d: %s', $code, $msg ), [ 'url' => $url, 'endpoint' => $endpoint ] );
 			return new \WP_Error(
 				'api_error',
 				sprintf( __( 'API-Fehler (HTTP %d). %s', 'oikode-ct-suite' ), $code, $msg ),
-				[ 'status' => $code, 'url' => $url ]
+				[ 'status' => $code, 'url' => $url, 'endpoint' => $endpoint ]
 			);
 		}
 
 		return $decoded;
+	}
+
+	// ---------------------------------------------------------------------
+	// Intern
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Proaktives Rate-Limit: Mindestabstand zwischen zwei Requests.
+	 * Default 150 ms (~6 req/s), konfigurierbar per Konstante
+	 * OKCTS_API_MIN_INTERVAL_MS oder Filter okcts_api_min_interval_ms.
+	 */
+	private static function throttle(): void {
+		$default = defined( 'OKCTS_API_MIN_INTERVAL_MS' ) ? (int) OKCTS_API_MIN_INTERVAL_MS : 150;
+		$min_ms  = (int) apply_filters( 'okcts_api_min_interval_ms', $default );
+		if ( $min_ms <= 0 ) {
+			return;
+		}
+		if ( null !== self::$last_request_at ) {
+			$wait = self::$last_request_at + ( $min_ms / 1000 ) - microtime( true );
+			if ( $wait > 0 ) {
+				usleep( (int) ( $wait * 1000000 ) );
+			}
+		}
+		self::$last_request_at = microtime( true );
 	}
 
 	/** Retry-After-Header auswerten (Sekunden oder HTTP-Datum), max. 30s. */

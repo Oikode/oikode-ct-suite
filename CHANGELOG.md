@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+### Changed
+- **Generischer API-Client** (Architektur-Meilenstein, KONZEPT §2a): CtClient ist jetzt die zentrale HTTP-Schnittstelle für alle künftigen Daten-Domänen.
+  - High-Level-Methoden `get/post/put/patch/delete()` liefern direkt den data-Teil
+  - `get_all_pages()` mit Auto-Paginierung für beide CT-Stile (meta.pagination.lastPage und count-only), inkl. Duplikat-Schutz für nicht-paginierende Endpunkte
+  - `raw()` als Low-Level inkl. meta; `api_request()` bleibt als BC-Alias
+- Proaktives Rate-Limit: Mindestabstand 150 ms zwischen Requests (Konstante `OKCTS_API_MIN_INTERVAL_MS` / Filter `okcts_api_min_interval_ms`)
+- Retry-Politik: HTTP 429 mit Retry-After bis zu 3 Versuche, Netzwerkfehler bei GET einmalig wiederholt
+
+### Fixed
+- **Event-Dienste gingen verloren:** /events paginiert mit Default-Limit 10 – bisher bekamen nur die ersten 10 Events des Sync-Zeitraums ihre Dienste importiert. Der Event-Dienste-Lauf blättert jetzt vollständig.
+- Sync-Services auf High-Level-API umgestellt (einheitliche Fehlerbehandlung).
+
 ## 0.3.33
 
 ### Fixed

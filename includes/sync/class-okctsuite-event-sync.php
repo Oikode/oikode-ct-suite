@@ -106,26 +106,22 @@ final class EventSync {
 
 	/** @return array<string,int>|\WP_Error */
 	private function sync_calendar( string $calendar_id, string $from, string $to ): array|\WP_Error {
-		$response = $this->client->api_request( "/calendars/{$calendar_id}/appointments", 'GET', [
+		$rows = $this->client->get( "/calendars/{$calendar_id}/appointments", [
 			'from'     => $from,
 			'to'       => $to,
 			'include'  => [ 'bookings', 'event', 'group', 'meetingRequests', 'tags', 'titleSuffix' ],
 		] );
 
-		if ( is_wp_error( $response ) ) {
-			return $response;
-		}
-
-		if ( ! isset( $response['data'] ) || ! is_array( $response['data'] ) ) {
-			return new \WP_Error( 'invalid_response', __( 'Ungültige Appointments-Antwort', 'oikode-ct-suite' ) );
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
 		}
 
 		$from_ts = strtotime( $from . ' 00:00:00' );
 		$to_ts   = strtotime( $to . ' 23:59:59' );
 
-		$stats = [ 'appointments_found' => count( $response['data'] ), 'events_inserted' => 0, 'events_updated' => 0, 'events_skipped' => 0 ];
+		$stats = [ 'appointments_found' => count( $rows ), 'events_inserted' => 0, 'events_updated' => 0, 'events_skipped' => 0 ];
 
-		foreach ( $response['data'] as $appointment_data ) {
+		foreach ( $rows as $appointment_data ) {
 			if ( ! is_array( $appointment_data ) ) {
 				continue;
 			}
@@ -406,24 +402,23 @@ final class EventSync {
 			return [ 'services_imported' => 0 ];
 		}
 
-		$response = $this->client->api_request( '/events', 'GET', [
+		// get_all_pages: /events paginiert (default 10/Seite) – ohne
+		// Blättern bekamen bisher nur die ersten 10 Events Dienste.
+		$rows = $this->client->get_all_pages( '/events', [
 			'direction' => 'forward',
 			'from'      => $from,
 			'to'        => $to,
 			'include'   => 'eventServices',
 		] );
 
-		if ( is_wp_error( $response ) ) {
-			Logger::warning( 'event_sync', 'Event-Dienste-Lauf fehlgeschlagen', [ 'error' => $response->get_error_message() ] );
-			return $response;
-		}
-		if ( ! isset( $response['data'] ) || ! is_array( $response['data'] ) ) {
-			return new \WP_Error( 'invalid_response', __( 'Ungültige Events-Antwort', 'oikode-ct-suite' ) );
+		if ( is_wp_error( $rows ) ) {
+			Logger::warning( 'event_sync', 'Event-Dienste-Lauf fehlgeschlagen', [ 'error' => $rows->get_error_message() ] );
+			return $rows;
 		}
 
 		$stats = [ 'services_imported' => 0 ];
 
-		foreach ( $response['data'] as $event ) {
+		foreach ( $rows as $event ) {
 			if ( ! is_array( $event ) ) {
 				continue;
 			}

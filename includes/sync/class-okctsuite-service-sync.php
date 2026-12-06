@@ -36,19 +36,16 @@ final class ServiceSync {
 	public function sync_groups(): array|\WP_Error {
 		Logger::info( 'service_sync', 'Service-Gruppen-Sync gestartet' );
 
-		$response = $this->client->api_request( '/servicegroups' );
+		$rows = $this->client->get( '/servicegroups' );
 
-		if ( is_wp_error( $response ) ) {
-			Logger::error( 'service_sync', 'Service-Gruppen-Sync fehlgeschlagen', [ 'error' => $response->get_error_message() ] );
-			return $response;
-		}
-		if ( ! isset( $response['data'] ) || ! is_array( $response['data'] ) ) {
-			return new \WP_Error( 'invalid_response', __( 'Ungültige API-Antwort: data-Array fehlt', 'oikode-ct-suite' ) );
+		if ( is_wp_error( $rows ) ) {
+			Logger::error( 'service_sync', 'Service-Gruppen-Sync fehlgeschlagen', [ 'error' => $rows->get_error_message() ] );
+			return $rows;
 		}
 
-		$stats = [ 'total' => count( $response['data'] ), 'inserted' => 0, 'updated' => 0, 'errors' => 0 ];
+		$stats = [ 'total' => count( $rows ), 'inserted' => 0, 'updated' => 0, 'errors' => 0 ];
 
-		foreach ( $response['data'] as $group ) {
+		foreach ( $rows as $group ) {
 			if ( empty( $group['id'] ) || empty( $group['name'] ) ) {
 				$stats['errors']++;
 				continue;
@@ -77,19 +74,16 @@ final class ServiceSync {
 
 		Logger::info( 'service_sync', 'Dienste-Sync gestartet', [ 'selected_groups' => count( $selected_groups ) ] );
 
-		$response = $this->client->api_request( '/services' );
+		$rows = $this->client->get( '/services' );
 
-		if ( is_wp_error( $response ) ) {
-			Logger::error( 'service_sync', 'Dienste-Sync fehlgeschlagen', [ 'error' => $response->get_error_message() ] );
-			return $response;
-		}
-		if ( ! isset( $response['data'] ) || ! is_array( $response['data'] ) ) {
-			return new \WP_Error( 'invalid_response', __( 'Ungültige API-Antwort: data-Array fehlt', 'oikode-ct-suite' ) );
+		if ( is_wp_error( $rows ) ) {
+			Logger::error( 'service_sync', 'Dienste-Sync fehlgeschlagen', [ 'error' => $rows->get_error_message() ] );
+			return $rows;
 		}
 
-		$stats = [ 'total' => count( $response['data'] ), 'inserted' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => 0 ];
+		$stats = [ 'total' => count( $rows ), 'inserted' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => 0 ];
 
-		foreach ( $response['data'] as $service ) {
+		foreach ( $rows as $service ) {
 			if ( ! empty( $selected_groups ) ) {
 				$group_id = isset( $service['serviceGroupId'] ) ? (string) $service['serviceGroupId'] : '';
 				if ( '' === $group_id || ! in_array( $group_id, $selected_groups, true ) ) {

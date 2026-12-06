@@ -31,20 +31,16 @@ final class CalendarSync {
 	public function sync(): array|\WP_Error {
 		Logger::info( 'calendar_sync', 'Kalender-Sync gestartet' );
 
-		$response = $this->client->api_request( '/calendars' );
+		$rows = $this->client->get( '/calendars' );
 
-		if ( is_wp_error( $response ) ) {
-			Logger::error( 'calendar_sync', 'Kalender-Sync fehlgeschlagen', [ 'error' => $response->get_error_message() ] );
-			return $response;
+		if ( is_wp_error( $rows ) ) {
+			Logger::error( 'calendar_sync', 'Kalender-Sync fehlgeschlagen', [ 'error' => $rows->get_error_message() ] );
+			return $rows;
 		}
 
-		if ( ! isset( $response['data'] ) || ! is_array( $response['data'] ) ) {
-			return new \WP_Error( 'invalid_response', __( 'Ungültige API-Antwort: data-Array fehlt', 'oikode-ct-suite' ) );
-		}
+		$stats = [ 'total' => count( $rows ), 'inserted' => 0, 'updated' => 0, 'errors' => 0 ];
 
-		$stats = [ 'total' => count( $response['data'] ), 'inserted' => 0, 'updated' => 0, 'errors' => 0 ];
-
-		foreach ( $response['data'] as $calendar_data ) {
+		foreach ( $rows as $calendar_data ) {
 			$result = $this->import_calendar( $calendar_data );
 			if ( is_wp_error( $result ) ) {
 				$stats['errors']++;
