@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.3.26
+Stable tag: 0.3.27
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -67,6 +67,9 @@ Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) �
 Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine anonyme Installations-Meldung** an oikode.de (Site-URL, WordPress-/PHP-/Plugin-Version, Locale, Multisite-Flag – keine Inhalte, keine Nutzerdaten, keine ChurchTools-Zugangsdaten). Die Meldung dient ausschließlich der Statistik. Die Übertragung kann mit `define( 'OKCTS_NO_PING', true );` in wp-config.php deaktiviert werden; der lokale Eintrag bleibt unter „Debug & Logs → Installations-Info" einsehbar.
 
 == Changelog ==
+
+= 0.3.27 =
+* Countdown-Hero neu gestaltet: kein dunkles Overlay mehr, Timer links als helle Glas-Kärtchen, Titel/Zeit/Ort in hellem Glas-Panel, Akzent-Verlauf ohne Bild
 
 = 0.3.26 =
 * Fix: ok-ctsuite-countdown.js-Registrierung fehlte (Editor-Dependency)

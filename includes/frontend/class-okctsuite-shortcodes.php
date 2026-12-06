@@ -822,18 +822,19 @@ final class Shortcodes {
 		$out = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . ' data-okcts-target="' . esc_attr( $target_iso ) . '">';
 
 		if ( 'hero' === $style ) {
-			// Hero: Hintergrundbild + Overlay mit Timer rechts.
-			$bg_style = $img_url && $img_url !== $dummy_url
+			// Hero: Bild oder Akzent-Fläche; helle Glas-Karten, Timer links.
+			$has_image = ( $img_url && $img_url !== $dummy_url );
+			$bg_style  = $has_image
 				? 'background-image:url(' . esc_url( $img_url ) . ');'
 				: '';
-			$out .= '<div class="okcts-countdown-hero" style="' . esc_attr( $bg_style ) . '">';
-			$out .= '<div class="okcts-countdown-overlay">';
+			$out .= '<div class="okcts-countdown-hero' . ( $has_image ? ' okcts-has-image' : '' ) . '" style="' . esc_attr( $bg_style ) . '">';
+			$out .= '<div class="okcts-countdown-hero-inner">';
 			$out .= '<div class="okcts-countdown-timer">';
 			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-days">0</span><span class="okcts-timer-label">' . esc_html__( 'Tage', 'oikode-ct-suite' ) . '</span></div>';
 			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-hours">00</span><span class="okcts-timer-label">' . esc_html__( 'Std', 'oikode-ct-suite' ) . '</span></div>';
 			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-minutes">00</span><span class="okcts-timer-label">' . esc_html__( 'Min', 'oikode-ct-suite' ) . '</span></div>';
 			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-seconds">00</span><span class="okcts-timer-label">' . esc_html__( 'Sek', 'oikode-ct-suite' ) . '</span></div>';
-			$out .= '</div></div>';
+			$out .= '</div>';
 			$out .= '<div class="okcts-countdown-content">';
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
@@ -846,7 +847,7 @@ final class Shortcodes {
 			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
 				$out .= '<p class="okcts-countdown-location">' . esc_html( (string) $event->location_name ) . '</p>';
 			}
-			$out .= '</div></div>';
+			$out .= '</div></div></div>';
 		} else {
 			// Card / Minimal: kompakte Darstellung mit Timer links/oben.
 			$out .= '<div class="okcts-countdown-card">';

@@ -1535,87 +1535,132 @@ body.okcts-modal-open {
 }
 
 
+
 /* ============================================================
-   Countdown (okcts_countdown)
+   Countdown (okcts_countdown) – helles Design, Glas-Karten
    ============================================================ */
 
 .okcts-countdown-wrapper {
 	--okcts-countdown-bg: var(--okcts-bg, #fff);
 	--okcts-countdown-text: var(--okcts-text, #1f2937);
-	--okcts-timer-bg: var(--okcts-accent, #2f6ea8);
-	--okcts-timer-fg: var(--okcts-on-accent, #fff);
 	background: var(--okcts-countdown-bg);
 	color: var(--okcts-countdown-text);
 	border-radius: var(--okcts-radius, 12px);
 	overflow: hidden;
 }
 
-/* Hero-Variante: Vollbild-Hintergrundbild, Overlay rechts mit Timer */
+/* ---------- Hero ---------- */
 .okcts-countdown-hero {
 	position: relative;
-	min-height: 400px;
+	min-height: 300px;
 	background-size: cover;
 	background-position: center;
 	background-repeat: no-repeat;
-	display: flex;
-	align-items: center;
-	justify-content: flex-end;
+	/* Ohne Bild: sanfter Akzent-Verlauf statt leerer Fläche. */
+	background-image: linear-gradient(135deg,
+		var(--okcts-accent, #2f6ea8) 0%,
+		color-mix(in srgb, var(--okcts-accent, #2f6ea8) 55%, #000 45%) 100%);
+}
+.okcts-countdown-hero.okcts-has-image {
+	background-image: none; /* kommt aus dem Inline-Style */
 }
 
-.okcts-countdown-overlay {
+.okcts-countdown-hero-inner {
 	position: absolute;
 	inset: 0;
-	background: linear-gradient( to right, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.75) 100%);
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 24px 28px;
+	flex-wrap: wrap;
 }
 
-.okcts-countdown-content {
-	position: relative;
-	z-index: 2;
-	padding: 40px;
-	max-width: 500px;
-	color: #fff;
+/* Timer links: helle Glas-Kärtchen. */
+.okcts-countdown-hero .okcts-countdown-timer {
+	display: flex;
+	gap: 10px;
+	flex: 0 0 auto;
 }
 
-.okcts-countdown-title {
-	font-size: 2rem;
-	font-weight: 700;
-	margin-bottom: 12px;
-	line-height: 1.2;
-}
-
-.okcts-countdown-time, .okcts-countdown-location {
-	font-size: 1.1rem;
-	margin-bottom: 8px;
-	opacity: 0.9;
-}
-
-.okcts-countdown-timer {
-	position: relative;
-	z-index: 2;
+.okcts-countdown-hero .okcts-timer-block {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: center;
-	gap: 16px;
-	padding: 40px;
+	min-width: 74px;
+	padding: 12px 14px;
+	border-radius: var(--okcts-radius, 10px);
+	background: rgba(255, 255, 255, 0.88);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border-top: 3px solid var(--okcts-accent, #2f6ea8);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
 }
 
-/* Card / Minimal Variante */
+.okcts-timer-value {
+	display: block;
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1;
+	color: #1f2937;
+	font-variant-numeric: tabular-nums;
+}
+
+.okcts-timer-label {
+	display: block;
+	margin-top: 4px;
+	font-size: 0.72rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: #4b5563;
+}
+
+/* Content rechts: helles Glas-Panel. */
+.okcts-countdown-content {
+	flex: 0 1 420px;
+	background: rgba(255, 255, 255, 0.82);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border-radius: var(--okcts-radius, 10px);
+	padding: 14px 18px;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.okcts-countdown-title {
+	margin: 0 0 4px;
+	font-size: 1.35rem;
+	font-weight: 700;
+	line-height: 1.2;
+	color: #1f2937;
+}
+
+.okcts-countdown-time,
+.okcts-countdown-location {
+	margin: 0;
+	font-size: 0.95rem;
+	color: #4b5563;
+}
+.okcts-countdown-time + .okcts-countdown-location {
+	margin-top: 2px;
+}
+
+/* ---------- Card / Minimal ---------- */
 .okcts-countdown-card {
 	display: flex;
-	gap: 16px;
+	gap: 18px;
 	padding: 20px;
 	background: var(--okcts-countdown-bg);
 	border-radius: var(--okcts-radius, 12px);
+	border: 1px solid rgba(0, 0, 0, 0.07);
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .okcts-countdown-image {
-	flex: 0 0 120px;
-	height: 120px;
-	border-radius: var(--okcts-radius, 8px);
+	flex: 0 0 140px;
+	height: 140px;
+	border-radius: var(--okcts-radius, 10px);
 	overflow: hidden;
 }
-
 .okcts-countdown-image img {
 	width: 100%;
 	height: 100%;
@@ -1626,56 +1671,64 @@ body.okcts-modal-open {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 6px;
+	min-width: 0;
 }
 
-.okcts-countdown-timer {
+.okcts-countdown-card .okcts-countdown-timer {
 	display: flex;
-	gap: 12px;
-	margin-bottom: 8px;
+	gap: 8px;
+	margin-bottom: 4px;
 }
 
+.okcts-countdown-card .okcts-timer-block {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 58px;
+	padding: 8px 10px;
+	border-radius: var(--okcts-radius, 8px);
+	background: #f3f4f6;
+	border-top: 3px solid var(--okcts-accent, #2f6ea8);
+}
+
+.okcts-countdown-card .okcts-timer-value { font-size: 1.35rem; }
+.okcts-countdown-card .okcts-timer-label { font-size: 0.65rem; }
+
+.okcts-countdown-card .okcts-countdown-title {
+	font-size: 1.15rem;
+	margin: 0;
+}
+.okcts-countdown-card .okcts-countdown-time,
+.okcts-countdown-card .okcts-countdown-calendar {
+	margin: 0;
+	font-size: 0.9rem;
+	color: #4b5563;
+}
+
+/* ---------- Responsive ---------- */
 @media (max-width: 640px) {
+	.okcts-countdown-hero-inner {
+		align-items: flex-start;
+		flex-direction: column;
+		justify-content: flex-end;
+		padding: 18px;
+	}
+	.okcts-countdown-hero .okcts-timer-block {
+		min-width: 60px;
+		padding: 10px 10px;
+	}
+	.okcts-timer-value { font-size: 1.5rem; }
+	.okcts-countdown-content {
+		flex: 1 1 auto;
+		width: 100%;
+		max-width: none;
+	}
 	.okcts-countdown-card {
 		flex-direction: column;
 	}
 	.okcts-countdown-image {
 		flex: 0 0 100%;
-		height: 200px;
+		height: 160px;
 	}
-	.okcts-countdown-hero {
-		min-height: 300px;
-	}
-	.okcts-countdown-timer {
-		flex-wrap: wrap;
-	}
-}
-
-/* Timer-Blöcke */
-.okcts-timer-block {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	min-width: 70px;
-}
-
-.okcts-timer-value {
-	font-size: 2rem;
-	font-weight: 700;
-	line-height: 1;
-}
-
-.okcts-timer-label {
-	font-size: 0.75rem;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
-	opacity: 0.8;
-}
-
-/* In Hero: größere Timer */
-.okcts-countdown-hero .okcts-timer-value {
-	font-size: 3rem;
-}
-.okcts-countdown-hero .okcts-timer-label {
-	font-size: 0.9rem;
 }

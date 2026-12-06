@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.27
+
+### Changed
+- Countdown-Hero komplett neu gestaltet (helles Design):
+  - Dunkles Vollbild-Overlay entfernt
+  - Timer links als helle Glas-Kärtchen (weiß, Blur, Akzent-Linie oben, dunkle Ziffern)
+  - Titel/Zeit/Ort in hellem Glas-Panel rechts
+  - Ohne Terminbild: sanfter Akzent-Verlauf als Hintergrund
+  - Card/Minimal: dezente graue Timer-Boxen mit Akzent-Kante
+
 ## 0.3.26
 
 ### Fixed
