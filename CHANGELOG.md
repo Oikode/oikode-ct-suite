@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.31
+
+### Added
+- Einstellung „Daten & Deinstallation“ (Einstellungen → Allgemein): Checkbox „Bei der Plugin-Deinstallation alle Daten löschen“ (Standard: an)
+  - An: volles Cleanup (Tabellen, Optionen, Transients, Cron, Log, Medien)
+  - Aus: nur Cron-Hook, Transients und Log-Datei werden entfernt; Tabellen/Optionen/Medien bleiben erhalten
+
 ## 0.3.30
 
 ### Added

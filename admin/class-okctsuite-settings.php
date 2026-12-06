@@ -47,6 +47,19 @@ final class Settings {
 			return;
 		}
 
+		if ( 'daten' === $section ) {
+			ApiConnection::instance()->update( [
+				'uninstall_delete_data' => ! empty( $_POST['uninstall_delete_data'] ),
+			] );
+
+			wp_safe_redirect( add_query_arg( [
+				'page'         => Menu::SLUG_SETTINGS,
+				'section'      => 'daten',
+				'okcts_notice' => 'general_saved',
+			], admin_url( 'admin.php' ) ) );
+			exit;
+		}
+
 		ApiConnection::instance()->update( [
 			'debug_logging' => ! empty( $_POST['debug_logging'] ),
 		] );

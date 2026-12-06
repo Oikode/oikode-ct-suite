@@ -23,6 +23,7 @@ $ok_groups = [
 $ok_sections = [
 	'logging'   => [ 'label' => __( 'Logging', 'oikode-ct-suite' ),                  'group' => 'allgemein' ],
 	'presets'   => [ 'label' => __( 'Shortcode-Presets', 'oikode-ct-suite' ),         'group' => 'allgemein' ],
+	'daten'     => [ 'label' => __( 'Daten & Deinstallation', 'oikode-ct-suite' ),    'group' => 'allgemein' ],
 	'tenant'    => [ 'label' => __( 'Tenant', 'oikode-ct-suite' ),                    'group' => 'verbindung' ],
 	'passwort'  => [ 'label' => __( 'Passwort / Token', 'oikode-ct-suite' ),           'group' => 'verbindung' ],
 	'cron'      => [ 'label' => __( 'Automatische Synchronisation', 'oikode-ct-suite' ), 'group' => 'sync' ],
@@ -257,6 +258,48 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 									<input type="text" id="preset_atts" name="preset_atts" class="large-text" placeholder='limit="4" calendar="1,2" sort="asc" show_image="1"'>
 									<span class="ok-form-description">
 										<?php esc_html_e( 'Attribut-String ohne eckige Klammern (key="wert" …). Erlaubt sind die okcts_events-Attribute; eine vollständige [okcts_events …]-Schreibweise wird ebenfalls akzeptiert.', 'oikode-ct-suite' ); ?>
+									</span>
+								</td>
+							</tr>
+						</table>
+					</div>
+					<div class="ok-submit">
+						<button type="submit" class="ok-button ok-button-primary">
+							<svg class="ok-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+							<?php esc_html_e( 'Speichern', 'oikode-ct-suite' ); ?>
+						</button>
+					</div>
+				</div>
+			</form>
+			<?php
+		} elseif ( 'daten' === $ok_section ) {
+			$ok_conn    = ApiConnection::instance();
+			$ok_gnotice = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			?>
+			<?php if ( 'general_saved' === $ok_gnotice ) : ?>
+				<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Daten-Einstellungen gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="okcts_settings" />
+				<input type="hidden" name="okcts_section" value="daten" />
+				<?php wp_nonce_field( 'okcts_settings' ); ?>
+
+				<div class="ok-card">
+					<div class="ok-card-header">
+						<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+						<h3><?php esc_html_e( 'Daten & Deinstallation', 'oikode-ct-suite' ); ?></h3>
+					</div>
+					<div class="ok-card-body">
+						<table class="ok-form-table">
+							<tr>
+								<th scope="row"><label for="uninstall_delete_data"><?php esc_html_e( 'Beim Löschen Daten entfernen', 'oikode-ct-suite' ); ?></label></th>
+								<td>
+									<label style="display:inline-flex;align-items:center;gap:8px;">
+										<input type="checkbox" id="uninstall_delete_data" name="uninstall_delete_data" value="1" <?php checked( (bool) $ok_conn->get( 'uninstall_delete_data', true ) ); ?>>
+										<?php esc_html_e( 'Bei der Plugin-Deinstallation alle Daten löschen', 'oikode-ct-suite' ); ?>
+									</label>
+									<span class="ok-form-description">
+										<?php esc_html_e( 'Aktiviert (Standard): Beim Löschen des Plugins werden Tabellen, Optionen, Transients, Cron-Hooks, die Debug-Logdatei und importierte Medien entfernt. Deaktiviert: Nur Plugin-Dateien werden entfernt, die synchronisierten Daten bleiben erhalten.', 'oikode-ct-suite' ); ?>
 									</span>
 								</td>
 							</tr>
