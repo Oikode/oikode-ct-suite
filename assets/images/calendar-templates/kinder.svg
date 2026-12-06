@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-  <title id="title">Kinder - AI generiert</title>
+  <title id="title">Kinder</title>
   <desc id="desc">Playful calendar template with bright circles and stars.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -16,7 +16,5 @@
     <path d="M200 295 l20 52 54 4-42 35 14 54-46-28-46 28 14-54-42-35 54-4z"/>
     <path d="M945 255 l16 42 44 3-34 29 12 43-38-23-38 23 12-43-34-29 44-3z"/>
   </g>
-  <text x="600" y="380" text-anchor="middle" font-family="Arial, sans-serif" font-size="102" fill="#7c2d12" font-weight="800">Kinder</text>
-  <text x="600" y="438" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#7c3aed" letter-spacing="4">AI GENERIERT</text>
-  <text x="600" y="620" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#9a3412">Copyright 2026 FEG Aschaffenburg</text>
+  <text x="600" y="400" text-anchor="middle" font-family="Arial, sans-serif" font-size="102" fill="#7c2d12" font-weight="800">Kinder</text>
 </svg>

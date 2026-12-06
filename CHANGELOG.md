@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.28
+
+### Changed
+- Kalender-Template-Bilder neutralisiert: „Copyright 2026 FEG Aschaffenburg" und „AI GENERIERT" aus allen 6 SVGs entfernt
+- Template-Notice jetzt „Oikode CT Suite - frei verwendbar"
+- Layout der SVGs nach Entfernen der Unterzeilen feinjustiert
+
 ## 0.3.27
 
 ### Changed
