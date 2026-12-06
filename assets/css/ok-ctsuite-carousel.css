@@ -1,73 +1,110 @@
-/* Karussell-spezifisches CSS – klassisches Slider-Layout */
+/**
+ * oikode-ct-suite – Karussell (okcts_events layout="carousel").
+ * Karten-Slides im Raster-Stil, --okcts-per-view Karten pro Ansicht,
+ * native Scroll-Snap + Pfeile + Punkte (JS: ok-ctsuite-carousel.js).
+ */
+
 .okcts-carousel {
 	position: relative;
+	--okcts-per-view: 3;
+	--okcts-carousel-gap: var(--okcts-gap, 16px);
 }
 
+/* Viewport: horizontal scrollbar, Snap. */
 .okcts-carousel-viewport {
 	overflow-x: auto;
+	overflow-y: hidden;
 	scroll-snap-type: x mandatory;
 	scrollbar-width: none;
 	-webkit-overflow-scrolling: touch;
+	scroll-behavior: smooth;
 }
 
 .okcts-carousel-viewport::-webkit-scrollbar {
 	display: none;
 }
 
-.okcts-carousel .okcts-events-items {
-	display: flex;
-	gap: var(--okcts-gap, 16px);
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.okcts-carousel .okcts-carousel-slide {
-	flex: 0 0 85%; /* Slides zu 85% – 15% des nächsten sichtbar */
-	scroll-snap-align: start;
-	min-width: 0;
-}
-
-@media (min-width: 768px) {
-	.okcts-carousel .okcts-carousel-slide {
-		flex: 0 0 70%; /* Desktop: 70% – 30% des nächsten sichtbar */
+@media (prefers-reduced-motion: reduce) {
+	.okcts-carousel-viewport {
+		scroll-behavior: auto;
 	}
 }
 
-/* Event-Items im Karussell-Modus: Karten mit gleicher Höhe */
-.okcts-carousel .okcts-event-item {
-	height: 100%;
+/* Track: flex, Karten in einer Reihe. */
+.okcts-carousel-track {
+	display: flex;
+	gap: var(--okcts-carousel-gap);
+	align-items: stretch;
+}
+
+/* Slide: flex-Basis so, dass N Karten sichtbar sind.
+   Breite = (100% - (N-1)*gap) / N. */
+.okcts-carousel-slide {
+	flex: 0 0 calc( ( 100% - ( var(--okcts-per-view) - 1 ) * var(--okcts-carousel-gap) ) / var(--okcts-per-view) );
+	scroll-snap-align: start;
+	min-width: 0;
+	display: flex;
+}
+
+/* Karte füllt den Slide komplett. */
+.okcts-carousel-slide .okcts-grid-item {
+	flex: 1;
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 }
 
-.okcts-carousel .okcts-event-body {
+.okcts-carousel-slide .okcts-grid-body {
 	flex: 1;
 }
 
+/* Bildhöhe im Karussell etwas kompakter als im Raster. */
+.okcts-carousel-slide .okcts-grid-media {
+	aspect-ratio: 16 / 9;
+}
+
+/* Responsive: 2 Karten auf Tablets, 1 auf kleinen Phones. */
+@media (max-width: 900px) {
+	.okcts-carousel {
+		--okcts-per-view: 2;
+	}
+}
+
+@media (max-width: 600px) {
+	.okcts-carousel {
+		--okcts-per-view: 1;
+	}
+}
+
+/* Pfeile: außerhalb der Karten, halb über dem Viewport. */
 .okcts-carousel-btn {
 	position: absolute;
 	top: 50%;
 	transform: translateY(-50%);
+	z-index: 3;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	width: 44px;
 	height: 44px;
+	padding: 0;
 	border: none;
 	border-radius: 50%;
-	background: var(--okcts-bg, #fff);
+	background: var(--okcts-bg, #ffffff);
 	color: var(--okcts-text, #1f2937);
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 	cursor: pointer;
-	z-index: 2;
-	transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+	transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
 }
 
-.okcts-carousel-btn:hover {
+.okcts-carousel-btn:hover:not(:disabled) {
 	background: var(--okcts-accent, #2f6ea8);
-	color: var(--okcts-on-accent, #fff);
-	transform: translateY(-50%) scale(1.1);
+	color: var(--okcts-on-accent, #ffffff);
+}
+
+.okcts-carousel-btn:disabled {
+	opacity: 0.35;
+	cursor: default;
 }
 
 .okcts-carousel-btn:focus-visible {
@@ -76,27 +113,37 @@
 }
 
 .okcts-carousel-prev {
-	left: 8px;
+	left: -8px;
 }
 
 .okcts-carousel-next {
-	right: 8px;
+	right: -8px;
 }
 
+@media (max-width: 720px) {
+	.okcts-carousel-prev { left: 2px; }
+	.okcts-carousel-next { right: 2px; }
+	.okcts-carousel-btn {
+		width: 38px;
+		height: 38px;
+	}
+}
+
+/* Punkte. */
 .okcts-carousel-dots {
 	display: flex;
 	justify-content: center;
 	gap: 10px;
-	margin-top: 16px;
+	margin-top: 18px;
 }
 
 .okcts-carousel-dot {
-	width: 12px;
-	height: 12px;
+	width: 10px;
+	height: 10px;
 	padding: 0;
 	border: none;
 	border-radius: 50%;
-	background: rgba(0, 0, 0, 0.25);
+	background: rgba(0, 0, 0, 0.22);
 	cursor: pointer;
 	transition: background 0.2s ease, transform 0.2s ease;
 }
@@ -107,17 +154,5 @@
 
 .okcts-carousel-dot.is-active {
 	background: var(--okcts-accent, #2f6ea8);
-	transform: scale(1.2);
-}
-
-@media (max-width: 640px) {
-	.okcts-carousel .okcts-carousel-slide {
-		flex: 0 0 92%;
-	}
-	.okcts-carousel-btn {
-		width: 36px;
-		height: 36px;
-	}
-	.okcts-carousel-prev { left: 4px; }
-	.okcts-carousel-next { right: 4px; }
+	transform: scale(1.25);
 }

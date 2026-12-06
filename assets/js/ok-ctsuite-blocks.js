@@ -117,15 +117,20 @@
 					} )
 				], true ),
 				UI.panel( __( 'Stil', 'oikode-ct-suite' ), 'layout_stil', state, [
-					! forceCarousel && segControl( __( 'Darstellung', 'oikode-ct-suite' ), attributes.layout || 'list', [
-						{ label: __( 'Liste', 'oikode-ct-suite' ), value: 'list' },
-						{ label: __( 'Karussell', 'oikode-ct-suite' ), value: 'carousel' }
-					], function ( v ) { setAttributes( { layout: v } ); } ),
-					segControl( __( 'Stil', 'oikode-ct-suite' ), attributes.style, [
+					! forceCarousel && el( 'p', { className: 'okcts-block-hint', style: { margin: '0 0 8px', opacity: 0.75, fontSize: '12px' } },
+						__( 'Tipp: Für eine Slider-Ansicht gibt es den eigenen Block „ChurchTools: Karussell“.', 'oikode-ct-suite' )
+					),
+					segControl( __( 'Stil', 'oikode-ct-suite' ), forceCarousel ? ( attributes.grid_style || 'modern' ) : attributes.style, [
 						{ label: __( 'Modern', 'oikode-ct-suite' ), value: 'modern' },
 						{ label: __( 'Kompakt', 'oikode-ct-suite' ), value: 'compact' },
 						{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
-					], function ( v ) { setAttributes( { style: v } ); } )
+					], function ( v ) { setAttributes( forceCarousel ? { grid_style: v } : { style: v } ); } ),
+					forceCarousel && segControl( __( 'Slides pro Ansicht', 'oikode-ct-suite' ), attributes.columns || 3, [
+						{ label: '1', value: 1 },
+						{ label: '2', value: 2 },
+						{ label: '3', value: 3 },
+						{ label: '4', value: 4 }
+					], function ( v ) { setAttributes( { columns: parseInt( v, 10 ) || 3 } ); } )
 				], true ),
 				isCarousel && UI.panel( __( 'Karussell', 'oikode-ct-suite' ), 'karussell', state, [
 					el( TextControl, {

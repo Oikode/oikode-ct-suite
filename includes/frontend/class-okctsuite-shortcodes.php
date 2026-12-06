@@ -140,7 +140,7 @@ final class Shortcodes {
 		$columns        = max( 1, min( 4, (int) $atts['columns'] ) );
 		// Im Grid ist das Bild Standard (außer explizit show_image="0").
 		$show_image_eff = '1' === (string) $atts['show_image']
-			|| ( 'grid' === strtolower( (string) $atts['layout'] ) && ! isset( $raw_atts['show_image'] ) );
+			|| ( in_array( strtolower( (string) $atts['layout'] ), [ 'grid', 'carousel' ], true ) && ! isset( $raw_atts['show_image'] ) );
 
 		// Info-Modus: direct = Infos inline, icon/tooltip/click = Interaktion, none = keine Info.
 		$ei = strtolower( trim( (string) $atts['event_info'] ) );
@@ -241,19 +241,21 @@ final class Shortcodes {
 
 		$out = '';
 
-		// Karussell-Struktur: Viewport > Wrapper > Track; Pfeile/Punkte danach.
+		// Karussell → eigener Renderer (Bild-Karten wie im Raster, N pro Ansicht).
 		if ( $is_carousel ) {
-			$car_data = $carousel_autoplay > 0 ? ' data-okcts-autoplay="' . (int) $carousel_autoplay . '"' : '';
-			$out     .= '<div class="okcts-carousel"' . $car_data . '>';
-			$out     .= '<div class="okcts-carousel-viewport">';
+			return self::render_carousel_html(
+				$events, $atts, $calendar_names, $calendar_rows, $event_services,
+				$style_attr, $uid, $custom_css, $event_action, $color_mode,
+				$columns, $show_image_eff, $dummy_url, $carousel_autoplay
+			);
 		}
 
 		$out .= '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . '>';
-		$out .= '<ul class="okcts-events-items' . ( $is_carousel ? ' okcts-carousel-track' : '' ) . '">';
+		$out .= '<ul class="okcts-events-items">';
 		$last_month = '';
 		foreach ( $events as $event ) {
 			// Monatstrenner (z. B. „November 2026") – im Karussell ausgeblendet.
-			if ( '1' === (string) $atts['month_separator'] && ! $is_carousel ) {
+			if ( '1' === (string) $atts['month_separator'] ) {
 				$month_label = Time::month_year( (string) $event->start_datetime );
 				if ( '' !== $month_label && $month_label !== $last_month ) {
 					$last_month = $month_label;
@@ -306,7 +308,7 @@ final class Shortcodes {
 			}
 			$info_icon = 'icon' === $ei ? self::info_icon_html() : '';
 
-			$out .= '<li class="okcts-event-item' . ( 'modal' === $event_action ? ' okcts-event-clickable' : '' ) . ( $is_carousel ? ' okcts-carousel-slide' : '' ) . '"'
+			$out .= '<li class="okcts-event-item' . ( 'modal' === $event_action ? ' okcts-event-clickable' : '' ) . '"'
 				. ( 'modal' === $event_action ? ' data-okcts-trigger role="button" tabindex="0"' : '' )
 				. $tip_attr . $item_style . '>';
 
@@ -402,34 +404,68 @@ final class Shortcodes {
 		}
 		$out .= '</div>'; // .okcts-events-wrapper
 
-		if ( $is_carousel ) {
-			$out .= '</div>'; // .okcts-carousel-viewport
-			$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-prev" aria-label="'
-				. esc_attr__( 'Vorheriger Termin', 'oikode-ct-suite' ) . '">'
-				. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>'
-				. '</button>';
-			$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-next" aria-label="'
-				. esc_attr__( 'Nächster Termin', 'oikode-ct-suite' ) . '">'
-				. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
-				. '</button>';
-			$out .= '<div class="okcts-carousel-dots" hidden></div>';
-			$out .= '</div>'; // .okcts-carousel
-
-			wp_enqueue_script(
-				'ok-ctsuite-carousel',
-				OKCTS_URL . 'assets/js/ok-ctsuite-carousel.js',
-				[],
-				(string) filemtime( OKCTS_DIR . 'assets/js/ok-ctsuite-carousel.js' ),
-				true
-			);
-		}
-
 		// Eigenes CSS, automatisch auf diesen Block-Beleg (.okcts-c-…) begrenzt.
 		if ( '' !== $custom_css ) {
 			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );
 			$out     .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
 		}
 
+		return $out;
+	}
+
+	/**
+	 * Karussell-Renderer: Bild-Karten (grid_card_html) als Slides,
+	 * $per_view Karten pro Ansicht, Pfeile + Punkte, optional Autoplay.
+	 */
+	private static function render_carousel_html(
+		array $events,
+		array $atts,
+		array $calendar_names,
+		array $calendar_rows,
+		array $event_services,
+		string $style_attr,
+		string $uid,
+		string $custom_css,
+		string $event_action,
+		string $color_mode,
+		int $per_view,
+		bool $show_image,
+		string $dummy_url,
+		int $autoplay
+	): string {
+		$wrapper = trim( 'okcts-events-wrapper okcts-carousel okcts-grid-style-' . ( (string) $atts['grid_style'] ?: 'modern' ) . ' ' . $uid . ' ' . sanitize_html_class( (string) $atts['class'] ) );
+		$vars    = '--okcts-per-view:' . $per_view;
+		$style   = '' !== $style_attr ? substr( $style_attr, 0, -1 ) . ';' . $vars . '"' : ' style="' . $vars . '"';
+		$data    = $autoplay > 0 ? ' data-okcts-autoplay="' . $autoplay . '"' : '';
+
+		$out  = '<div class="' . esc_attr( $wrapper ) . '"' . $style . $data . ' role="region" aria-roledescription="carousel" tabindex="0">';
+		$out .= '<div class="okcts-carousel-viewport"><div class="okcts-carousel-track">';
+		foreach ( $events as $event ) {
+			$out .= '<div class="okcts-carousel-slide" role="group" aria-roledescription="slide">'
+				. self::grid_card_html( $event, $atts, $calendar_names, $calendar_rows, $event_services, $event_action, $color_mode, $show_image, $dummy_url )
+				. '</div>';
+		}
+		$out .= '</div></div>';
+		$arrow = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="%s"/></svg>';
+		$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-prev" aria-label="' . esc_attr__( 'Vorheriger Termin', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '15 18 9 12 15 6' ) . '</button>';
+		$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-next" aria-label="' . esc_attr__( 'Nächster Termin', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '9 18 15 12 9 6' ) . '</button>';
+		$out .= '<div class="okcts-carousel-dots" hidden></div>';
+		$out .= '</div>';
+
+		if ( 'modal' === $event_action ) {
+			$out .= '<div class="okcts-modal" hidden><div class="okcts-modal-backdrop"></div>'
+				. '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="Termin-Details">'
+				. '<button type="button" class="okcts-modal-close" aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>'
+				. '<div class="okcts-modal-content"></div></div></div>';
+		}
+		foreach ( [ 'ok-ctsuite-events', 'ok-ctsuite-carousel' ] as $h ) {
+			wp_enqueue_script( $h, OKCTS_URL . 'assets/js/' . $h . '.js', [], (string) filemtime( OKCTS_DIR . 'assets/js/' . $h . '.js' ), true );
+		}
+
+		if ( '' !== $custom_css ) {
+			$safe_css = str_replace( [ '</style', '<style' ], '', $custom_css );
+			$out     .= '<style id="okcts-custom-' . esc_attr( $uid ) . '">' . self::scope_css( $safe_css, '.' . $uid ) . '</style>';
+		}
 		return $out;
 	}
 

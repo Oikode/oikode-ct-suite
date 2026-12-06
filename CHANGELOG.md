@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.25
+
+### Added
+- Inserter-Vorschau (example) für alle 6 Blöcke – WordPress zeigt jetzt beim Hovern im Block-Inserter eine gerenderte Vorschau statt „Keine Vorschau verfügbar“
+
+### Changed
+- Karussell komplett neu gebaut im Stil klassischer Slider-Plugins:
+  - Slides sind jetzt Bild-Karten (wie Raster: Bild, Datums-Badge, Titel, Meta)
+  - Mehrere Karten pro Ansicht (einstellbar über „Slides pro Ansicht“ 1–4, responsive 3/2/1)
+  - Seitenweises Blättern mit Pfeilen, Punkte = Seiten, Loop, Tastatur, Autoplay
+  - Karussell-JS neu: per-view-Berechnung, ResizeObserver, aria-Rollen
+- Liste-Block: „Darstellung: Liste|Karussell“-Umschalter entfernt (dafür ist der eigene Karussell-Block da); Karussell-Stil steuert jetzt grid_style
+
 ## 0.3.24
 
 ### Changed
