@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.30
+
+### Added
+- `uninstall.php` implementiert: entfernt beim Löschen Tabellen (okct_*), Optionen, Transients, Cron-Hook, Debug-Log und plugin-importierte Medien
+
+### Changed
+- Code-Cleanup: ungenutzte `EventsRepository::total_count()` entfernt; Countdown-Timer-Markup in allen 6 Varianten über `countdown_timer_html()` zentralisiert
+- Doku konsolidiert: README.md, readme.txt, Migrations-View und Shortcode-Referenz auf den Ist-Stand gebracht (5 Shortcodes / 6 Blöcke, Countdown-Varianten, cts_countdown/cts_carousel als portiert markiert)
+
 ## 0.3.29
 
 ### Added

@@ -829,12 +829,7 @@ final class Shortcodes {
 				: '';
 			$out .= '<div class="okcts-countdown-hero' . ( $has_image ? ' okcts-has-image' : '' ) . '" style="' . esc_attr( $bg_style ) . '">';
 			$out .= '<div class="okcts-countdown-hero-inner">';
-			$out .= '<div class="okcts-countdown-timer">';
-			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-days">0</span><span class="okcts-timer-label">' . esc_html__( 'Tage', 'oikode-ct-suite' ) . '</span></div>';
-			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-hours">00</span><span class="okcts-timer-label">' . esc_html__( 'Std', 'oikode-ct-suite' ) . '</span></div>';
-			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-minutes">00</span><span class="okcts-timer-label">' . esc_html__( 'Min', 'oikode-ct-suite' ) . '</span></div>';
-			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-seconds">00</span><span class="okcts-timer-label">' . esc_html__( 'Sek', 'oikode-ct-suite' ) . '</span></div>';
-			$out .= '</div>';
+			$out .= $this->countdown_timer_html( [ __( 'Tage', 'oikode-ct-suite' ), __( 'Std', 'oikode-ct-suite' ), __( 'Min', 'oikode-ct-suite' ), __( 'Sek', 'oikode-ct-suite' ) ] );
 			$out .= '<div class="okcts-countdown-content">';
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
@@ -917,12 +912,7 @@ final class Shortcodes {
 				$out .= '<div class="okcts-countdown-image"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy"></div>';
 			}
 			$out .= '<div class="okcts-countdown-main">';
-			$out .= '<div class="okcts-countdown-timer">';
-			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-days">0</span><span class="okcts-timer-label">' . esc_html__( 'T', 'oikode-ct-suite' ) . '</span></div>';
-			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-hours">00</span><span class="okcts-timer-label">' . esc_html__( 'H', 'oikode-ct-suite' ) . '</span></div>';
-			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-minutes">00</span><span class="okcts-timer-label">' . esc_html__( 'M', 'oikode-ct-suite' ) . '</span></div>';
-			$out .= '<div class="okcts-timer-block"><span class="okcts-timer-value okcts-timer-seconds">00</span><span class="okcts-timer-label">' . esc_html__( 'S', 'oikode-ct-suite' ) . '</span></div>';
-			$out .= '</div>';
+			$out .= $this->countdown_timer_html( [ __( 'T', 'oikode-ct-suite' ), __( 'H', 'oikode-ct-suite' ), __( 'M', 'oikode-ct-suite' ), __( 'S', 'oikode-ct-suite' ) ] );
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
 				$time_txt = Time::format( (string) $event->start_datetime, 'time' );

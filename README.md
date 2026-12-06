@@ -5,8 +5,8 @@ Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr.
 ## Features
 
 - **Synchronisation:** Kalender, Termine, Details, Ort, Tags und Dienste werden importiert – manuell oder nach Zeitplan
-- **Vier Ansichten:** Terminliste, Karten-Raster, Kalender (Monat/Woche/Tag) und Einzeltermin
-- **Shortcode oder Block:** Vier Shortcodes und vier passende Gutenberg-Blöcke mit Live-Vorschau im Editor
+- **Sechs Ansichten:** Terminliste, Karten-Raster, Kalender (Monat/Woche/Tag), Einzeltermin, Karussell und Countdown
+- **Shortcode oder Block:** Fünf Shortcodes und sechs Gutenberg-Blöcke mit Live-Vorschau im Editor
 - **Info pro Termin:** Direkt, Info-Icon, Tooltip oder Klick-Modal – eine Info-Art pro Termin, in allen Ansichten wählbar
 - **Kalenderfarben & Design:** Farben aus ChurchTools übernehmen, Theme nutzen oder eigene Farben, Radius und Abstand festlegen
 - **Filter & Archive:** Nach Kalender und Tags filtern, kommende oder vergangene Termine zeigen
@@ -41,12 +41,19 @@ Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr.
 [okcts_event id="0" style="card"]   <!-- id=0: erster Treffer der Filter -->
 ```
 
+### Countdown
+```
+[okcts_countdown id="0" style="hero"]   <!-- hero | card | ring | split | banner | minimal -->
+```
+
 ## Gutenberg-Blöcke
 
 - **ChurchTools: Liste** – Terminliste
 - **ChurchTools: Raster** – Karten-Grid
 - **ChurchTools: Kalender** – Monat/Woche/Tag
 - **ChurchTools: Termin** – Einzeltermin (Karte/Geteilt/Minimal)
+- **ChurchTools: Karussell** – Karten-Slider mit Pfeilen, Punkten und optionalem Autoplay
+- **ChurchTools: Countdown** – Countdown-Timer für einen Termin (sechs Varianten)
 
 ## Dokumentation
 

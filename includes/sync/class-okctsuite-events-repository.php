@@ -171,11 +171,6 @@ final class EventsRepository {
 		) );
 	}
 
-	public function total_count(): int {
-		global $wpdb;
-		return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $this->table() ); // phpcs:ignore
-	}
-
 	/**
 	 * Alle verschiedenen Tags kommender Termine (für Filter-/Block-Auswahl).
 	 *

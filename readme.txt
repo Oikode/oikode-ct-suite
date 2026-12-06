@@ -4,11 +4,11 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.3.29
+Stable tag: 0.3.30
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Kirchentermine, Gottesdienste und Dienste aus ChurchTools in WordPress anzeigen – als Liste, Raster oder interaktiver Kalender, per Shortcode oder Gutenberg-Block.
+Kirchentermine, Gottesdienste und Dienste aus ChurchTools in WordPress anzeigen – als Liste, Raster, interaktiver Kalender, Karussell oder Countdown, per Shortcode oder Gutenberg-Block.
 
 == Description ==
 
@@ -16,8 +16,8 @@ Oikode ChurchTools Suite verbindet WordPress mit Eurer ChurchTools-Instanz. Term
 
 **Highlights**
 
-* Vier Shortcodes: `[okcts_events]` (Liste), `[okcts_grid]` (Raster), `[okcts_calendar]` (Kalender mit Monats-, Wochen- und Tagesansicht), `[okcts_event]` (Einzeltermin)
-* Vier Gutenberg-Blöcke mit Live-Vorschau: „ChurchTools: Liste", „ChurchTools: Raster", „ChurchTools: Kalender", „ChurchTools: Termin"
+* Fünf Shortcodes: `[okcts_events]` (Liste), `[okcts_grid]` (Raster), `[okcts_calendar]` (Kalender mit Monats-, Wochen- und Tagesansicht), `[okcts_event]` (Einzeltermin), `[okcts_countdown]` (Countdown-Timer, 6 Varianten)
+* Sechs Gutenberg-Blöcke mit Live-Vorschau: Liste, Raster, Kalender, Termin, Karussell, Countdown
 * Detail-Modal, Info-Tooltips und direkte Verlinkung – je nach Einstellung
 * Termine mit Zeit, Ort, Kalender-Zugehörigkeit, Beschreibung und zugeteilten Diensten (Personen)
 * Kalender-Bilder als Fallback für Terminbilder (Event-Bild → Kalender-Bild → Standard)
@@ -37,6 +37,8 @@ Oikode ChurchTools Suite verbindet WordPress mit Eurer ChurchTools-Instanz. Term
 `[okcts_calendar view="month"]`
 
 `[okcts_grid columns="3"]`
+
+`[okcts_countdown style="hero"]`
 
 Ausführliche Anleitung mit allen Attributen: [Dokumentation](https://oikode.de).
 
@@ -67,6 +69,10 @@ Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) �
 Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine anonyme Installations-Meldung** an oikode.de (Site-URL, WordPress-/PHP-/Plugin-Version, Locale, Multisite-Flag – keine Inhalte, keine Nutzerdaten, keine ChurchTools-Zugangsdaten). Die Meldung dient ausschließlich der Statistik. Die Übertragung kann mit `define( 'OKCTS_NO_PING', true );` in wp-config.php deaktiviert werden; der lokale Eintrag bleibt unter „Debug & Logs → Installations-Info" einsehbar.
 
 == Changelog ==
+
+= 0.3.30 =
+* uninstall.php implementiert (Tabellen, Optionen, Transients, Cron, Log-Datei, importierte Medien werden beim Löschen entfernt)
+* Cleanup: ungenutzte Methode entfernt, Countdown-Timer-Markup zentralisiert, Dokumentation aktualisiert
 
 = 0.3.29 =
 * Countdown: drei neue Varianten - ring (zentrierte Kreise), split (Bild links/Timer rechts), banner (schmale Leiste); jetzt 6 Varianten insgesamt

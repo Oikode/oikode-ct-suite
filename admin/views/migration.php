@@ -47,9 +47,9 @@ defined( 'ABSPATH' ) || exit;
 				<div class="ok-migration-card">
 					<h4><?php esc_html_e( 'Neues Plugin', 'oikode-ct-suite' ); ?></h4>
 					<ul>
-						<li><?php esc_html_e( '4 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin)', 'oikode-ct-suite' ); ?></li>
+						<li><?php esc_html_e( '5 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin), okcts_countdown', 'oikode-ct-suite' ); ?></li>
 						<li><?php esc_html_e( '3 Stile (modern, compact, minimal)', 'oikode-ct-suite' ); ?></li>
-						<li><?php esc_html_e( '4 Gutenberg-Blöcke: ChurchTools: Liste, Raster, Kalender, Termin', 'oikode-ct-suite' ); ?></li>
+						<li><?php esc_html_e( '6 Gutenberg-Blöcke: ChurchTools: Liste, Raster, Kalender, Termin, Karussell, Countdown', 'oikode-ct-suite' ); ?></li>
 						<li><?php esc_html_e( 'Design-Tab (Farben, Custom-CSS)', 'oikode-ct-suite' ); ?></li>
 					</ul>
 				</div>
@@ -84,13 +84,13 @@ defined( 'ABSPATH' ) || exit;
 					</tr>
 					<tr>
 						<td><code>cts_countdown</code></td>
-						<td>–</td>
-						<td class="ok-status-inactive"><?php esc_html_e( 'Nicht portiert', 'oikode-ct-suite' ); ?></td>
+						<td><code>[okcts_countdown]</code></td>
+						<td class="ok-status-success"><?php esc_html_e( 'Portiert (6 Varianten: hero/card/ring/split/banner/minimal)', 'oikode-ct-suite' ); ?></td>
 					</tr>
 					<tr>
 						<td><code>cts_carousel</code></td>
-						<td>–</td>
-						<td class="ok-status-inactive"><?php esc_html_e( 'Nicht portiert', 'oikode-ct-suite' ); ?></td>
+						<td><code>[okcts_events layout="carousel"]</code> <small>(Block „ChurchTools: Karussell")</small></td>
+						<td class="ok-status-success"><?php esc_html_e( 'Portiert (Karten-Slider, 1–4 Slides pro Ansicht)', 'oikode-ct-suite' ); ?></td>
 					</tr>
 					<tr>
 						<td><code>cts_event</code></td>
@@ -105,7 +105,7 @@ defined( 'ABSPATH' ) || exit;
 				</tbody>
 			</table>
 			<p style="margin-top:12px;">
-				<?php esc_html_e( '4 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin). Dazu 4 Gutenberg-Blöcke in der Kategorie „Oikode ChurchTools": ChurchTools: Liste, ChurchTools: Raster, ChurchTools: Kalender, ChurchTools: Termin – alle mit Live-Vorschau und Design-Tab.', 'oikode-ct-suite' ); ?>
+				<?php esc_html_e( '5 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin), okcts_countdown. Dazu 6 Gutenberg-Blöcke in der Kategorie „Oikode ChurchTools": ChurchTools: Liste, Raster, Kalender, Termin, Karussell, Countdown – alle mit Live-Vorschau und Design-Tab.', 'oikode-ct-suite' ); ?>
 			</p>
 		</section>
 
@@ -242,7 +242,7 @@ defined( 'ABSPATH' ) || exit;
 				</li>
 				<li>
 					<strong><?php esc_html_e( 'Design anpassen', 'oikode-ct-suite' ); ?></strong>
-					<p><?php esc_html_e( 'Im Block-Editor: Design-Tab nutzen (Farbmodus, Farben, Radius, Gap, Custom-CSS) – bei allen drei Blöcken (Termine, Raster, Kalender).', 'oikode-ct-suite' ); ?></p>
+					<p><?php esc_html_e( 'Im Block-Editor: Design-Tab nutzen (Farbmodus, Farben, Radius, Gap, Custom-CSS) – bei allen sechs Blöcken.', 'oikode-ct-suite' ); ?></p>
 				</li>
 				<li>
 					<strong><?php esc_html_e( 'Testen', 'oikode-ct-suite' ); ?></strong>
