@@ -57,11 +57,17 @@ final class CtClient {
 
 		if ( 200 !== $code ) {
 			$msg = $data['data']['message'] ?? $data['message'] ?? '';
-			Logger::warning( 'auth', sprintf( 'Login fehlgeschlagen (HTTP %d) an %s: %s', $code, $login_url, $msg ) );
+			Logger::warning( 'auth', sprintf( 'Login fehlgeschlagen (HTTP %d) an %s: %s', $code, $login_url, $msg ), [
+				'status'   => $code,
+				'url'      => $login_url,
+				'response' => wp_remote_retrieve_body( $response ),
+			] );
 			return [ 'success' => false, 'message' => sprintf( __( 'Login fehlgeschlagen (HTTP %d). %s', 'oikode-ct-suite' ), $code, $msg ) ];
 		}
 		if ( 'success' !== ( $data['data']['status'] ?? '' ) ) {
-			Logger::warning( 'auth', sprintf( 'Login abgelehnt an %s: %s', $login_url, ( $data['data']['message'] ?? 'unbekannt' ) ) );
+			Logger::warning( 'auth', sprintf( 'Login abgelehnt an %s: %s', $login_url, ( $data['data']['message'] ?? 'unbekannt' ) ), [
+				'response' => wp_remote_retrieve_body( $response ),
+			] );
 			return [ 'success' => false, 'message' => __( 'Login fehlgeschlagen: ', 'oikode-ct-suite' ) . ( $data['data']['message'] ?? __( 'Unbekannter Fehler', 'oikode-ct-suite' ) ) ];
 		}
 
