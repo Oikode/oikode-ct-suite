@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.23
+
+### Fixed
+- Countdown/Carousel/Event-Blöcke: PHP-Registrierung jetzt mit title/icon
+  (ChurchTools: Countdown → Icon „clock", ChurchTools: Karussell → Icon „slides",
+  ChurchTools: Termin → Icon „calendar-alt")
+
 ## 0.3.22
 
 ### Fixed

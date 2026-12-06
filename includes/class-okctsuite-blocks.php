@@ -218,6 +218,8 @@ final class Blocks {
 
 		register_block_type( 'oikode-ct-suite/carousel', [
 			'api_version'      => 3,
+			'title'            => esc_html__( 'ChurchTools: Karussell', 'oikode-ct-suite' ),
+			'icon'             => 'slides',
 			'category'         => 'oikode-ct-suite',
 			'supports'         => [
 				'html'           => false,
@@ -330,6 +332,8 @@ final class Blocks {
 
 		register_block_type( 'oikode-ct-suite/event', [
 			'api_version'      => 3,
+			'title'            => esc_html__( 'ChurchTools: Termin', 'oikode-ct-suite' ),
+			'icon'             => 'calendar-alt',
 			'category'         => 'oikode-ct-suite',
 			'supports'         => [
 				'html'           => false,
@@ -360,6 +364,8 @@ final class Blocks {
 
 		register_block_type( 'oikode-ct-suite/countdown', [
 			'api_version'      => 3,
+			'title'            => esc_html__( 'ChurchTools: Countdown', 'oikode-ct-suite' ),
+			'icon'             => 'clock',
 			'category'         => 'oikode-ct-suite',
 			'supports'         => [
 				'html'           => false,
