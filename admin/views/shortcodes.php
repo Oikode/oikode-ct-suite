@@ -30,6 +30,7 @@ $ok_shortcodes = [
 		'attributes'  => [
 			[ 'limit', '5', __( 'Maximale Anzahl Einträge (1–100).', 'oikode-ct-suite' ) ],
 			[ 'layout', '"list"', __( '„list" = Liste, „carousel" = Karussell (Pfeile, Punkte, optionaler Autoplay). „grid" ist veraltet → eigener Shortcode okcts_grid.', 'oikode-ct-suite' ) ],
+			[ 'carousel_variant', '"cards"', __( 'Karussell-Variante: „cards" = N Karten (columns), „full" = 1 große Slide, „peek" = nächste Karte blinzelt rein, „minimal" = kompakt ohne Bild (nur layout="carousel").', 'oikode-ct-suite' ) ],
 			[ 'carousel_autoplay', '"0"', __( 'Autoplay-Intervall in Sekunden (0–60, 0 = aus) – nur bei layout="carousel"; pausiert bei Hover/Fokus.', 'oikode-ct-suite' ) ],
 			[ 'columns', '3', __( 'Veraltet → okcts_grid (Grid-Spalten 1–4).', 'oikode-ct-suite' ) ],
 			[ 'grid_style', '"modern"', __( 'Veraltet → okcts_grid; „modern" = große Bilder, „compact" = kleinere Bilder, „minimal" = ohne Bilder.', 'oikode-ct-suite' ) ],

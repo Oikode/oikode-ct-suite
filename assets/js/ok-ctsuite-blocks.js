@@ -59,6 +59,7 @@
 			limit: { type: 'number', default: 5 },
 			layout: { type: 'string', default: layoutDefault }, // list | carousel
 			carousel_autoplay: { type: 'number', default: 0 }, // Sekunden, 0 = aus
+			carousel_variant: { type: 'string', default: 'cards' }, // cards | full | peek | minimal
 			columns: { type: 'number', default: 3 },
 			archive: { type: 'boolean', default: false },
 			date_mode: { type: 'string', default: 'now' },
@@ -124,15 +125,21 @@
 						{ label: __( 'Modern', 'oikode-ct-suite' ), value: 'modern' },
 						{ label: __( 'Kompakt', 'oikode-ct-suite' ), value: 'compact' },
 						{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
-					], function ( v ) { setAttributes( forceCarousel ? { grid_style: v } : { style: v } ); } ),
-					forceCarousel && segControl( __( 'Slides pro Ansicht', 'oikode-ct-suite' ), attributes.columns || 3, [
+					], function ( v ) { setAttributes( forceCarousel ? { grid_style: v } : { style: v } ); } )
+				], true ),
+				isCarousel && UI.panel( __( 'Karussell', 'oikode-ct-suite' ), 'karussell', state, [
+					segControl( __( 'Variante', 'oikode-ct-suite' ), attributes.carousel_variant || 'cards', [
+						{ label: __( 'Karten', 'oikode-ct-suite' ), value: 'cards' },
+						{ label: __( 'Groß (1)', 'oikode-ct-suite' ), value: 'full' },
+						{ label: __( 'Peek', 'oikode-ct-suite' ), value: 'peek' },
+						{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
+					], function ( v ) { setAttributes( { carousel_variant: v } ); } ),
+					'minimal' !== ( attributes.carousel_variant || 'cards' ) && 'full' !== ( attributes.carousel_variant || 'cards' ) && segControl( __( 'Slides pro Ansicht', 'oikode-ct-suite' ), attributes.columns || 3, [
 						{ label: '1', value: 1 },
 						{ label: '2', value: 2 },
 						{ label: '3', value: 3 },
 						{ label: '4', value: 4 }
-					], function ( v ) { setAttributes( { columns: parseInt( v, 10 ) || 3 } ); } )
-				], true ),
-				isCarousel && UI.panel( __( 'Karussell', 'oikode-ct-suite' ), 'karussell', state, [
+					], function ( v ) { setAttributes( { columns: parseInt( v, 10 ) || 3 } ); } ),
 					el( TextControl, {
 						label: __( 'Autoplay (Sekunden)', 'oikode-ct-suite' ),
 						type: 'number',

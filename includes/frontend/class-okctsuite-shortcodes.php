@@ -111,6 +111,7 @@ final class Shortcodes {
 			'layout'          => 'list', // list | grid | carousel
 			'grid_style'      => 'modern', // modern | compact | minimal (nur layout="grid")
 			'carousel_autoplay' => '0', // Autoplay-Intervall in Sekunden (0 = aus)
+			'carousel_variant' => 'cards', // cards | full | peek | minimal
 			'columns'         => 3, // Grid-Spalten (1–4)
 			'color_primary'   => '', // Akzentfarbe (Datumsbox, Punkte)
 			'color_text'      => '', // Textfarbe
@@ -433,8 +434,19 @@ final class Shortcodes {
 		string $dummy_url,
 		int $autoplay
 	): string {
-		$wrapper = trim( 'okcts-events-wrapper okcts-carousel okcts-grid-style-' . ( (string) $atts['grid_style'] ?: 'modern' ) . ' ' . $uid . ' ' . sanitize_html_class( (string) $atts['class'] ) );
-		$vars    = '--okcts-per-view:' . $per_view;
+		// Varianten: full = 1 Slide pro Ansicht, peek = nächste Slide blinzelt rein,
+		// minimal = kompakte Karten ohne Bild.
+		$variant = in_array( (string) ( $atts['carousel_variant'] ?? '' ), [ 'cards', 'full', 'peek', 'minimal' ], true )
+			? (string) $atts['carousel_variant'] : 'cards';
+		if ( 'full' === $variant ) {
+			$per_view = 1;
+		}
+		if ( 'minimal' === $variant ) {
+			$show_image = false;
+		}
+		$pv_css  = 'peek' === $variant ? '1.3' : (string) max( 1, $per_view );
+		$wrapper = trim( 'okcts-events-wrapper okcts-carousel okcts-carousel-' . $variant . ' okcts-grid-style-' . ( (string) $atts['grid_style'] ?: 'modern' ) . ' ' . $uid . ' ' . sanitize_html_class( (string) $atts['class'] ) );
+		$vars    = '--okcts-per-view:' . $pv_css;
 		$style   = '' !== $style_attr ? substr( $style_attr, 0, -1 ) . ';' . $vars . '"' : ' style="' . $vars . '"';
 		$data    = $autoplay > 0 ? ' data-okcts-autoplay="' . $autoplay . '"' : '';
 

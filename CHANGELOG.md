@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.32
+
+### Added
+- Karussell-Varianten (`carousel_variant`): „cards“ (N Karten pro Ansicht), „full“ (1 große Slide), „peek“ (nächste Karte blinzelt herein), „minimal“ (kompakte Text-Slides ohne Bild)
+- Editor: Varianten-Auswahl + „Slides pro Ansicht“ ins Karussell-Panel verschoben (bei full/minimal ausgeblendet)
+
 ## 0.3.31
 
 ### Added

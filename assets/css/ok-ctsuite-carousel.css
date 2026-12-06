@@ -156,3 +156,26 @@
 	background: var(--okcts-accent, #2f6ea8);
 	transform: scale(1.25);
 }
+
+/* ---------- Karussell-Varianten ---------- */
+
+/* full: 1 große Slide pro Ansicht – größeres Bild, mehr Präsenz. */
+.okcts-carousel-full .okcts-carousel-slide .okcts-grid-item {
+	min-height: 340px;
+}
+.okcts-carousel-full .okcts-grid-media {
+	height: 240px;
+}
+
+/* peek: Slide ~77% breit – die nächste Karte blinzelt herein. */
+.okcts-carousel-peek .okcts-carousel-viewport {
+	padding-right: 0;
+}
+
+/* minimal: kompakte Text-Slides ohne Bild. */
+.okcts-carousel-minimal .okcts-carousel-slide .okcts-grid-item {
+	min-height: 0;
+}
+.okcts-carousel-minimal .okcts-grid-media {
+	display: none;
+}
