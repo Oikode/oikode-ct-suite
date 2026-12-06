@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.5
+
+### Added
+- **Globale Agenda-Sperrliste** (Kalender & Termine ▸ Ablauf ▸ Konfiguration, Feld „Immer ausblenden"): Einträge, deren Titel auf die Muster passt, erscheinen grundsätzlich nicht in der Ausgabe – unabhängig von Shortcode-/Block-Attributen. Für interne Abläufe (Proben, Besetzungszeiten). Kaskadiert mit dem Shortcode-exclude: global gilt immer, die Platzierungs-Filterung kommt obendrauf.
+
 ## 0.5.4
 
 ### Changed

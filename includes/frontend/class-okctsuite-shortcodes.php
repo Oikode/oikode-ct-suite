@@ -2040,7 +2040,10 @@ final class Shortcodes {
 		if ( $only ) {
 			$items = array_values( array_filter( $items, fn( $it ) => self::agenda_title_matches( (string) $it->title, $only ) ) );
 		}
-		$exclude = self::agenda_patterns( (string) ( $atts['exclude'] ?? '' ) );
+		// Ausschlüsse kaskadieren: die globale Sperrliste (Kalender & Termine
+		// ▸ Ablauf ▸ Konfiguration) gilt immer, die Shortcode-Liste obendrauf.
+		$global_exclude = self::agenda_patterns( (string) \Oikode\CtSuite\Api\Connection::instance()->get( 'agenda_exclude', '' ) );
+		$exclude        = array_merge( $global_exclude, self::agenda_patterns( (string) ( $atts['exclude'] ?? '' ) ) );
 		if ( $exclude ) {
 			$items = array_values( array_filter( $items, fn( $it ) => ! self::agenda_title_matches( (string) $it->title, $exclude ) ) );
 		}

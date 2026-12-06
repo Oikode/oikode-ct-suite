@@ -90,6 +90,15 @@ if ( $ok_aenabled ) {
 					</td>
 				</tr>
 				<?php endif; ?>
+				<tr>
+					<th scope="row"><label for="agenda_exclude"><?php esc_html_e( 'Immer ausblenden', 'oikode-ct-suite' ); ?></label></th>
+					<td>
+						<input type="text" id="agenda_exclude" name="agenda_exclude" class="regular-text" value="<?php echo esc_attr( (string) ( $ok_asettings['agenda_exclude'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'z. B. Musikprobe, Zeit:, Besetzung', 'oikode-ct-suite' ); ?>" />
+						<p class="ok-form-description">
+							<?php esc_html_e( 'Einträge, deren Titel eines dieser Muster enthält, erscheinen grundsätzlich nicht in der Ausgabe – egal welche Attribute der Shortcode/Block hat. Kommasepariert, Teilstring-Suche, „*" als Platzhalter. Für interne Abläufe (Proben, Besetzungslisten), die nie öffentlich sein sollen. Platzierungs-spezifische Ausschnitte (z. B. „nur Predigttext") steuerst du dagegen pro Shortcode/Block.', 'oikode-ct-suite' ); ?>
+						</p>
+					</td>
+				</tr>
 			</table>
 			<p class="submit">
 				<button type="submit" class="ok-button ok-button-primary"><?php esc_html_e( 'Speichern', 'oikode-ct-suite' ); ?></button>
