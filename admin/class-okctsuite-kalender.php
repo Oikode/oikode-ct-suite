@@ -31,7 +31,7 @@ final class Kalender {
 
 	private function back( array $args = [] ): void {
 		$section = isset( $_POST['okcts_section'] ) ? sanitize_key( wp_unslash( $_POST['okcts_section'] ) ) : 'kalender';
-		if ( ! in_array( $section, [ 'kalender', 'sync' ], true ) ) {
+		if ( ! in_array( $section, [ 'kalender', 'sync', 'ablauf' ], true ) ) {
 			$section = 'kalender';
 		}
 		wp_safe_redirect( add_query_arg( array_merge( [
@@ -53,7 +53,24 @@ final class Kalender {
 			$this->save_selection();
 			return;
 		}
+		if ( 'save_ablauf' === $do ) {
+			$this->save_ablauf();
+			return;
+		}
 		$this->back( [ 'okcts_notice' => 'invalid' ] );
+	}
+
+	private function save_ablauf(): void {
+		$calendars = isset( $_POST['agenda_calendars'] ) && is_array( $_POST['agenda_calendars'] )
+			? array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['agenda_calendars'] ) ) ) )
+			: [];
+
+		\Oikode\CtSuite\Api\Connection::instance()->update( [
+			'agenda_enabled'   => ! empty( $_POST['agenda_enabled'] ),
+			'agenda_calendars' => $calendars,
+		] );
+
+		$this->back( [ 'okcts_notice' => 'selection_saved' ] );
 	}
 
 	private function save_selection(): void {

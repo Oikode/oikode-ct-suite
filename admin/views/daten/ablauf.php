@@ -1,6 +1,6 @@
 <?php
 /**
- * Partial: Ablauf/Agenda (Einstellungen, Sektion ?section=agenda).
+ * Partial: Ablauf/Agenda-Konfiguration (Kalender & Termine, Sektion ?section=ablauf).
  *
  * Steuert den Agenda-Sync (Ablaufpläne + Lieder der Gottesdienste):
  * ein-/ausschalten und optional auf bestimmte Kalender beschränken.
@@ -34,7 +34,7 @@ if ( $ok_aenabled ) {
 	];
 }
 ?>
-<?php if ( 'general_saved' === $ok_anotice ) : ?>
+<?php if ( 'selection_saved' === $ok_anotice ) : ?>
 	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Ablauf-Einstellungen gespeichert.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>
 <div class="ok-card">
@@ -47,9 +47,10 @@ if ( $ok_aenabled ) {
 			<?php esc_html_e( 'Ablaufpläne und Lieder der Gottesdienste werden pro Termin aus ChurchTools geholt (zwei API-Anfragen je Termin). Ausgegeben werden sie mit dem Shortcode [okcts_agenda] oder dem Block „ChurchTools: Ablauf" – Ausschnitte wie „nur Predigttext" steuerst du dort über die Attribute types/only/exclude.', 'oikode-ct-suite' ); ?>
 		</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="okcts_settings" />
-			<input type="hidden" name="okcts_section" value="agenda" />
-			<?php wp_nonce_field( 'okcts_settings' ); ?>
+			<input type="hidden" name="action" value="okcts_kalender" />
+			<input type="hidden" name="okcts_do" value="save_ablauf" />
+			<input type="hidden" name="okcts_section" value="ablauf" />
+			<?php wp_nonce_field( 'okcts_kalender' ); ?>
 			<table class="ok-form-table">
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Agenda-Synchronisation', 'oikode-ct-suite' ); ?></th>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4
+
+### Changed
+- Ablauf-Konfiguration umgezogen: von Einstellungen ▸ Allgemein nach **Kalender & Termine ▸ Ablauf (Agenda) ▸ Konfiguration** – sie gehört fachlich zur Events-Domäne, nicht zu den globalen Einstellungen. Gespeicherte Werte bleiben unverändert erhalten.
+
 ## 0.5.3
 
 ### Added
