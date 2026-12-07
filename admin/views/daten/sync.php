@@ -52,6 +52,11 @@ $ok_stat_labels = [
 		'without_agenda' => __( 'ohne Ablauf', 'oikode-ct-suite' ),
 		'errors'         => __( 'Fehler', 'oikode-ct-suite' ),
 	],
+	'groups' => [
+		'groups_synced'  => __( 'Gruppen', 'oikode-ct-suite' ),
+		'groups_removed' => __( 'entfernt', 'oikode-ct-suite' ),
+		'errors'         => __( 'Fehler', 'oikode-ct-suite' ),
+	],
 ];
 
 // Sync-Aktionen in empfohlener Reihenfolge: do, Label, Beschreibung,
@@ -96,6 +101,12 @@ $ok_sync_actions = [
 			? __( 'ChurchTools-Verbindung fehlt', 'oikode-ct-suite' )
 			: ( $ok_cals_selected < 1 ? __( 'Zuerst Kalender auswählen und Termine synchronisieren', 'oikode-ct-suite' ) : null ),
 	],
+	'sync_groups' => [
+		'label'       => __( 'Gruppenverzeichnis synchronisieren', 'oikode-ct-suite' ),
+		'description' => __( 'Gruppen-Stammdaten (Name, Beschreibung, Treffzeit, Bild) für die Website-Darstellung laden.', 'oikode-ct-suite' ),
+		'page'        => 'gruppen',
+		'prereq'      => $ok_conn->is_configured() ? null : __( 'ChurchTools-Verbindung fehlt', 'oikode-ct-suite' ),
+	],
 ];
 ?>
 <div class="ok-grid ok-grid-2">
@@ -113,6 +124,7 @@ $ok_sync_actions = [
 					'calendars'      => __( 'Kalender', 'oikode-ct-suite' ),
 					'events'         => __( 'Termine', 'oikode-ct-suite' ),
 					'agendas'        => __( 'Abläufe', 'oikode-ct-suite' ),
+					'groups'         => __( 'Gruppen', 'oikode-ct-suite' ),
 				] as $ok_kind => $ok_label ) : ?>
 					<?php
 					$ok_last  = SyncState::last_sync( $ok_kind );

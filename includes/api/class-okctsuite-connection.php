@@ -45,6 +45,7 @@ final class Connection {
 		'agenda_enabled'   => true,
 		'agenda_calendars' => [],
 		'agenda_include'   => '',
+		'groups_enabled'   => true,
 	];
 
 	private static ?Connection $instance = null;

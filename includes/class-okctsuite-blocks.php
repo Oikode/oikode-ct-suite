@@ -425,6 +425,32 @@ final class Blocks {
 			'render_callback'  => [ $this, 'render_agenda' ],
 			'editor_script'    => 'ok-ctsuite-extra-blocks',
 		] );
+
+		// Gruppen-Block: Verzeichnis der freigegebenen Gruppen.
+		register_block_type( 'oikode-ct-suite/groups', [
+			'api_version'      => 3,
+			'example'          => [ 'attributes' => [] ],
+			'title'            => esc_html__( 'ChurchTools: Gruppen', 'oikode-ct-suite' ),
+			'icon'             => 'groups',
+			'category'         => 'oikode-ct-suite',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => [
+				'ids'          => [ 'type' => 'string', 'default' => '' ],
+				'layout'       => [ 'type' => 'string', 'default' => 'grid' ],
+				'columns'      => [ 'type' => 'number', 'default' => 3 ],
+				'show_image'   => [ 'type' => 'boolean', 'default' => true ],
+				'show_note'    => [ 'type' => 'boolean', 'default' => true ],
+				'note_chars'   => [ 'type' => 'number', 'default' => 160 ],
+				'show_meeting' => [ 'type' => 'boolean', 'default' => true ],
+				'class'        => [ 'type' => 'string', 'default' => '' ],
+			],
+			'render_callback'  => [ $this, 'render_groups' ],
+			'editor_script'    => 'ok-ctsuite-extra-blocks',
+		] );
 	}
 
 	public function register_category( array $categories ): array {
@@ -639,6 +665,28 @@ final class Blocks {
 			return do_shortcode( $sc );
 		} catch ( \Throwable $e ) {
 			Logger::error( 'block_render', 'Agenda-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '';
+		}
+	}
+
+	/** @param array<string,mixed> $attributes */
+	public function render_groups( array $attributes ): string {
+		try {
+			$bool = static fn( $k ) => ! empty( $attributes[ $k ] ) ? '1' : '0';
+			$sc   = sprintf(
+				'[okcts_groups ids="%s" layout="%s" columns="%d" show_image="%s" show_note="%s" note_chars="%d" show_meeting="%s" class="%s"]',
+				esc_attr( sanitize_text_field( (string) ( $attributes['ids'] ?? '' ) ) ),
+				'list' === (string) ( $attributes['layout'] ?? '' ) ? 'list' : 'grid',
+				max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
+				$bool( 'show_image' ),
+				$bool( 'show_note' ),
+				max( 0, (int) ( $attributes['note_chars'] ?? 160 ) ),
+				$bool( 'show_meeting' ),
+				esc_attr( sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ) )
+			);
+			return do_shortcode( $sc );
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Gruppen-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
 			return '';
 		}
 	}

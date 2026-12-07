@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+- **Modul groups (KONZEPT §2a, Schritt 3):** Gruppenverzeichnis aus ChurchTools auf der Website
+  - Neue Tabelle okct_groups + GroupSync (GET /groups, paginiert): Name, Beschreibung, Treffzeit/Wochentag, Bild, Anmelde-Flags. Sichtbarkeitskonzept: nur öffentliche Stammdaten, keine Mitglieder
+  - Governance wie bei Kalendern: Admin wählt unter Kalender & Termine ▸ Gruppen ▸ Auswahl per Checkbox, welche Gruppen erscheinen dürfen (is_selected bleibt beim Sync erhalten); Sync ein-/ausschaltbar
+  - Neuer Shortcode [okcts_groups]: Karten- oder Listen-Layout, Spaltenzahl, Bild/Treffzeit/Beschreibung schaltbar, ids-Filter, Beschreibung kürzbar; bei in CT öffentlichen Gruppen Anmelde-Link (homepage_url)
+  - Neuer Gutenberg-Block „ChurchTools: Gruppen" mit Layout-/Spalten-/Anzeige-Optionen und ServerSideRender-Vorschau
+  - Integration in manuellen Sync (Button „Gruppenverzeichnis synchronisieren"), Cron und Sync-Statistik; in CT gelöschte Gruppen werden aufgeräumt
+
+### Fixed
+- Doppelter agendas-Case in der Sync-Verarbeitung entfernt (Copy-Paste-Rest)
+
 ## 0.5.8
 
 ### Added

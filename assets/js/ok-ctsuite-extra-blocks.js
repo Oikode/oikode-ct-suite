@@ -500,4 +500,88 @@
 			save: function () { return null; }
 		} );
 	} )();
+
+	// Gruppen-Block: Verzeichnis der freigegebenen Gruppen.
+	( function () {
+		var PanelBody = wp.components.PanelBody;
+		var RangeControl = wp.components.RangeControl;
+
+		wp.blocks.registerBlockType( 'oikode-ct-suite/groups', {
+			apiVersion: 3,
+			title: __( 'ChurchTools: Gruppen', 'oikode-ct-suite' ),
+			icon: 'groups',
+			category: 'oikode-ct-suite',
+			attributes: {
+				ids: { type: 'string', default: '' },
+				layout: { type: 'string', default: 'grid' },
+				columns: { type: 'number', default: 3 },
+				show_image: { type: 'boolean', default: true },
+				show_note: { type: 'boolean', default: true },
+				note_chars: { type: 'number', default: 160 },
+				show_meeting: { type: 'boolean', default: true },
+				class: { type: 'string', default: '' }
+			},
+			edit: function ( props ) {
+				var attributes = props.attributes;
+				var setAttributes = props.setAttributes;
+				var blockProps = useBlockProps();
+
+				return el( 'div', blockProps,
+					el( InspectorControls, {},
+						el( PanelBody, { title: __( 'Auswahl', 'oikode-ct-suite' ), initialOpen: true },
+							el( TextControl, {
+								label: __( 'Nur diese Gruppen-IDs (kommasepariert, leer = alle freigegebenen)', 'oikode-ct-suite' ),
+								value: attributes.ids || '',
+								onChange: function ( v ) { setAttributes( { ids: v } ); }
+							} ),
+							el( SelectControl, {
+								label: __( 'Layout', 'oikode-ct-suite' ),
+								value: attributes.layout || 'grid',
+								options: [
+									{ label: __( 'Raster', 'oikode-ct-suite' ), value: 'grid' },
+									{ label: __( 'Liste', 'oikode-ct-suite' ), value: 'list' }
+								],
+								onChange: function ( v ) { setAttributes( { layout: v } ); }
+							} ),
+							( attributes.layout !== 'list' ) ? el( RangeControl, {
+								label: __( 'Spalten', 'oikode-ct-suite' ),
+								value: attributes.columns || 3,
+								min: 1,
+								max: 4,
+								onChange: function ( v ) { setAttributes( { columns: v } ); }
+							} ) : null
+						),
+						el( PanelBody, { title: __( 'Anzeige', 'oikode-ct-suite' ), initialOpen: true },
+							el( ToggleControl, {
+								label: __( 'Bild', 'oikode-ct-suite' ),
+								checked: attributes.show_image !== false,
+								onChange: function ( v ) { setAttributes( { show_image: v } ); }
+							} ),
+							el( ToggleControl, {
+								label: __( 'Treffzeit', 'oikode-ct-suite' ),
+								checked: attributes.show_meeting !== false,
+								onChange: function ( v ) { setAttributes( { show_meeting: v } ); }
+							} ),
+							el( ToggleControl, {
+								label: __( 'Beschreibung', 'oikode-ct-suite' ),
+								checked: attributes.show_note !== false,
+								onChange: function ( v ) { setAttributes( { show_note: v } ); }
+							} ),
+							attributes.show_note !== false ? el( TextControl, {
+								label: __( 'Beschreibung kürzen auf (Zeichen, 0 = voll)', 'oikode-ct-suite' ),
+								type: 'number',
+								value: attributes.note_chars,
+								onChange: function ( v ) { setAttributes( { note_chars: Math.max( 0, parseInt( v, 10 ) || 0 ) } ); }
+							} ) : null
+						)
+					),
+					el( ServerSideRender, {
+						block: 'oikode-ct-suite/groups',
+						attributes: attributes
+					} )
+				);
+			},
+			save: function () { return null; }
+		} );
+	} )();
 } )( window.wp );

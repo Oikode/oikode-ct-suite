@@ -10,6 +10,7 @@ namespace Oikode\CtSuite\Admin;
 use Oikode\CtSuite\Sync\AgendaSync;
 use Oikode\CtSuite\Sync\CalendarSync;
 use Oikode\CtSuite\Sync\EventSync;
+use Oikode\CtSuite\Sync\GroupSync;
 use Oikode\CtSuite\Sync\ServiceSync;
 use Oikode\CtSuite\Sync\SyncState;
 
@@ -68,6 +69,10 @@ final class Sync {
 			$this->run_sync( 'agendas' );
 			return;
 		}
+		if ( 'sync_groups' === $do ) {
+			$this->run_sync( 'groups' );
+			return;
+		}
 		if ( 'sync_service_groups' === $do ) {
 			$this->run_sync( 'service_groups' );
 			return;
@@ -95,7 +100,7 @@ final class Sync {
 			'calendars'        => ( new CalendarSync() )->sync(),
 			'events'           => ( new EventSync() )->sync(),
 			'agendas'          => ( new AgendaSync() )->sync(),
-			'agendas'          => ( new AgendaSync() )->sync(),
+			'groups'           => ( new GroupSync() )->sync(),
 			'service_groups'   => ( new ServiceSync() )->sync_groups(),
 			'services'         => ( new ServiceSync() )->sync_services(),
 			default            => new \WP_Error( 'unknown_sync', __( 'Unbekannter Sync-Typ.', 'oikode-ct-suite' ) ),

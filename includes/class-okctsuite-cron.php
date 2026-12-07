@@ -156,5 +156,12 @@ final class Cron {
 			SyncState::record_error( 'agendas', $ag->get_error_message() );
 			Logger::error( 'cron', 'Agenda-Sync fehlgeschlagen', [ 'error' => $ag->get_error_message() ] );
 		}
+
+		// Gruppen sind unabhängig von den Terminen – Reihenfolge egal.
+		$gr = ( new \Oikode\CtSuite\Sync\GroupSync() )->sync();
+		if ( is_wp_error( $gr ) ) {
+			SyncState::record_error( 'groups', $gr->get_error_message() );
+			Logger::error( 'cron', 'Gruppen-Sync fehlgeschlagen', [ 'error' => $gr->get_error_message() ] );
+		}
 	}
 }

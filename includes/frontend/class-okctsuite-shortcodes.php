@@ -17,6 +17,7 @@ use Oikode\CtSuite\Sync\AgendasRepository;
 use Oikode\CtSuite\Sync\CalendarsRepository;
 use Oikode\CtSuite\Sync\EventsRepository;
 use Oikode\CtSuite\Sync\EventServicesRepository;
+use Oikode\CtSuite\Sync\GroupsRepository;
 use Oikode\CtSuite\Image\ImageHelper;
 use Oikode\CtSuite\Time;
 
@@ -54,6 +55,7 @@ final class Shortcodes {
 		add_shortcode( 'okcts_event', [ $this, 'event' ] );
 		add_shortcode( 'okcts_countdown', [ $this, 'countdown' ] );
 		add_shortcode( 'okcts_agenda', [ $this, 'agenda' ] );
+		add_shortcode( 'okcts_groups', [ $this, 'groups' ] );
 	}
 
 	public function register_rest_routes(): void {
@@ -2207,6 +2209,105 @@ final class Shortcodes {
 		}
 
 		$out .= '</ol></div>';
+
+		return $out;
+	}
+
+	/**
+	 * [okcts_groups ids="" layout="grid" columns="3" show_image="1" show_note="1" show_meeting="1"]
+	 *
+	 * Gruppenverzeichnis: die zur Anzeige freigegebenen Gruppen (Auswahl
+	 * unter Kalender & Termine ▸ Gruppen). Enthält bewusst keine
+	 * Mitgliederdaten (Sichtbarkeitskonzept). Bei in CT öffentlichen
+	 * Gruppen erscheint ein Anmelde-Hinweis/Link.
+	 */
+	public function groups( array $atts = [] ): string {
+		$atts = shortcode_atts( [
+			'ids'          => '',   // kommaseparierte CT-Gruppen-IDs, leer = alle freigegebenen
+			'layout'       => 'grid', // grid | list
+			'columns'      => '3',  // 1-4 (nur grid)
+			'show_image'   => '1',
+			'show_note'    => '1',
+			'note_chars'   => '160', // max. Zeichen der Beschreibung (0 = voll)
+			'show_meeting' => '1',  // Treffzeit/Wochentag
+			'class'        => '',
+		], $atts, 'okcts_groups' );
+
+		$repo   = new GroupsRepository();
+		$groups = $repo->selected();
+
+		$ids = array_filter( array_map( 'absint', explode( ',', (string) $atts['ids'] ) ) );
+		if ( $ids ) {
+			$groups = array_values( array_filter( $groups, fn( $g ) => in_array( (int) $g->group_id, $ids, true ) ) );
+		}
+
+		if ( ! $groups ) {
+			return '';
+		}
+
+		wp_enqueue_style(
+			'ok-ctsuite-frontend',
+			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+			[],
+			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+		);
+
+		$layout  = 'list' === strtolower( (string) $atts['layout'] ) ? 'list' : 'grid';
+		$columns = max( 1, min( 4, (int) $atts['columns'] ) );
+		$show_image   = '1' === (string) $atts['show_image'];
+		$show_note    = '1' === (string) $atts['show_note'];
+		$show_meeting = '1' === (string) $atts['show_meeting'];
+		$note_chars   = max( 0, (int) $atts['note_chars'] );
+
+		$weekdays = [
+			'0' => __( 'Sonntag', 'oikode-ct-suite' ), '1' => __( 'Montag', 'oikode-ct-suite' ),
+			'2' => __( 'Dienstag', 'oikode-ct-suite' ), '3' => __( 'Mittwoch', 'oikode-ct-suite' ),
+			'4' => __( 'Donnerstag', 'oikode-ct-suite' ), '5' => __( 'Freitag', 'oikode-ct-suite' ),
+			'6' => __( 'Samstag', 'oikode-ct-suite' ), '7' => __( 'Sonntag', 'oikode-ct-suite' ),
+		];
+
+		$wrapper = trim( 'okcts-groups okcts-groups-' . $layout . ' ' . sanitize_html_class( (string) $atts['class'] ) );
+		$out     = '<div class="' . esc_attr( $wrapper ) . '"' . ( 'grid' === $layout ? ' style="--okcts-groups-cols:' . $columns . ';"' : '' ) . '>';
+
+		foreach ( $groups as $group ) {
+			$out .= '<div class="okcts-group-card">';
+
+			if ( $show_image && ! empty( $group->image_url ) ) {
+				$out .= '<div class="okcts-group-image"><img src="' . esc_url( (string) $group->image_url ) . '" alt="' . esc_attr( (string) $group->name ) . '" loading="lazy"></div>';
+			}
+
+			$out .= '<div class="okcts-group-body">';
+			$out .= '<h3 class="okcts-group-title">' . esc_html( (string) $group->name ) . '</h3>';
+
+			if ( $show_meeting ) {
+				$meeting_bits = array_filter( [
+					null !== $group->weekday && '' !== (string) $group->weekday ? ( $weekdays[ (string) $group->weekday ] ?? (string) $group->weekday ) : '',
+					trim( (string) ( $group->meeting_time ?? '' ) ),
+				] );
+				if ( $meeting_bits ) {
+					$out .= '<div class="okcts-group-meeting">' . esc_html( implode( ' · ', $meeting_bits ) ) . '</div>';
+				}
+			}
+
+			if ( $show_note && ! empty( $group->note ) ) {
+				$plain = wp_strip_all_tags( (string) $group->note );
+				$out  .= '<p class="okcts-group-note">' . esc_html( $note_chars > 0 ? mb_strimwidth( $plain, 0, $note_chars, '…' ) : $plain ) . '</p>';
+			}
+
+			// Anmeldung: nur bei in CT öffentlich freigeschalteten Gruppen.
+			if ( ! empty( $group->is_public ) ) {
+				$signup_label = ! empty( $group->sign_up_headline ) ? (string) $group->sign_up_headline : __( 'Anmelden', 'oikode-ct-suite' );
+				if ( ! empty( $group->homepage_url ) ) {
+					$out .= '<a class="okcts-group-signup" href="' . esc_url( (string) $group->homepage_url ) . '" target="_blank" rel="noopener">' . esc_html( $signup_label ) . '</a>';
+				} else {
+					$out .= '<span class="okcts-group-signup-hint">' . esc_html__( 'Anmeldung möglich', 'oikode-ct-suite' ) . '</span>';
+				}
+			}
+
+			$out .= '</div></div>';
+		}
+
+		$out .= '</div>';
 
 		return $out;
 	}

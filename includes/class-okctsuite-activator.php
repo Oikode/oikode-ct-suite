@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Activator {
 
-	public const DB_VERSION = '1.2.0';
+	public const DB_VERSION = '1.3.0';
 
 	public static function activate(): void {
 		global $wpdb;
@@ -185,6 +185,41 @@ final class Activator {
 			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
 			PRIMARY KEY  (id),
 			UNIQUE KEY song_id (song_id)
+		) {$charset};" );
+
+		// Gruppen (KONZEPT §2a, Modul groups). Sichtbarkeit: nur öffentliche
+		// Stammdaten (Name, Beschreibung, Treffzeit, Bild) – keine Mitglieder.
+		// is_selected steuert wie bei Kalendern, was auf die Website darf.
+		$groups_table = $wpdb->prefix . 'okct_groups';
+		dbDelta( "CREATE TABLE {$groups_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			group_id bigint(20) unsigned NOT NULL,
+			guid varchar(64) NOT NULL DEFAULT '',
+			name varchar(255) NOT NULL DEFAULT '',
+			note text DEFAULT NULL,
+			group_type_id int(11) DEFAULT NULL,
+			group_status_id int(11) DEFAULT NULL,
+			group_category_id int(11) DEFAULT NULL,
+			target_group_id int(11) DEFAULT NULL,
+			campus_id int(11) DEFAULT NULL,
+			meeting_time varchar(64) DEFAULT NULL,
+			weekday varchar(32) DEFAULT NULL,
+			age_group_ids varchar(128) DEFAULT NULL,
+			max_members int(11) DEFAULT NULL,
+			image_url varchar(500) DEFAULT NULL,
+			homepage_url varchar(500) DEFAULT NULL,
+			is_hidden tinyint(1) NOT NULL DEFAULT 0,
+			is_public tinyint(1) NOT NULL DEFAULT 0,
+			is_open_for_members tinyint(1) NOT NULL DEFAULT 0,
+			sign_up_headline varchar(255) DEFAULT NULL,
+			is_selected tinyint(1) NOT NULL DEFAULT 0,
+			sort_order int(11) NOT NULL DEFAULT 0,
+			raw_payload mediumtext DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY group_id (group_id),
+			KEY is_selected (is_selected)
 		) {$charset};" );
 
 		update_option( 'okctsuite_db_version', self::DB_VERSION );

@@ -31,7 +31,7 @@ final class Kalender {
 
 	private function back( array $args = [] ): void {
 		$section = isset( $_POST['okcts_section'] ) ? sanitize_key( wp_unslash( $_POST['okcts_section'] ) ) : 'kalender';
-		if ( ! in_array( $section, [ 'kalender', 'sync', 'ablauf' ], true ) ) {
+		if ( ! in_array( $section, [ 'kalender', 'sync', 'ablauf', 'gruppen' ], true ) ) {
 			$section = 'kalender';
 		}
 		wp_safe_redirect( add_query_arg( array_merge( [
@@ -57,7 +57,28 @@ final class Kalender {
 			$this->save_ablauf();
 			return;
 		}
+		if ( 'save_groups' === $do ) {
+			$this->save_groups();
+			return;
+		}
 		$this->back( [ 'okcts_notice' => 'invalid' ] );
+	}
+
+	private function save_groups(): void {
+		$selected = isset( $_POST['group_ids'] ) && is_array( $_POST['group_ids'] )
+			? array_map( 'absint', wp_unslash( $_POST['group_ids'] ) )
+			: [];
+
+		\Oikode\CtSuite\Api\Connection::instance()->update( [
+			'groups_enabled' => ! empty( $_POST['groups_enabled'] ),
+		] );
+
+		$repo = new \Oikode\CtSuite\Sync\GroupsRepository();
+		foreach ( $repo->all() as $group ) {
+			$repo->set_selected( (int) $group->group_id, in_array( (int) $group->group_id, $selected, true ) );
+		}
+
+		$this->back( [ 'okcts_notice' => 'selection_saved' ] );
 	}
 
 	private function save_ablauf(): void {
