@@ -150,7 +150,10 @@ class PostSync {
 	/** @return 'created'|'updated'|'skipped' */
 	private function upsert_post( array $post, int $group_id, string $post_type ): string {
 		$guid  = (string) $post['guid'];
+		// fmt-Version im Hash: Änderungen der Block-Transformation lösen
+		// damit automatisch ein Re-Import aus (sonst würde skipped).
 		$hash  = md5( wp_json_encode( [
+			'fmt' => 2,
 			$post['title'] ?? '', $post['content'] ?? '', $post['images'] ?? [],
 			$post['publishedDate'] ?? '', $post['expirationDate'] ?? null, $post_type,
 		] ) );
@@ -174,9 +177,41 @@ class PostSync {
 			$featured_id = is_numeric( $imported ) ? (int) $imported : (int) ( $imported['id'] ?? 0 );
 		}
 
-		// Inhalt als echte Gutenberg-Blöcke aufbauen.
+		// Alle Bilder gehören in den Inhalt (sie sind der CT-Beitrag):
+		// ein Bild = core/image, mehrere = core/gallery. Bilder zuerst – so
+		// zeigt ChurchTools sie auch an (Flyer/Grafik führt den Beitrag an).
+		// Das erste Bild ist zusätzlich Beitragsbild für Archive/Teaser; auf
+		// der Einzelansicht wird es per post_thumbnail_html-Filter
+		// unterdrückt (kein Doppel).
 		$blocks = '';
-		$text   = trim( (string) ( $post['content'] ?? '' ) );
+		if ( $images ) {
+			$inner = '';
+			$ids   = [];
+			foreach ( $images as $i => $url ) {
+				$att    = ImageImporter::import_image( $url, $title, 'ctpost-' . $guid );
+				$att_id = is_numeric( $att ) ? (int) $att : (int) ( $att['id'] ?? 0 );
+				if ( ! $att_id ) {
+					continue;
+				}
+				$ids[]   = $att_id;
+				$caption = trim( (string) ( $meta[ $i ]['annotation'] ?? '' ) );
+				$inner  .= '<!-- wp:image {"id":' . $att_id . ',"sizeSlug":"large"} --><figure class="wp-block-image size-large"><img src="' . esc_url( wp_get_attachment_url( $att_id ) ) . '" alt=""/>';
+				if ( '' !== $caption ) {
+					$inner .= '<figcaption class="wp-element-caption">' . esc_html( $caption ) . '</figcaption>';
+				}
+				$inner .= '</figure><!-- /wp:image -->';
+			}
+			if ( $ids ) {
+				if ( count( $ids ) > 1 ) {
+					$blocks .= '<!-- wp:gallery {"linkTo":"media"} --><figure class="wp-block-gallery has-nested-images columns-default is-cropped">' . $inner . '</figure><!-- /wp:gallery -->' . "\n";
+				} else {
+					$blocks .= $inner;
+				}
+			}
+		}
+
+		// Text: Plaintext-Absätze zu core/paragraph-Blöcken.
+		$text = trim( (string) ( $post['content'] ?? '' ) );
 		if ( '' !== $text ) {
 			foreach ( preg_split( '/\n\s*\n/', $text ) as $paragraph ) {
 				$lines  = array_map( 'trim', explode( "\n", $paragraph ) );
@@ -184,29 +219,6 @@ class PostSync {
 					return make_clickable( esc_html( $line ) );
 				}, $lines );
 				$blocks .= '<!-- wp:paragraph --><p>' . implode( "<br>\n", $linked ) . '</p><!-- /wp:paragraph -->' . "\n";
-			}
-		}
-
-		// Restliche Bilder als Galerie-Block (Bildunterschrift aus annotation).
-		if ( count( $images ) > 1 ) {
-			$gallery_inner = '';
-			$ids           = [];
-			foreach ( array_slice( $images, 1 ) as $i => $url ) {
-				$att    = ImageImporter::import_image( $url, $title, 'ctpost-' . $guid );
-				$att_id = is_numeric( $att ) ? (int) $att : (int) ( $att['id'] ?? 0 );
-				if ( ! $att_id ) {
-					continue;
-				}
-				$ids[]   = $att_id;
-				$caption = trim( (string) ( $meta[ $i + 1 ]['annotation'] ?? '' ) );
-				$fig     = '<!-- wp:image {"id":' . $att_id . ',"sizeSlug":"large"} --><figure class="wp-block-image size-large"><img src="' . esc_url( wp_get_attachment_url( $att_id ) ) . '" alt=""/>';
-				if ( '' !== $caption ) {
-					$fig .= '<figcaption class="wp-element-caption">' . esc_html( $caption ) . '</figcaption>';
-				}
-				$gallery_inner .= $fig . '</figure><!-- /wp:image -->';
-			}
-			if ( $ids ) {
-				$blocks .= '<!-- wp:gallery {"linkTo":"media"} --><figure class="wp-block-gallery has-nested-images columns-default is-cropped">' . $gallery_inner . '</figure><!-- /wp:gallery -->' . "\n";
 			}
 		}
 

@@ -37,6 +37,16 @@ final class Loader {
 		// posts_enabled getrennt schaltbar; die Admin-UI hängt am Schalter.
 		add_action( 'init', [ Sync\PostSync::class, 'register_cpt' ] );
 
+		// Auf der Einzelansicht eines CT-Beitrags das Beitragsbild unterdrücken:
+		// Die Bilder stehen bereits vollständig im Inhalt (core/image/gallery) –
+		// sonst erscheint das erste Bild doppelt. Archive/Teaser unberührt.
+		add_filter( 'post_thumbnail_html', static function ( string $html ): string {
+			if ( is_singular( Sync\PostSync::CPT ) && in_the_loop() && is_main_query() ) {
+				return '';
+			}
+			return $html;
+		} );
+
 		// Einmaliger Rewrite-Flush nach Aktivierung/Upgrade (Flag kommt aus
 		// dem Activator; muss NACH der CPT-Registrierung laufen).
 		add_action( 'init', static function () {

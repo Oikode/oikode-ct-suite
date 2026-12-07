@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.3
+
+### Fixed
+- **Leere Beitrags-Inhalte:** CT-Posts mit nur einem Bild und ohne Text erzeugten komplett leere WP-Beiträge (das Bild wurde nur Beitragsbild). Jetzt stehen ALLE Bilder im Inhalt: ein Bild = core/image-Block, mehrere = core/gallery – Bilder führen den Beitrag an (wie in ChurchTools)
+- **Doppelanzeige vermieden:** das Beitragsbild bleibt für Archive/Teaser gesetzt, wird aber auf der Einzelansicht von ct_beitrag per post_thumbnail_html-Filter unterdrückt
+- Format-Versionierung im Änderungs-Hash: Transformations-Updates lösen automatisch Re-Import aus
+
 ## 0.9.2
 
 ### Added
