@@ -75,7 +75,7 @@ final class GroupSync {
 				'weekday'             => $info['weekday'] ?? null,
 				'age_group_ids'       => ! empty( $info['ageGroupIds'] ) && is_array( $info['ageGroupIds'] ) ? implode( ',', array_map( 'intval', $info['ageGroupIds'] ) ) : null,
 				'max_members'         => $info['maxMembers'] ?? $settings['maxMembers'] ?? null,
-				'image_url'           => ! empty( $info['imageUrl'] ) ? (string) $info['imageUrl'] : null,
+				'image_url'           => ! empty( $info['imageUrl'] ) ? \Oikode\CtSuite\Image\ImageImporter::hires_url( (string) $info['imageUrl'], 800 ) : null,
 				'homepage_url'        => ! empty( $info['groupHomepageUrl'] ) ? (string) $info['groupHomepageUrl'] : null,
 				'is_hidden'           => ! empty( $settings['isHidden'] ),
 				'is_public'           => ! empty( $settings['isPublic'] ),
@@ -181,10 +181,14 @@ final class GroupSync {
 				// Foto lokal importieren (kein Hotlinking zu ChurchTools).
 				$attachment_id = null;
 				if ( $image_url ) {
-					$imported      = \Oikode\CtSuite\Image\ImageImporter::import_image( $image_url, $name, 'ctperson-' . $person_id );
-					$attachment_id = is_numeric( $imported ) ? (int) $imported : (int) ( $imported['id'] ?? 0 );
+					$dl = \Oikode\CtSuite\Image\ImageImporter::hires_url( $image_url, 800 );
+					$attachment_id = \Oikode\CtSuite\Image\ImageImporter::find_existing_image_by_url( $dl );
 					if ( ! $attachment_id ) {
-						$attachment_id = null;
+						$imported      = \Oikode\CtSuite\Image\ImageImporter::import_image( $dl, $name, 'ctperson-' . $person_id, 'ctperson-' . $person_id );
+						$attachment_id = is_numeric( $imported ) ? (int) $imported : (int) ( $imported['id'] ?? 0 );
+						if ( ! $attachment_id ) {
+							$attachment_id = null;
+						}
 					}
 				}
 

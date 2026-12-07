@@ -21,7 +21,7 @@ final class ImageImporter {
 	 *
 	 * @return int|\WP_Error Attachment-ID oder Fehler
 	 */
-	public static function import_image( string $image_url, string $title = '', string $event_id = '' ) {
+	public static function import_image( string $image_url, string $title = '', string $event_id = '', string $filename = '' ) {
 		if ( '' === $image_url ) {
 			return new \WP_Error( 'empty_url', __( 'Bild-URL ist leer', 'oikode-ct-suite' ) );
 		}
@@ -44,7 +44,7 @@ final class ImageImporter {
 		}
 		$url_filename    = self::extract_filename_from_url( $image_url );
 		$fallback_base   = '' !== $event_id ? 'ct-event-' . sanitize_file_name( $event_id ) : 'ct-event-' . time();
-		$filename_candidate = '' !== $title_filename ? $title_filename : ( '' !== $url_filename ? $url_filename : $fallback_base );
+		$filename_candidate = '' !== $filename ? $filename : ( '' !== $title_filename ? $title_filename : ( '' !== $url_filename ? $url_filename : $fallback_base ) );
 
 		$tmp_file = download_url( $image_url, 300 );
 
@@ -98,7 +98,7 @@ final class ImageImporter {
 			);
 		}
 
-		$target_ext = $file_type['ext'] ?? '';
+		$target_ext = (string) ( $file_type['ext'] ?? '' );
 		if ( '' === $target_ext && ! empty( $file_type['type'] ) ) {
 			$target_ext = self::mime_type_to_extension( $file_type['type'] );
 		}
@@ -146,6 +146,23 @@ final class ImageImporter {
 		update_post_meta( $attachment_id, '_okcts_event_id', $event_id );
 
 		return $attachment_id;
+	}
+
+	/**
+	 * CT /images/-URLs liefern ohne Parameter nur 150x150-Thumbnails.
+	 * Glide-Parameter (w/h/crop/q) steuern die Ausgabe – crop=original
+	 * umgeht den gespeicherten Zuschnitt, w begrenzt die Breite.
+	 *
+	 * @return string URL mit Glide-Parametern (unverändert für Nicht-CT-URLs)
+	 */
+	public static function hires_url( string $url, int $width = 2048 ): string {
+		if ( ! str_contains( $url, 'church.tools/images/' ) ) {
+			return $url;
+		}
+		return add_query_arg(
+			[ 'crop' => 'original', 'w' => $width, 'h' => 'auto', 'q' => 85 ],
+			strtok( $url, '?' )
+		);
 	}
 
 	/**

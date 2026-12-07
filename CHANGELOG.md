@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.4
+
+### Fixed
+- **Bildqualität:** CT liefert über images-URLs nur 150x150-Thumbnails. Jetzt werden Glide-Parameter (crop=original&w=2048&h=auto) angehängt – volle Auflösung in Mediathek und Galerien. Gilt auch für Leiter-Fotos und Gruppenbilder
+- **Kaputte Dateinamen:** extensionlose CT-Hash-Dateien erzeugten trailing-dot-Namen, die Windows bei Subsize-Generierung ablehnte – jetzt sprechende Dateinamen (ctpost-{guid}-{n}.jpg) + ext-Cast-Fix im Importer
+- **Doppel-Import:** das erste Bild wurde zweimal importiert (featured + content) – jetzt URL-Dedupe
+- **Orphan-Cleanup:** veraltete Attachments desselben Beitrags (z. B. alte 150px-Versionen) werden beim Re-Import entfernt
+
 ## 0.9.3
 
 ### Fixed

@@ -153,7 +153,7 @@ class PostSync {
 		// fmt-Version im Hash: Änderungen der Block-Transformation lösen
 		// damit automatisch ein Re-Import aus (sonst würde skipped).
 		$hash  = md5( wp_json_encode( [
-			'fmt' => 2,
+			'fmt' => 4,
 			$post['title'] ?? '', $post['content'] ?? '', $post['images'] ?? [],
 			$post['publishedDate'] ?? '', $post['expirationDate'] ?? null, $post_type,
 		] ) );
@@ -170,12 +170,22 @@ class PostSync {
 		$published  = gmdate( 'Y-m-d H:i:s', strtotime( (string) $post['publishedDate'] ) );
 		$expiration = ! empty( $post['expirationDate'] ) ? gmdate( 'Y-m-d H:i:s', strtotime( (string) $post['expirationDate'] ) ) : null;
 
-		// Beitragsbild: erstes Bild lokal importieren.
-		$featured_id = 0;
-		if ( $images ) {
-			$imported    = ImageImporter::import_image( $images[0], $title, 'ctpost-' . $guid );
-			$featured_id = is_numeric( $imported ) ? (int) $imported : (int) ( $imported['id'] ?? 0 );
-		}
+		// CT /images/-URLs liefern nur 150px-Thumbnails – Glide-Parameter
+		// holen die volle Auflösung. Dedupe per Ziel-URL verhindert
+		// Duplikate bei jedem Re-Import.
+		$import = function ( string $url, int $idx ) use ( $title, $guid ) {
+			$dl   = ImageImporter::hires_url( $url );
+			$att  = ImageImporter::find_existing_image_by_url( $dl );
+			if ( ! $att ) {
+				// Eigener Dateiname: CT-Hash-URLs haben keine Extension und
+				// erzeugen auf Windows teils kaputte Dateinamen.
+				$res = ImageImporter::import_image( $dl, $title, 'ctpost-' . $guid, 'ctpost-' . substr( $guid, 0, 8 ) . '-' . $idx );
+				$att = is_numeric( $res ) ? (int) $res : (int) ( $res['id'] ?? 0 );
+			}
+			return $att;
+		};
+
+		$featured_id = $images ? $import( $images[0], 1 ) : 0;
 
 		// Alle Bilder gehören in den Inhalt (sie sind der CT-Beitrag):
 		// ein Bild = core/image, mehrere = core/gallery. Bilder zuerst – so
@@ -188,8 +198,7 @@ class PostSync {
 			$inner = '';
 			$ids   = [];
 			foreach ( $images as $i => $url ) {
-				$att    = ImageImporter::import_image( $url, $title, 'ctpost-' . $guid );
-				$att_id = is_numeric( $att ) ? (int) $att : (int) ( $att['id'] ?? 0 );
+				$att_id = $import( $url, $i + 1 );
 				if ( ! $att_id ) {
 					continue;
 				}
@@ -245,6 +254,21 @@ class PostSync {
 
 		if ( $featured_id ) {
 			set_post_thumbnail( $wp_id, $featured_id );
+		}
+		// Verwaiste Attachments desselben Beitrags entfernen (z. B. alte
+		// 150px-Versionen vor dem Hi-Res-Import oder in CT gelöschte Bilder).
+		$used    = array_filter( array_merge( [ $featured_id ], $ids ?? [] ) );
+		$orphans = get_posts( [
+			'post_type'   => 'attachment',
+			'numberposts' => -1,
+			'post_status' => 'any',
+			'meta_query'  => [ [ 'key' => '_okcts_event_id', 'value' => 'ctpost-' . $guid ] ],
+			'fields'      => 'ids',
+		] );
+		foreach ( $orphans as $orphan_id ) {
+			if ( ! in_array( (int) $orphan_id, array_map( 'intval', $used ), true ) ) {
+				ImageImporter::delete_image( (int) $orphan_id );
+			}
 		}
 		// CT-Gruppe als Taxonomie (CPT) bzw. Kategorie-Mapping entfällt bewusst –
 		// die Gruppe ist interne Herkunft, nicht öffentliche Einordnung.
