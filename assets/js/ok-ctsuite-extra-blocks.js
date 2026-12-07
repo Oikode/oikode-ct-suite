@@ -519,6 +519,7 @@
 				show_note: { type: 'boolean', default: true },
 				note_chars: { type: 'number', default: 160 },
 				show_meeting: { type: 'boolean', default: true },
+				show_leaders: { type: 'boolean', default: false },
 				class: { type: 'string', default: '' }
 			},
 			edit: function ( props ) {
@@ -566,6 +567,11 @@
 								label: __( 'Beschreibung', 'oikode-ct-suite' ),
 								checked: attributes.show_note !== false,
 								onChange: function ( v ) { setAttributes( { show_note: v } ); }
+							} ),
+							el( ToggleControl, {
+								label: __( 'Leiter/Kontaktpersonen', 'oikode-ct-suite' ),
+								checked: attributes.show_leaders === true,
+								onChange: function ( v ) { setAttributes( { show_leaders: v } ); }
 							} ),
 							attributes.show_note !== false ? el( TextControl, {
 								label: __( 'Beschreibung kürzen auf (Zeichen, 0 = voll)', 'oikode-ct-suite' ),

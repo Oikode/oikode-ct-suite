@@ -446,6 +446,7 @@ final class Blocks {
 				'show_note'    => [ 'type' => 'boolean', 'default' => true ],
 				'note_chars'   => [ 'type' => 'number', 'default' => 160 ],
 				'show_meeting' => [ 'type' => 'boolean', 'default' => true ],
+				'show_leaders' => [ 'type' => 'boolean', 'default' => false ],
 				'class'        => [ 'type' => 'string', 'default' => '' ],
 			],
 			'render_callback'  => [ $this, 'render_groups' ],
@@ -674,7 +675,7 @@ final class Blocks {
 		try {
 			$bool = static fn( $k ) => ! empty( $attributes[ $k ] ) ? '1' : '0';
 			$sc   = sprintf(
-				'[okcts_groups ids="%s" layout="%s" columns="%d" show_image="%s" show_note="%s" note_chars="%d" show_meeting="%s" class="%s"]',
+				'[okcts_groups ids="%s" layout="%s" columns="%d" show_image="%s" show_note="%s" note_chars="%d" show_meeting="%s" show_leaders="%s" class="%s"]',
 				esc_attr( sanitize_text_field( (string) ( $attributes['ids'] ?? '' ) ) ),
 				'list' === (string) ( $attributes['layout'] ?? '' ) ? 'list' : 'grid',
 				max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
@@ -682,6 +683,7 @@ final class Blocks {
 				$bool( 'show_note' ),
 				max( 0, (int) ( $attributes['note_chars'] ?? 160 ) ),
 				$bool( 'show_meeting' ),
+				$bool( 'show_leaders' ),
 				esc_attr( sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ) )
 			);
 			return do_shortcode( $sc );

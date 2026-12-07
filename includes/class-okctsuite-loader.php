@@ -46,6 +46,7 @@ final class Loader {
 			Admin\Debug::instance()->run();
 			Admin\Kalender::instance()->run();
 			Admin\Beitraege::instance()->run();
+			Admin\Gruppen::instance()->run();
 			Admin\Dienste::instance()->run();
 			Admin\Settings::instance()->run();
 			Admin\Sync::instance()->run();

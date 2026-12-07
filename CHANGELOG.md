@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0
+
+### Added
+- **Gruppen: eigener Admin-Menüpunkt** (Konzept-Regel „jedes Modul eigener Bereich") – Konfiguration und Verzeichnis umgezogen aus „Kalender & Termine"; bestehende Auswahl/Einstellungen bleiben erhalten
+- **Leiter/Kontaktpersonen-Synchronisation** (neuer globaler Schalter „Leiter/Personen", Default aus):
+  - Nur Personen mit Leiter-Rolle (type=leader/isLeader), nur aktive Mitglieder, nur aus zur Website-Anzeige ausgewählten Gruppen (Datenminimierung); einfache Mitglieder grundsätzlich nicht
+  - Fotos werden lokal in die Medienbibliothek importiert (kein Hotlinking)
+  - **Privacy-Garantie: Beim Ausschalten werden gespeicherte Personendaten vollständig entfernt**; Abwählen einer Gruppe entfernt deren Leiterdaten
+  - Ausgabe per Shortcode-Attribut `show_leaders="1"` bzw. Block-Toggle (restriktiver Default: aus) – „Leitung: Name" mit rundem Foto in der Gruppenkarte
+- Gruppen-Liste im Admin: Treffzeit, Leiter, Flags (versteckt/öffentlich/Bild), Auswahl-Status
+
+### Changed
+- Gruppen-Verwaltung aus „Kalender & Termine" entfernt (jetzt eigener Bereich); Sync-Buttons und Cron unverändert
+
 ## 0.8.0
 
 ### Added

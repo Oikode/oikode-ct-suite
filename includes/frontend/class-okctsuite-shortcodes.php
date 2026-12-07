@@ -2230,6 +2230,7 @@ final class Shortcodes {
 			'show_note'    => '1',
 			'note_chars'   => '160', // max. Zeichen der Beschreibung (0 = voll)
 			'show_meeting' => '1',  // Treffzeit/Wochentag
+			'show_leaders' => '0',  // Leiter/Kontaktpersonen (erfordert Personen-Sync in den Gruppen-Einstellungen)
 			'class'        => '',
 		], $atts, 'okcts_groups' );
 
@@ -2257,7 +2258,10 @@ final class Shortcodes {
 		$show_image   = '1' === (string) $atts['show_image'];
 		$show_note    = '1' === (string) $atts['show_note'];
 		$show_meeting = '1' === (string) $atts['show_meeting'];
+		$show_leaders = '1' === (string) $atts['show_leaders'];
 		$note_chars   = max( 0, (int) $atts['note_chars'] );
+
+		$persons_repo = $show_leaders ? new \Oikode\CtSuite\Sync\GroupPersonsRepository() : null;
 
 		$weekdays = [
 			'0' => __( 'Sonntag', 'oikode-ct-suite' ), '1' => __( 'Montag', 'oikode-ct-suite' ),
@@ -2292,6 +2296,29 @@ final class Shortcodes {
 			if ( $show_note && ! empty( $group->note ) ) {
 				$plain = wp_strip_all_tags( (string) $group->note );
 				$out  .= '<p class="okcts-group-note">' . esc_html( $note_chars > 0 ? mb_strimwidth( $plain, 0, $note_chars, '…' ) : $plain ) . '</p>';
+			}
+
+			// Leiter/Kontaktpersonen: nur wenn explizit angefragt und synchronisiert.
+			if ( $show_leaders && $persons_repo ) {
+				$leaders = $persons_repo->for_group( (int) $group->group_id );
+				if ( $leaders ) {
+					$out .= '<div class="okcts-group-leaders"><span class="okcts-group-leaders-label">' . esc_html__( 'Leitung:', 'oikode-ct-suite' ) . '</span>';
+					foreach ( $leaders as $leader ) {
+						$out .= '<span class="okcts-group-leader">';
+						$img_url = '';
+						if ( ! empty( $leader->attachment_id ) ) {
+							$img_url = (string) wp_get_attachment_image_url( (int) $leader->attachment_id, 'thumbnail' );
+						}
+						if ( ! $img_url && ! empty( $leader->image_url ) ) {
+							$img_url = (string) $leader->image_url;
+						}
+						if ( $img_url ) {
+							$out .= '<img class="okcts-group-leader-photo" src="' . esc_url( $img_url ) . '" alt="" loading="lazy">';
+						}
+						$out .= esc_html( (string) $leader->name ) . '</span>';
+					}
+					$out .= '</div>';
+				}
 			}
 
 			// Anmeldung: nur bei in CT öffentlich freigeschalteten Gruppen.

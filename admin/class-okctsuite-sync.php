@@ -42,6 +42,7 @@ final class Sync {
 			'termine'   => Menu::SLUG_DATA,
 			'dienste'   => Menu::SLUG_DATA,
 			'beitraege' => Menu::SLUG_BEITRAEGE,
+			'gruppen'   => Menu::SLUG_GRUPPEN,
 		];
 		wp_safe_redirect( add_query_arg( array_merge( [
 			'page'    => $slugs[ $page ] ?? Menu::SLUG_DATA,

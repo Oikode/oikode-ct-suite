@@ -2183,3 +2183,31 @@ body.okcts-modal-open {
 		flex-basis: auto;
 	}
 }
+
+.okcts-group-leaders {
+	margin-top: 10px;
+	font-size: 0.88rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+}
+
+.okcts-group-leaders-label {
+	font-weight: 600;
+	color: var(--okcts-text-muted, #64748b);
+	margin-right: 2px;
+}
+
+.okcts-group-leader {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.okcts-group-leader-photo {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	object-fit: cover;
+}

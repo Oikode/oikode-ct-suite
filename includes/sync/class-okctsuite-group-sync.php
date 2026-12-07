@@ -93,8 +93,123 @@ final class GroupSync {
 			$stats['groups_removed'] = $this->groups->delete_not_in( $seen );
 		}
 
+		// Leiter/Kontaktpersonen: nur bei eigenem Schalter und nur für
+		// zur Website-Anzeige ausgewählte Gruppen (Datenminimierung).
+		// Deaktiviert = vorhandene Personendaten werden entfernt.
+		// Hinweis: $settings wird oben in der Gruppen-Schleife rebound –
+		// den Schalter daher frisch aus der Connection lesen.
+		$persons_enabled     = ! empty( Connection::instance()->settings()['groups_persons_enabled'] );
+		$persons_stats       = $this->sync_leaders( $rows, $persons_enabled );
+		$stats['persons_synced'] = $persons_stats['persons_synced'];
+		$stats['errors']        += $persons_stats['errors'];
+
 		SyncState::record( 'groups', $stats );
 		Logger::info( 'group_sync', 'Gruppen-Sync abgeschlossen', $stats );
+
+		return $stats;
+	}
+
+	/**
+	 * Leiter der zur Anzeige ausgewählten Gruppen synchronisieren.
+	 * Nur Rollen mit type=leader bzw. isLeader, nur aktive Mitglieder.
+	 * Rollen-Auflösung über das roles-Array der Gruppen-Payload
+	 * (member.groupTypeRoleId matcht role.id ODER role.groupTypeRoleId).
+	 *
+	 * @param array<int,array> $groups_payload  Rohdaten des /groups-Laufs (für Rollen).
+	 * @return array{persons_synced:int,errors:int}
+	 */
+	private function sync_leaders( array $groups_payload, bool $enabled ): array {
+		$repo  = new GroupPersonsRepository();
+		$stats = [ 'persons_synced' => 0, 'errors' => 0 ];
+
+		if ( ! $enabled ) {
+			if ( $repo->count() > 0 ) {
+				$repo->clear_all();
+				Logger::info( 'group_sync', 'Personen-Sync deaktiviert – gespeicherte Leiterdaten entfernt' );
+			}
+			return $stats;
+		}
+
+		// Rollen je Gruppe: id/groupTypeRoleId => [is_leader, name].
+		$roles_by_group = [];
+		foreach ( $groups_payload as $g ) {
+			$gid = (int) ( $g['id'] ?? 0 );
+			foreach ( (array) ( $g['roles'] ?? [] ) as $role ) {
+				$is_leader = ! empty( $role['isLeader'] ) || 'leader' === (string) ( $role['type'] ?? '' );
+				foreach ( array_filter( [ $role['id'] ?? null, $role['groupTypeRoleId'] ?? null ] ) as $key ) {
+					$roles_by_group[ $gid ][ (int) $key ] = [
+						'is_leader' => $is_leader,
+						'name'      => (string) ( $role['nameTranslated'] ?? $role['name'] ?? '' ),
+					];
+				}
+			}
+		}
+
+		// Nur für Website-ausgewählte Gruppen Personen abfragen.
+		$selected = [];
+		foreach ( $this->groups->all() as $group ) {
+			if ( ! empty( $group->is_selected ) ) {
+				$selected[] = (int) $group->group_id;
+			}
+		}
+
+		foreach ( $selected as $gid ) {
+			$members = $this->client->get_all_pages( '/groups/' . $gid . '/members', [ 'limit' => 200 ] );
+			if ( is_wp_error( $members ) ) {
+				$stats['errors']++;
+				Logger::warning( 'group_sync', 'Mitglieder nicht ladbar', [ 'group' => $gid, 'error' => $members->get_error_message() ] );
+				continue;
+			}
+
+			$leaders = [];
+			foreach ( (array) $members as $member ) {
+				if ( 'active' !== (string) ( $member['groupMemberStatus'] ?? '' ) ) {
+					continue;
+				}
+				$role = $roles_by_group[ $gid ][ (int) ( $member['groupTypeRoleId'] ?? 0 ) ] ?? null;
+				if ( ! $role || ! $role['is_leader'] ) {
+					continue;
+				}
+				$person    = (array) ( $member['person'] ?? [] );
+				$name      = trim( (string) ( $person['title'] ?? '' ) );
+				$person_id = (int) ( $member['personId'] ?? $person['domainIdentifier'] ?? 0 );
+				if ( '' === $name || ! $person_id ) {
+					continue;
+				}
+				$image_url = ! empty( $person['imageUrl'] ) ? (string) $person['imageUrl'] : null;
+
+				// Foto lokal importieren (kein Hotlinking zu ChurchTools).
+				$attachment_id = null;
+				if ( $image_url ) {
+					$imported      = \Oikode\CtSuite\Image\ImageImporter::import_image( $image_url, $name, 'ctperson-' . $person_id );
+					$attachment_id = is_numeric( $imported ) ? (int) $imported : (int) ( $imported['id'] ?? 0 );
+					if ( ! $attachment_id ) {
+						$attachment_id = null;
+					}
+				}
+
+				$leaders[] = [
+					'person_id'     => $person_id,
+					'name'          => $name,
+					'role_name'     => $role['name'],
+					'image_url'     => $image_url,
+					'attachment_id' => $attachment_id,
+				];
+			}
+
+			$repo->replace_for_group( $gid, $leaders );
+			$stats['persons_synced'] += count( $leaders );
+		}
+
+		// Gruppen, die nicht mehr ausgewählt sind: Personendaten entfernen.
+		global $wpdb;
+		$table = $repo->table();
+		$known = $wpdb->get_col( "SELECT DISTINCT group_id FROM {$table}" ) ?: [];
+		foreach ( $known as $gid ) {
+			if ( ! in_array( (int) $gid, $selected, true ) ) {
+				$repo->clear_group( (int) $gid );
+			}
+		}
 
 		return $stats;
 	}

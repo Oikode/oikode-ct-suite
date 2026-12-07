@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Activator {
 
-	public const DB_VERSION = '1.4.0';
+	public const DB_VERSION = '1.5.0';
 
 	public static function activate(): void {
 		global $wpdb;
@@ -241,6 +241,27 @@ final class Activator {
 			UNIQUE KEY post_guid (post_guid),
 			KEY wp_post_id (wp_post_id),
 			KEY ct_group_id (ct_group_id)
+		) {$charset};" );
+
+		// Leiter/Kontaktpersonen der Gruppen (KONZEPT §2a, v0.9.0). Bewusst
+		// nur Personen mit Leiter-Rolle (type=leader/isLeader), keine
+		// einfachen Mitglieder. Sync nur bei groups_persons_enabled und nur
+		// für zur Website-Anzeige ausgewählte Gruppen (Datenminimierung).
+		$gp_table = $wpdb->prefix . 'okct_group_persons';
+		dbDelta( "CREATE TABLE {$gp_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			group_id bigint(20) unsigned NOT NULL,
+			person_id bigint(20) unsigned NOT NULL,
+			name varchar(255) NOT NULL DEFAULT '',
+			role_name varchar(128) NOT NULL DEFAULT '',
+			image_url varchar(500) DEFAULT NULL,
+			attachment_id bigint(20) unsigned DEFAULT NULL,
+			sort_order int(11) NOT NULL DEFAULT 0,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY group_person (group_id, person_id),
+			KEY group_id (group_id)
 		) {$charset};" );
 
 		update_option( 'okctsuite_db_version', self::DB_VERSION );
