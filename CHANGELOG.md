@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.8
+
+### Added
+- **Alle synchronisierten Datenpunkte jetzt ausgebbar** (Inventur-Lücken geschlossen):
+  - Song-Details: Neues Attribut show_song_details (Shortcode) bzw. Toggle im Ablauf-Block – Autor, Copyright und CCLI-Nummer erscheinen klein unter dem Liedtitel
+  - Eintrags-Dauer: Neues Attribut show_duration – CT liefert die Dauer in Sekunden, Anzeige als Minuten. Hinweis: Nur sichtbar, wenn Dauern in ChurchTools gepflegt sind
+  - Event-Beschreibung: Neues Attribut info_source="appointment|event|both|auto" für okcts_events/grid/countdown/event – steuert, ob die Kalender-Termin- und/oder die CT-Event-Beschreibung gezeigt wird (default appointment = unverändert; auto = Event falls vorhanden, sonst Termin)
+
 ## 0.5.7
 
 ### Changed

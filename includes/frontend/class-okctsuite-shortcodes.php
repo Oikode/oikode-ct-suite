@@ -108,6 +108,7 @@ final class Shortcodes {
 			'month_separator' => '1',
 			'tags'            => '', // kommagetrennt, ODER-Filter
 			'show_info'       => '1', // Beschreibung/Detailinfos
+			'info_source'     => 'appointment', // appointment | event | both | auto
 			'info_chars'      => '0', // max. Zeichen der Beschreibung (0 = 20 Wörter)
 			'style'           => 'modern', // modern | compact | minimal (nur layout="list")
 			'layout'          => 'list', // list | grid | carousel
@@ -331,12 +332,15 @@ final class Shortcodes {
 			$out .= '</div>';
 			$out .= '<div class="okcts-event-content">';
 			$out .= '<h3 class="okcts-event-title">' . esc_html( (string) $event->title ) . $info_icon . '</h3>';
-			if ( '1' === (string) $atts['show_info'] && 'minimal' !== $style && ! empty( $event->appointment_description ) ) {
-				$info_chars = (int) $atts['info_chars'];
-				$plain_text = wp_strip_all_tags( (string) $event->appointment_description );
-				$out .= '<p class="okcts-event-description">' . esc_html( $info_chars > 0
-					? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
-					: wp_trim_words( $plain_text, 20 ) ) . '</p>';
+			if ( '1' === (string) $atts['show_info'] && 'minimal' !== $style ) {
+				$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'appointment' ) );
+				if ( $info_parts ) {
+					$info_chars = (int) $atts['info_chars'];
+					$plain_text = wp_strip_all_tags( implode( "\n\n", $info_parts ) );
+					$out .= '<p class="okcts-event-description">' . esc_html( $info_chars > 0
+						? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
+						: wp_trim_words( $plain_text, 20 ) ) . '</p>';
+				}
 			}
 			$out .= '<div class="okcts-event-meta">';
 			if ( '1' === (string) $atts['show_time'] ) {
@@ -370,7 +374,7 @@ final class Shortcodes {
 
 			// Versteckter Detail-Block für das Klick-Modal.
 			if ( 'modal' === $event_action ) {
-				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
 			}
 
 			$out .= '</li>';
@@ -670,12 +674,15 @@ final class Shortcodes {
 		}
 		$out .= '</div>';
 
-		if ( '1' === (string) $atts['show_info'] && ! empty( $event->appointment_description ) ) {
-			$info_chars = (int) $atts['info_chars'];
-			$plain_text = wp_strip_all_tags( (string) $event->appointment_description );
-			$out .= '<p class="okcts-grid-desc">' . esc_html( $info_chars > 0
-				? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
-				: wp_trim_words( $plain_text, 20 ) ) . '</p>';
+		if ( '1' === (string) $atts['show_info'] ) {
+			$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'appointment' ) );
+			if ( $info_parts ) {
+				$info_chars = (int) $atts['info_chars'];
+				$plain_text = wp_strip_all_tags( implode( "\n\n", $info_parts ) );
+				$out .= '<p class="okcts-grid-desc">' . esc_html( $info_chars > 0
+					? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
+					: wp_trim_words( $plain_text, 20 ) ) . '</p>';
+			}
 		}
 
 		if ( '1' === (string) $atts['show_services'] && 'minimal' !== (string) $atts['style'] ) {
@@ -688,7 +695,7 @@ final class Shortcodes {
 		$out .= '</div>'; // .okcts-grid-body
 
 		if ( 'modal' === $event_action ) {
-			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
 		}
 
 		return $out . '</article>';
@@ -746,6 +753,7 @@ final class Shortcodes {
 			'show_image'    => '1',
 			'time_range'    => '0',
 			'show_info'     => '1',
+			'info_source'   => 'appointment',
 			'info_chars'    => '0',
 			'color_primary' => '',
 			'color_text'    => '',
@@ -1281,6 +1289,7 @@ final class Shortcodes {
 			'show_calendar'  => '1',
 			'show_services'  => '0',
 			'show_info'      => '1',
+			'info_source'   => 'appointment',
 			'info_chars'     => '0',
 			'color_mode'     => '',
 			'use_calendar_colors' => '1',
@@ -1413,12 +1422,15 @@ final class Shortcodes {
 		}
 
 		$desc = '';
-		if ( '1' === (string) $atts['show_info'] && ! empty( $event->appointment_description ) ) {
-			$info_chars = (int) $atts['info_chars'];
-			$plain_text = wp_strip_all_tags( (string) $event->appointment_description );
-			$desc       = $info_chars > 0
-				? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
-				: wp_trim_words( $plain_text, 30 );
+		if ( '1' === (string) $atts['show_info'] ) {
+			$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'appointment' ) );
+			if ( $info_parts ) {
+				$info_chars = (int) $atts['info_chars'];
+				$plain_text = wp_strip_all_tags( implode( "\n\n", $info_parts ) );
+				$desc       = $info_chars > 0
+					? mb_strimwidth( $plain_text, 0, $info_chars, '…' )
+					: wp_trim_words( $plain_text, 30 );
+			}
 		}
 
 		$item_vars = [];
@@ -1548,7 +1560,7 @@ final class Shortcodes {
 				}
 				$out .= $info_icon;
 				if ( 'modal' === $event_action ) {
-					$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+					$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
 				}
 				$out .= '</div>';
 			}
@@ -1712,7 +1724,7 @@ final class Shortcodes {
 			}
 			$out .= '</div></div>';
 			if ( 'modal' === $event_action ) {
-				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
 			}
 			return $out . '</div>';
 		}
@@ -1728,7 +1740,7 @@ final class Shortcodes {
 		}
 		$out .= $info_icon;
 		if ( 'modal' === $event_action ) {
-			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url );
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
 		}
 		return $out . '</div>';
 	}
@@ -1851,7 +1863,7 @@ final class Shortcodes {
 	/**
 	 * Vollständige Detail-Ansicht für das Klick-Modal (versteckt im Listenelement).
 	 */
-	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url ): string {
+	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url, string $info_source = 'appointment' ): string {
 		$html = '<div class="okcts-event-detail" hidden>';
 
 		$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null );
@@ -1885,8 +1897,9 @@ final class Shortcodes {
 		}
 		$html .= '</div>';
 
-		if ( ! empty( $event->appointment_description ) ) {
-			$html .= '<div class="okcts-detail-desc">' . wp_kses_post( wpautop( (string) $event->appointment_description ) ) . '</div>';
+		$detail_parts = self::event_info_parts( $event, (string) ( $info_source ) );
+		foreach ( $detail_parts as $detail_part ) {
+			$html .= '<div class="okcts-detail-desc">' . wp_kses_post( wpautop( $detail_part ) ) . '</div>';
 		}
 
 		$services_html = self::render_services_html( $services );
@@ -1949,6 +1962,32 @@ final class Shortcodes {
 	}
 
 	/**
+	 * Beschreibungs-Quelle eines Termins auflösen (info_source-Attribut).
+	 * appointment (Default) = nur Kalender-Termin-Beschreibung;
+	 * event = nur CT-Event-Beschreibung; both = beide (Event zuerst,
+	 * Dubletten entfernt); auto = Event falls vorhanden, sonst Termin.
+	 *
+	 * @return array<int,string> Beschreibungs-Teile in Ausgabereihenfolge
+	 */
+	private static function event_info_parts( object $event, string $source ): array {
+		$appt = trim( (string) ( $event->appointment_description ?? '' ) );
+		$ev   = trim( (string) ( $event->event_description ?? '' ) );
+		switch ( $source ) {
+			case 'event':
+				return '' !== $ev ? [ $ev ] : [];
+			case 'both':
+				return array_values( array_unique( array_filter( [ $ev, $appt ] ) ) );
+			case 'auto':
+				if ( '' !== $ev ) {
+					return [ $ev ];
+				}
+				return '' !== $appt ? [ $appt ] : [];
+			default:
+				return '' !== $appt ? [ $appt ] : [];
+		}
+	}
+
+	/**
 	 * Kommaseparierte Muster-Liste für only/exclude normalisieren.
 	 *
 	 * @return array<int,string>
@@ -2005,6 +2044,8 @@ final class Shortcodes {
 			'only'          => '',   // nur Items, deren Titel auf ein Muster passt (z. B. "Predigt*,Lesung*")
 			'exclude'       => '',   // Items mit passendem Titel ausblenden (z. B. "Musikprobe,Zeit:*")
 			'global_filter' => '1',  // globale Freigabeliste anwenden ("0" = umgehen, für interne Seiten)
+			'show_song_details' => '0', // Autor/Copyright/CCLI unter dem Liedtitel
+			'show_duration' => '0',  // Dauer der Einträge (sofern in CT gepflegt)
 			'class'         => '',
 		], $atts, 'okcts_agenda' );
 
@@ -2072,6 +2113,20 @@ final class Shortcodes {
 		$show_note    = '1' === (string) $atts['show_note'];
 		$show_headers = '1' === (string) $atts['show_headers'];
 		$show_title   = '1' === (string) $atts['show_title'];
+		$show_song_details = '1' === (string) $atts['show_song_details'];
+		$show_duration     = '1' === (string) $atts['show_duration'];
+
+		// Lied-Stammdaten für show_song_details gebündelt laden (ein Query).
+		$song_details_map = [];
+		if ( $show_song_details ) {
+			$song_ids = array_unique( array_filter( array_map( fn( $it ) => (int) ( $it->song_id ?? 0 ), $items ) ) );
+			if ( $song_ids ) {
+				global $wpdb;
+				foreach ( $wpdb->get_results( 'SELECT * FROM ' . $wpdb->prefix . 'okct_songs WHERE song_id IN (' . implode( ',', array_map( 'intval', $song_ids ) ) . ')' ) as $ok_song_row ) { // phpcs:ignore
+					$song_details_map[ (int) $ok_song_row->song_id ] = $ok_song_row;
+				}
+			}
+		}
 
 		$wrapper = trim( 'okcts-agenda-wrapper ' . sanitize_html_class( (string) $atts['class'] ) );
 
@@ -2113,12 +2168,32 @@ final class Shortcodes {
 				$out .= '<span class="okcts-agenda-time">' . esc_html( Time::format( (string) $item->start_datetime, 'time' ) ) . '</span>';
 			}
 
+			// duration liegt laut CT-API in Sekunden vor.
+			if ( $show_duration && ! empty( $item->duration ) && (int) $item->duration > 0 ) {
+				$out .= '<span class="okcts-agenda-duration">' . esc_html( (string) max( 1, (int) round( (int) $item->duration / 60 ) ) . ' Min.' ) . '</span>';
+			}
+
 			$out .= '<span class="okcts-agenda-body">';
 			if ( $is_song && $show_songs ) {
 				$out .= '<span class="okcts-agenda-song">';
 				$out .= '<svg class="okcts-agenda-song-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
 				$out .= esc_html( '' !== $title ? $title : (string) $item->song_title );
 				$out .= '</span>';
+
+				// Stammdaten des Lieds: Autor · Copyright · CCLI (ein Query vorgeladen).
+				if ( $show_song_details ) {
+					$ok_song = $song_details_map[ (int) ( $item->song_id ?? 0 ) ] ?? null;
+					if ( $ok_song ) {
+						$ok_bits = array_filter( [
+											trim( (string) ( $ok_song->author ?? '' ) ),
+											trim( (string) ( $ok_song->copyright ?? '' ) ),
+											! empty( $ok_song->ccli ) ? 'CCLI ' . trim( (string) $ok_song->ccli ) : '',
+										] );
+						if ( $ok_bits ) {
+							$out .= '<span class="okcts-agenda-song-details">' . esc_html( implode( ' · ', $ok_bits ) ) . '</span>';
+						}
+					}
+				}
 			} elseif ( '' !== $title ) {
 				$out .= '<span class="okcts-agenda-text">' . esc_html( $title ) . '</span>';
 			}

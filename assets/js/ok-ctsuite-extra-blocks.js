@@ -350,6 +350,8 @@
 				only: { type: 'string', default: '' },
 				exclude: { type: 'string', default: '' },
 				global_filter: { type: 'boolean', default: true },
+				show_song_details: { type: 'boolean', default: false },
+				show_duration: { type: 'boolean', default: false },
 				color_primary: { type: 'string', default: '' },
 				class: { type: 'string', default: '' }
 			},
@@ -420,6 +422,17 @@
 								label: __( 'Notizen', 'oikode-ct-suite' ),
 								checked: attributes.show_note !== false,
 								onChange: function ( v ) { setAttributes( { show_note: v } ); }
+							} ),
+							el( ToggleControl, {
+								label: __( 'Lied-Details (Autor · Copyright · CCLI)', 'oikode-ct-suite' ),
+								checked: !! attributes.show_song_details,
+								onChange: function ( v ) { setAttributes( { show_song_details: v } ); }
+							} ),
+							el( ToggleControl, {
+								label: __( 'Dauer der Einträge', 'oikode-ct-suite' ),
+								help: __( 'Nur sichtbar, wenn Dauern in ChurchTools gepflegt sind.', 'oikode-ct-suite' ),
+								checked: !! attributes.show_duration,
+								onChange: function ( v ) { setAttributes( { show_duration: v } ); }
 							} )
 						),
 						el( PanelBody, { title: __( 'Ausschnitt (Filter)', 'oikode-ct-suite' ), initialOpen: false },

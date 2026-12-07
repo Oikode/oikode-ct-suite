@@ -2059,6 +2059,22 @@ body.okcts-modal-open {
 	color: var(--okcts-agenda-muted);
 }
 
+.okcts-agenda-song-details {
+	display: block;
+	margin-left: 21px;
+	font-size: 0.8rem;
+	font-weight: 400;
+	color: var(--okcts-agenda-muted);
+}
+
+.okcts-agenda-duration {
+	flex: 0 0 auto;
+	align-self: center;
+	font-size: 0.78rem;
+	color: var(--okcts-agenda-muted);
+	font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 520px) {
 	.okcts-agenda-time {
 		flex-basis: 52px;
