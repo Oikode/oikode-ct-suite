@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1
+
+### Fixed
+- **404 auf /aktuelles/ und Beitrags-Permalinks:** Rewrite-Rules wurden nach CPT-Registrierung nie geflusht. Neuer Self-Healing-Mechanismus: Activator setzt einmalig ein Flush-Flag, der Loader flusht auf init nach der CPT-Registrierung (greift auch auf Bestandsinstallationen per DB-Upgrade 1.5.1)
+- **CT-Beiträge-Menü** im WordPress-Admin erscheint jetzt nur noch bei aktivierter Beitrags-Synchronisation (show_ui/show_in_menu an posts_enabled gekoppelt); Frontend, Archiv und REST bleiben immer erreichbar
+
 ## 0.9.0
 
 ### Added

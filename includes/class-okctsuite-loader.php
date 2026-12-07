@@ -33,9 +33,18 @@ final class Loader {
 		Blocks::instance()->run();
 
 		// CPT ct_beitrag immer registrieren – sonst wären bereits importierte
-		// Beiträge im WordPress-Backend unsichtbar. Der Sync selbst ist über
-		// posts_enabled getrennt schaltbar.
+		// Beiträge im Frontend nicht erreichbar. Der Sync selbst ist über
+		// posts_enabled getrennt schaltbar; die Admin-UI hängt am Schalter.
 		add_action( 'init', [ Sync\PostSync::class, 'register_cpt' ] );
+
+		// Einmaliger Rewrite-Flush nach Aktivierung/Upgrade (Flag kommt aus
+		// dem Activator; muss NACH der CPT-Registrierung laufen).
+		add_action( 'init', static function () {
+			if ( get_option( 'okcts_flush_needed' ) ) {
+				flush_rewrite_rules();
+				delete_option( 'okcts_flush_needed' );
+			}
+		}, 20 );
 
 		// Update-Check gegen GitHub-Releases (nur dev-oikode.test).
 		Updater::instance()->run();

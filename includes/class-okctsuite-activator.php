@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Activator {
 
-	public const DB_VERSION = '1.5.0';
+	public const DB_VERSION = '1.5.1';
 
 	public static function activate(): void {
 		global $wpdb;
@@ -265,6 +265,11 @@ final class Activator {
 		) {$charset};" );
 
 		update_option( 'okctsuite_db_version', self::DB_VERSION );
+
+		// Rewrite-Rules müssen nach CPT-Registrierung (init) geflusht werden –
+		// Flag setzen, der Loader erledigt es auf init:20. Sonst 404 auf
+		// /aktuelles/ und den Beitrags-Permalinks.
+		update_option( 'okcts_flush_needed', 1, false );
 	}
 
 	/**

@@ -38,9 +38,16 @@ class PostSync {
 
 	/** CPT + Taxonomie registrieren (init-Hook). */
 	public static function register_cpt(): void {
+		// Admin-UI (Menü „CT-Beiträge") nur bei aktivem Modul. Frontend,
+		// Archiv und REST bleiben immer verfügbar, damit bereits importierte
+		// Beiträge erreichbar bleiben.
+		$ui = ! empty( Connection::instance()->settings()['posts_enabled'] );
+
 		register_post_type( self::CPT, [
 			'label'               => __( 'CT-Beiträge', 'oikode-ct-suite' ),
 			'public'              => true,
+			'show_ui'             => $ui,
+			'show_in_menu'        => $ui,
 			'show_in_rest'        => true,
 			'menu_icon'           => 'dashicons-megaphone',
 			'supports'            => [ 'title', 'editor', 'thumbnail', 'excerpt', 'revisions' ],
