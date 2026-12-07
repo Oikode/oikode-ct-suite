@@ -23,7 +23,39 @@ $ok_groups    = ( new GroupsRepository() )->all();
 $ok_leaders_n = ( new GroupPersonsRepository() )->count();
 $ok_last      = SyncState::last_sync( 'groups' );
 $ok_stats     = SyncState::stats( 'groups' );
+
+// Rückfrage nach Deaktivierung: Bestandsdaten löschen oder behalten?
+$ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_unslash( $_GET['cleanup_ask'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
+<?php if ( $ok_cleanup_ask && $ok_groups ) : ?>
+<div class="ok-card ok-card-wide" style="border-color:#f59e0b;">
+	<div class="ok-card-body">
+		<h4 style="margin-top:0;"><?php esc_html_e( 'Synchronisation deaktiviert – was mit den Daten?', 'oikode-ct-suite' ); ?></h4>
+		<p>
+			<?php
+			printf(
+				/* translators: 1: Anzahl Gruppen, 2: Anzahl Leiter */
+				esc_html__( 'Es sind noch %1$d Gruppen und %2$d Leiter/Kontaktpersonen gespeichert. Löschen entfernt alle Gruppendaten inklusive der Auswahl (Fotos bleiben in der Mediathek); ein erneuter Sync stellt die Stammdaten wieder her. Behalten lässt alles unverändert bestehen.', 'oikode-ct-suite' ),
+				count( $ok_groups ),
+				(int) $ok_leaders_n
+			);
+			?>
+		</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:flex;gap:10px;">
+			<input type="hidden" name="action" value="okcts_gruppen" />
+			<input type="hidden" name="okcts_do" value="cleanup_data" />
+			<input type="hidden" name="okcts_section" value="konfiguration" />
+			<?php wp_nonce_field( 'okcts_gruppen' ); ?>
+			<button type="submit" name="cleanup_decision" value="delete" class="ok-button" style="background:#b91c1c;color:#fff;border-color:#b91c1c;">
+				<?php esc_html_e( 'Gruppendaten endgültig löschen', 'oikode-ct-suite' ); ?>
+			</button>
+			<button type="submit" name="cleanup_decision" value="keep" class="ok-button ok-button-secondary">
+				<?php esc_html_e( 'Daten behalten', 'oikode-ct-suite' ); ?>
+			</button>
+		</form>
+	</div>
+</div>
+<?php endif; ?>
 <div class="ok-card ok-card-wide">
 	<div class="ok-card-header">
 		<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>

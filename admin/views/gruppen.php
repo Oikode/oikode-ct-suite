@@ -68,6 +68,10 @@ $ok_sync_notice = Sync::notice();
 
 <?php if ( 'selection_saved' === $ok_notice_key || 'settings_saved' === $ok_notice_key ) : ?>
 	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Gruppen-Einstellungen gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+<?php elseif ( 'data_deleted' === $ok_notice_key ) : ?>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Gruppendaten wurden entfernt (Fotos bleiben in der Mediathek).', 'oikode-ct-suite' ); ?></p></div>
+<?php elseif ( 'data_kept' === $ok_notice_key ) : ?>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Gruppendaten bleiben erhalten.', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'invalid' === $ok_notice_key ) : ?>
 	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Ungültige Aktion.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>

@@ -24,7 +24,38 @@ $ok_ct_groups  = ( new GroupsRepository() )->all();
 $ok_mapped     = count( ( new CtPostsRepository() )->all() );
 $ok_last       = SyncState::last_sync( 'posts' );
 $ok_stats      = SyncState::stats( 'posts' );
+
+// Rückfrage nach Deaktivierung: Bestandsdaten löschen oder behalten?
+$ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_unslash( $_GET['cleanup_ask'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
+<?php if ( $ok_cleanup_ask && $ok_mapped > 0 ) : ?>
+<div class="ok-card ok-card-wide" style="border-color:#f59e0b;">
+	<div class="ok-card-body">
+		<h4 style="margin-top:0;"><?php esc_html_e( 'Synchronisation deaktiviert – was mit den Daten?', 'oikode-ct-suite' ); ?></h4>
+		<p>
+			<?php
+			printf(
+				/* translators: %d: Anzahl importierter Beiträge */
+				esc_html__( 'Es sind noch %d importierte Beiträge vorhanden. Löschen entfernt die WordPress-Beiträge endgültig (Bilder bleiben in der Mediathek); ein erneuter Sync kann alles wiederherstellen. Behalten lässt alles unverändert bestehen.', 'oikode-ct-suite' ),
+				(int) $ok_mapped
+			);
+			?>
+		</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:flex;gap:10px;">
+			<input type="hidden" name="action" value="okcts_beitraege" />
+			<input type="hidden" name="okcts_do" value="cleanup_data" />
+			<input type="hidden" name="okcts_section" value="konfiguration" />
+			<?php wp_nonce_field( 'okcts_beitraege' ); ?>
+			<button type="submit" name="cleanup_decision" value="delete" class="ok-button" style="background:#b91c1c;color:#fff;border-color:#b91c1c;">
+				<?php esc_html_e( 'Beiträge endgültig löschen', 'oikode-ct-suite' ); ?>
+			</button>
+			<button type="submit" name="cleanup_decision" value="keep" class="ok-button ok-button-secondary">
+				<?php esc_html_e( 'Daten behalten', 'oikode-ct-suite' ); ?>
+			</button>
+		</form>
+	</div>
+</div>
+<?php endif; ?>
 <div class="ok-card ok-card-wide">
 	<div class="ok-card-header">
 		<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h10M11 9h7M11 13h4M3 5v14l3.5-2L10 19V5l-3.5 2z"/></svg></span>

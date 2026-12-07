@@ -52,10 +52,37 @@ final class Beitraege {
 			$this->save_config();
 			return;
 		}
+		if ( 'cleanup_data' === $do ) {
+			$this->cleanup_data();
+			return;
+		}
 		$this->back( [ 'okcts_notice' => 'invalid' ] );
 	}
 
+	/** Bestätigte Datenentfernung nach Deaktivierung (cleanup_ask-Dialog). */
+	private function cleanup_data(): void {
+		$decision = isset( $_POST['cleanup_decision'] ) ? sanitize_key( wp_unslash( $_POST['cleanup_decision'] ) ) : '';
+
+		if ( 'delete' !== $decision ) {
+			$this->back( [ 'okcts_notice' => 'data_kept' ] );
+		}
+
+		$repo = new \Oikode\CtSuite\Sync\CtPostsRepository();
+		foreach ( $repo->all() as $row ) {
+			if ( $row->wp_post_id ) {
+				// Endgültig löschen (kein Papierkorb): Die Beiträge sind CT-
+				// Repliken – ein erneuter Sync stellt alles wieder her.
+				wp_delete_post( (int) $row->wp_post_id, true );
+			}
+		}
+		$repo->clear_all();
+
+		$this->back( [ 'okcts_notice' => 'data_deleted' ] );
+	}
+
 	private function save_config(): void {
+		$was_enabled = ! empty( Connection::instance()->settings()['posts_enabled'] );
+
 		$group_ids = isset( $_POST['posts_group_ids'] ) && is_array( $_POST['posts_group_ids'] )
 			? array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['posts_group_ids'] ) ) ) )
 			: [];
@@ -65,12 +92,21 @@ final class Beitraege {
 			$target = 'cpt';
 		}
 
+		$new_enabled = ! empty( $_POST['posts_enabled'] );
+
 		Connection::instance()->update( [
-			'posts_enabled'     => ! empty( $_POST['posts_enabled'] ),
+			'posts_enabled'     => $new_enabled,
 			'posts_target_type' => $target,
 			'posts_group_ids'   => $group_ids,
 		] );
 
-		$this->back( [ 'okcts_notice' => 'settings_saved' ] );
+		$args = [ 'okcts_notice' => 'settings_saved' ];
+
+		// Bei Deaktivierung mit Bestandsdaten: Rückfrage „löschen oder behalten?".
+		if ( $was_enabled && ! $new_enabled && ( new \Oikode\CtSuite\Sync\CtPostsRepository() )->count_total() > 0 ) {
+			$args['cleanup_ask'] = '1';
+		}
+
+		$this->back( $args );
 	}
 }

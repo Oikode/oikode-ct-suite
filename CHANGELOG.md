@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2
+
+### Added
+- **Daten-Cleanup beim Deaktivieren (Beiträge + Gruppen):** Wird ein Modul mit Bestandsdaten ausgeschaltet, erscheint eine Rückfrage „löschen oder behalten?" direkt in der Konfiguration
+  - Beiträge: die importierten WordPress-Beiträge werden bei Wahl „löschen" endgültig entfernt (Bilder bleiben in der Mediathek); Mapping-Tabelle wird geleert – ein erneuter Sync stellt alles wieder her
+  - Gruppen: Gruppen- und Personentabellen werden geleert (inkl. Website-Auswahl); Fotos bleiben in der Mediathek
+  - „Behalten" lässt alles unverändert – die Daten überleben die Deaktivierung
+
 ## 0.9.1
 
 ### Fixed

@@ -75,4 +75,15 @@ class CtPostsRepository {
 			current_time( 'mysql' )
 		) ) ?: [];
 	}
+
+	public function count_total(): int {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$this->table()}" );
+	}
+
+	/** Alle Mapping-Zeilen löschen (Modul-Deaktivierung mit Datenentfernung). */
+	public function clear_all(): void {
+		global $wpdb;
+		$wpdb->query( "TRUNCATE TABLE {$this->table()}" );
+	}
 }

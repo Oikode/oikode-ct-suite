@@ -107,4 +107,10 @@ final class GroupsRepository {
 		}
 		return (int) $wpdb->query( 'DELETE FROM ' . $this->table() . ' WHERE group_id NOT IN (' . implode( ',', $keep ) . ')' ); // phpcs:ignore
 	}
+
+	/** Alle Gruppen entfernen (Modul-Deaktivierung mit Datenentfernung). */
+	public function clear_all(): void {
+		global $wpdb;
+		$wpdb->query( "TRUNCATE TABLE {$this->table()}" );
+	}
 }

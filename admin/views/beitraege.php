@@ -68,6 +68,10 @@ $ok_sync_notice = Sync::notice();
 
 <?php if ( 'settings_saved' === $ok_notice_key ) : ?>
 	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Beitrags-Einstellungen gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+<?php elseif ( 'data_deleted' === $ok_notice_key ) : ?>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Importierte Beiträge wurden endgültig gelöscht (Bilder bleiben in der Mediathek).', 'oikode-ct-suite' ); ?></p></div>
+<?php elseif ( 'data_kept' === $ok_notice_key ) : ?>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Beitragsdaten bleiben erhalten.', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'invalid' === $ok_notice_key ) : ?>
 	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Ungültige Aktion.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>
