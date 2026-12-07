@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0
+
+### Added
+- **Modul posts (KONZEPT §2a, Schritt 4):** ChurchTools-Gruppenbeiträge als native WordPress-Beiträge
+  - **Eigener Admin-Menüpunkt „Beiträge"** mit Konfiguration (Sync ein/aus, Zieltyp, Quell-Gruppen) und Liste der importierten Beiträge (Status, Ablaufdatum, Bearbeiten/Ansehen-Links)
+  - **Zieltyp wählbar:** eigener Inhaltstyp `ct_beitrag` (Default, Archiv /aktuelles/, eigenes CPT mit Taxonomie) | nativer Beitrag | Seite
+  - **Transformation zu echten Gutenberg-Blöcken:** CT-Plaintext wird zu Absatz-Blöcken (Zeilenumbrüche, Emojis, URLs verlinkt); erstes Bild = Beitragsbild, weitere Bilder = Galerie-Block mit Bildunterschriften – auch reine Foto-Posts werden Galerie-Beiträge
+  - **Bilder lokal** in der Medienbibliothek (ImageImporter) – kein Hotlinking zu ChurchTools
+  - **Redaktioneller Workflow respektiert:** nur veröffentlichte Beiträge, expirationDate zieht auf Entwurf zurück (reversibel), in CT gelöschte Beiträge wandern in den Papierkorb; idempotent per guid+Hash (keine Rewrite-Schleifen)
+  - Sichtbarkeitskonzept: der Autor (actor) wird nicht übernommen
+  - Integration: manueller Sync (im Beiträge-Menü + zentrale Synchronisation), Cron, Sync-Statistik
+  - Ausgabe: da native WP-Posts, funktionieren Archiv, Einzelansicht und Core-Blöcke (Query Loop/Neueste Beiträge) out-of-the-box
+
 ## 0.6.0
 
 ### Added

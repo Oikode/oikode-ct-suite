@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Activator {
 
-	public const DB_VERSION = '1.3.0';
+	public const DB_VERSION = '1.4.0';
 
 	public static function activate(): void {
 		global $wpdb;
@@ -220,6 +220,27 @@ final class Activator {
 			PRIMARY KEY  (id),
 			UNIQUE KEY group_id (group_id),
 			KEY is_selected (is_selected)
+		) {$charset};" );
+
+		// CT-Beiträge → WP-Mapping (KONZEPT §2a, Modul posts). Die Inhalte
+		// selbst leben als WP-Posts (CPT ct_beitrag/post/page – einstellbar);
+		// diese Tabelle hält nur die Sync-Zuordnung: guid → wp_post_id,
+		// Änderungs-Hash gegen Rewrite-Rauschen, Ablaufdatum für Rückzug.
+		$ctposts_table = $wpdb->prefix . 'okct_ctposts';
+		dbDelta( "CREATE TABLE {$ctposts_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			post_guid varchar(64) NOT NULL,
+			ct_post_id bigint(20) unsigned NOT NULL,
+			ct_group_id bigint(20) unsigned NOT NULL,
+			wp_post_id bigint(20) unsigned DEFAULT NULL,
+			content_hash varchar(32) NOT NULL DEFAULT '',
+			published_date datetime DEFAULT NULL,
+			expiration_date datetime DEFAULT NULL,
+			synced_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY post_guid (post_guid),
+			KEY wp_post_id (wp_post_id),
+			KEY ct_group_id (ct_group_id)
 		) {$charset};" );
 
 		update_option( 'okctsuite_db_version', self::DB_VERSION );

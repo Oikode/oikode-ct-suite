@@ -38,9 +38,10 @@ final class Sync {
 		$page    = isset( $_POST['okcts_page'] ) ? sanitize_key( wp_unslash( $_POST['okcts_page'] ) ) : 'kalender';
 		$section = isset( $_POST['okcts_section'] ) ? sanitize_key( wp_unslash( $_POST['okcts_section'] ) ) : 'sync';
 		$slugs   = [
-			'kalender' => Menu::SLUG_DATA,
-			'termine'  => Menu::SLUG_DATA,
-			'dienste'  => Menu::SLUG_DATA,
+			'kalender'  => Menu::SLUG_DATA,
+			'termine'   => Menu::SLUG_DATA,
+			'dienste'   => Menu::SLUG_DATA,
+			'beitraege' => Menu::SLUG_BEITRAEGE,
 		];
 		wp_safe_redirect( add_query_arg( array_merge( [
 			'page'    => $slugs[ $page ] ?? Menu::SLUG_DATA,
@@ -73,6 +74,10 @@ final class Sync {
 			$this->run_sync( 'groups' );
 			return;
 		}
+		if ( 'sync_posts' === $do ) {
+			$this->run_sync( 'posts' );
+			return;
+		}
 		if ( 'sync_service_groups' === $do ) {
 			$this->run_sync( 'service_groups' );
 			return;
@@ -101,6 +106,7 @@ final class Sync {
 			'events'           => ( new EventSync() )->sync(),
 			'agendas'          => ( new AgendaSync() )->sync(),
 			'groups'           => ( new GroupSync() )->sync(),
+			'posts'            => ( new \Oikode\CtSuite\Sync\PostSync() )->sync(),
 			'service_groups'   => ( new ServiceSync() )->sync_groups(),
 			'services'         => ( new ServiceSync() )->sync_services(),
 			default            => new \WP_Error( 'unknown_sync', __( 'Unbekannter Sync-Typ.', 'oikode-ct-suite' ) ),

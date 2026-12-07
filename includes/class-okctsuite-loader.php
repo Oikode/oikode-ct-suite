@@ -32,6 +32,11 @@ final class Loader {
 		// Gutenberg-Blöcke (Registrierung auf init).
 		Blocks::instance()->run();
 
+		// CPT ct_beitrag immer registrieren – sonst wären bereits importierte
+		// Beiträge im WordPress-Backend unsichtbar. Der Sync selbst ist über
+		// posts_enabled getrennt schaltbar.
+		add_action( 'init', [ Sync\PostSync::class, 'register_cpt' ] );
+
 		// Update-Check gegen GitHub-Releases (nur dev-oikode.test).
 		Updater::instance()->run();
 
@@ -40,6 +45,7 @@ final class Loader {
 			Admin\Connection::instance()->run();
 			Admin\Debug::instance()->run();
 			Admin\Kalender::instance()->run();
+			Admin\Beitraege::instance()->run();
 			Admin\Dienste::instance()->run();
 			Admin\Settings::instance()->run();
 			Admin\Sync::instance()->run();

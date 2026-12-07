@@ -57,6 +57,14 @@ $ok_stat_labels = [
 		'groups_removed' => __( 'entfernt', 'oikode-ct-suite' ),
 		'errors'         => __( 'Fehler', 'oikode-ct-suite' ),
 	],
+	'posts' => [
+		'posts_created' => __( 'neu', 'oikode-ct-suite' ),
+		'posts_updated' => __( 'aktualisiert', 'oikode-ct-suite' ),
+		'posts_skipped' => __( 'unverändert', 'oikode-ct-suite' ),
+		'posts_expired' => __( 'zurückgezogen', 'oikode-ct-suite' ),
+		'posts_removed' => __( 'entfernt', 'oikode-ct-suite' ),
+		'errors'        => __( 'Fehler', 'oikode-ct-suite' ),
+	],
 ];
 
 // Sync-Aktionen in empfohlener Reihenfolge: do, Label, Beschreibung,
@@ -107,6 +115,14 @@ $ok_sync_actions = [
 		'page'        => 'gruppen',
 		'prereq'      => $ok_conn->is_configured() ? null : __( 'ChurchTools-Verbindung fehlt', 'oikode-ct-suite' ),
 	],
+	'sync_posts' => [
+		'label'       => __( 'Beiträge synchronisieren', 'oikode-ct-suite' ),
+		'description' => __( 'Gruppenbeiträge als WordPress-Beiträge importieren (Konfiguration im Menü „Beiträge").', 'oikode-ct-suite' ),
+		'page'        => 'beitraege',
+		'prereq'      => ! $ok_conn->is_configured()
+			? __( 'ChurchTools-Verbindung fehlt', 'oikode-ct-suite' )
+			: ( empty( $ok_conn->settings()['posts_enabled'] ) ? __( 'Beitrags-Sync ist deaktiviert (Menü „Beiträge")', 'oikode-ct-suite' ) : null ),
+	],
 ];
 ?>
 <div class="ok-grid ok-grid-2">
@@ -125,6 +141,7 @@ $ok_sync_actions = [
 					'events'         => __( 'Termine', 'oikode-ct-suite' ),
 					'agendas'        => __( 'Abläufe', 'oikode-ct-suite' ),
 					'groups'         => __( 'Gruppen', 'oikode-ct-suite' ),
+					'posts'          => __( 'Beiträge', 'oikode-ct-suite' ),
 				] as $ok_kind => $ok_label ) : ?>
 					<?php
 					$ok_last  = SyncState::last_sync( $ok_kind );

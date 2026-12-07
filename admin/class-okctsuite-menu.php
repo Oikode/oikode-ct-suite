@@ -14,6 +14,7 @@ final class Menu {
 
 	public const SLUG          = 'oikode-ct-suite';
 	public const SLUG_DATA     = 'oikode-ct-suite-kalender-termine';
+	public const SLUG_BEITRAEGE = 'oikode-ct-suite-beitraege';
 	public const SLUG_SHORTCODES = 'oikode-ct-suite-shortcodes';
 	public const SLUG_SETTINGS = 'oikode-ct-suite-settings';
 	public const SLUG_MIGRATION = 'oikode-ct-suite-migration';
@@ -23,6 +24,7 @@ final class Menu {
 	public const PAGES = [
 		self::SLUG           => 'dashboard',
 		self::SLUG_DATA      => 'daten',
+		self::SLUG_BEITRAEGE => 'beitraege',
 		self::SLUG_SHORTCODES => 'shortcodes',
 		self::SLUG_SETTINGS  => 'settings',
 		self::SLUG_MIGRATION => 'migration',
@@ -71,6 +73,14 @@ final class Menu {
 			__( 'Kalender & Termine', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG_DATA,
+			[ $this, 'render_page' ]
+		);
+		add_submenu_page(
+			self::SLUG,
+			__( 'Beiträge', 'oikode-ct-suite' ),
+			__( 'Beiträge', 'oikode-ct-suite' ),
+			'manage_options',
+			self::SLUG_BEITRAEGE,
 			[ $this, 'render_page' ]
 		);
 		add_submenu_page(

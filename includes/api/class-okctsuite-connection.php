@@ -46,6 +46,9 @@ final class Connection {
 		'agenda_calendars' => [],
 		'agenda_include'   => '',
 		'groups_enabled'   => true,
+		'posts_enabled'    => false,
+		'posts_target_type' => 'cpt',
+		'posts_group_ids'  => [],
 	];
 
 	private static ?Connection $instance = null;

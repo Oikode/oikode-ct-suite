@@ -163,5 +163,13 @@ final class Cron {
 			SyncState::record_error( 'groups', $gr->get_error_message() );
 			Logger::error( 'cron', 'Gruppen-Sync fehlgeschlagen', [ 'error' => $gr->get_error_message() ] );
 		}
+
+		// Beiträge zuletzt: hängen nur an der Gruppenauswahl, nicht an Terminen.
+		// Der Master-Schalter posts_enabled wird im Service selbst geprüft.
+		$bp = ( new \Oikode\CtSuite\Sync\PostSync() )->sync();
+		if ( is_wp_error( $bp ) ) {
+			SyncState::record_error( 'posts', $bp->get_error_message() );
+			Logger::error( 'cron', 'Beitrags-Sync fehlgeschlagen', [ 'error' => $bp->get_error_message() ] );
+		}
 	}
 }
