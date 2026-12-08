@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.10.0
+
+### Added
+- **Migrations-Assistent churchtools-suite → oikode-ct-suite** (KONZEPT §6/P3c) auf der Migration-Seite, Abschnitt „Assistent":
+  - **Erkennung:** findet Alt-Plugin-Installation und/oder vorhandene `churchtools_suite_*`-Optionen, zeigt Status direkt im Assistenten
+  - **Inhalts-Scan (Dry-Run):** durchsucht Beiträge/Seiten nach `cts_list`, `cts_grid`, `cts_calendar`, `cts_countdown`, `cts_carousel`, `cts_event`, `churchtools_events` und zeigt pro Vorkommen die geplante `okcts_*`-Umschreibung inkl. Warnungen für Attribute ohne Entsprechung
+  - **Attribut-Mapping:** view→style/grid_style/view (inkl. Routing von `churchtools_events` über view-Präfixe), show_event/appointment_description→show_info, show_calendar_name→show_calendar, show_past_events→archive, event_action/enable_modal→event_info, style_mode→color_mode, custom_*→color_*; Alt-View-Namen (list-*, grid-*, calendar-*) werden auf die drei neuen Stile gemappt
+  - **Sichere Ausführung:** per Checkbox ausgewählte Beiträge werden umgeschrieben; Original-Content landet in Post-Meta (`_okcts_mig_original_content`), pro Beitrag jederzeit per „Zurücksetzen" reversibel
+  - **Einstellungen-Übernahme:** CT-URL, Auth-Methode, Benutzername, Passwort/Token (Alt-`ctsenc:` wird entschlüsselt und mit aktuellen Salts als `okenc:` neu verschlüsselt), Sync-Fenster, Auto-Sync/Cron – zur Bestätigung mit Häkchen vorgelegt, nichts wird blind kopiert
+  - **Report:** nach der Inhalts-Migration herunterladbar (Text)
+  - Bewusst nicht migriert: Termine/Kalender/Dienste (frischer Sync aus ChurchTools), Alt-Tabellen bleiben unangetastet
+
 ## 0.9.4
 
 ### Fixed
