@@ -26,6 +26,52 @@ final class Migration {
 
 	public function run(): void {
 		add_action( 'admin_post_okcts_migration', [ $this, 'handle' ] );
+		add_action( 'admin_post_okcts_migration_dismiss', [ $this, 'dismiss' ] );
+		add_action( 'admin_notices', [ $this, 'maybe_banner' ] );
+	}
+
+	/**
+	 * Migrations-Banner (KONZEPT §6): Alt-Plugin erkannt → Hinweis mit Link
+	 * zum Assistenten. Pro Benutzer abweisbar.
+	 */
+	public function maybe_banner(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		if ( get_user_meta( get_current_user_id(), 'okcts_mig_banner_dismissed', true ) ) {
+			return;
+		}
+		if ( ! Migrator::legacy_detected() ) {
+			return;
+		}
+		// Auf der Migrations-Seite selbst nicht nötig.
+		if ( isset( $_GET['page'] ) && Menu::SLUG_MIGRATION === $_GET['page'] ) {
+			return;
+		}
+		$mig_url  = admin_url( 'admin.php?page=' . Menu::SLUG_MIGRATION . '#assistent' );
+		$dismiss  = wp_nonce_url(
+			admin_url( 'admin-post.php?action=okcts_migration_dismiss' ),
+			'okcts_migration_dismiss'
+		);
+		printf(
+			'<div class="notice notice-info"><p><strong>%s</strong> %s <a href="%s">%s</a> · <a href="%s">%s</a></p></div>',
+			esc_html__( 'oikode-ct-suite:', 'oikode-ct-suite' ),
+			esc_html__( 'churchtools-suite wurde auf dieser Installation erkannt.', 'oikode-ct-suite' ),
+			esc_url( $mig_url ),
+			esc_html__( 'Migrations-Assistent öffnen', 'oikode-ct-suite' ),
+			esc_url( $dismiss ),
+			esc_html__( 'Hinweis ausblenden', 'oikode-ct-suite' )
+		);
+	}
+
+	public function dismiss(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+		}
+		check_admin_referer( 'okcts_migration_dismiss' );
+		update_user_meta( get_current_user_id(), 'okcts_mig_banner_dismissed', 1 );
+		wp_safe_redirect( wp_get_referer() ?: admin_url() );
+		exit;
 	}
 
 	private function back( array $args = [] ): void {

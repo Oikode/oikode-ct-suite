@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1
+
+### Added
+- **Migrations-Banner:** wird churchtools-suite auf der Installation erkannt, zeigt ein abweisbarer Admin-Hinweis pro Benutzer direkt auf den Assistenten (KONZEPT §6: „Banner + Assistent anbieten")
+
 ## 0.10.0
 
 ### Added
