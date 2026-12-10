@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0
+
+### Added
+- **Elementor-Migration im Migrations-Assistenten:** `_elementor_data` wird mitgescannt und -umgeschrieben. Das Alt-Widget `churchtools_suite_events` (vom Plugin churchtools-suite-elementor) wird zum Elementor-Shortcode-Widget mit dem gemappten `okcts_*`-Shortcode – funktioniert auch ohne das neue Elementor-Addon. Alt-Shortcodes in beliebigen Widget-Settings (shortcode/text-editor/html u. a.) werden ebenfalls ersetzt. Widget-Settings werden über dieselbe Mapping-Logik übersetzt (view_type + view_*-Templates, calendars/tags-Arrays → kommagetrennt, event_id, slides_per_view, autoplay, show_*-Switcher)
+- **Öffentliche Addon-API** (`includes/ok-ctsuite-api.php`, KONZEPT §5): `okcts_get_calendars()`, `okcts_get_event_tags()`, `okcts_get_upcoming_events()` – stabile Schnittstelle für Addons wie oikode-ct-elementor ohne Zugriff auf Internals
+
+### Fixed
+- Elementor-Backup/Rewrite speichert `_elementor_data` slash-sicher (`wp_slash`) – JSON mit escaped Quotes blieb sonst korrupt
+
 ## 0.11.1
 
 ### Fixed
