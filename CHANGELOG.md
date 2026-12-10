@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1
+
+### Fixed
+- **Kalenderbilder im Migrator:** `calendar_image_id` (lokale WP-Attachments aus dem Alt-Plugin) wird bei der Auswahl-Übernahme jetzt mit übertragen; NULL-Werte werden korrekt als NULL geschrieben
+
 ## 0.11.0
 
 ### Added

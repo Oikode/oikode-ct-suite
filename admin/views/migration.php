@@ -212,7 +212,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 										<span class="ok-status-warning"><?php esc_html_e( 'Vorgemerkt – wird beim ersten Sync übernommen.', 'oikode-ct-suite' ); ?></span>
 									<?php elseif ( $okcts_mig_sel['found'] ) : ?>
 										<?php printf(
-											esc_html__( '%1$d Kalender, %2$d Dienste, %3$d Dienstgruppen ausgewählt (inkl. Übersetzungen, Public-Flag, Sortierung)', 'oikode-ct-suite' ),
+											esc_html__( '%1$d Kalender, %2$d Dienste, %3$d Dienstgruppen ausgewählt (inkl. Kalenderbilder, Übersetzungen, Public-Flag, Sortierung)', 'oikode-ct-suite' ),
 											(int) $okcts_mig_sel['counts']['calendars'],
 											(int) $okcts_mig_sel['counts']['services'],
 											(int) $okcts_mig_sel['counts']['service_groups']

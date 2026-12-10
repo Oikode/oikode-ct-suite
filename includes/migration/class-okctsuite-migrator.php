@@ -473,7 +473,7 @@ final class Migrator {
 		$counts = [ 'calendars' => 0, 'services' => 0, 'service_groups' => 0 ];
 
 		$tables = [
-			'calendars'      => [ $wpdb->prefix . 'cts_calendars', 'calendar_id', [ 'is_selected', 'is_public', 'name_translated', 'sort_order' ] ],
+			'calendars'      => [ $wpdb->prefix . 'cts_calendars', 'calendar_id', [ 'is_selected', 'is_public', 'name_translated', 'sort_order', 'calendar_image_id' ] ],
 			'services'       => [ $wpdb->prefix . 'cts_services', 'service_id', [ 'is_selected', 'name_translated', 'sort_order' ] ],
 			'service_groups' => [ $wpdb->prefix . 'cts_service_groups', 'service_group_id', [ 'is_selected', 'view_all', 'sort_order' ] ],
 		];
@@ -528,7 +528,7 @@ final class Migrator {
 		}
 
 		$targets = [
-			'calendars'      => [ $wpdb->prefix . 'okct_calendars', 'calendar_id', [ 'is_selected', 'is_public', 'name_translated', 'sort_order' ] ],
+			'calendars'      => [ $wpdb->prefix . 'okct_calendars', 'calendar_id', [ 'is_selected', 'is_public', 'name_translated', 'sort_order', 'calendar_image_id' ] ],
 			'services'       => [ $wpdb->prefix . 'okct_services', 'service_id', [ 'is_selected', 'name_translated', 'sort_order' ] ],
 			'service_groups' => [ $wpdb->prefix . 'okct_service_groups', 'service_group_id', [ 'is_selected', 'view_all', 'sort_order' ] ],
 		];
@@ -543,8 +543,12 @@ final class Migrator {
 					if ( ! array_key_exists( $c, (array) $row ) ) {
 						continue;
 					}
-					$sets[] = "$c = %s";
-					$vals[] = is_null( $row[ $c ] ) ? null : (string) $row[ $c ];
+					if ( is_null( $row[ $c ] ) ) {
+						$sets[] = "$c = NULL";
+					} else {
+						$sets[] = "$c = %s";
+						$vals[] = (string) $row[ $c ];
+					}
 				}
 				if ( ! $sets ) {
 					continue;
