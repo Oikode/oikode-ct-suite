@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.9
+
+### Added
+- **Neuer Wizard-Schritt 7 „Alt-Plugins deaktivieren"** (vor Abschluss): listet alle installierten `churchtools-suite*`-Plugins inkl. Addons (z. B. churchtools-suite-elementor) mit Aktiv-Status; per Checkbox auswählbar und deaktivierbar – oder per „Weiter" überspringen. Nichts wird gelöscht, Deaktivier-Hooks laufen normal. Schritt wird nur eingeblendet, wenn Alt-Plugins installiert sind
+- `Migrator::legacy_plugins()` (alle installierten Alt-Plugins inkl. Status) und `Migrator::deactivate_legacy( $files )` (mit Präfix-Whitelist – nur `churchtools-suite*` kann deaktiviert werden)
+
+### Changed
+- `legacy_plugin_active()` erkennt jetzt alle `churchtools-suite*`-Plugins (bisher nur die zwei Hauptdateien)
+
 ## 0.12.8
 
 ### Changed

@@ -67,15 +67,58 @@ final class Migrator {
 	 * Alt-Plugin ist gerade aktiv.
 	 */
 	public static function legacy_plugin_active(): bool {
-		if ( ! function_exists( 'is_plugin_active' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-		foreach ( [ 'churchtools-suite/churchtools-suite.php', 'churchtools-suite-dev/churchtools-suite.php' ] as $p ) {
-			if ( is_plugin_active( $p ) ) {
+		foreach ( self::legacy_plugins() as $p ) {
+			if ( $p['active'] ) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Alle installierten Alt-Plugins (churchtools-suite* incl. Addons wie
+	 * churchtools-suite-elementor) mit Aktiv-Status – für den Deaktivier-Schritt.
+	 *
+	 * @return array<int,array{file:string,name:string,active:bool}>
+	 */
+	public static function legacy_plugins(): array {
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$out = [];
+		foreach ( (array) get_plugins() as $file => $data ) {
+			if ( 0 === strpos( (string) $file, 'churchtools-suite' ) ) {
+				$out[] = [
+					'file'   => (string) $file,
+					'name'   => (string) ( $data['Name'] ?? $file ),
+					'active' => is_plugin_active( $file ),
+				];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Deaktiviert gewählte Alt-Plugins (nur churchtools-suite*-Basenames,
+	 * Hooks laufen normal mit). Löscht nichts.
+	 *
+	 * @return int Anzahl tatsächlich deaktivierter Plugins.
+	 */
+	public static function deactivate_legacy( array $files ): int {
+		if ( ! function_exists( 'deactivate_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$n = 0;
+		foreach ( $files as $f ) {
+			$f = (string) $f;
+			if ( 0 === strpos( $f, 'churchtools-suite' ) && is_plugin_active( $f ) ) {
+				deactivate_plugins( $f );
+				if ( ! is_plugin_active( $f ) ) {
+					$n++;
+				}
+			}
+		}
+		return $n;
 	}
 
 	/* ---------------------------------------------------------------

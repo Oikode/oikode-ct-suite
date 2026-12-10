@@ -24,6 +24,7 @@ if ( $okcts_sel_applied ) {
 // Anzahl ausgewählter Alt-Einträge pro Bereich.
 $okcts_sel_n_cal = (int) ( $okcts_mig_sel['counts']['calendars'] ?? 0 );
 $okcts_sel_n_svc = (int) ( $okcts_mig_sel['counts']['services'] ?? 0 ) + (int) ( $okcts_mig_sel['counts']['service_groups'] ?? 0 );
+$okcts_mig_plugins  = Migrator::legacy_plugins();
 $okcts_mig_report   = Migrator::get_report();
 $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['mig'] ) ) : '';
 
@@ -74,6 +75,10 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 			);
 		}
 		?>
+	</p></div>
+<?php elseif ( 'plugins_done' === $okcts_mig_msg ) : ?>
+	<div class="notice notice-success is-dismissible"><p>
+		<?php printf( esc_html__( '%d Alt-Plugin(s) deaktiviert. Daten bleiben unangetastet.', 'oikode-ct-suite' ), (int) ( $_GET['n'] ?? 0 ) ); ?>
 	</p></div>
 <?php elseif ( 'reverted' === $okcts_mig_msg ) : ?>
 	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Beitrag aus Backup wiederhergestellt.', 'oikode-ct-suite' ); ?></p></div>
@@ -142,7 +147,8 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 							<li data-step="4"><b>4</b> <?php esc_html_e( 'Dienste', 'oikode-ct-suite' ); ?></li>
 							<li data-step="5"><b>5</b> <?php esc_html_e( 'Blöcke', 'oikode-ct-suite' ); ?></li>
 							<li data-step="6"><b>6</b> <?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></li>
-							<li data-step="7"><b>7</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
+							<li data-step="7"><b>7</b> <?php esc_html_e( 'Plugins', 'oikode-ct-suite' ); ?></li>
+							<li data-step="8"><b>8</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
 						</ol>
 						<div class="ok-mig-body">
 
@@ -397,10 +403,50 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 							?>
 
 							<div class="ok-mig-pane" data-pane="7" hidden>
-								<h4><?php esc_html_e( 'Schritt 7: Abschluss', 'oikode-ct-suite' ); ?></h4>
+								<h4><?php esc_html_e( 'Schritt 7: Alt-Plugins deaktivieren', 'oikode-ct-suite' ); ?></h4>
+								<p><?php esc_html_e( 'Optional: alte churchtools-suite-Plugins deaktivieren. Es wird nichts gelöscht – alle Alt-Daten bleiben unangetastet, eine erneute Aktivierung ist jederzeit möglich. Erst ausführen, wenn Sync und Inhalte migriert sind!', 'oikode-ct-suite' ); ?></p>
+								<?php if ( $okcts_mig_plugins ) : ?>
+									<?php $okcts_any_active = (bool) array_filter( array_column( $okcts_mig_plugins, 'active' ) ); ?>
+									<?php if ( ! $okcts_any_active ) : ?>
+										<p><span class="ok-status-success"><?php esc_html_e( 'Alle erkannten Alt-Plugins sind bereits deaktiviert.', 'oikode-ct-suite' ); ?></span></p>
+									<?php endif; ?>
+									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+										<input type="hidden" name="action" value="okcts_migration" />
+										<input type="hidden" name="okcts_do" value="deactivate_plugins" />
+										<?php wp_nonce_field( 'okcts_migration' ); ?>
+										<table class="ok-migration-table">
+											<thead><tr>
+												<th style="width:26px;"></th>
+												<th><?php esc_html_e( 'Plugin', 'oikode-ct-suite' ); ?></th>
+												<th><?php esc_html_e( 'Status', 'oikode-ct-suite' ); ?></th>
+											</tr></thead>
+											<tbody>
+											<?php foreach ( $okcts_mig_plugins as $okcts_pl ) : ?>
+												<tr>
+													<td><input type="checkbox" name="mig_plugins[]" value="<?php echo esc_attr( $okcts_pl['file'] ); ?>" <?php checked( $okcts_pl['active'] ); ?> <?php disabled( ! $okcts_pl['active'] ); ?> /></td>
+													<td><strong><?php echo esc_html( $okcts_pl['name'] ); ?></strong><br><small><code><?php echo esc_html( $okcts_pl['file'] ); ?></code></small></td>
+													<td><?php echo $okcts_pl['active'] ? '<span class="ok-status-warning">' . esc_html__( 'aktiv', 'oikode-ct-suite' ) . '</span>' : '<span class="ok-status-success">' . esc_html__( 'inaktiv', 'oikode-ct-suite' ) . '</span>'; ?></td>
+												</tr>
+											<?php endforeach; ?>
+											</tbody>
+										</table>
+										<?php if ( $okcts_any_active ) : ?>
+										<p style="margin-top:12px;">
+											<button type="submit" class="button button-primary"><?php esc_html_e( 'Ausgewählte deaktivieren', 'oikode-ct-suite' ); ?></button>
+											<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Oder „Weiter" zum Überspringen – die Plugins bleiben dann aktiv.', 'oikode-ct-suite' ); ?></small>
+										</p>
+										<?php endif; ?>
+									</form>
+								<?php else : ?>
+									<p class="ok-status-success"><?php esc_html_e( 'Keine Alt-Plugins installiert.', 'oikode-ct-suite' ); ?></p>
+								<?php endif; ?>
+							</div>
+
+							<div class="ok-mig-pane" data-pane="8" hidden>
+								<h4><?php esc_html_e( 'Schritt 8: Abschluss', 'oikode-ct-suite' ); ?></h4>
 								<ul>
 									<li><?php esc_html_e( 'Neuen Sync ausführen (Synchronisation → „Alles synchronisieren") – Termine kommen frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></li>
-									<li><?php esc_html_e( 'Alt-Plugin deaktivieren, aber nicht löschen (Daten bleiben unangetastet).', 'oikode-ct-suite' ); ?></li>
+									<li><?php esc_html_e( 'Alt-Plugins sind deaktiviert bzw. können in Schritt 7 deaktiviert werden – nicht löschen (Daten bleiben unangetastet).', 'oikode-ct-suite' ); ?></li>
 									<li><?php esc_html_e( 'Elementor-Seiten im Editor prüfen – Alt-Widgets wurden zu Shortcode-Widgets mit okcts_*.', 'oikode-ct-suite' ); ?></li>
 									<?php if ( $okcts_mig_report ) : ?>
 										<li>
@@ -985,7 +1031,8 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 	var prev   = overlay.querySelector('.ok-mig-prev');
 	var next   = overlay.querySelector('.ok-mig-next');
 	var scopes = overlay.querySelectorAll('.ok-mig-scope-cb');
-	var order  = [1, 2, 3, 4, 5, 6, 7];
+	var order  = [1, 2, 3, 4, 5, 6, 7, 8];
+	var hasLegacyPlugins = <?php echo $okcts_mig_plugins ? 'true' : 'false'; ?>;
 	var cur    = 1;
 
 	function scopeChecked(v) {
@@ -1000,7 +1047,8 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 		if (scopeChecked('sel_svc')) s.push(4);
 		if (scopeChecked('content')) s.push(5);
 		if (scopeChecked('elementor')) s.push(6);
-		s.push(7);
+		if (hasLegacyPlugins) s.push(7);
+		s.push(8);
 		return s;
 	}
 

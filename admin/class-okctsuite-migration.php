@@ -155,6 +155,14 @@ final class Migration {
 				$this->back( $args );
 				break;
 
+			case 'deactivate_plugins':
+				$files = isset( $_POST['mig_plugins'] ) && is_array( $_POST['mig_plugins'] )
+					? array_map( 'sanitize_text_field', wp_unslash( $_POST['mig_plugins'] ) )
+					: [];
+				$n = Migrator::deactivate_legacy( $files );
+				$this->back( [ 'mig' => 'plugins_done', 'n' => $n, 'wizard' => 1, 'step' => 7 ] );
+				break;
+
 			case 'revert_post':
 				$pid  = isset( $_POST['mig_post_id'] ) ? absint( $_POST['mig_post_id'] ) : 0;
 				$ok   = $pid ? Migrator::revert_post( $pid ) : false;
