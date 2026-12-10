@@ -511,9 +511,11 @@ final class Migrator {
 	 * Schreibt Alt-Shortcodes in den gewählten Beiträgen um.
 	 * Original-Content wird vorab in post-meta gesichert.
 	 *
+	 * @param array $post_ids Ausgewählte Beitrags-IDs.
+	 * @param array $scopes   Bereiche: 'content' (post_content), 'elementor' (_elementor_data).
 	 * @return array{updated:int, skipped:int, replacements:int}
 	 */
-	public static function apply_content( array $post_ids ): array {
+	public static function apply_content( array $post_ids, array $scopes = [ 'content', 'elementor' ] ): array {
 		$stats = [ 'updated' => 0, 'skipped' => 0, 'replacements' => 0 ];
 
 		foreach ( $post_ids as $pid ) {
@@ -526,7 +528,7 @@ final class Migrator {
 			$changed = false;
 
 			$content = (string) $post->post_content;
-			$found   = self::find_shortcodes( $content );
+			$found   = in_array( 'content', $scopes, true ) ? self::find_shortcodes( $content ) : [];
 			if ( $found ) {
 				$new_content = $content;
 				foreach ( $found as $f ) {
@@ -549,7 +551,7 @@ final class Migrator {
 
 			// Elementor: _elementor_data (Alt-Widget -> Shortcode-Widget,
 			// Alt-Shortcodes in Widget-Settings umschreiben).
-			$el_changed = self::apply_elementor( $pid );
+			$el_changed = in_array( 'elementor', $scopes, true ) ? self::apply_elementor( $pid ) : 0;
 			if ( $el_changed ) {
 				$stats['replacements'] += $el_changed;
 				$changed = true;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1
+
+### Changed
+- **Migrations-Assistent jetzt als Wizard-Overlay (Popup):** Launch-Karte auf der Migration-Seite öffnet einen geführten Vollbild-Dialog mit Schritt-Indikator (Auswahl → Inhalte → Einstellungen → Abschluss), Weiter/Zurück-Navigation und Esc/Backdrop-Schließen
+- Neuer Schritt 1 „Was soll migriert werden?": echte Bereichs-Checkboxen für Beitragsinhalte, Elementor-Daten, Einstellungen und Kalender-/Dienste-Auswahl; `apply_content()` akzeptiert Scopes (`content`/`elementor`) – es wird nur umgeschrieben, was gewählt wurde. Nicht gewählte Schritte werden in der Navigation übersprungen
+
 ## 0.12.0
 
 ### Added
