@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.12.7
+
+### Changed
+- **Inhalte-Schritt im Wizard aufgeteilt:** „Blöcke & Shortcodes" (post_content) und „Elementor" (Builder-/Meta-Daten) sind jetzt zwei getrennte Panes (Schritt 4 und 5) mit eigener Tabelle und eigenem Ausführen-Button; der Wizard hat damit 6 Schritte
+- Bereichs-Checkboxen in Schritt 1 werden nur eingeblendet, wenn der jeweilige Scan auch Treffer liefert – plus Hinweistext, wenn gar nichts gefunden wurde
+- Scan-Totals zählen `content_items` und `elementor_items` getrennt
+
+### Fixed
+- **Migrierte Beiträge bleiben im Assistenten sichtbar:** nach dem Umschreiben verschwand ein Beitrag komplett aus der Trefferliste (keine Rest-Treffer mehr) – „Zurücksetzen" war dadurch unerreichbar. Scan listet jetzt auch Beiträge ohne Rest-Treffer, solange ein Migrations-Backup existiert
+- Verschachtelte `<form>` für den „Zurücksetzen"-Button ersetzt durch valides HTML5 (`form=`-Attribut + verstecktes Formular)
+- **`OKCTS_VERSION`-Konstante war seit 0.12.0 auf 0.11.1 stehen geblieben** (Updater/Telemetrie meldeten falsche Version, Update-Schleife möglich) – wird jetzt wieder mitgebumpt
+
+## 0.12.6
+
+### Changed
+- Wizard-Phasen umbenannt nach Inhalt: „Einstellungen" → „Verbindung & Sync" (Schritt 2 „Sync"), Inhalte-Schritt → „Inhalte umwandeln (Blöcke, Shortcodes, Elementor)" (Schritt 4 „Inhalte")
+
+## 0.12.5
+
+### Changed
+- Reihenfolge des Assistenten: Konfiguration vor Inhalten – ① Bereiche → ② Einstellungen → ③ Auswahl → ④ Inhalte → ⑤ Abschluss. Scope-Checkboxen in Schritt 1 entsprechend umsortiert (Einstellungen / Auswahl / Beitragsinhalte / Elementor)
+
+## 0.12.4
+
+### Changed
+- Scope-Checkboxen in Schritt 1 untereinander in Ausführungsreihenfolge
+- Schritt 3 aufgeteilt: „Einstellungen" und „Kalender-/Dienste-Auswahl" sind getrennte Panes (5-Schritt-Wizard), die je nach Schritt-1-Wahl übersprungen werden; eigener Submit-Button + `mig_from`-Rücksprung pro Pane
+
 ## 0.12.3
 
 ### Fixed

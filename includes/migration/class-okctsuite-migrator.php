@@ -108,7 +108,10 @@ final class Migrator {
 		);
 
 		$posts  = [];
-		$totals = [ 'posts' => 0, 'shortcodes' => 0, 'rewritable' => 0, 'warnings' => 0, 'elementor_widgets' => 0 ];
+		$totals = [
+			'posts' => 0, 'shortcodes' => 0, 'rewritable' => 0, 'warnings' => 0,
+			'elementor_widgets' => 0, 'content_items' => 0, 'elementor_items' => 0,
+		];
 
 		$add_item = function ( int $pid, string $title, string $type, string $status, array $item ) use ( &$posts, &$totals ): void {
 			if ( ! isset( $posts[ $pid ] ) ) {
@@ -125,6 +128,7 @@ final class Migrator {
 			$totals['shortcodes']++;
 			$totals['rewritable']++;
 			$totals['warnings'] += count( $item['warnings'] );
+			$totals[ 'elementor' === ( $item['src'] ?? 'content' ) ? 'elementor_items' : 'content_items' ]++;
 		};
 
 		foreach ( (array) $rows as $row ) {
@@ -163,6 +167,46 @@ final class Migrator {
 			}
 		}
 		$totals['posts'] = count( $posts );
+
+		// Bereits migrierte Beiträge ohne Rest-Treffer: trotzdem listen,
+		// damit „Zurücksetzen" erreichbar bleibt (kein totals-Impact).
+		$done_ids = $wpdb->get_col(
+			"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '" . self::DONE_META . "'"
+		);
+		foreach ( (array) $done_ids as $pid ) {
+			$pid = (int) $pid;
+			$p   = get_post( $pid );
+			if ( ! $p || isset( $posts[ $pid ] ) ) {
+				continue;
+			}
+			$posts[ $pid ] = [
+				'id'     => $pid,
+				'title'  => $p->post_title ?: '(ohne Titel)',
+				'type'   => $p->post_type,
+				'status' => $p->post_status,
+				'done'   => true,
+				'items'  => [],
+			];
+			$mk = fn( string $src ): array => [
+				'raw'      => '(bereits migriert – kein Alt-Rest gefunden)',
+				'name'     => '',
+				'src'      => $src,
+				'kind'     => 'done',
+				'new'      => '—',
+				'warnings' => [],
+			];
+			$has_c  = '' !== (string) get_post_meta( $pid, self::BACKUP_META, true );
+			$has_el = '' !== (string) get_post_meta( $pid, self::EL_BACKUP_META, true );
+			if ( $has_c ) {
+				$posts[ $pid ]['items'][] = $mk( 'content' );
+			}
+			if ( $has_el ) {
+				$posts[ $pid ]['items'][] = $mk( 'elementor' );
+			}
+			if ( ! $has_c && ! $has_el ) {
+				$posts[ $pid ]['items'][] = $mk( 'content' );
+			}
+		}
 
 		return [ 'posts' => array_values( $posts ), 'totals' => $totals ];
 	}

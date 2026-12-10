@@ -124,13 +124,14 @@ final class Migration {
 					"Inhalts-Migration vom %s (Bereiche: %s)\n%d Beiträge aktualisiert, %d Shortcodes umgeschrieben, %d übersprungen.\n",
 					current_time( 'mysql' ), implode( ',', $scopes ), $stats['updated'], $stats['replacements'], $stats['skipped']
 				) );
+				$from = sanitize_key( wp_unslash( $_POST['mig_from'] ?? 'content' ) );
 				$this->back( [
 					'mig'    => 'content_done',
 					'upd'    => $stats['updated'],
 					'repl'   => $stats['replacements'],
 					'skip'   => $stats['skipped'],
 					'wizard' => 1,
-					'step'   => 4,
+					'step'   => 'elementor' === $from ? 5 : 4,
 				] );
 				break;
 
@@ -153,7 +154,7 @@ final class Migration {
 			case 'revert_post':
 				$pid = isset( $_POST['mig_post_id'] ) ? absint( $_POST['mig_post_id'] ) : 0;
 				$ok  = $pid ? Migrator::revert_post( $pid ) : false;
-				$this->back( [ 'mig' => $ok ? 'reverted' : 'revert_failed', 'wizard' => 1, 'step' => 4 ] );
+				$this->back( [ 'mig' => $ok ? 'reverted' : 'revert_failed', 'wizard' => 1, 'step' => 5 ] );
 				break;
 
 			case 'download_report':

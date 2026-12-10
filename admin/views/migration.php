@@ -18,6 +18,22 @@ $okcts_mig_sel      = $okcts_mig_detected ? Migrator::read_selection() : [ 'foun
 $okcts_mig_sel_pend = Migrator::selection_pending();
 $okcts_mig_report   = Migrator::get_report();
 $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['mig'] ) ) : '';
+
+// Treffer pro Quelle aufteilen (Blöcke/Shortcodes vs. Elementor/Meta).
+$okcts_content_posts = [];
+$okcts_el_posts      = [];
+foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
+	$okcts_c = array_values( array_filter( $okcts_p['items'], fn( $i ) => 'content' === ( $i['src'] ?? 'content' ) ) );
+	if ( $okcts_c ) {
+		$okcts_p['items']      = $okcts_c;
+		$okcts_content_posts[] = $okcts_p;
+	}
+	$okcts_e = array_values( array_filter( $okcts_p['items'], fn( $i ) => 'elementor' === ( $i['src'] ?? '' ) ) );
+	if ( $okcts_e ) {
+		$okcts_p['items'] = $okcts_e;
+		$okcts_el_posts[] = $okcts_p;
+	}
+}
 ?>
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Migration von churchtools-suite', 'oikode-ct-suite' ); ?></h2>
@@ -115,8 +131,9 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 							<li data-step="1" class="is-active"><b>1</b> <?php esc_html_e( 'Bereiche', 'oikode-ct-suite' ); ?></li>
 							<li data-step="2"><b>2</b> <?php esc_html_e( 'Sync', 'oikode-ct-suite' ); ?></li>
 							<li data-step="3"><b>3</b> <?php esc_html_e( 'Auswahl', 'oikode-ct-suite' ); ?></li>
-							<li data-step="4"><b>4</b> <?php esc_html_e( 'Inhalte', 'oikode-ct-suite' ); ?></li>
-							<li data-step="5"><b>5</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
+							<li data-step="4"><b>4</b> <?php esc_html_e( 'Blöcke', 'oikode-ct-suite' ); ?></li>
+							<li data-step="5"><b>5</b> <?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></li>
+							<li data-step="6"><b>6</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
 						</ol>
 						<div class="ok-mig-body">
 
@@ -140,100 +157,129 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 										</span>
 									</label>
 									<?php endif; ?>
+									<?php if ( $okcts_mig_scan['totals']['content_items'] ) : ?>
 									<label class="ok-mig-scope">
 										<input type="checkbox" class="ok-mig-scope-cb" value="content" checked />
 										<span>
 											<strong><?php esc_html_e( 'Blöcke & Shortcodes', 'oikode-ct-suite' ); ?></strong>
-											<small><?php printf( esc_html__( 'cts_*-Shortcodes in Beiträgen/Seiten (auch in Gutenberg-Blöcken) → okcts_* (Original wird gesichert, Rollback pro Beitrag)', 'oikode-ct-suite' ) ); ?></small>
+											<small><?php printf( esc_html__( '%1$d Vorkommen in %2$d Beiträgen — cts_* → okcts_* (Original wird gesichert, Rollback pro Beitrag)', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['content_items'], count( $okcts_content_posts ) ); ?></small>
 										</span>
 									</label>
+									<?php endif; ?>
+									<?php if ( $okcts_mig_scan['totals']['elementor_items'] ) : ?>
 									<label class="ok-mig-scope">
 										<input type="checkbox" class="ok-mig-scope-cb" value="elementor" checked />
 										<span>
 											<strong><?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></strong>
-											<small><?php printf( esc_html__( 'Alt-Widget → Shortcode-Widget + cts_* in Widget-Settings und Post-Meta-Feldern (%d Widgets gefunden)', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_widgets'] ); ?></small>
+											<small><?php printf( esc_html__( '%1$d Vorkommen — Alt-Widget → Shortcode-Widget + cts_* in Widget-/Meta-Settings', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_items'] ); ?></small>
 										</span>
 									</label>
+									<?php endif; ?>
+									<?php if ( ! $okcts_mig_scan['totals']['content_items'] && ! $okcts_mig_scan['totals']['elementor_items'] ) : ?>
+									<p class="ok-mig-hint"><strong><?php esc_html_e( 'Scan:', 'oikode-ct-suite' ); ?></strong> <?php esc_html_e( 'Keine migrierbaren Alt-Inhalte gefunden – nur Konfiguration wird angeboten.', 'oikode-ct-suite' ); ?></p>
+									<?php endif; ?>
 								</div>
 								<p class="ok-mig-hint"><strong><?php esc_html_e( 'Hinweis:', 'oikode-ct-suite' ); ?></strong> <?php esc_html_e( 'Termine/Kalender werden bewusst nicht kopiert – die kommen per Sync frisch aus ChurchTools. Alt-Tabellen bleiben unangetastet.', 'oikode-ct-suite' ); ?></p>
 							</div>
 
+							<?php
+							// Treffer-Tabelle pro Quelle (Inhalte / Elementor).
+							$okcts_mig_items_table = function ( array $posts, string $scope, string $btn_label ) : void {
+								?>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+									<input type="hidden" name="action" value="okcts_migration" />
+									<input type="hidden" name="okcts_do" value="apply_content" />
+									<input type="hidden" name="mig_scope[]" value="<?php echo esc_attr( $scope ); ?>" />
+									<input type="hidden" name="mig_from" value="<?php echo esc_attr( $scope ); ?>" />
+									<?php wp_nonce_field( 'okcts_migration' ); ?>
+									<table class="ok-migration-table">
+										<thead><tr>
+											<th style="width:26px;"></th>
+											<th><?php esc_html_e( 'Beitrag', 'oikode-ct-suite' ); ?></th>
+											<th><?php esc_html_e( 'Alt', 'oikode-ct-suite' ); ?></th>
+											<th><?php esc_html_e( 'Neu', 'oikode-ct-suite' ); ?></th>
+											<th><?php esc_html_e( 'Hinweise', 'oikode-ct-suite' ); ?></th>
+											<th></th>
+										</tr></thead>
+										<tbody>
+										<?php foreach ( $posts as $okcts_p ) : ?>
+											<?php foreach ( $okcts_p['items'] as $okcts_i => $okcts_item ) : ?>
+											<tr>
+												<?php if ( 0 === $okcts_i ) : ?>
+													<td rowspan="<?php echo (int) count( $okcts_p['items'] ); ?>">
+														<input type="checkbox" name="mig_posts[]" value="<?php echo (int) $okcts_p['id']; ?>" <?php checked( ! $okcts_p['done'] ); ?> />
+													</td>
+													<td rowspan="<?php echo (int) count( $okcts_p['items'] ); ?>">
+														<strong><?php echo esc_html( $okcts_p['title'] ); ?></strong><br>
+														<small><?php echo esc_html( $okcts_p['type'] . ' · ' . $okcts_p['status'] . ' · #' . $okcts_p['id'] ); ?></small>
+														<?php if ( $okcts_p['done'] ) : ?><br><span class="ok-status-success"><?php esc_html_e( 'bereits migriert', 'oikode-ct-suite' ); ?></span><?php endif; ?>
+													</td>
+												<?php endif; ?>
+												<td><code><?php echo esc_html( $okcts_item['raw'] ); ?></code></td>
+												<td><code><?php echo esc_html( $okcts_item['new'] ); ?></code></td>
+												<td>
+													<?php foreach ( $okcts_item['warnings'] as $okcts_w ) : ?>
+														<span class="ok-status-warning"><?php echo esc_html( $okcts_w ); ?></span><br>
+													<?php endforeach; ?>
+												</td>
+												<?php if ( 0 === $okcts_i ) : ?>
+													<td rowspan="<?php echo (int) count( $okcts_p['items'] ); ?>">
+														<?php if ( $okcts_p['done'] ) : ?>
+															<button type="submit" form="okcts-rev-<?php echo (int) $okcts_p['id']; ?>" class="button button-small"><?php esc_html_e( 'Zurücksetzen', 'oikode-ct-suite' ); ?></button>
+														<?php endif; ?>
+													</td>
+												<?php endif; ?>
+											</tr>
+											<?php endforeach; ?>
+										<?php endforeach; ?>
+										</tbody>
+									</table>
+									<p style="margin-top:12px;">
+										<button type="submit" class="button button-primary"><?php echo esc_html( $btn_label ); ?></button>
+										<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Original wird in Post-Meta gesichert – jeder Beitrag ist per „Zurücksetzen" reversibel.', 'oikode-ct-suite' ); ?></small>
+									</p>
+								</form>
+								<?php foreach ( $posts as $okcts_p ) : ?>
+									<?php if ( $okcts_p['done'] ) : ?>
+									<form id="okcts-rev-<?php echo (int) $okcts_p['id']; ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:none;">
+										<input type="hidden" name="action" value="okcts_migration" />
+										<input type="hidden" name="okcts_do" value="revert_post" />
+										<input type="hidden" name="mig_post_id" value="<?php echo (int) $okcts_p['id']; ?>" />
+										<?php wp_nonce_field( 'okcts_migration' ); ?>
+									</form>
+									<?php endif; ?>
+								<?php endforeach; ?>
+								<?php
+							};
+							?>
+
 							<div class="ok-mig-pane" data-pane="4" hidden>
-								<h4><?php esc_html_e( 'Schritt 4: Inhalte umwandeln (Blöcke, Shortcodes, Elementor)', 'oikode-ct-suite' ); ?></h4>
-								<?php if ( $okcts_mig_scan['totals']['posts'] ) : ?>
+								<h4><?php esc_html_e( 'Schritt 4: Blöcke & Shortcodes', 'oikode-ct-suite' ); ?></h4>
+								<?php if ( $okcts_content_posts ) : ?>
 									<p>
 										<?php printf(
-											esc_html__( 'Gefunden: %1$d Beiträge, %2$d Vorkommen (%3$d Hinweise). Häkchen pro Beitrag setzen und ausführen – es werden nur die in Schritt 1 gewählten Bereiche umgeschrieben.', 'oikode-ct-suite' ),
-											(int) $okcts_mig_scan['totals']['posts'], (int) $okcts_mig_scan['totals']['shortcodes'],
-											(int) $okcts_mig_scan['totals']['warnings']
+											esc_html__( '%1$d Beiträge mit %2$d Alt-Shortcodes in post_content gefunden. Häkchen setzen und ausführen.', 'oikode-ct-suite' ),
+											count( $okcts_content_posts ), (int) $okcts_mig_scan['totals']['content_items']
 										); ?>
 									</p>
-									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-										<input type="hidden" name="action" value="okcts_migration" />
-										<input type="hidden" name="okcts_do" value="apply_content" />
-										<input type="hidden" name="mig_scope[]" value="content" />
-										<input type="hidden" name="mig_scope[]" value="elementor" />
-										<?php wp_nonce_field( 'okcts_migration' ); ?>
-										<table class="ok-migration-table">
-											<thead><tr>
-												<th style="width:26px;"></th>
-												<th><?php esc_html_e( 'Beitrag', 'oikode-ct-suite' ); ?></th>
-												<th><?php esc_html_e( 'Alt', 'oikode-ct-suite' ); ?></th>
-												<th><?php esc_html_e( 'Neu', 'oikode-ct-suite' ); ?></th>
-												<th><?php esc_html_e( 'Hinweise', 'oikode-ct-suite' ); ?></th>
-												<th></th>
-											</tr></thead>
-											<tbody>
-											<?php foreach ( $okcts_mig_scan['posts'] as $okcts_p ) : ?>
-												<?php foreach ( $okcts_p['items'] as $okcts_i => $okcts_item ) : ?>
-												<tr>
-													<?php if ( 0 === $okcts_i ) : ?>
-														<td rowspan="<?php echo (int) count( $okcts_p['items'] ); ?>">
-															<input type="checkbox" name="mig_posts[]" value="<?php echo (int) $okcts_p['id']; ?>" <?php checked( ! $okcts_p['done'] ); ?> />
-														</td>
-														<td rowspan="<?php echo (int) count( $okcts_p['items'] ); ?>">
-															<strong><?php echo esc_html( $okcts_p['title'] ); ?></strong><br>
-															<small><?php echo esc_html( $okcts_p['type'] . ' · ' . $okcts_p['status'] . ' · #' . $okcts_p['id'] ); ?></small>
-															<?php if ( $okcts_p['done'] ) : ?><br><span class="ok-status-success"><?php esc_html_e( 'bereits migriert', 'oikode-ct-suite' ); ?></span><?php endif; ?>
-														</td>
-													<?php endif; ?>
-													<td>
-														<?php if ( 'elementor' === ( $okcts_item['src'] ?? '' ) ) : ?>
-															<span class="ok-status-warning" style="font-size:10px;text-transform:uppercase;">Elementor</span><br>
-														<?php endif; ?>
-														<code><?php echo esc_html( $okcts_item['raw'] ); ?></code>
-													</td>
-													<td><code><?php echo esc_html( $okcts_item['new'] ); ?></code></td>
-													<td>
-														<?php foreach ( $okcts_item['warnings'] as $okcts_w ) : ?>
-															<span class="ok-status-warning"><?php echo esc_html( $okcts_w ); ?></span><br>
-														<?php endforeach; ?>
-													</td>
-													<?php if ( 0 === $okcts_i ) : ?>
-														<td rowspan="<?php echo (int) count( $okcts_p['items'] ); ?>">
-															<?php if ( $okcts_p['done'] ) : ?>
-																<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:0;">
-																	<input type="hidden" name="action" value="okcts_migration" />
-																	<input type="hidden" name="okcts_do" value="revert_post" />
-																	<input type="hidden" name="mig_post_id" value="<?php echo (int) $okcts_p['id']; ?>" />
-																	<?php wp_nonce_field( 'okcts_migration' ); ?>
-																	<button type="submit" class="button button-small"><?php esc_html_e( 'Zurücksetzen', 'oikode-ct-suite' ); ?></button>
-																</form>
-															<?php endif; ?>
-														</td>
-													<?php endif; ?>
-												</tr>
-												<?php endforeach; ?>
-											<?php endforeach; ?>
-											</tbody>
-										</table>
-										<p style="margin-top:12px;">
-											<button type="submit" class="button button-primary"><?php esc_html_e( 'Ausgewählte umschreiben', 'oikode-ct-suite' ); ?></button>
-											<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Original wird in Post-Meta gesichert (post_content + _elementor_data).', 'oikode-ct-suite' ); ?></small>
-										</p>
-									</form>
+									<?php $okcts_mig_items_table( $okcts_content_posts, 'content', __( 'Ausgewählte umschreiben', 'oikode-ct-suite' ) ); ?>
 								<?php else : ?>
-									<p class="ok-status-success"><?php esc_html_e( 'Keine Alt-Shortcodes in Inhalten gefunden – nichts zu migrieren.', 'oikode-ct-suite' ); ?></p>
+									<p class="ok-status-success"><?php esc_html_e( 'Keine Alt-Shortcodes in Beiträgen gefunden.', 'oikode-ct-suite' ); ?></p>
+								<?php endif; ?>
+							</div>
+
+							<div class="ok-mig-pane" data-pane="5" hidden>
+								<h4><?php esc_html_e( 'Schritt 5: Elementor', 'oikode-ct-suite' ); ?></h4>
+								<?php if ( $okcts_el_posts ) : ?>
+									<p>
+										<?php printf(
+											esc_html__( '%1$d Beiträge mit %2$d Vorkommen in Elementor-/Meta-Daten gefunden. Alt-Widgets werden zu Shortcode-Widgets mit okcts_*, Shortcodes in Widget-Settings und Meta-Feldern werden ersetzt.', 'oikode-ct-suite' ),
+											count( $okcts_el_posts ), (int) $okcts_mig_scan['totals']['elementor_items']
+										); ?>
+									</p>
+									<?php $okcts_mig_items_table( $okcts_el_posts, 'elementor', __( 'Ausgewählte umwandeln', 'oikode-ct-suite' ) ); ?>
+								<?php else : ?>
+									<p class="ok-status-success"><?php esc_html_e( 'Keine Elementor-/Meta-Daten mit Alt-Shortcodes gefunden.', 'oikode-ct-suite' ); ?></p>
 								<?php endif; ?>
 							</div>
 
@@ -324,8 +370,8 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 								<?php endif; ?>
 							</div>
 
-							<div class="ok-mig-pane" data-pane="5" hidden>
-								<h4><?php esc_html_e( 'Schritt 5: Abschluss', 'oikode-ct-suite' ); ?></h4>
+							<div class="ok-mig-pane" data-pane="6" hidden>
+								<h4><?php esc_html_e( 'Schritt 6: Abschluss', 'oikode-ct-suite' ); ?></h4>
 								<ul>
 									<li><?php esc_html_e( 'Neuen Sync ausführen (Synchronisation → „Alles synchronisieren") – Termine kommen frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></li>
 									<li><?php esc_html_e( 'Alt-Plugin deaktivieren, aber nicht löschen (Daten bleiben unangetastet).', 'oikode-ct-suite' ); ?></li>
@@ -913,7 +959,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 	var prev   = overlay.querySelector('.ok-mig-prev');
 	var next   = overlay.querySelector('.ok-mig-next');
 	var scopes = overlay.querySelectorAll('.ok-mig-scope-cb');
-	var order  = [1, 2, 3, 4, 5];
+	var order  = [1, 2, 3, 4, 5, 6];
 	var cur    = 1;
 
 	function scopeChecked(v) {
@@ -925,19 +971,13 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 		var s = [1];
 		if (scopeChecked('settings')) s.push(2);
 		if (scopeChecked('selection')) s.push(3);
-		if (scopeChecked('content') || scopeChecked('elementor')) s.push(4);
-		s.push(5);
+		if (scopeChecked('content')) s.push(4);
+		if (scopeChecked('elementor')) s.push(5);
+		s.push(6);
 		return s;
 	}
 
 	function syncScopes() {
-		// Bereiche in das Inhalts-Formular spiegeln (mig_scope[]).
-		var form2 = overlay.querySelector('.ok-mig-pane[data-pane="4"] form');
-		if (form2) {
-			form2.querySelectorAll('input[name="mig_scope[]"]').forEach(function (inp) {
-				inp.disabled = !scopeChecked(inp.value);
-			});
-		}
 		// Auswahl-Häkchen in Schritt 3 folgt dem Scope.
 		var sel = overlay.querySelector('.ok-mig-pane[data-pane="3"] input[name="mig_selection"]');
 		if (sel && !sel.disabled) {
