@@ -111,7 +111,7 @@ final class Migration {
 					? array_map( 'absint', wp_unslash( $_POST['mig_posts'] ) )
 					: [];
 				if ( ! $ids ) {
-					$this->back( [ 'mig' => 'none_selected', 'wizard' => 1, 'step' => 2 ] );
+					$this->back( [ 'mig' => 'none_selected', 'wizard' => 1, 'step' => 4 ] );
 				}
 				$scopes = isset( $_POST['mig_scope'] ) && is_array( $_POST['mig_scope'] )
 					? array_intersect( [ 'content', 'elementor' ], array_map( 'sanitize_key', wp_unslash( $_POST['mig_scope'] ) ) )
@@ -130,7 +130,7 @@ final class Migration {
 					'repl'   => $stats['replacements'],
 					'skip'   => $stats['skipped'],
 					'wizard' => 1,
-					'step'   => 2,
+					'step'   => 4,
 				] );
 				break;
 
@@ -141,7 +141,7 @@ final class Migration {
 				$applied = Migrator::apply_settings( $keys );
 				$from    = sanitize_key( wp_unslash( $_POST['mig_from'] ?? 'settings' ) );
 				$args    = [ 'mig' => 'settings_done', 'n' => count( $applied ), 'wizard' => 1,
-					'step' => 'selection' === $from ? 4 : 3 ];
+					'step' => 'selection' === $from ? 3 : 2 ];
 				if ( ! empty( $_POST['mig_selection'] ) ) {
 					$res = Migrator::stage_selection();
 					$args['sel'] = $res['staged'];
@@ -153,7 +153,7 @@ final class Migration {
 			case 'revert_post':
 				$pid = isset( $_POST['mig_post_id'] ) ? absint( $_POST['mig_post_id'] ) : 0;
 				$ok  = $pid ? Migrator::revert_post( $pid ) : false;
-				$this->back( [ 'mig' => $ok ? 'reverted' : 'revert_failed', 'wizard' => 1, 'step' => 2 ] );
+				$this->back( [ 'mig' => $ok ? 'reverted' : 'revert_failed', 'wizard' => 1, 'step' => 4 ] );
 				break;
 
 			case 'download_report':
