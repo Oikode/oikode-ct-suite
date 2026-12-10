@@ -64,8 +64,10 @@ final class Migration {
 		if ( Migrator::ran_once() ) {
 			return;
 		}
-		// Auf der Migrations-Seite selbst nicht nötig.
+		// Auf der Migrations-Seite selbst nicht nötig — und wer sie
+		// besucht, kennt den Assistenten bereits.
 		if ( isset( $_GET['page'] ) && Menu::SLUG_MIGRATION === $_GET['page'] ) {
+			Migrator::mark_ran();
 			return;
 		}
 		$mig_url  = admin_url( 'admin.php?page=' . Menu::SLUG_MIGRATION . '#assistent' );
@@ -124,7 +126,9 @@ final class Migration {
 					$scopes = [ 'content', 'elementor' ];
 				}
 				$stats = Migrator::apply_content( $ids, $scopes );
-				Migrator::mark_ran();
+				foreach ( $scopes as $ok_scope ) {
+					Migrator::mark_ran( $ok_scope );
+				}
 				Migrator::save_report( sprintf(
 					"Inhalts-Migration vom %s (Bereiche: %s)\n%d Beiträge aktualisiert, %d Shortcodes umgeschrieben, %d übersprungen.\n",
 					current_time( 'mysql' ), implode( ',', $scopes ), $stats['updated'], $stats['replacements'], $stats['skipped']
@@ -145,7 +149,7 @@ final class Migration {
 					? array_map( 'sanitize_key', wp_unslash( $_POST['mig_settings'] ) )
 					: [];
 				$applied = Migrator::apply_settings( $keys );
-				Migrator::mark_ran();
+				Migrator::mark_ran( 'settings' );
 				$from    = sanitize_key( wp_unslash( $_POST['mig_from'] ?? 'settings' ) );
 				$steps   = [ 'sel_cal' => 3, 'sel_svc' => 4 ];
 				$args    = [ 'mig' => 'settings_done', 'n' => count( $applied ), 'wizard' => 1,
@@ -155,6 +159,9 @@ final class Migration {
 					: [];
 				if ( $sel_parts ) {
 					$res = Migrator::stage_selection( $sel_parts );
+					foreach ( $sel_parts as $ok_part ) {
+						Migrator::mark_ran( $ok_part );
+					}
 					$args['sel'] = $res['staged'];
 					$args['sel_applied'] = $res['applied_now'];
 				}
@@ -166,7 +173,7 @@ final class Migration {
 					? array_map( 'sanitize_text_field', wp_unslash( $_POST['mig_plugins'] ) )
 					: [];
 				$n = Migrator::deactivate_legacy( $files );
-				Migrator::mark_ran();
+				Migrator::mark_ran( 'plugins' );
 				$this->back( [ 'mig' => 'plugins_done', 'n' => $n, 'wizard' => 1, 'step' => 7 ] );
 				break;
 

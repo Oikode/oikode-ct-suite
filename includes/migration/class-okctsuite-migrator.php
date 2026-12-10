@@ -1122,16 +1122,45 @@ final class Migrator {
 	 * Report
 	 * ------------------------------------------------------------- */
 
-	/** Merken, dass der Assistent mindestens einmal ausgeführt wurde. */
-	public static function mark_ran(): void {
-		if ( ! get_option( self::RAN_OPTION ) ) {
-			update_option( self::RAN_OPTION, current_time( 'mysql' ), false );
-		}
+	/**
+	 * Merken, dass ein Bereich des Assistenten ausgeführt wurde
+	 * ('settings', 'sel_cal', 'sel_svc', 'content', 'elementor',
+	 * 'plugins', 'general') – mit Zeitstempel der letzten Ausführung.
+	 */
+	public static function mark_ran( string $area = 'general' ): void {
+		$ran          = self::ran_map();
+		$ran[ $area ] = current_time( 'mysql' );
+		update_option( self::RAN_OPTION, $ran, false );
 	}
 
-	/** Wurde der Assistent schon einmal ausgeführt? (auch vor RAN_OPTION) */
+	/** Bereich → Zeitstempel der letzten Ausführung. */
+	public static function ran_map(): array {
+		$ran = get_option( self::RAN_OPTION, [] );
+		if ( is_array( $ran ) ) {
+			return $ran;
+		}
+		return $ran ? [ 'general' => (string) $ran ] : [];
+	}
+
+	/**
+	 * Wurde der Assistent schon einmal ausgeführt? Erkennung breit:
+	 * Flag, Report, migrierte Beiträge oder eine übernommene Auswahl –
+	 * deckt auch Läufe ab, die vor RAN_OPTION lagen.
+	 */
 	public static function ran_once(): bool {
-		return (bool) get_option( self::RAN_OPTION ) || [] !== self::get_report();
+		if ( get_option( self::RAN_OPTION ) || [] !== self::get_report() ) {
+			return true;
+		}
+		if ( get_option( self::SELECTION_OPTION, [] ) ) {
+			return true;
+		}
+		global $wpdb;
+		return (bool) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = %s LIMIT 1",
+				self::DONE_META
+			)
+		);
 	}
 
 	public static function save_report( string $text ): void {

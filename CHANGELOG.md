@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.22
+
+### Added
+- **Assistent erkennt Fortschritt:** jeder ausgeführte Bereich (Verbindung & Sync, Kalender-/Dienste-Auswahl, Blöcke, Elementor, Plugins) wird mit Zeitstempel gemerkt (`okcts_migration_ran` als Map) und beim erneuten Öffnen mit „✓ migriert am …" an der Scope-Checkbox und im Pane-Titel markiert
+
+### Changed
+- Migrations-Banner gilt als erledigt, sobald die Migration einmal lief — erkannt zusätzlich über migrierte Beiträge (`_okcts_migrated_from_cts`), übernommene Auswahl oder einen Besuch der Migrations-Seite (deckt Läufe vor 0.12.20 ab)
+
 ## 0.12.21
 
 ### Fixed
