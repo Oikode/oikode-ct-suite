@@ -281,6 +281,10 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 			?>
 			<?php if ( 'general_saved' === $ok_gnotice ) : ?>
 				<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Daten-Einstellungen gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+			<?php elseif ( 'import_done' === $ok_gnotice ) : ?>
+				<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Konfiguration importiert. Zugangsdaten sind nicht enthalten – bitte unter „Verbindung" prüfen und ggf. neu eintragen.', 'oikode-ct-suite' ); ?></p></div>
+			<?php elseif ( 'import_error' === $ok_gnotice ) : ?>
+				<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Import fehlgeschlagen – die Datei ist kein gültiger oikode-ct-suite-Export.', 'oikode-ct-suite' ); ?></p></div>
 			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="okcts_settings" />
@@ -316,6 +320,35 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 					</div>
 				</div>
 			</form>
+
+			<div class="ok-card">
+				<div class="ok-card-header">
+					<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+					<h3><?php esc_html_e( 'Konfiguration exportieren / importieren', 'oikode-ct-suite' ); ?></h3>
+				</div>
+				<div class="ok-card-body">
+					<p class="ok-form-description">
+						<?php esc_html_e( 'Überträgt die Plugin-Einstellungen zwischen Installationen (z. B. Test → Produktiv). Zugangsdaten (Token/Passwort) werden aus Sicherheitsgründen nicht exportiert – am Ziel unter „Verbindung" neu eintragen.', 'oikode-ct-suite' ); ?>
+					</p>
+					<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;">
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="okcts_settings" />
+							<input type="hidden" name="okcts_do" value="export_settings" />
+							<input type="hidden" name="okcts_section" value="daten" />
+							<?php wp_nonce_field( 'okcts_settings' ); ?>
+							<button type="submit" class="ok-button ok-button-secondary"><?php esc_html_e( 'Export (JSON)', 'oikode-ct-suite' ); ?></button>
+						</form>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
+							<input type="hidden" name="action" value="okcts_settings" />
+							<input type="hidden" name="okcts_do" value="import_settings" />
+							<input type="hidden" name="okcts_section" value="daten" />
+							<?php wp_nonce_field( 'okcts_settings' ); ?>
+							<input type="file" name="settings_file" accept=".json,application/json" required />
+							<button type="submit" class="ok-button ok-button-secondary"><?php esc_html_e( 'Importieren', 'oikode-ct-suite' ); ?></button>
+						</form>
+					</div>
+				</div>
+			</div>
 			<?php
 		} elseif ( 'logging' === $ok_section ) {
 			$ok_conn    = ApiConnection::instance();

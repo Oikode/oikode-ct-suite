@@ -171,8 +171,13 @@ final class EventsRepository {
 		$sort         = (string) ( $args['sort'] ?? 'start_asc' );
 		$limit        = (int) ( $args['limit'] ?? 500 );
 
-		$where  = "start_datetime >= %s AND start_datetime <= %s AND status = 'active'";
-		$params = [ $from, $to ];
+		// overlap=true: auch Termine, die vor dem Fenster starten und
+		// hineinreichen (mehrtägige Termine), nicht nur Start-im-Fenster.
+		$overlap = ! empty( $args['overlap'] );
+		$where   = $overlap
+			? "start_datetime <= %s AND COALESCE(end_datetime, start_datetime) >= %s AND status = 'active'"
+			: "start_datetime >= %s AND start_datetime <= %s AND status = 'active'";
+		$params  = $overlap ? [ $to, $from ] : [ $from, $to ];
 
 		if ( ! empty( $calendar_ids ) ) {
 			$placeholders = implode( ',', array_fill( 0, count( $calendar_ids ), '%s' ) );

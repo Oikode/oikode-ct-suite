@@ -35,6 +35,14 @@ final class Settings {
 		}
 		check_admin_referer( 'okcts_settings' );
 
+		$do = isset( $_POST['okcts_do'] ) ? sanitize_key( wp_unslash( $_POST['okcts_do'] ) ) : '';
+		if ( 'export_settings' === $do ) {
+			$this->export_settings();
+		}
+		if ( 'import_settings' === $do ) {
+			$this->import_settings();
+		}
+
 		$section = isset( $_POST['okcts_section'] ) ? sanitize_key( wp_unslash( $_POST['okcts_section'] ) ) : 'logging';
 
 		if ( 'zeiten' === $section ) {
@@ -75,6 +83,80 @@ final class Settings {
 			'okcts_notice' => 'general_saved',
 		], admin_url( 'admin.php' ) ) );
 		exit;
+	}
+
+	/** Schlüssel, die niemals exportiert werden (Site-gebunden/Geheimnisse). */
+	private const EXPORT_SKIP = [
+		'ct_password', 'ct_token', 'ct_cookies', 'ct_user_info',
+		'ct_person_id', 'ct_last_login', 'ct_auth_method',
+	];
+
+	/**
+	 * Konfiguration als JSON-Download (ohne Zugangsdaten — die sind
+	 * Site-salt-verschlüsselt und müssen am Ziel neu eingetragen werden).
+	 */
+	private function export_settings(): void {
+		$settings = ApiConnection::instance()->settings();
+		$export   = [];
+		foreach ( $settings as $k => $v ) {
+			if ( ! in_array( $k, self::EXPORT_SKIP, true ) ) {
+				$export[ $k ] = $v;
+			}
+		}
+		$payload = [
+			'plugin'      => 'oikode-ct-suite',
+			'version'     => OKCTS_VERSION,
+			'exported_at' => current_time( 'mysql' ),
+			'site'        => home_url(),
+			'settings'    => $export,
+		];
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="okcts-settings-' . gmdate( 'Ymd-His' ) . '.json"' );
+		echo wp_json_encode( $payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		exit;
+	}
+
+	/** Importiert eine zuvor exportierte Konfiguration (Whitelist über Defaults). */
+	private function import_settings(): void {
+		$back = function ( string $notice ) {
+			wp_safe_redirect( add_query_arg( [
+				'page'         => Menu::SLUG_SETTINGS,
+				'section'      => 'daten',
+				'okcts_notice' => $notice,
+			], admin_url( 'admin.php' ) ) );
+			exit;
+		};
+
+		$file = $_FILES['settings_file'] ?? null;
+		if ( ! $file || ! isset( $file['tmp_name'] ) || UPLOAD_ERR_OK !== (int) ( $file['error'] ?? UPLOAD_ERR_NO_FILE ) ) {
+			$back( 'import_error' );
+		}
+		$raw     = (string) file_get_contents( (string) $file['tmp_name'] ); // phpcs:ignore
+		$decoded = json_decode( $raw, true );
+		if ( ! is_array( $decoded ) || ! is_array( $decoded['settings'] ?? null ) ) {
+			$back( 'import_error' );
+		}
+
+		$conn    = ApiConnection::instance();
+		$current = $conn->settings();
+		$patch   = [];
+		foreach ( $decoded['settings'] as $k => $v ) {
+			$k = (string) $k;
+			// Nur bekannte, nicht-geheime Schlüssel übernehmen.
+			if ( ! array_key_exists( $k, $current ) || in_array( $k, self::EXPORT_SKIP, true ) ) {
+				continue;
+			}
+			if ( is_array( $current[ $k ] ) && ! is_array( $v ) ) {
+				continue;
+			}
+			$patch[ $k ] = $v;
+		}
+		if ( ! $patch ) {
+			$back( 'import_error' );
+		}
+		$conn->update( $patch );
+		\Oikode\CtSuite\Cron::instance()->maybe_reschedule();
+		$back( 'import_done' );
 	}
 
 	private function save_presets(): void {

@@ -94,10 +94,15 @@ final class Beitraege {
 
 		$new_enabled = ! empty( $_POST['posts_enabled'] );
 
+		$cat_ids = isset( $_POST['posts_category_ids'] ) && is_array( $_POST['posts_category_ids'] )
+			? array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['posts_category_ids'] ) ) ) )
+			: [];
+
 		Connection::instance()->update( [
 			'posts_enabled'     => $new_enabled,
 			'posts_target_type' => $target,
 			'posts_group_ids'   => $group_ids,
+			'posts_category_ids' => $cat_ids,
 		] );
 
 		$args = [ 'okcts_notice' => 'settings_saved' ];

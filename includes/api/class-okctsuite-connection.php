@@ -50,6 +50,7 @@ final class Connection {
 		'posts_enabled'    => false,
 		'posts_target_type' => 'cpt',
 		'posts_group_ids'  => [],
+		'posts_category_ids' => [],
 	];
 
 	private static ?Connection $instance = null;

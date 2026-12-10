@@ -270,8 +270,13 @@ class PostSync {
 				ImageImporter::delete_image( (int) $orphan_id );
 			}
 		}
-		// CT-Gruppe als Taxonomie (CPT) bzw. Kategorie-Mapping entfällt bewusst –
-		// die Gruppe ist interne Herkunft, nicht öffentliche Einordnung.
+		// CT-Gruppe als Taxonomie (CPT) bzw. WP-Kategorien bei Zieltyp „post".
+		if ( 'post' === $post_type ) {
+			$cat_ids = array_filter( array_map( 'absint', (array) Connection::instance()->get( 'posts_category_ids', [] ) ) );
+			if ( $cat_ids ) {
+				wp_set_post_categories( $wp_id, $cat_ids );
+			}
+		}
 		if ( self::CPT === $post_type ) {
 			$term = term_exists( 'ct-group-' . $group_id, self::TAX );
 			if ( ! $term ) {

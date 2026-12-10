@@ -1044,7 +1044,7 @@ final class Shortcodes {
 			[ $from, $to ] = self::day_window_utc( $month_start, gmdate( 'Y-m-t', strtotime( $month_start ) ) );
 		}
 
-		$events = $this->fetch_range_events( $from, $to, $atts );
+		$events = $this->fetch_range_events( $from, $to, $atts, 'start_asc', 1000, true );
 		[ $calendar_names, $calendar_rows ] = $this->calendar_maps();
 
 		$color_mode = in_array( strtolower( (string) $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
@@ -1224,7 +1224,8 @@ final class Shortcodes {
 		$sort         = 'desc' === strtolower( (string) ( $atts['sort'] ?? 'asc' ) ) ? 'start_desc' : 'start_asc';
 		$fetch_limit  = ! empty( $tag_filter ) ? 100 : max( 1, min( 100, $limit ) );
 
-		$events = $this->fetch_range_events( $from, $to, $atts, $sort, $fetch_limit );
+		// day-Modus: mehrtägige Termine, die „heute" laufen, mit einbeziehen.
+		$events = $this->fetch_range_events( $from, $to, $atts, $sort, $fetch_limit, 'day' === $date_mode );
 
 		if ( ! empty( $tag_filter ) ) {
 			$events = array_slice( $events, 0, $limit );
@@ -1240,7 +1241,7 @@ final class Shortcodes {
 	 *
 	 * @return object[]
 	 */
-	private function fetch_range_events( string $from, string $to, array $atts, string $sort = 'start_asc', int $limit = 1000 ): array {
+	private function fetch_range_events( string $from, string $to, array $atts, string $sort = 'start_asc', int $limit = 1000, bool $overlap = false ): array {
 		$calendar_ids = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $atts['calendar'] ?? '' ) ) ) ) );
 		$tag_filter   = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $atts['tags'] ?? '' ) ) ) ) );
 
@@ -1248,6 +1249,7 @@ final class Shortcodes {
 			'calendar_ids' => $calendar_ids,
 			'sort'         => $sort,
 			'limit'        => $limit,
+			'overlap'      => $overlap,
 		] );
 
 		if ( ! empty( $tag_filter ) ) {
@@ -1525,7 +1527,7 @@ final class Shortcodes {
 			$out .= '<div class="okcts-calendar-day' . ( $is_today ? ' okcts-calendar-day-today' : '' ) . '">';
 			$out .= '<div class="okcts-calendar-date">' . $d . '</div>';
 			$day_events = array_filter( $events, function ( $e ) use ( $date ) {
-				return self::local_event_date( $e ) === $date;
+				return self::event_covers_date( $e, $date );
 			} );
 			foreach ( $day_events as $event ) {
 				$cal_id    = (string) $event->calendar_id;
@@ -1617,6 +1619,25 @@ final class Shortcodes {
 	}
 
 	/**
+	 * Belegt ein Event den Kalendertag $date (Site-Zeitzone)?
+	 * Mehrtägige Termine erscheinen an jedem betroffenen Tag. Ein Ende
+	 * exakt um 00:00 Uhr zählt zum Vortag (CT-Konvention).
+	 */
+	private static function event_covers_date( object $event, string $date ): bool {
+		$start = self::local_event_date( $event );
+		if ( $date < $start ) {
+			return false;
+		}
+		$end_raw = (string) ( $event->end_datetime ?: $event->start_datetime );
+		$end_ts  = strtotime( $end_raw );
+		// Ende um exakt 00:00 Uhr → letzter sichtbarer Tag ist der Vortag.
+		if ( ' 00:00:00' === substr( $end_raw, -9 ) ) {
+			$end_ts -= 60;
+		}
+		return $date <= wp_date( 'Y-m-d', $end_ts );
+	}
+
+	/**
 	 * Wochenansicht: 7 Spalten (Mo–So) mit Terminen.
 	 */
 	private static function render_week_grid(
@@ -1639,7 +1660,7 @@ final class Shortcodes {
 			$date = gmdate( 'Y-m-d', strtotime( $week_start . " +{$i} days" ) );
 			$is_today = $date === $today;
 			$day_events = array_values( array_filter( $events, function ( $e ) use ( $date ) {
-				return self::local_event_date( $e ) === $date;
+				return self::event_covers_date( $e, $date );
 			} ) );
 			$out .= '<div class="okcts-week-day' . ( $is_today ? ' okcts-week-day-today' : '' ) . '">';
 			$out .= '<div class="okcts-week-day-header">';
@@ -1673,7 +1694,7 @@ final class Shortcodes {
 		string $dummy_url = ''
 	): string {
 		$day_events = array_values( array_filter( $events, function ( $e ) use ( $anchor ) {
-			return self::local_event_date( $e ) === $anchor;
+			return self::event_covers_date( $e, $anchor );
 		} ) );
 		if ( empty( $day_events ) ) {
 			return '<div class="okcts-day-empty">' . esc_html__( 'Keine Termine an diesem Tag.', 'oikode-ct-suite' ) . '</div>';
@@ -1815,7 +1836,7 @@ final class Shortcodes {
 			$month_start = substr( $anchor, 0, 7 ) . '-01';
 			[ $from, $to ] = self::day_window_utc( $month_start, gmdate( 'Y-m-t', strtotime( $month_start ) ) );
 		}
-		$events = $this->fetch_range_events( $from, $to, $atts );
+		$events = $this->fetch_range_events( $from, $to, $atts, 'start_asc', 1000, true );
 		[ $calendar_names, $calendar_rows ] = $this->calendar_maps();
 		$color_mode = in_array( strtolower( $atts['color_mode'] ), [ 'calendar', 'theme', 'custom' ], true )
 			? strtolower( $atts['color_mode'] )

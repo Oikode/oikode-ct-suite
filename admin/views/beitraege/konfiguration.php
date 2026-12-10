@@ -100,6 +100,28 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 						<p class="ok-form-description"><?php esc_html_e( 'Empfehlung: eigener Inhaltstyp – sauber getrennt vom Blog. Ein Wechsel legt bestehende Beiträge nicht automatisch um.', 'oikode-ct-suite' ); ?></p>
 					</td>
 				</tr>
+				<?php if ( 'post' === $ok_target ) : ?>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Kategorien', 'oikode-ct-suite' ); ?></th>
+					<td>
+						<?php
+						$ok_cat_ids = array_map( 'absint', (array) ( $ok_settings['posts_category_ids'] ?? [] ) );
+						$ok_cats    = get_categories( [ 'hide_empty' => false ] );
+						?>
+						<?php if ( $ok_cats ) : ?>
+							<?php foreach ( $ok_cats as $ok_cat ) : ?>
+								<label style="display:block;margin:3px 0;">
+									<input type="checkbox" name="posts_category_ids[]" value="<?php echo (int) $ok_cat->term_id; ?>" <?php checked( in_array( (int) $ok_cat->term_id, $ok_cat_ids, true ) ); ?> />
+									<?php echo esc_html( $ok_cat->name ); ?>
+								</label>
+							<?php endforeach; ?>
+							<p class="ok-form-description"><?php esc_html_e( 'Importierte Beiträge bekommen die angehakten WordPress-Kategorien zugeordnet (wirkt nur bei Zieltyp „Beitrag").', 'oikode-ct-suite' ); ?></p>
+						<?php else : ?>
+							<p class="ok-form-description"><?php esc_html_e( 'Keine Kategorien vorhanden.', 'oikode-ct-suite' ); ?></p>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<?php endif; ?>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Quell-Gruppen', 'oikode-ct-suite' ); ?></th>
 					<td>

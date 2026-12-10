@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.25
+
+### Added
+- **Mehrtägige Termine:** Termine, die sich über mehrere Tage erstrecken, erscheinen jetzt an jedem überdeckten Tag – in den Kalender-Ansichten (Monat/Woche/Tag) als Tageszelle und in Listen mit `date_mode="day"` über einen Overlap-Filter (Start ≤ Fensterende UND Ende ≥ Fensterstart). Countdown bleibt bewusst unverändert
+- **Konfiguration exportieren/importieren:** Neuer Bereich in Einstellungen → „Daten & Deinstallation" — alle Einstellungen als JSON-Export bzw. -Import (z. B. Test → Produktiv). Zugangsdaten (Token/Passwort) sind Site-verschlüsselt und werden nicht exportiert; am Ziel unter „Verbindung" neu eintragen
+- **Beiträge-Kategorien:** In den Beiträgen-Einstellungen kann der Ziel-Post-Typ `post` jetzt WP-Kategorien zugeordnet bekommen – synchronisierte Beiträge werden beim Import auf die gewählten Kategorien gesetzt (`posts_category_ids`)
+
 ## 0.12.24
 
 ### Fixed
