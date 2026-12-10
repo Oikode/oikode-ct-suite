@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.14
+
+### Fixed
+- **Wizard startet immer bei Schritt 1:** beim erneuten Öffnen über „Assistent starten" wurde der zuletzt besuchte Schritt beibehalten. Der Rücksprung nach POST (wizard=1&step=N) bleibt unverändert
+
 ## 0.12.13
 
 ### Added

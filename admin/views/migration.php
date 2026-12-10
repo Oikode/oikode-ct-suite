@@ -1090,7 +1090,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 	}
 
 	var openBtn = document.getElementById('ok-mig-open');
-	if (openBtn) openBtn.addEventListener('click', open);
+	if (openBtn) openBtn.addEventListener('click', function () { cur = 1; open(); });
 	overlay.querySelector('.ok-mig-close').addEventListener('click', close);
 	overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) close(); });
