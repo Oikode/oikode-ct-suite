@@ -168,7 +168,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 										<input type="checkbox" class="ok-mig-scope-cb" value="sel_cal" checked />
 										<span>
 											<strong><?php esc_html_e( 'Kalender-Auswahl', 'oikode-ct-suite' ); ?></strong>
-											<small><?php printf( esc_html__( 'is_selected, Public-Flag, Übersetzungen, Kalenderbilder, Sortierung (%d ausgewählt im Alt-Bestand)', 'oikode-ct-suite' ), $okcts_sel_n_cal ); ?></small>
+											<small><?php printf( esc_html__( 'Auswahl, Public-Flag, Übersetzungen, Kalenderbilder, Sortierung (%d ausgewählt im Alt-Bestand)', 'oikode-ct-suite' ), $okcts_sel_n_cal ); ?></small>
 										</span>
 									</label>
 									<?php endif; ?>
@@ -177,7 +177,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 										<input type="checkbox" class="ok-mig-scope-cb" value="sel_svc" checked />
 										<span>
 											<strong><?php esc_html_e( 'Dienste-Auswahl', 'oikode-ct-suite' ); ?></strong>
-											<small><?php printf( esc_html__( 'Dienste + Dienstgruppen: is_selected, view_all, Übersetzungen, Sortierung (%d ausgewählt im Alt-Bestand)', 'oikode-ct-suite' ), $okcts_sel_n_svc ); ?></small>
+											<small><?php printf( esc_html__( 'Dienste + Dienstgruppen: Auswahl, „Alle anzeigen"-Flag, Übersetzungen, Sortierung (%d ausgewählt im Alt-Bestand)', 'oikode-ct-suite' ), $okcts_sel_n_svc ); ?></small>
 										</span>
 									</label>
 									<?php endif; ?>
@@ -186,7 +186,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 										<input type="checkbox" class="ok-mig-scope-cb" value="content" checked />
 										<span>
 											<strong><?php esc_html_e( 'Blöcke & Shortcodes', 'oikode-ct-suite' ); ?></strong>
-											<small><?php printf( esc_html__( '%1$d Vorkommen in %2$d Beiträgen — cts_* → okcts_* (Original wird gesichert, Rollback pro Beitrag)', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['content_items'], count( $okcts_content_posts ) ); ?></small>
+											<small><?php printf( esc_html__( '%1$d Vorkommen in %2$d Beiträgen — alte Shortcodes (cts_*) werden zu den neuen (okcts_*) umgeschrieben. Original wird gesichert, Rollback pro Beitrag', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['content_items'], count( $okcts_content_posts ) ); ?></small>
 										</span>
 									</label>
 									<?php endif; ?>
@@ -195,7 +195,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 										<input type="checkbox" class="ok-mig-scope-cb" value="elementor" checked />
 										<span>
 											<strong><?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></strong>
-											<small><?php printf( esc_html__( '%1$d Vorkommen — Alt-Widget → Shortcode-Widget + cts_* in Widget-/Meta-Settings', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_items'] ); ?></small>
+											<small><?php printf( esc_html__( '%1$d Vorkommen — Alt-Widget → Shortcode-Widget + alte Shortcodes (cts_*) in Widget-/Meta-Settings', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_items'] ); ?></small>
 										</span>
 									</label>
 									<?php endif; ?>
@@ -298,7 +298,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 								<?php if ( $okcts_el_posts ) : ?>
 									<p>
 										<?php printf(
-											esc_html__( '%1$d Beiträge mit %2$d Vorkommen in Elementor-/Meta-Daten gefunden. Alt-Widgets werden zu Shortcode-Widgets mit okcts_*, Shortcodes in Widget-Settings und Meta-Feldern werden ersetzt.', 'oikode-ct-suite' ),
+											esc_html__( '%1$d Beiträge mit %2$d Vorkommen in Elementor-/Meta-Daten gefunden. Alt-Widgets werden zu Elementor-Shortcode-Widgets mit den neuen Suite-Shortcodes, Shortcodes in Widget-Settings und Meta-Feldern werden ersetzt.', 'oikode-ct-suite' ),
 											count( $okcts_el_posts ), (int) $okcts_mig_scan['totals']['elementor_items']
 										); ?>
 									</p>
@@ -447,7 +447,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 								<ul>
 									<li><?php esc_html_e( 'Neuen Sync ausführen (Synchronisation → „Alles synchronisieren") – Termine kommen frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></li>
 									<li><?php esc_html_e( 'Alt-Plugins sind deaktiviert bzw. können in Schritt 7 deaktiviert werden – nicht löschen (Daten bleiben unangetastet).', 'oikode-ct-suite' ); ?></li>
-									<li><?php esc_html_e( 'Elementor-Seiten im Editor prüfen – Alt-Widgets wurden zu Shortcode-Widgets mit okcts_*.', 'oikode-ct-suite' ); ?></li>
+									<li><?php esc_html_e( 'Elementor-Seiten im Editor prüfen – Alt-Widgets wurden zu Elementor-Shortcode-Widgets mit den neuen Suite-Shortcodes.', 'oikode-ct-suite' ); ?></li>
 									<?php if ( $okcts_mig_report ) : ?>
 										<li>
 											<?php esc_html_e( 'Letzter Report:', 'oikode-ct-suite' ); ?>

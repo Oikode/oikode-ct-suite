@@ -15,7 +15,7 @@ $ok_ad = Addons::instance();
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Addons', 'oikode-ct-suite' ); ?></h2>
 	<p class="ok-section-description">
-		<?php esc_html_e( 'Optionale Erweiterungen der Suite – z. B. für Pagebuilder. Alle Addons rendern ausschließlich über die öffentlichen okcts_*-Shortcodes und lassen sich einzeln installieren.', 'oikode-ct-suite' ); ?>
+		<?php esc_html_e( 'Optionale Erweiterungen der Suite – z. B. native Widgets für Pagebuilder. Sie nutzen dieselben Daten und Darstellungen wie die Blöcke und Shortcodes und lassen sich einzeln installieren.', 'oikode-ct-suite' ); ?>
 	</p>
 </div>
 

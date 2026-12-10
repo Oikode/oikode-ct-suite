@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.19
+
+### Changed
+- **Texte verständlicher:** Entwickler-Bezeichnungen aus Admin-Texten entfernt — „okcts_*-Shortcodes" → „neue Suite-Shortcodes" (Addons-Seite, Migrations-Assistent, Addon-Beschreibung), „is_selected"/„view_all" → „Auswahl"/„Alle anzeigen-Flag". Konkrete Shortcode-Namen bleiben, wo sie dokumentarisch nötig sind (Shortcodes-Seite, Migrations-Tabellen)
+
 ## 0.12.18
 
 ### Changed

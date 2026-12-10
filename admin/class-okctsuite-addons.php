@@ -22,7 +22,7 @@ final class Addons {
 			'name'    => 'oikode-ct-elementor',
 			'zip'     => 'https://github.com/Oikode/oikode-ct-elementor/releases/latest/download/oikode-ct-elementor.zip',
 			'label'   => 'Elementor',
-			'desc'    => 'Widgets für Termine, Raster, Kalender, Termin, Karussell, Countdown, Ablauf und Gruppen (okcts_*-Ausgaben direkt in Elementor).',
+			'desc'    => 'Widgets für Termine, Raster, Kalender, Termin, Karussell, Countdown, Ablauf und Gruppen – dieselbe Ausgabe wie die Blöcke, direkt in Elementor.',
 			'dismiss' => 'okcts_addon_el_dismissed',
 		],
 	];
