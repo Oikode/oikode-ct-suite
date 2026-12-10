@@ -27,6 +27,52 @@ final class Connection {
 
 	public function run(): void {
 		add_action( 'admin_post_okcts_connection', [ $this, 'handle' ] );
+		add_action( 'admin_post_okcts_setup_dismiss', [ $this, 'dismiss_setup' ] );
+		add_action( 'admin_notices', [ $this, 'maybe_setup_notice' ] );
+	}
+
+	/**
+	 * Ersteinrichtung: solange keine ChurchTools-Verbindung konfiguriert
+	 * ist, weist ein abweisbarer Hinweis auf die Einstellungen hin.
+	 */
+	public function maybe_setup_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		if ( ApiConnection::instance()->is_configured() ) {
+			return;
+		}
+		if ( get_user_meta( get_current_user_id(), 'okcts_setup_dismissed', true ) ) {
+			return;
+		}
+		// Auf der Einstellungen-Seite selbst nicht nötig — dort wird es gemacht.
+		if ( isset( $_GET['page'] ) && Menu::SLUG_SETTINGS === $_GET['page'] ) {
+			return;
+		}
+		$settings_url = admin_url( 'admin.php?page=' . Menu::SLUG_SETTINGS );
+		$dismiss = wp_nonce_url(
+			admin_url( 'admin-post.php?action=okcts_setup_dismiss' ),
+			'okcts_setup_dismiss'
+		);
+		printf(
+			'<div class="notice notice-info"><p><strong>%s</strong> %s <a href="%s">%s</a> · <a href="%s">%s</a></p></div>',
+			esc_html__( 'oikode-ct-suite:', 'oikode-ct-suite' ),
+			esc_html__( 'Die ChurchTools-Verbindung ist noch nicht eingerichtet.', 'oikode-ct-suite' ),
+			esc_url( $settings_url ),
+			esc_html__( 'ChurchTools-URL und Zugang eintragen', 'oikode-ct-suite' ),
+			esc_url( $dismiss ),
+			esc_html__( 'Hinweis ausblenden', 'oikode-ct-suite' )
+		);
+	}
+
+	public function dismiss_setup(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+		}
+		check_admin_referer( 'okcts_setup_dismiss' );
+		update_user_meta( get_current_user_id(), 'okcts_setup_dismissed', 1 );
+		wp_safe_redirect( wp_get_referer() ?: admin_url() );
+		exit;
 	}
 
 	private function back( array $args = [] ): void {
@@ -75,6 +121,10 @@ final class Connection {
 		ApiConnection::instance()->update( [
 			'ct_url' => $tenant ? 'https://' . $tenant . '.church.tools' : '',
 		] );
+		// Verbindung kann nun eingerichtet sein — Setup-Hinweis erneut zeigen,
+		// falls sie es noch nicht ist (der Hinweis verschwindet sonst von selbst,
+		// aber so wird ein versehentliches Dismiss rückgängig gemacht).
+		delete_user_meta( get_current_user_id(), 'okcts_setup_dismissed' );
 
 		// Tenant geändert => Session-Daten verwerfen.
 		ApiConnection::instance()->update( [

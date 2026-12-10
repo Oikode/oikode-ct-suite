@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.17
+
+### Added
+- **Ersteinrichtung:** Admin-Hinweis „Die ChurchTools-Verbindung ist noch nicht eingerichtet" auf allen Admin-Seiten, solange `is_configured()` false ist — mit Link direkt zu den Einstellungen (ChurchTools-URL + Zugang eintragen). Abweisbar pro Benutzer, unterdrückt auf der Einstellungen-Seite selbst; Speichern des Tenant setzt den Dismiss zurück
+
 ## 0.12.16
 
 ### Added
