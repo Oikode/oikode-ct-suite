@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.11
+
+### Changed
+- **Bei Erstinstallation sind alle Module deaktiviert (opt-in):** `agenda_enabled` jetzt ebenfalls `false` – damit sind sämtliche Feature-Schalter auf Neuinstallationen aus (Beiträge, Gruppen, Gruppen-Personen, Agenda, Cron, Debug). `is_selected` in allen Tabellen war schon immer `DEFAULT 0` und wird vom Sync nicht automatisch gesetzt – nichts erscheint ohne explizite Auswahl
+
 ## 0.12.10
 
 ### Changed

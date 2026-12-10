@@ -42,7 +42,7 @@ final class Connection {
 		'time_mode'        => 'wp',
 		'time_format'      => '',
 		'time_uhr'         => true,
-		'agenda_enabled'   => true,
+		'agenda_enabled'   => false,
 		'agenda_calendars' => [],
 		'agenda_include'   => '',
 		'groups_enabled'   => false,
