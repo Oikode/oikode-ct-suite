@@ -1,0 +1,70 @@
+<?php
+/**
+ * Öffentliche API der Integration Suite (KONZEPT §5 Interop).
+ *
+ * Stabile Schnittstelle für Addons (z. B. oikode-ct-elementor) und
+ * Themes – Addons greifen niemals direkt auf Repositories/Optionen zu.
+ *
+ * @package Oikode\CtSuite
+ */
+
+use Oikode\CtSuite\Sync\CalendarsRepository;
+use Oikode\CtSuite\Sync\EventsRepository;
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ! function_exists( 'okcts_get_calendars' ) ) {
+	/**
+	 * Alle synchronisierten Kalender für Auswahlfelder.
+	 *
+	 * @return array<int, array{id:string, name:string, selected:bool}>
+	 */
+	function okcts_get_calendars(): array {
+		$out = [];
+		foreach ( ( new CalendarsRepository() )->all() as $cal ) {
+			$out[] = [
+				'id'       => (string) $cal->calendar_id,
+				'name'     => (string) ( $cal->name_translated ?: $cal->name ),
+				'selected' => ! empty( $cal->is_selected ),
+			];
+		}
+		return $out;
+	}
+}
+
+if ( ! function_exists( 'okcts_get_event_tags' ) ) {
+	/**
+	 * Alle verwendeten Termin-Tags (distinct).
+	 *
+	 * @return string[]
+	 */
+	function okcts_get_event_tags(): array {
+		return array_map( 'strval', ( new EventsRepository() )->distinct_tags() );
+	}
+}
+
+if ( ! function_exists( 'okcts_get_upcoming_events' ) ) {
+	/**
+	 * Kommende Termine für Auswahlfelder (z. B. Einzeltermin/Countdown).
+	 *
+	 * @return array<int, array{id:int, label:string}>
+	 */
+	function okcts_get_upcoming_events( int $limit = 100 ): array {
+		$events = ( new EventsRepository() )->upcoming_filtered(
+			gmdate( 'Y-m-d H:i:s' ),
+			gmdate( 'Y-m-d H:i:s', time() + YEAR_IN_SECONDS ),
+			[ 'sort' => 'start_asc', 'limit' => $limit ]
+		);
+		$out = [];
+		foreach ( (array) $events as $ev ) {
+			$out[] = [
+				'id'    => (int) $ev->id,
+				'label' => sprintf( '%s – %s',
+					wp_date( 'd.m.Y', strtotime( (string) ( $ev->start_datetime ?? 'now' ) ) ),
+					(string) ( $ev->name ?? '' )
+				),
+			];
+		}
+		return $out;
+	}
+}

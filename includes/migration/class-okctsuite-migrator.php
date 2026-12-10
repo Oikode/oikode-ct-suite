@@ -22,11 +22,15 @@ final class Migrator {
 	public const REPORT_OPTION = 'okcts_migration_report';
 	public const BACKUP_META   = '_okcts_mig_original_content';
 	public const DONE_META     = '_okcts_migrated_from_cts';
+	public const EL_BACKUP_META = '_okcts_mig_original_elementor_data';
 
 	private const LEGACY_SHORTCODES = [
 		'cts_list', 'cts_grid', 'cts_calendar', 'cts_countdown',
 		'cts_carousel', 'cts_event', 'churchtools_events',
 	];
+
+	private const EL_LEGACY_WIDGET = 'churchtools_suite_events';
+	private const EL_DATA_META     = '_elementor_data';
 
 	/* ---------------------------------------------------------------
 	 * Erkennung
@@ -95,39 +99,237 @@ final class Migrator {
 		);
 
 		$posts  = [];
-		$totals = [ 'posts' => 0, 'shortcodes' => 0, 'rewritable' => 0, 'warnings' => 0 ];
+		$totals = [ 'posts' => 0, 'shortcodes' => 0, 'rewritable' => 0, 'warnings' => 0, 'elementor_widgets' => 0 ];
+
+		$add_item = function ( int $pid, string $title, string $type, string $status, array $item ) use ( &$posts, &$totals ): void {
+			if ( ! isset( $posts[ $pid ] ) ) {
+				$posts[ $pid ] = [
+					'id'     => $pid,
+					'title'  => $title ?: '(ohne Titel)',
+					'type'   => $type,
+					'status' => $status,
+					'done'   => '' !== (string) get_post_meta( $pid, self::DONE_META, true ),
+					'items'  => [],
+				];
+			}
+			$posts[ $pid ]['items'][] = $item;
+			$totals['shortcodes']++;
+			$totals['rewritable']++;
+			$totals['warnings'] += count( $item['warnings'] );
+		};
+
 		foreach ( (array) $rows as $row ) {
 			$found = self::find_shortcodes( (string) $row->post_content );
-			if ( ! $found ) {
-				continue;
-			}
-			$items = [];
 			foreach ( $found as $f ) {
 				[ $new_name, $new_atts, $warnings ] = self::map_shortcode( $f['name'], $f['atts'] );
-				$items[] = [
+				if ( ! $new_name ) {
+					$totals['shortcodes']++;
+					$totals['warnings'] += count( $warnings ) + 1;
+					continue;
+				}
+				$add_item( (int) $row->ID, (string) $row->post_title, (string) $row->post_type, (string) $row->post_status, [
 					'raw'      => $f['raw'],
 					'name'     => $f['name'],
+					'src'      => 'content',
 					'new'      => self::render_shortcode( $new_name, $new_atts ),
 					'warnings' => $warnings,
-				];
-				$totals['shortcodes']++;
-				if ( $new_name ) {
-					$totals['rewritable']++;
-				}
-				$totals['warnings'] += count( $warnings );
+				] );
 			}
-			$posts[] = [
-				'id'     => (int) $row->ID,
-				'title'  => $row->post_title ?: '(ohne Titel)',
-				'type'   => $row->post_type,
-				'status' => $row->post_status,
-				'done'   => '' !== (string) get_post_meta( $row->ID, self::DONE_META, true ),
-				'items'  => $items,
-			];
+		}
+
+		// Elementor-Seiten: Widgets + Shortcodes in Widget-Settings (_elementor_data).
+		foreach ( self::scan_elementor() as $pid => $el ) {
+			foreach ( $el['items'] as $item ) {
+				$add_item( $pid, $el['title'], $el['type'], $el['status'], $item );
+				if ( 'elementor-widget' === $item['kind'] ) {
+					$totals['elementor_widgets']++;
+				}
+			}
 		}
 		$totals['posts'] = count( $posts );
 
-		return [ 'posts' => $posts, 'totals' => $totals ];
+		return [ 'posts' => array_values( $posts ), 'totals' => $totals ];
+	}
+
+	/**
+	 * Scannt _elementor_data nach dem Alt-Widget und Alt-Shortcodes in
+	 * Widget-Settings (Shortcode-/Text-/HTML-Widget u. a.).
+	 *
+	 * @return array<int, array{title:string,type:string,status:string,items:array}>
+	 */
+	private static function scan_elementor(): array {
+		global $wpdb;
+
+		$likes = [ '%' . $wpdb->esc_like( self::EL_LEGACY_WIDGET ) . '%' ];
+		foreach ( self::LEGACY_SHORTCODES as $sc ) {
+			$likes[] = '%' . $wpdb->esc_like( '[' . $sc ) . '%';
+		}
+		$where = implode( ' OR ', array_map( fn( $l ) => "pm.meta_value LIKE '{$l}'", $likes ) );
+
+		$rows = $wpdb->get_results(
+			"SELECT p.ID, p.post_title, p.post_type, p.post_status, pm.meta_value
+			 FROM {$wpdb->postmeta} pm
+			 JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+			 WHERE pm.meta_key = '" . self::EL_DATA_META . "'
+			   AND p.post_status IN ('publish','draft','future','private')
+			   AND ( {$where} )"
+		);
+
+		$out = [];
+		foreach ( (array) $rows as $row ) {
+			$data  = json_decode( (string) $row->meta_value, true );
+			$items = [];
+			if ( is_array( $data ) ) {
+				self::walk_elementor( $data, $items );
+			}
+			if ( $items ) {
+				$out[ (int) $row->ID ] = [
+					'title'  => (string) $row->post_title,
+					'type'   => (string) $row->post_type,
+					'status' => (string) $row->post_status,
+					'items'  => $items,
+				];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Rekursiv über Elementor-Elemente: sammelt Treffer als Report-Items.
+	 */
+	private static function walk_elementor( array &$elements, array &$items, bool $write = false ): void {
+		foreach ( $elements as &$el ) {
+			if ( ! is_array( $el ) ) {
+				continue;
+			}
+			$is_widget   = 'widget' === ( $el['elType'] ?? '' );
+			$is_legacy   = $is_widget && self::EL_LEGACY_WIDGET === ( $el['widgetType'] ?? '' );
+
+			if ( $is_legacy ) {
+				$s = is_array( $el['settings'] ?? null ) ? $el['settings'] : [];
+				[ $name, $atts, $warnings ] = self::map_elementor_widget( $s );
+				$new = self::render_shortcode( $name, $atts );
+				if ( $write ) {
+					// Alt-Widget -> Core-Shortcode-Widget (rendert ohne Addon).
+					$el = [
+						'id'         => $el['id'] ?? '',
+						'elType'     => 'widget',
+						'widgetType' => 'shortcode',
+						'settings'   => [ 'shortcode' => $new ],
+						'elements'   => [],
+					];
+				}
+				$items[] = [
+					'raw'      => 'Elementor-Widget: ' . self::EL_LEGACY_WIDGET . ' (view=' . ( $s['view_type'] ?? '?' ) . ')',
+					'name'     => self::EL_LEGACY_WIDGET,
+					'src'      => 'elementor',
+					'kind'     => 'elementor-widget',
+					'new'      => 'Shortcode-Widget: ' . $new,
+					'warnings' => $warnings,
+				];
+			} elseif ( $is_widget && is_array( $el['settings'] ?? null ) ) {
+				self::walk_settings( $el['settings'], $items, $write, (string) ( $el['widgetType'] ?? '?' ) );
+			}
+
+			if ( is_array( $el['elements'] ?? null ) ) {
+				self::walk_elementor( $el['elements'], $items, $write );
+			}
+		}
+		unset( $el );
+	}
+
+	/**
+	 * Findet/ersetzt Alt-Shortcodes in String-Settings eines Widgets.
+	 */
+	private static function walk_settings( array &$settings, array &$items, bool $write, string $wt ): void {
+		foreach ( $settings as $k => &$v ) {
+			if ( is_array( $v ) ) {
+				self::walk_settings( $v, $items, $write, $wt );
+			} elseif ( is_string( $v ) && str_contains( $v, '[' ) ) {
+				foreach ( self::find_shortcodes( $v ) as $f ) {
+					[ $name, $atts, $warnings ] = self::map_shortcode( $f['name'], $f['atts'] );
+					if ( ! $name ) {
+						continue;
+					}
+					$new = self::render_shortcode( $name, $atts );
+					if ( $write ) {
+						$v = str_replace( $f['raw'], $new, $v );
+					}
+					$items[] = [
+						'raw'      => $f['raw'] . ' (Elementor ' . $wt . ':' . $k . ')',
+						'name'     => $f['name'],
+						'src'      => 'elementor',
+						'kind'     => 'elementor',
+						'new'      => $new,
+						'warnings' => $warnings,
+					];
+				}
+			}
+		}
+		unset( $v );
+	}
+
+	/**
+	 * Mappt die Settings des Alt-Elementor-Widgets auf okcts_*-Attribute.
+	 * Nutzt denselben Regelsatz wie die Shortcode-Migration.
+	 *
+	 * @return array{0:string, 1:array, 2:array}
+	 */
+	public static function map_elementor_widget( array $s ): array {
+		$warnings = [];
+		$view     = (string) ( $s['view_type'] ?? 'list' );
+
+		$atts = [];
+		switch ( $view ) {
+			case 'grid':
+				$name          = 'churchtools_events';
+				$atts['view']  = 'grid-' . ( $s['view_grid'] ?? 'modern' );
+				break;
+			case 'calendar':
+				$name          = 'churchtools_events';
+				$atts['view']  = 'calendar-' . ( $s['view_calendar'] ?? 'month' );
+				break;
+			case 'carousel':
+				$name = 'cts_carousel';
+				break;
+			case 'countdown':
+				$name = 'cts_countdown';
+				break;
+			case 'list':
+			default:
+				$name         = 'churchtools_events';
+				$atts['view'] = 'list-' . ( $s['view_list'] ?? 'modern' );
+				break;
+		}
+
+		// Select2-Arrays -> kommagetrennt.
+		if ( is_array( $s['calendars'] ?? null ) && $s['calendars'] ) {
+			$atts['calendars'] = implode( ',', array_map( 'strval', $s['calendars'] ) );
+		}
+		if ( is_array( $s['tags'] ?? null ) && $s['tags'] ) {
+			$atts['tags'] = implode( ',', array_map( 'strval', $s['tags'] ) );
+		}
+		foreach ( [ 'limit' => 'limit', 'columns' => 'columns', 'event_id' => 'id',
+			'event_action' => 'event_action', 'show_past_events' => 'show_past_events' ] as $sk => $ak ) {
+			if ( isset( $s[ $sk ] ) && '' !== $s[ $sk ] ) {
+				$atts[ $ak ] = $s[ $sk ];
+			}
+		}
+		if ( isset( $s['slides_per_view'] ) && '' !== (string) $s['slides_per_view'] ) {
+			$atts['columns'] = $s['slides_per_view'];
+		}
+		if ( isset( $s['autoplay'] ) && self::truthy( $s['autoplay'] ) ) {
+			$atts['carousel_autoplay'] = (string) ( $s['autoplay_speed'] ?? '5' );
+		}
+		// Switcher (Elementor 'yes'): show_-Flags 1:1 durchreichen.
+		foreach ( $s as $k => $v ) {
+			if ( 0 === strpos( (string) $k, 'show_' ) && ! isset( $atts[ $k ] ) ) {
+				$atts[ $k ] = self::truthy( $v ) ? '1' : '0';
+			}
+		}
+
+		[ $target, $new_atts, $w ] = self::map_shortcode( $name, $atts );
+		return [ $target, $new_atts, array_merge( $warnings, $w ) ];
 	}
 
 	/**
@@ -321,32 +523,43 @@ final class Migrator {
 				$stats['skipped']++;
 				continue;
 			}
+			$changed = false;
+
 			$content = (string) $post->post_content;
 			$found   = self::find_shortcodes( $content );
-			if ( ! $found ) {
-				$stats['skipped']++;
-				continue;
-			}
-
-			$new_content = $content;
-			foreach ( $found as $f ) {
-				[ $new_name, $new_atts ] = self::map_shortcode( $f['name'], $f['atts'] );
-				$replacement  = self::render_shortcode( $new_name, $new_atts );
-				$new_content  = str_replace( $f['raw'], $replacement, $new_content );
-				$stats['replacements']++;
-			}
-
-			if ( $new_content !== $content ) {
-				// Original sichern (einmalig – nicht überschreiben).
-				if ( '' === (string) get_post_meta( $pid, self::BACKUP_META, true ) ) {
-					update_post_meta( $pid, self::BACKUP_META, $content );
+			if ( $found ) {
+				$new_content = $content;
+				foreach ( $found as $f ) {
+					[ $new_name, $new_atts ] = self::map_shortcode( $f['name'], $f['atts'] );
+					$replacement  = self::render_shortcode( $new_name, $new_atts );
+					$new_content  = str_replace( $f['raw'], $replacement, $new_content );
+					$stats['replacements']++;
 				}
-				wp_update_post( [
-					'ID'           => $pid,
-					'post_content' => $new_content,
-				] );
+				if ( $new_content !== $content ) {
+					if ( '' === (string) get_post_meta( $pid, self::BACKUP_META, true ) ) {
+						update_post_meta( $pid, self::BACKUP_META, wp_slash( $content ) );
+					}
+					wp_update_post( [
+						'ID'           => $pid,
+						'post_content' => $new_content,
+					] );
+					$changed = true;
+				}
+			}
+
+			// Elementor: _elementor_data (Alt-Widget -> Shortcode-Widget,
+			// Alt-Shortcodes in Widget-Settings umschreiben).
+			$el_changed = self::apply_elementor( $pid );
+			if ( $el_changed ) {
+				$stats['replacements'] += $el_changed;
+				$changed = true;
+			}
+
+			if ( $changed ) {
 				update_post_meta( $pid, self::DONE_META, current_time( 'mysql' ) );
 				$stats['updated']++;
+			} else {
+				$stats['skipped']++;
 			}
 		}
 
@@ -354,17 +567,56 @@ final class Migrator {
 	}
 
 	/**
-	 * Stellt einen migrierten Beitrag aus dem Backup wieder her.
+	 * Schreibt _elementor_data eines Beitrags um (inkl. Backup).
+	 *
+	 * @return int Anzahl der Ersetzungen.
+	 */
+	private static function apply_elementor( int $pid ): int {
+		$raw  = (string) get_post_meta( $pid, self::EL_DATA_META, true );
+		$data = json_decode( $raw, true );
+		if ( '' === $raw || ! is_array( $data ) ) {
+			return 0;
+		}
+
+		$items = [];
+		self::walk_elementor( $data, $items, true );
+		if ( ! $items ) {
+			return 0;
+		}
+
+		if ( '' === (string) get_post_meta( $pid, self::EL_BACKUP_META, true ) ) {
+			update_post_meta( $pid, self::EL_BACKUP_META, wp_slash( $raw ) );
+		}
+		update_post_meta( $pid, self::EL_DATA_META, wp_slash( wp_json_encode( $data ) ) );
+
+		return count( $items );
+	}
+
+	/**
+	 * Stellt einen migrierten Beitrag aus dem Backup wieder her
+	 * (post_content UND _elementor_data).
 	 */
 	public static function revert_post( int $pid ): bool {
+		$done = false;
+
 		$orig = (string) get_post_meta( $pid, self::BACKUP_META, true );
-		if ( '' === $orig ) {
-			return false;
+		if ( '' !== $orig ) {
+			wp_update_post( [ 'ID' => $pid, 'post_content' => $orig ] );
+			delete_post_meta( $pid, self::BACKUP_META );
+			$done = true;
 		}
-		wp_update_post( [ 'ID' => $pid, 'post_content' => $orig ] );
-		delete_post_meta( $pid, self::BACKUP_META );
-		delete_post_meta( $pid, self::DONE_META );
-		return true;
+
+		$el_orig = (string) get_post_meta( $pid, self::EL_BACKUP_META, true );
+		if ( '' !== $el_orig ) {
+			update_post_meta( $pid, self::EL_DATA_META, wp_slash( $el_orig ) );
+			delete_post_meta( $pid, self::EL_BACKUP_META );
+			$done = true;
+		}
+
+		if ( $done ) {
+			delete_post_meta( $pid, self::DONE_META );
+		}
+		return $done;
 	}
 
 	/* ---------------------------------------------------------------

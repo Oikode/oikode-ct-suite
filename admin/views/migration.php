@@ -89,12 +89,16 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 								? '<span class="ok-status-warning">' . esc_html__( 'churchtools-suite ist aktiv – nach der Migration deaktivieren (nicht löschen)', 'oikode-ct-suite' ) . '</span>'
 								: esc_html__( 'churchtools-suite erkannt (nicht aktiv)', 'oikode-ct-suite' ); ?></li>
 							<li><?php printf( esc_html__( '%d Beiträge mit Alt-Shortcodes gefunden', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['posts'] ); ?></li>
+							<?php if ( ! empty( $okcts_mig_scan['totals']['elementor_widgets'] ) ) : ?>
+							<li><?php printf( esc_html__( 'davon %d Elementor-Widgets (churchtools-suite-elementor)', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_widgets'] ); ?></li>
+							<?php endif; ?>
 						</ul>
 					</div>
 					<div class="ok-migration-card">
 						<h4><?php esc_html_e( 'Prinzip', 'oikode-ct-suite' ); ?></h4>
 						<ul>
 							<li><?php esc_html_e( 'Inhalte: cts_* → okcts_* mit Attribut-Mapping; Original wird in Post-Meta gesichert (Rollback möglich)', 'oikode-ct-suite' ); ?></li>
+							<li><?php esc_html_e( 'Elementor: Alt-Widget „ChurchTools Events" → Shortcode-Widget mit okcts_* (funktioniert auch ohne Elementor-Addon)', 'oikode-ct-suite' ); ?></li>
 							<li><?php esc_html_e( 'Einstellungen: Verbindung + Sync-Parameter werden zur Bestätigung vorgelegt', 'oikode-ct-suite' ); ?></li>
 							<li><?php esc_html_e( 'Termine/Kalender werden NICHT kopiert – frischer Sync aus ChurchTools', 'oikode-ct-suite' ); ?></li>
 						</ul>
@@ -137,7 +141,12 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 											<?php if ( $okcts_p['done'] ) : ?><br><span class="ok-status-success"><?php esc_html_e( 'bereits migriert', 'oikode-ct-suite' ); ?></span><?php endif; ?>
 										</td>
 									<?php endif; ?>
-									<td><code><?php echo esc_html( $okcts_item['raw'] ); ?></code></td>
+									<td>
+										<?php if ( 'elementor' === ( $okcts_item['src'] ?? '' ) ) : ?>
+											<span class="ok-status-warning" style="font-size:10px;text-transform:uppercase;">Elementor</span><br>
+										<?php endif; ?>
+										<code><?php echo esc_html( $okcts_item['raw'] ); ?></code>
+									</td>
 									<td><code><?php echo esc_html( $okcts_item['new'] ); ?></code></td>
 									<td>
 										<?php foreach ( $okcts_item['warnings'] as $okcts_w ) : ?>
