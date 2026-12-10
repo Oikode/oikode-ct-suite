@@ -99,7 +99,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 					</div>
 					<div class="ok-migration-card">
 						<h4><?php esc_html_e( 'Assistent', 'oikode-ct-suite' ); ?></h4>
-						<p><?php esc_html_e( 'Geführte Migration in vier Schritten – du wählst, was übernommen wird. Original-Inhalte werden in Post-Meta gesichert, jeder Schritt ist reversibel.', 'oikode-ct-suite' ); ?></p>
+						<p><?php esc_html_e( 'Geführte Migration in fünf Schritten – du wählst, was übernommen wird. Original-Inhalte werden in Post-Meta gesichert, jeder Schritt ist reversibel.', 'oikode-ct-suite' ); ?></p>
 						<p><button type="button" class="button button-primary" id="ok-mig-open"><?php esc_html_e( 'Assistent starten', 'oikode-ct-suite' ); ?></button></p>
 						<small><?php esc_html_e( 'Termine/Kalender werden bewusst nicht kopiert – die kommen per Sync frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></small>
 					</div>
@@ -113,7 +113,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 						</div>
 						<ol class="ok-mig-steps">
 							<li data-step="1" class="is-active"><b>1</b> <?php esc_html_e( 'Bereiche', 'oikode-ct-suite' ); ?></li>
-							<li data-step="2"><b>2</b> <?php esc_html_e( 'Einstellungen', 'oikode-ct-suite' ); ?></li>
+							<li data-step="2"><b>2</b> <?php esc_html_e( 'Sync', 'oikode-ct-suite' ); ?></li>
 							<li data-step="3"><b>3</b> <?php esc_html_e( 'Auswahl', 'oikode-ct-suite' ); ?></li>
 							<li data-step="4"><b>4</b> <?php esc_html_e( 'Inhalte', 'oikode-ct-suite' ); ?></li>
 							<li data-step="5"><b>5</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
@@ -127,7 +127,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 									<label class="ok-mig-scope">
 										<input type="checkbox" class="ok-mig-scope-cb" value="settings" checked />
 										<span>
-											<strong><?php esc_html_e( 'Einstellungen', 'oikode-ct-suite' ); ?></strong>
+											<strong><?php esc_html_e( 'Verbindung & Sync', 'oikode-ct-suite' ); ?></strong>
 											<small><?php esc_html_e( 'CT-URL, Auth, Benutzername, Passwort/Token (neu verschlüsselt), Sync-Fenster, Cron', 'oikode-ct-suite' ); ?></small>
 										</span>
 									</label>
@@ -143,14 +143,14 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 									<label class="ok-mig-scope">
 										<input type="checkbox" class="ok-mig-scope-cb" value="content" checked />
 										<span>
-											<strong><?php esc_html_e( 'Beitragsinhalte', 'oikode-ct-suite' ); ?></strong>
-											<small><?php printf( esc_html__( 'cts_*-Shortcodes in Beiträgen/Seiten → okcts_* (Original wird gesichert, Rollback pro Beitrag)', 'oikode-ct-suite' ) ); ?></small>
+											<strong><?php esc_html_e( 'Blöcke & Shortcodes', 'oikode-ct-suite' ); ?></strong>
+											<small><?php printf( esc_html__( 'cts_*-Shortcodes in Beiträgen/Seiten (auch in Gutenberg-Blöcken) → okcts_* (Original wird gesichert, Rollback pro Beitrag)', 'oikode-ct-suite' ) ); ?></small>
 										</span>
 									</label>
 									<label class="ok-mig-scope">
 										<input type="checkbox" class="ok-mig-scope-cb" value="elementor" checked />
 										<span>
-											<strong><?php esc_html_e( 'Elementor-/Builder-Daten', 'oikode-ct-suite' ); ?></strong>
+											<strong><?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></strong>
 											<small><?php printf( esc_html__( 'Alt-Widget → Shortcode-Widget + cts_* in Widget-Settings und Post-Meta-Feldern (%d Widgets gefunden)', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_widgets'] ); ?></small>
 										</span>
 									</label>
@@ -159,7 +159,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 							</div>
 
 							<div class="ok-mig-pane" data-pane="4" hidden>
-								<h4><?php esc_html_e( 'Schritt 4: Inhalte umschreiben', 'oikode-ct-suite' ); ?></h4>
+								<h4><?php esc_html_e( 'Schritt 4: Inhalte umwandeln (Blöcke, Shortcodes, Elementor)', 'oikode-ct-suite' ); ?></h4>
 								<?php if ( $okcts_mig_scan['totals']['posts'] ) : ?>
 									<p>
 										<?php printf(
@@ -238,7 +238,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 							</div>
 
 							<div class="ok-mig-pane" data-pane="2" hidden>
-								<h4><?php esc_html_e( 'Schritt 2: Einstellungen übernehmen', 'oikode-ct-suite' ); ?></h4>
+								<h4><?php esc_html_e( 'Schritt 2: Verbindung & Sync übernehmen', 'oikode-ct-suite' ); ?></h4>
 								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 									<input type="hidden" name="action" value="okcts_migration" />
 									<input type="hidden" name="okcts_do" value="apply_settings" />
