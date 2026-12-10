@@ -929,7 +929,12 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 		var vis = visibleSteps();
 		var i = vis.indexOf(step);
 		prev.disabled = i <= 0;
-		next.style.display = i >= 0 && i < vis.length - 1 ? '' : 'none';
+		var isLast = i >= 0 && i === vis.length - 1;
+		next.style.display = '';
+		next.dataset.mode = isLast ? 'close' : 'next';
+		next.innerHTML = isLast
+			? <?php echo wp_json_encode( esc_html__( 'Schließen', 'oikode-ct-suite' ) ); ?>
+			: <?php echo wp_json_encode( esc_html__( 'Weiter', 'oikode-ct-suite' ) ); ?> + ' &rarr;';
 	}
 
 	function open() {
@@ -954,6 +959,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 		if (i > 0) show(vis[i - 1]);
 	});
 	next.addEventListener('click', function () {
+		if ('close' === next.dataset.mode) { close(); return; }
 		syncScopes();
 		var vis = visibleSteps(), i = vis.indexOf(cur);
 		if (i >= 0 && i < vis.length - 1) show(vis[i + 1]);
