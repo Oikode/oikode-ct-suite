@@ -70,6 +70,7 @@ final class Loader {
 			Admin\Settings::instance()->run();
 			Admin\Sync::instance()->run();
 			Admin\Migration::instance()->run();
+			Admin\Addons::instance()->run();
 		}
 	}
 }

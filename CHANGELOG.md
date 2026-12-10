@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.15
+
+### Added
+- **Addon-Hinweis im Admin** (analog zum Alt-Plugin): wird ein unterstützter Pagebuilder erkannt (aktuell Elementor) und das passende Addon fehlt oder ist inaktiv, erscheint ein abweisbarer Admin-Hinweis mit Beschreibung und Ein-Klick-Installation – das Release-ZIP wird via `Plugin_Upgrader` direkt vom GitHub-Release installiert und aktiviert; bereits installierte Addons werden nur aktiviert. Pro Benutzer abweisbar
+
 ## 0.12.14
 
 ### Fixed
