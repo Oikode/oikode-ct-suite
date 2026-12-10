@@ -30,6 +30,18 @@ final class Migrator {
 		'cts_carousel', 'cts_event', 'churchtools_events',
 	];
 
+	/** Gutenberg-Block der Alt-Suite (dynamisch, self-closing im Content). */
+	private const LEGACY_BLOCK = 'churchtools-suite/events';
+
+	/** viewType der Alt-Blocks → neuer Blockname (oikode-ct-suite/*). */
+	private const BLOCK_TARGETS = [
+		'list'      => 'oikode-ct-suite/events',
+		'grid'      => 'oikode-ct-suite/grid',
+		'calendar'  => 'oikode-ct-suite/calendar',
+		'countdown' => 'oikode-ct-suite/countdown',
+		'carousel'  => 'oikode-ct-suite/carousel',
+	];
+
 	private const EL_LEGACY_WIDGET = 'churchtools_suite_events';
 	private const EL_DATA_META     = '_elementor_data';
 
@@ -138,6 +150,7 @@ final class Migrator {
 		foreach ( self::LEGACY_SHORTCODES as $sc ) {
 			$likes[] = '%' . $wpdb->esc_like( '[' . $sc ) . '%';
 		}
+		$likes[] = '%' . $wpdb->esc_like( 'wp:' . self::LEGACY_BLOCK ) . '%';
 		$where = implode( ' OR ', array_map(
 			fn( $l ) => "post_content LIKE '{$l}'",
 			$likes
@@ -189,6 +202,17 @@ final class Migrator {
 					'name'     => $f['name'],
 					'src'      => 'content',
 					'new'      => self::render_shortcode( $new_name, $new_atts ),
+					'warnings' => $warnings,
+				] );
+			}
+			foreach ( self::find_blocks( (string) $row->post_content ) as $b ) {
+				[ $new_block, $new_attrs, $warnings ] = self::map_block( $b['attrs'] );
+				$add_item( (int) $row->ID, (string) $row->post_title, (string) $row->post_type, (string) $row->post_status, [
+					'raw'      => $b['raw'],
+					'name'     => self::LEGACY_BLOCK,
+					'src'      => 'content',
+					'kind'     => 'block',
+					'new'      => self::render_block( $new_block, $new_attrs ),
 					'warnings' => $warnings,
 				] );
 			}
@@ -576,6 +600,207 @@ final class Migrator {
 		return $out;
 	}
 
+	/**
+	 * Findet alle Alt-Gutenberg-Block-Kommentare in einem Content
+	 * (self-closing <!-- wp:x {…} /--> und umschließende Variante).
+	 *
+	 * @return array<int, array{raw:string, attrs:array}>
+	 */
+	private static function find_blocks( string $content ): array {
+		$name = preg_quote( self::LEGACY_BLOCK, '/' );
+		if ( ! preg_match_all(
+			'/<!--\s*wp:' . $name . '(\s+(\{.*?\}))?\s*\/-->|<!--\s*wp:' . $name . '(\s+(\{.*?\}))?\s*-->.*?<!--\s*\/wp:' . $name . '\s*-->/s',
+			$content, $m, PREG_SET_ORDER
+		) ) {
+			return [];
+		}
+		$out = [];
+		foreach ( $m as $match ) {
+			$json  = ( $match[2] ?? '' ) ?: ( $match[4] ?? '' );
+			$attrs = '' !== $json ? json_decode( $json, true ) : [];
+			$out[] = [
+				'raw'   => $match[0],
+				'attrs' => is_array( $attrs ) ? $attrs : [],
+			];
+		}
+		return $out;
+	}
+
+	/**
+	 * Mappt die Attribute des Alt-Blocks (viewType + camelCase/snake_case)
+	 * auf den passenden neuen Block (oikode-ct-suite/*) mit getypten Werten.
+	 *
+	 * @return array{0:string, 1:array, 2:array} [Block-Name, Attribute, Warnungen]
+	 */
+	public static function map_block( array $old ): array {
+		$warnings  = [];
+		$view_type = strtolower( (string) ( $old['viewType'] ?? 'list' ) );
+		$target    = self::BLOCK_TARGETS[ $view_type ] ?? self::BLOCK_TARGETS['list'];
+		$view      = strtolower( (string) ( $old['view'] ?? '' ) );
+
+		$new = [];
+
+		// view → Ziel-Stil je Blocktyp.
+		switch ( $target ) {
+			case 'oikode-ct-suite/events':
+				$style_map = [
+					'list-einfach' => 'compact', 'list-klassisch' => 'modern',
+					'list-klassisch-mit-bildern' => 'modern', 'list-minimal' => 'minimal',
+					'list-modern' => 'modern', 'simple' => 'compact', 'classic' => 'modern',
+					'minimal' => 'minimal', 'modern' => 'modern', 'compact' => 'compact',
+				];
+				$new['style'] = $style_map[ $view ] ?? 'modern';
+				if ( 'list-klassisch-mit-bildern' === $view || 'list-modern' === $view ) {
+					$new['show_image'] = true;
+				}
+				break;
+			case 'oikode-ct-suite/grid':
+				$grid_map = [
+					'grid-klassisch' => 'modern', 'grid-einfach' => 'compact',
+					'grid-minimal' => 'minimal', 'grid-modern' => 'modern',
+					'classic' => 'modern', 'simple' => 'compact', 'minimal' => 'minimal',
+					'modern' => 'modern', 'compact' => 'compact',
+				];
+				$new['grid_style'] = $grid_map[ $view ] ?? 'modern';
+				break;
+			case 'oikode-ct-suite/calendar':
+				$new['view'] = 'month';
+				if ( str_contains( $view, 'week' ) ) {
+					$new['view'] = 'week';
+				} elseif ( str_contains( $view, 'day' ) || str_contains( $view, 'tag' ) ) {
+					$new['view'] = 'day';
+				}
+				break;
+			case 'oikode-ct-suite/countdown':
+				$cd_map = [
+					'countdown-klassisch' => 'split', 'classic' => 'split',
+					'hero' => 'hero', 'card' => 'card', 'ring' => 'ring',
+					'split' => 'split', 'banner' => 'banner', 'minimal' => 'minimal',
+				];
+				$new['style'] = $cd_map[ $view ] ?? 'split';
+				break;
+			case 'oikode-ct-suite/carousel':
+				$car_map = [
+					'carousel-klassisch' => 'cards', 'carousel-einzel-event' => 'full',
+					'cards' => 'cards', 'full' => 'full', 'peek' => 'peek', 'minimal' => 'minimal',
+				];
+				$new['carousel_variant'] = $car_map[ $view ] ?? 'cards';
+				break;
+		}
+
+		$bool = fn( $k ) => array_key_exists( $k, $old ) ? self::truthy( $old[ $k ] ) : null;
+		$set  = function ( string $to, $v ) use ( &$new ): void {
+			if ( null !== $v && '' !== $v ) {
+				$new[ $to ] = $v;
+			}
+		};
+
+		foreach ( $old as $k => $v ) {
+			switch ( $k ) {
+				case 'viewType': case 'view':
+					break; // Routing verbraucht
+				// direkt übernommen
+				case 'limit': case 'columns':
+					$set( $k, (int) $v );
+					break;
+				case 'calendars':
+					$set( 'calendar', is_array( $v ) ? implode( ',', array_map( 'strval', $v ) ) : (string) $v );
+					break;
+				case 'calendar': case 'tags': case 'custom_css':
+					$set( $k, (string) $v );
+					break;
+				case 'event_id':
+					$set( 'id', (int) $v );
+					break;
+				// bool 1:1
+				case 'show_location': case 'show_time': case 'show_services':
+				case 'use_calendar_colors':
+					$set( $k, $bool( $k ) );
+					break;
+				// bool umbenannt
+				case 'show_images':
+					$set( 'show_image', $bool( $k ) );
+					break;
+				case 'show_calendar_name':
+					$set( 'show_calendar', $bool( $k ) );
+					break;
+				case 'show_month_separator':
+					$set( 'month_separator', $bool( $k ) );
+					break;
+				case 'show_event_description': case 'show_appointment_description':
+					$set( 'show_info', $bool( $k ) );
+					break;
+				case 'show_past_events':
+					if ( $bool( $k ) ) {
+						$new['archive'] = true;
+					}
+					break;
+				case 'event_action':
+					$new['event_info'] = 'modal' === $v ? 'click' : 'direct';
+					break;
+				// Design
+				case 'style_mode':
+					$new['color_mode'] = in_array( $v, [ 'calendar', 'theme', 'custom' ], true ) ? $v : 'theme';
+					break;
+				case 'custom_primary_color':
+					$set( 'color_primary', (string) $v );
+					break;
+				case 'custom_text_color':
+					$set( 'color_text', (string) $v );
+					break;
+				case 'custom_background_color': case 'custom_bg_color':
+					$set( 'color_bg', (string) $v );
+					break;
+				case 'custom_border_radius':
+					$set( 'radius', (int) $v );
+					break;
+				case 'custom_spacing':
+					$set( 'gap', (int) $v );
+					break;
+				case 'className':
+					$set( 'class', (string) $v );
+					break;
+				case 'anchor':
+					$set( 'anchor', (string) $v );
+					break;
+				// Karussell
+				case 'slides_per_view':
+					$set( 'columns', (int) $v );
+					break;
+				case 'autoplay_delay':
+					break; // zusammen mit autoplay verarbeitet
+				case 'autoplay':
+					if ( self::truthy( $v ) ) {
+						$delay = (int) ( $old['autoplay_delay'] ?? 0 );
+						$new['carousel_autoplay'] = $delay > 0 ? max( 1, (int) round( $delay / 1000 ) ) : 5;
+					} else {
+						$new['carousel_autoplay'] = 0;
+					}
+					break;
+				// Ohne Pendant → Warnung
+				case 'show_tags': case 'show_filter': case 'image_fit':
+				case 'custom_font_size': case 'custom_padding':
+				case 'hero_title_font_size': case 'hero_layout_preset':
+				case 'hero_mobile_optimize': case 'loop':
+					$warnings[] = "Attribut '$k' entfällt (kein Pendant)";
+					break;
+				default:
+					$warnings[] = "Attribut '$k' ohne Entsprechung – wurde verworfen";
+					break;
+			}
+		}
+
+		return [ $target, $new, $warnings ];
+	}
+
+	/**
+	 * Serialisiert einen neuen Block als Gutenberg-Kommentar.
+	 */
+	private static function render_block( string $name, array $attrs ): string {
+		$json = $attrs ? ' ' . wp_json_encode( $attrs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) : '';
+		return '<!-- wp:' . $name . $json . ' /-->';
+	}
+
 	/* ---------------------------------------------------------------
 	 * Mapping
 	 * ------------------------------------------------------------- */
@@ -758,12 +983,18 @@ final class Migrator {
 
 			$content = (string) $post->post_content;
 			$found   = in_array( 'content', $scopes, true ) ? self::find_shortcodes( $content ) : [];
-			if ( $found ) {
+			$blocks  = in_array( 'content', $scopes, true ) ? self::find_blocks( $content ) : [];
+			if ( $found || $blocks ) {
 				$new_content = $content;
 				foreach ( $found as $f ) {
 					[ $new_name, $new_atts ] = self::map_shortcode( $f['name'], $f['atts'] );
 					$replacement  = self::render_shortcode( $new_name, $new_atts );
 					$new_content  = str_replace( $f['raw'], $replacement, $new_content );
+					$stats['replacements']++;
+				}
+				foreach ( $blocks as $b ) {
+					[ $new_block, $new_attrs ] = self::map_block( $b['attrs'] );
+					$new_content  = str_replace( $b['raw'], self::render_block( $new_block, $new_attrs ), $new_content );
 					$stats['replacements']++;
 				}
 				if ( $new_content !== $content ) {
@@ -849,6 +1080,104 @@ final class Migrator {
 			delete_post_meta( $pid, self::DONE_META );
 		}
 		return $done;
+	}
+
+	/* ---------------------------------------------------------------
+	 * Posts Sync (churchtools-suite-posts-sync → Beiträge-Modul)
+	 * ------------------------------------------------------------- */
+
+	/** Alt-Posts-Sync-Meta: guid ist der Anker der Zuordnung. */
+	private const PS_GUID_META = '_cts_ct_post_guid';
+
+	/**
+	 * Findet WP-Beiträge, die vom alten posts-sync-Addon angelegt wurden
+	 * (_cts_ct_post_guid). Für jeden wird eine okct_ctposts-Zeile gebraucht,
+	 * damit das neue Beiträge-Modul ihn erkennt statt Duplikate zu bauen.
+	 *
+	 * @return array<int,array{id:int,title:string,type:string,status:string,guid:string,group:int,done:bool}>
+	 */
+	public static function scan_postsync(): array {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT p.ID, p.post_title, p.post_type, p.post_status, pm.meta_value AS guid
+			 FROM {$wpdb->postmeta} pm
+			 JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+			 WHERE pm.meta_key = %s AND pm.meta_value != ''
+			   AND p.post_status NOT IN ('trash','auto-draft')
+			 ORDER BY p.post_type, p.post_title",
+			self::PS_GUID_META
+		) );
+
+		$out = [];
+		foreach ( (array) $rows as $r ) {
+			$pid  = (int) $r->ID;
+			$guid = (string) $r->guid;
+			$out[ $pid ] = [
+				'id'     => $pid,
+				'title'  => (string) $r->post_title ?: '(ohne Titel)',
+				'type'   => (string) $r->post_type,
+				'status' => (string) $r->post_status,
+				'guid'   => $guid,
+				'group'  => (int) get_post_meta( $pid, '_cts_ct_group_id', true ),
+				'done'   => '' !== (string) get_post_meta( $pid, '_okcts_post_guid', true ),
+			];
+		}
+		return array_values( $out );
+	}
+
+	/**
+	 * Übernimmt die posts-sync-Zuordnung: okct_ctposts-Zeile +
+	 * _okcts_post_guid-Meta je Beitrag. Alt-Meta bleibt unangetastet.
+	 * content_hash wird leer gelassen → der erste Sync schreibt den
+	 * Beitrag einmalig im neuen Format neu (Absicht).
+	 *
+	 * @return array{migrated:int, skipped:int}
+	 */
+	public static function apply_postsync( array $post_ids = [] ): array {
+		global $wpdb;
+		$table  = $wpdb->prefix . 'okct_ctposts';
+		$stats  = [ 'migrated' => 0, 'skipped' => 0 ];
+		$posts  = self::scan_postsync();
+		$wanted = $post_ids ? array_map( 'intval', $post_ids ) : null;
+
+		foreach ( $posts as $p ) {
+			if ( null !== $wanted && ! in_array( $p['id'], $wanted, true ) ) {
+				continue;
+			}
+			if ( $p['done'] ) {
+				$stats['skipped']++;
+				continue;
+			}
+			$row = [
+				'post_guid'   => $p['guid'],
+				'ct_post_id'  => (int) get_post_meta( $p['id'], '_cts_ct_post_id', true ),
+				'ct_group_id' => $p['group'],
+				'wp_post_id'  => $p['id'],
+				'content_hash' => '',
+				'synced_at'   => current_time( 'mysql' ),
+			];
+			foreach ( [ '_cts_ct_published_date' => 'published_date', '_cts_ct_publication_date' => 'published_date', '_cts_ct_expiration_date' => 'expiration_date' ] as $meta_key => $col ) {
+				$val = (string) get_post_meta( $p['id'], $meta_key, true );
+				if ( '' !== $val && ! isset( $row[ $col ] ) ) {
+					$row[ $col ] = $val;
+				}
+			}
+			$wpdb->replace( $table, $row );
+			update_post_meta( $p['id'], '_okcts_post_guid', $p['guid'] );
+
+			// CPT-Beiträge bekommen die CT-Gruppen-Taxonomie wie beim Sync.
+			if ( \Oikode\CtSuite\Sync\PostSync::CPT === $p['type'] && $p['group'] ) {
+				$term = term_exists( 'ct-group-' . $p['group'], \Oikode\CtSuite\Sync\PostSync::TAX );
+				if ( ! $term ) {
+					$term = wp_insert_term( 'Gruppe ' . $p['group'], \Oikode\CtSuite\Sync\PostSync::TAX, [ 'slug' => 'ct-group-' . $p['group'] ] );
+				}
+				if ( ! is_wp_error( $term ) ) {
+					wp_set_object_terms( $p['id'], [ (int) $term['term_id'] ], \Oikode\CtSuite\Sync\PostSync::TAX );
+				}
+			}
+			$stats['migrated']++;
+		}
+		return $stats;
 	}
 
 	/* ---------------------------------------------------------------
@@ -1125,7 +1454,7 @@ final class Migrator {
 	/**
 	 * Merken, dass ein Bereich des Assistenten ausgeführt wurde
 	 * ('settings', 'sel_cal', 'sel_svc', 'content', 'elementor',
-	 * 'plugins', 'general') – mit Zeitstempel der letzten Ausführung.
+	 * 'postsync', 'plugins', 'general') – mit Zeitstempel der letzten Ausführung.
 	 */
 	public static function mark_ran( string $area = 'general' ): void {
 		$ran          = self::ran_map();

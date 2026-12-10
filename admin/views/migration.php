@@ -24,6 +24,7 @@ if ( $okcts_sel_applied ) {
 // Anzahl ausgewählter Alt-Einträge pro Bereich.
 $okcts_sel_n_cal = (int) ( $okcts_mig_sel['counts']['calendars'] ?? 0 );
 $okcts_sel_n_svc = (int) ( $okcts_mig_sel['counts']['services'] ?? 0 ) + (int) ( $okcts_mig_sel['counts']['service_groups'] ?? 0 );
+$okcts_ps_posts     = Migrator::scan_postsync();
 $okcts_mig_plugins  = Migrator::legacy_plugins();
 $okcts_mig_report   = Migrator::get_report();
 $okcts_ran          = Migrator::ran_map();
@@ -86,6 +87,15 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 		}
 		?>
 	</p></div>
+<?php elseif ( 'postsync_done' === $okcts_mig_msg ) : ?>
+	<div class="notice notice-success is-dismissible"><p>
+		<?php
+		printf(
+			esc_html__( 'Posts Sync übernommen: %1$d Beiträge verknüpft (okct_ctposts), %2$d übersprungen. Alt-Meta bleibt unangetastet – der nächste Sync aktualisiert die Beiträge im neuen Format.', 'oikode-ct-suite' ),
+			(int) ( $_GET['upd'] ?? 0 ), (int) ( $_GET['skip'] ?? 0 )
+		);
+		?>
+	</p></div>
 <?php elseif ( 'plugins_done' === $okcts_mig_msg ) : ?>
 	<div class="notice notice-success is-dismissible"><p>
 		<?php printf( esc_html__( '%d Alt-Plugin(s) deaktiviert. Daten bleiben unangetastet.', 'oikode-ct-suite' ), (int) ( $_GET['n'] ?? 0 ) ); ?>
@@ -127,7 +137,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 							<li><?php echo $okcts_mig_active
 								? '<span class="ok-status-warning">' . esc_html__( 'churchtools-suite ist aktiv – nach der Migration deaktivieren (nicht löschen)', 'oikode-ct-suite' ) . '</span>'
 								: esc_html__( 'churchtools-suite erkannt (nicht aktiv)', 'oikode-ct-suite' ); ?></li>
-							<li><?php printf( esc_html__( '%d Beiträge mit Alt-Shortcodes gefunden', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['posts'] ); ?></li>
+							<li><?php printf( esc_html__( '%d Beiträge mit Alt-Shortcodes/-Blöcken gefunden', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['posts'] ); ?></li>
 							<?php if ( ! empty( $okcts_mig_scan['totals']['elementor_widgets'] ) ) : ?>
 							<li><?php printf( esc_html__( 'davon %d Elementor-Widgets (churchtools-suite-elementor)', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_widgets'] ); ?></li>
 							<?php endif; ?>
@@ -138,7 +148,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 					</div>
 					<div class="ok-migration-card">
 						<h4><?php esc_html_e( 'Assistent', 'oikode-ct-suite' ); ?></h4>
-						<p><?php esc_html_e( 'Geführte Migration in fünf Schritten – du wählst, was übernommen wird. Original-Inhalte werden in Post-Meta gesichert, jeder Schritt ist reversibel.', 'oikode-ct-suite' ); ?></p>
+						<p><?php esc_html_e( 'Geführte Migration in neun Schritten – du wählst, was übernommen wird. Original-Inhalte werden in Post-Meta gesichert, jeder Schritt ist reversibel.', 'oikode-ct-suite' ); ?></p>
 						<p><button type="button" class="button button-primary" id="ok-mig-open"><?php esc_html_e( 'Assistent starten', 'oikode-ct-suite' ); ?></button></p>
 						<small><?php esc_html_e( 'Termine/Kalender werden bewusst nicht kopiert – die kommen per Sync frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></small>
 					</div>
@@ -157,8 +167,9 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 							<li data-step="4"><b>4</b> <?php esc_html_e( 'Dienste', 'oikode-ct-suite' ); ?></li>
 							<li data-step="5"><b>5</b> <?php esc_html_e( 'Blöcke', 'oikode-ct-suite' ); ?></li>
 							<li data-step="6"><b>6</b> <?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></li>
-							<li data-step="7"><b>7</b> <?php esc_html_e( 'Plugins', 'oikode-ct-suite' ); ?></li>
-							<li data-step="8"><b>8</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
+							<li data-step="7"><b>7</b> <?php esc_html_e( 'Beiträge', 'oikode-ct-suite' ); ?></li>
+							<li data-step="8"><b>8</b> <?php esc_html_e( 'Plugins', 'oikode-ct-suite' ); ?></li>
+							<li data-step="9"><b>9</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
 						</ol>
 						<div class="ok-mig-body">
 
@@ -196,7 +207,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 										<input type="checkbox" class="ok-mig-scope-cb" value="content" checked />
 										<span>
 											<strong><?php esc_html_e( 'Blöcke & Shortcodes', 'oikode-ct-suite' ); ?></strong><?php $okcts_ran_badge( 'content' ); ?>
-											<small><?php printf( esc_html__( '%1$d Vorkommen in %2$d Beiträgen — alte Shortcodes (cts_*) werden zu den neuen (okcts_*) umgeschrieben. Original wird gesichert, Rollback pro Beitrag', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['content_items'], count( $okcts_content_posts ) ); ?></small>
+											<small><?php printf( esc_html__( '%1$d Vorkommen in %2$d Beiträgen — alte Shortcodes (cts_*) und der Alt-Block (churchtools-suite/events) werden auf die neuen Shortcodes/Blöcke umgeschrieben. Original wird gesichert, Rollback pro Beitrag', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['content_items'], count( $okcts_content_posts ) ); ?></small>
 										</span>
 									</label>
 									<?php endif; ?>
@@ -206,6 +217,15 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 										<span>
 											<strong><?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></strong><?php $okcts_ran_badge( 'elementor' ); ?>
 											<small><?php printf( esc_html__( '%1$d Vorkommen — Alt-Widget → Shortcode-Widget + alte Shortcodes (cts_*) in Widget-/Meta-Settings', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_items'] ); ?></small>
+										</span>
+									</label>
+									<?php endif; ?>
+									<?php if ( $okcts_ps_posts ) : ?>
+									<label class="ok-mig-scope">
+										<input type="checkbox" class="ok-mig-scope-cb" value="postsync" checked />
+										<span>
+											<strong><?php esc_html_e( 'Posts Sync (Beiträge)', 'oikode-ct-suite' ); ?></strong><?php $okcts_ran_badge( 'postsync' ); ?>
+											<small><?php printf( esc_html__( '%d Beiträge vom alten posts-sync-Addon – Zuordnung (GUID → WP-Post) wird ins neue Beiträge-Modul übernommen, damit der Sync sie aktualisiert statt Duplikate zu bauen', 'oikode-ct-suite' ), count( $okcts_ps_posts ) ); ?></small>
 										</span>
 									</label>
 									<?php endif; ?>
@@ -293,13 +313,13 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 								<?php if ( $okcts_content_posts ) : ?>
 									<p>
 										<?php printf(
-											esc_html__( '%1$d Beiträge mit %2$d Alt-Shortcodes in post_content gefunden. Häkchen setzen und ausführen.', 'oikode-ct-suite' ),
+											esc_html__( '%1$d Beiträge mit %2$d Vorkommen (Alt-Shortcodes + Alt-Blöcke) in post_content gefunden. Häkchen setzen und ausführen.', 'oikode-ct-suite' ),
 											count( $okcts_content_posts ), (int) $okcts_mig_scan['totals']['content_items']
 										); ?>
 									</p>
 									<?php $okcts_mig_items_table( $okcts_content_posts, 'content', __( 'Ausgewählte umschreiben', 'oikode-ct-suite' ) ); ?>
 								<?php else : ?>
-									<p class="ok-status-success"><?php esc_html_e( 'Keine Alt-Shortcodes in Beiträgen gefunden.', 'oikode-ct-suite' ); ?></p>
+									<p class="ok-status-success"><?php esc_html_e( 'Keine Alt-Shortcodes/-Blöcke in Beiträgen gefunden.', 'oikode-ct-suite' ); ?></p>
 								<?php endif; ?>
 							</div>
 
@@ -413,7 +433,45 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 							?>
 
 							<div class="ok-mig-pane" data-pane="7" hidden>
-								<h4><?php esc_html_e( 'Schritt 7: Alt-Plugins deaktivieren', 'oikode-ct-suite' ); ?><?php $okcts_ran_badge( 'plugins' ); ?></h4>
+								<h4><?php esc_html_e( 'Schritt 7: Beiträge (Posts Sync)', 'oikode-ct-suite' ); ?><?php $okcts_ran_badge( 'postsync' ); ?></h4>
+								<p><?php esc_html_e( 'Beiträge, die das alte posts-sync-Addon aus ChurchTools angelegt hat. Die Zuordnung GUID → WP-Beitrag wird ins neue Beiträge-Modul (okct_ctposts) übernommen – der nächste Sync aktualisiert diese Beiträge, statt Duplikate anzulegen. Alt-Meta bleibt unangetastet.', 'oikode-ct-suite' ); ?></p>
+								<?php if ( $okcts_ps_posts ) : ?>
+									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+										<input type="hidden" name="action" value="okcts_migration" />
+										<input type="hidden" name="okcts_do" value="apply_postsync" />
+										<?php wp_nonce_field( 'okcts_migration' ); ?>
+										<table class="ok-migration-table">
+											<thead><tr>
+												<th style="width:26px;"></th>
+												<th><?php esc_html_e( 'Beitrag', 'oikode-ct-suite' ); ?></th>
+												<th><?php esc_html_e( 'CT-GUID', 'oikode-ct-suite' ); ?></th>
+												<th><?php esc_html_e( 'CT-Gruppe', 'oikode-ct-suite' ); ?></th>
+											</tr></thead>
+											<tbody>
+											<?php foreach ( $okcts_ps_posts as $okcts_pp ) : ?>
+												<tr>
+													<td><input type="checkbox" name="mig_posts[]" value="<?php echo (int) $okcts_pp['id']; ?>" <?php checked( ! $okcts_pp['done'] ); ?> /></td>
+													<td><strong><?php echo esc_html( $okcts_pp['title'] ); ?></strong><br>
+														<small><?php echo esc_html( $okcts_pp['type'] . ' · ' . $okcts_pp['status'] . ' · #' . $okcts_pp['id'] ); ?></small>
+														<?php if ( $okcts_pp['done'] ) : ?><br><span class="ok-status-success"><?php esc_html_e( 'bereits übernommen', 'oikode-ct-suite' ); ?></span><?php endif; ?></td>
+													<td><code><?php echo esc_html( $okcts_pp['guid'] ); ?></code></td>
+													<td><?php echo $okcts_pp['group'] ? (int) $okcts_pp['group'] : '—'; ?></td>
+												</tr>
+											<?php endforeach; ?>
+											</tbody>
+										</table>
+										<p style="margin-top:12px;">
+											<button type="submit" class="button button-primary"><?php esc_html_e( 'Ausgewählte übernehmen', 'oikode-ct-suite' ); ?></button>
+											<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Der erste Sync schreibt den Inhalt einmalig im neuen Format neu.', 'oikode-ct-suite' ); ?></small>
+										</p>
+									</form>
+								<?php else : ?>
+									<p class="ok-status-success"><?php esc_html_e( 'Keine Beiträge vom alten posts-sync-Addon gefunden.', 'oikode-ct-suite' ); ?></p>
+								<?php endif; ?>
+							</div>
+
+							<div class="ok-mig-pane" data-pane="8" hidden>
+								<h4><?php esc_html_e( 'Schritt 8: Alt-Plugins deaktivieren', 'oikode-ct-suite' ); ?><?php $okcts_ran_badge( 'plugins' ); ?></h4>
 								<p><?php esc_html_e( 'Optional: alte churchtools-suite-Plugins deaktivieren. Es wird nichts gelöscht – alle Alt-Daten bleiben unangetastet, eine erneute Aktivierung ist jederzeit möglich. Erst ausführen, wenn Sync und Inhalte migriert sind!', 'oikode-ct-suite' ); ?></p>
 								<?php if ( $okcts_mig_plugins ) : ?>
 									<?php $okcts_any_active = (bool) array_filter( array_column( $okcts_mig_plugins, 'active' ) ); ?>
@@ -452,11 +510,11 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 								<?php endif; ?>
 							</div>
 
-							<div class="ok-mig-pane" data-pane="8" hidden>
-								<h4><?php esc_html_e( 'Schritt 8: Abschluss', 'oikode-ct-suite' ); ?></h4>
+							<div class="ok-mig-pane" data-pane="9" hidden>
+								<h4><?php esc_html_e( 'Schritt 9: Abschluss', 'oikode-ct-suite' ); ?></h4>
 								<ul>
 									<li><?php esc_html_e( 'Neuen Sync ausführen (Synchronisation → „Alles synchronisieren") – Termine kommen frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></li>
-									<li><?php esc_html_e( 'Alt-Plugins sind deaktiviert bzw. können in Schritt 7 deaktiviert werden – nicht löschen (Daten bleiben unangetastet).', 'oikode-ct-suite' ); ?></li>
+									<li><?php esc_html_e( 'Alt-Plugins sind deaktiviert bzw. können in Schritt 8 deaktiviert werden – nicht löschen (Daten bleiben unangetastet).', 'oikode-ct-suite' ); ?></li>
 									<li><?php esc_html_e( 'Elementor-Seiten im Editor prüfen – Alt-Widgets wurden zu Elementor-Shortcode-Widgets mit den neuen Suite-Shortcodes.', 'oikode-ct-suite' ); ?></li>
 									<?php if ( $okcts_mig_report ) : ?>
 										<li>
@@ -494,16 +552,16 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 					<ul>
 						<li><?php esc_html_e( '7 Shortcodes (cts_list, cts_grid, cts_calendar, cts_countdown, cts_carousel, cts_event, churchtools_events)', 'oikode-ct-suite' ); ?></li>
 						<li><?php esc_html_e( '5+ Listen-Views pro Shortcode', 'oikode-ct-suite' ); ?></li>
-						<li><?php esc_html_e( 'Reine Shortcode-Nutzung', 'oikode-ct-suite' ); ?></li>
+						<li><?php esc_html_e( 'Shortcodes + 1 Kombi-Block (churchtools-suite/events)', 'oikode-ct-suite' ); ?></li>
 						<li><?php esc_html_e( 'Viel Konfiguration pro View', 'oikode-ct-suite' ); ?></li>
 					</ul>
 				</div>
 				<div class="ok-migration-card">
 					<h4><?php esc_html_e( 'Neues Plugin', 'oikode-ct-suite' ); ?></h4>
 					<ul>
-						<li><?php esc_html_e( '5 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin), okcts_countdown', 'oikode-ct-suite' ); ?></li>
+						<li><?php esc_html_e( '7 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin), okcts_countdown, okcts_agenda (Ablauf), okcts_groups (Gruppen)', 'oikode-ct-suite' ); ?></li>
 						<li><?php esc_html_e( '3 Stile (modern, compact, minimal)', 'oikode-ct-suite' ); ?></li>
-						<li><?php esc_html_e( '6 Gutenberg-Blöcke: ChurchTools: Liste, Raster, Kalender, Termin, Karussell, Countdown', 'oikode-ct-suite' ); ?></li>
+						<li><?php esc_html_e( '8 Gutenberg-Blöcke: ChurchTools: Liste, Raster, Kalender, Termin, Karussell, Countdown, Ablauf, Gruppen', 'oikode-ct-suite' ); ?></li>
 						<li><?php esc_html_e( 'Design-Tab (Farben, Custom-CSS)', 'oikode-ct-suite' ); ?></li>
 					</ul>
 				</div>
@@ -559,7 +617,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 				</tbody>
 			</table>
 			<p style="margin-top:12px;">
-				<?php esc_html_e( '5 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin), okcts_countdown. Dazu 6 Gutenberg-Blöcke in der Kategorie „Oikode ChurchTools": ChurchTools: Liste, Raster, Kalender, Termin, Karussell, Countdown – alle mit Live-Vorschau und Design-Tab.', 'oikode-ct-suite' ); ?>
+				<?php esc_html_e( '7 Shortcodes: okcts_events (Liste), okcts_grid (Raster), okcts_calendar (Monat/Woche/Tag), okcts_event (Einzeltermin), okcts_countdown, okcts_agenda (Ablauf), okcts_groups (Gruppen). Dazu 8 Gutenberg-Blöcke in der Kategorie „Oikode ChurchTools": ChurchTools: Liste, Raster, Kalender, Termin, Karussell, Countdown, Ablauf, Gruppen – alle mit Live-Vorschau und Design-Tab.', 'oikode-ct-suite' ); ?>
 			</p>
 		</section>
 
@@ -568,7 +626,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 			<div class="ok-migration-grid">
 				<div class="ok-migration-item">
 					<h4><?php esc_html_e( 'Gutenberg-Blöcke', 'oikode-ct-suite' ); ?></h4>
-					<p><?php esc_html_e( 'Drei Blöcke mit ChurchTools-Namen: „Termine" (Liste), „Raster" (Grid), „Kalender" – visuelle Konfiguration, keine Shortcode-Parameter nötig.', 'oikode-ct-suite' ); ?></p>
+					<p><?php esc_html_e( 'Acht Blöcke mit ChurchTools-Namen: Liste, Raster, Kalender, Termin, Karussell, Countdown, Ablauf, Gruppen – visuelle Konfiguration, keine Shortcode-Parameter nötig.', 'oikode-ct-suite' ); ?></p>
 				</div>
 				<div class="ok-migration-item">
 					<h4><?php esc_html_e( 'Design-Tab', 'oikode-ct-suite' ); ?></h4>
@@ -696,7 +754,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 				</li>
 				<li>
 					<strong><?php esc_html_e( 'Design anpassen', 'oikode-ct-suite' ); ?></strong>
-					<p><?php esc_html_e( 'Im Block-Editor: Design-Tab nutzen (Farbmodus, Farben, Radius, Gap, Custom-CSS) – bei allen sechs Blöcken.', 'oikode-ct-suite' ); ?></p>
+					<p><?php esc_html_e( 'Im Block-Editor: Design-Tab nutzen (Farbmodus, Farben, Radius, Gap, Custom-CSS) – bei allen acht Blöcken.', 'oikode-ct-suite' ); ?></p>
 				</li>
 				<li>
 					<strong><?php esc_html_e( 'Testen', 'oikode-ct-suite' ); ?></strong>
@@ -1041,7 +1099,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 	var prev   = overlay.querySelector('.ok-mig-prev');
 	var next   = overlay.querySelector('.ok-mig-next');
 	var scopes = overlay.querySelectorAll('.ok-mig-scope-cb');
-	var order  = [1, 2, 3, 4, 5, 6, 7, 8];
+	var order  = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 	var hasLegacyPlugins = <?php echo $okcts_mig_plugins ? 'true' : 'false'; ?>;
 	var cur    = 1;
 
@@ -1057,8 +1115,9 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 		if (scopeChecked('sel_svc')) s.push(4);
 		if (scopeChecked('content')) s.push(5);
 		if (scopeChecked('elementor')) s.push(6);
-		if (hasLegacyPlugins) s.push(7);
-		s.push(8);
+		if (scopeChecked('postsync')) s.push(7);
+		if (hasLegacyPlugins) s.push(8);
+		s.push(9);
 		return s;
 	}
 

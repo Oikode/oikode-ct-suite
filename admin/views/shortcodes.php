@@ -17,6 +17,8 @@ $ok_groups = [
 	'raster'     => __( 'Raster-Ansichten', 'oikode-ct-suite' ),
 	'kalender'   => __( 'Kalender-Ansichten', 'oikode-ct-suite' ),
 	'einzel'     => __( 'Einzeltermin-Ansichten', 'oikode-ct-suite' ),
+	'ablauf'     => __( 'Ablauf-Ansichten', 'oikode-ct-suite' ),
+	'gruppen'    => __( 'Gruppen-Ansichten', 'oikode-ct-suite' ),
 ];
 
 $ok_shortcodes = [
@@ -201,6 +203,53 @@ $ok_shortcodes = [
 		],
 		'preview'     => '[okcts_countdown style="card"]',
 	],
+	'okcts_agenda' => [
+		'label'       => 'okcts_agenda',
+		'group'       => 'ablauf',
+		'nav_label'   => __( 'Ablauf', 'oikode-ct-suite' ),
+		'status'      => 'verfuegbar',
+		'description' => __( 'Ablaufprogramm eines Termins (Programmpunkte, Lieder, Zeiten) aus den synchronisierten Daten. Auch als Gutenberg-Block „ChurchTools: Ablauf" verfügbar.', 'oikode-ct-suite' ),
+		'example'     => '[okcts_agenda event="" show_times="1" show_songs="1" show_headers="1" only="" exclude="" types=""]',
+		'attributes'  => [
+			[ 'event', '""', __( 'Termin-Auswahl; leer = automatisch (nächster Termin).', 'oikode-ct-suite' ) ],
+			[ 'calendar', '""', __( 'Kommagetrennte ChurchTools-Kalender-IDs zur Eingrenzung der automatischen Terminwahl.', 'oikode-ct-suite' ) ],
+			[ 'title', '""', __( 'Eigener Titel über dem Ablauf (leer = Titel des Termins).', 'oikode-ct-suite' ) ],
+			[ 'show_title', '"1"', __( '„1" = Titel anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
+			[ 'show_times', '"1"', __( '„1" = Uhrzeiten der Programmpunkte anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
+			[ 'show_songs', '"1"', __( '„1" = Lieder anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
+			[ 'show_song_details', '"0"', __( '„1" = Lied-Details (z. B. Strophen) anzeigen.', 'oikode-ct-suite' ) ],
+			[ 'show_duration', '"0"', __( '„1" = Dauer der Programmpunkte anzeigen.', 'oikode-ct-suite' ) ],
+			[ 'show_before', '"0"', __( '„1" = auch Punkte vor dem eigentlichen Beginn anzeigen (z. B. Vorabend).', 'oikode-ct-suite' ) ],
+			[ 'show_headers', '"1"', __( '„1" = Abschnitts-Überschriften anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
+			[ 'show_note', '"1"', __( '„1" = Hinweis-Texte anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
+			[ 'only', '""', __( 'Nur Programmpunkte anzeigen, deren Name dem Muster entspricht (kommagetrennt, *-Platzhalter).', 'oikode-ct-suite' ) ],
+			[ 'exclude', '""', __( 'Programmpunkte ausblenden (kommagetrennt, *-Platzhalter).', 'oikode-ct-suite' ) ],
+			[ 'types', '""', __( 'Nur bestimmte Punkt-Typen anzeigen (kommagetrennt).', 'oikode-ct-suite' ) ],
+			[ 'global_filter', '"1"', __( '„1" = globale Ablauf-Filter der Suite-Einstellungen anwenden, „0" = ignorieren.', 'oikode-ct-suite' ) ],
+			[ 'class', '""', __( 'Zusätzliche CSS-Klasse für den Wrapper.', 'oikode-ct-suite' ) ],
+		],
+		'preview'     => '[okcts_agenda show_songs="1" show_duration="1"]',
+	],
+	'okcts_groups' => [
+		'label'       => 'okcts_groups',
+		'group'       => 'gruppen',
+		'nav_label'   => __( 'Gruppen', 'oikode-ct-suite' ),
+		'status'      => 'verfuegbar',
+		'description' => __( 'Gruppenverzeichnis aus den synchronisierten ChurchTools-Gruppen – mit Bild, Treffzeit und optionaler Leitung. Auch als Gutenberg-Block „ChurchTools: Gruppen" verfügbar.', 'oikode-ct-suite' ),
+		'example'     => '[okcts_groups ids="" layout="grid" columns="3" show_image="1" show_note="1" show_meeting="1" show_leaders="0"]',
+		'attributes'  => [
+			[ 'ids', '""', __( 'Kommagetrennte Gruppen-IDs; leer = alle ausgewählten Gruppen.', 'oikode-ct-suite' ) ],
+			[ 'layout', '"grid"', __( '„grid" = Karten-Raster, „list" = Liste.', 'oikode-ct-suite' ) ],
+			[ 'columns', '3', __( 'Anzahl Spalten bei layout="grid" (1–4).', 'oikode-ct-suite' ) ],
+			[ 'show_image', '"1"', __( '„1" = Gruppenbild anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
+			[ 'show_note', '"1"', __( '„1" = Beschreibung/Hinweis anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
+			[ 'note_chars', '160', __( 'Max. Zeichen der Beschreibung.', 'oikode-ct-suite' ) ],
+			[ 'show_meeting', '"1"', __( '„1" = Treffzeit/-ort anzeigen, „0" = aus.', 'oikode-ct-suite' ) ],
+			[ 'show_leaders', '"0"', __( '„1" = Leitung anzeigen (setzt aktivierten Personen-Sync voraus).', 'oikode-ct-suite' ) ],
+			[ 'class', '""', __( 'Zusätzliche CSS-Klasse für den Wrapper.', 'oikode-ct-suite' ) ],
+		],
+		'preview'     => '[okcts_groups layout="grid" columns="3" show_meeting="1"]',
+	],
 ];
 
 $ok_section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : 'okcts_events'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -263,6 +312,26 @@ $ok_sec_url = static function ( string $sec ) {
 					<td><strong><?php esc_html_e( 'ChurchTools: Termin', 'oikode-ct-suite' ); ?></strong></td>
 					<td><code>okcts_event</code></td>
 					<td><?php esc_html_e( 'Einzelner Termin als Karte (Karte, Geteilt, Minimal) – automatisch der nächste Treffer oder per Termin-Auswahl.', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Karussell', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_events</code> (layout="carousel")</td>
+					<td><?php esc_html_e( 'Karten-Slider mit Pfeilen/Punkten, 1–4 Slides pro Ansicht, optionaler Autoplay, Varianten (cards, full, peek, minimal).', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Countdown', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_countdown</code></td>
+					<td><?php esc_html_e( 'Countdown-Timer bis zum Termin – sechs Varianten (Hero, Karte, Ring, Geteilt, Banner, Minimal).', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Ablauf', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_agenda</code></td>
+					<td><?php esc_html_e( 'Ablaufprogramm zum Termin – Programmpunkte, Lieder und Zeiten, filterbar per only/exclude/types.', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Gruppen', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_groups</code></td>
+					<td><?php esc_html_e( 'Gruppenverzeichnis mit Bild, Treffzeit und optionaler Leitung – Raster oder Liste.', 'oikode-ct-suite' ); ?></td>
 				</tr>
 			</tbody>
 		</table>

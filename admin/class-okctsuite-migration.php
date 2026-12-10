@@ -130,7 +130,7 @@ final class Migration {
 					Migrator::mark_ran( $ok_scope );
 				}
 				Migrator::save_report( sprintf(
-					"Inhalts-Migration vom %s (Bereiche: %s)\n%d Beiträge aktualisiert, %d Shortcodes umgeschrieben, %d übersprungen.\n",
+					"Inhalts-Migration vom %s (Bereiche: %s)\n%d Beiträge aktualisiert, %d Shortcodes/Blöcke umgeschrieben, %d übersprungen.\n",
 					current_time( 'mysql' ), implode( ',', $scopes ), $stats['updated'], $stats['replacements'], $stats['skipped']
 				) );
 				$from = sanitize_key( wp_unslash( $_POST['mig_from'] ?? 'content' ) );
@@ -140,7 +140,7 @@ final class Migration {
 					'repl'   => $stats['replacements'],
 					'skip'   => $stats['skipped'],
 					'wizard' => 1,
-					'step'   => 'elementor' === $from ? 5 : 4,
+					'step'   => 'elementor' === $from ? 6 : 5,
 				] );
 				break;
 
@@ -168,13 +168,32 @@ final class Migration {
 				$this->back( $args );
 				break;
 
+			case 'apply_postsync':
+				$ids   = isset( $_POST['mig_posts'] ) && is_array( $_POST['mig_posts'] )
+					? array_map( 'absint', wp_unslash( $_POST['mig_posts'] ) )
+					: [];
+				$stats = Migrator::apply_postsync( $ids );
+				Migrator::mark_ran( 'postsync' );
+				Migrator::save_report( sprintf(
+					"Posts-Sync-Migration vom %s\n%d Beiträge übernommen (okct_ctposts + _okcts_post_guid), %d übersprungen.\n",
+					current_time( 'mysql' ), $stats['migrated'], $stats['skipped']
+				) );
+				$this->back( [
+					'mig'    => 'postsync_done',
+					'upd'    => $stats['migrated'],
+					'skip'   => $stats['skipped'],
+					'wizard' => 1,
+					'step'   => 7,
+				] );
+				break;
+
 			case 'deactivate_plugins':
 				$files = isset( $_POST['mig_plugins'] ) && is_array( $_POST['mig_plugins'] )
 					? array_map( 'sanitize_text_field', wp_unslash( $_POST['mig_plugins'] ) )
 					: [];
 				$n = Migrator::deactivate_legacy( $files );
 				Migrator::mark_ran( 'plugins' );
-				$this->back( [ 'mig' => 'plugins_done', 'n' => $n, 'wizard' => 1, 'step' => 7 ] );
+				$this->back( [ 'mig' => 'plugins_done', 'n' => $n, 'wizard' => 1, 'step' => 8 ] );
 				break;
 
 			case 'revert_post':

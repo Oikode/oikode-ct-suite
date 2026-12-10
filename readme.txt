@@ -4,11 +4,11 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.12.22
+Stable tag: 0.12.23
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Kirchentermine, Gottesdienste und Dienste aus ChurchTools in WordPress anzeigen – als Liste, Raster, interaktiver Kalender, Karussell oder Countdown, per Shortcode oder Gutenberg-Block.
+Kirchentermine, Gottesdienste und Dienste aus ChurchTools in WordPress anzeigen – als Liste, Raster, Kalender, Einzeltermin, Karussell, Countdown, Ablauf oder Gruppenverzeichnis, per Shortcode oder Gutenberg-Block.
 
 == Description ==
 
@@ -16,8 +16,8 @@ Oikode ChurchTools Suite verbindet WordPress mit Eurer ChurchTools-Instanz. Term
 
 **Highlights**
 
-* Fünf Shortcodes: `[okcts_events]` (Liste), `[okcts_grid]` (Raster), `[okcts_calendar]` (Kalender mit Monats-, Wochen- und Tagesansicht), `[okcts_event]` (Einzeltermin), `[okcts_countdown]` (Countdown-Timer, 6 Varianten)
-* Sechs Gutenberg-Blöcke mit Live-Vorschau: Liste, Raster, Kalender, Termin, Karussell, Countdown
+* Sieben Shortcodes: `[okcts_events]` (Liste), `[okcts_grid]` (Raster), `[okcts_calendar]` (Kalender mit Monats-, Wochen- und Tagesansicht), `[okcts_event]` (Einzeltermin), `[okcts_countdown]` (Countdown-Timer, 6 Varianten), `[okcts_agenda]` (Ablauf), `[okcts_groups]` (Gruppen)
+* Acht Gutenberg-Blöcke mit Live-Vorschau: Liste, Raster, Kalender, Termin, Karussell, Countdown, Ablauf, Gruppen
 * Detail-Modal, Info-Tooltips und direkte Verlinkung – je nach Einstellung
 * Termine mit Zeit, Ort, Kalender-Zugehörigkeit, Beschreibung und zugeteilten Diensten (Personen)
 * Kalender-Bilder als Fallback für Terminbilder (Event-Bild → Kalender-Bild → Standard)

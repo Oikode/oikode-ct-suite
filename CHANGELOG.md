@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.23
+
+### Added
+- **Gutenberg-Block-Migration:** `wp:churchtools-suite/events`-Blöcke des Alt-Plugins werden im Inhalts-Schritt erkannt und auf den passenden neuen Block umgeschrieben (viewType → events/grid/calendar/countdown/carousel, `view` → `style`/`grid_style`/`view`/`carousel_variant`, `autoplay_delay` ms → `carousel_autoplay` s, Farben/Radius/Gap/Custom-CSS 1:1). Original wird wie bei Shortcodes in Post-Meta gesichert
+- **Posts Sync im Assistenten (neuer Schritt 7 „Beiträge"):** Beiträge des alten posts-sync-Addons (`_cts_ct_post_guid`) werden ins neue Beiträge-Modul übernommen — `okct_ctposts`-Zuordnung + `_okcts_post_guid`-Meta, CPT-Beiträge bekommen die CT-Gruppen-Taxonomie. Der nächste Sync aktualisiert die Beiträge statt Duplikate anzulegen; Alt-Meta bleibt unangetastet
+
+### Fixed
+- **Wizard-Rücksprung:** nach der Inhalts-Migration landete der Assistent auf dem falschen Schritt (Off-by-one)
+
 ## 0.12.22
 
 ### Added
