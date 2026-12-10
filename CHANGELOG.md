@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.20
+
+### Changed
+- **Migrations-Banner** verschwindet jetzt, sobald der Assistent einmal ausgeführt wurde (Einstellungen, Inhalte oder Plugin-Deaktivierung) — das Alt-Plugin bleibt erkannt, aber der Hinweis nervt nicht mehr. Erkennung über neue Option `okcts_migration_ran` bzw. einen vorhandenen Migrations-Report (ältere Läufe zählen mit)
+
 ## 0.12.19
 
 ### Changed

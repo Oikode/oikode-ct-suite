@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 final class Migrator {
 
 	public const REPORT_OPTION = 'okcts_migration_report';
+	public const RAN_OPTION    = 'okcts_migration_ran';
 	public const BACKUP_META   = '_okcts_mig_original_content';
 	public const DONE_META     = '_okcts_migrated_from_cts';
 	public const EL_BACKUP_META = '_okcts_mig_original_elementor_data';
@@ -1113,6 +1114,18 @@ final class Migrator {
 	/* ---------------------------------------------------------------
 	 * Report
 	 * ------------------------------------------------------------- */
+
+	/** Merken, dass der Assistent mindestens einmal ausgeführt wurde. */
+	public static function mark_ran(): void {
+		if ( ! get_option( self::RAN_OPTION ) ) {
+			update_option( self::RAN_OPTION, current_time( 'mysql' ), false );
+		}
+	}
+
+	/** Wurde der Assistent schon einmal ausgeführt? (auch vor RAN_OPTION) */
+	public static function ran_once(): bool {
+		return (bool) get_option( self::RAN_OPTION ) || [] !== self::get_report();
+	}
 
 	public static function save_report( string $text ): void {
 		update_option( self::REPORT_OPTION, [
