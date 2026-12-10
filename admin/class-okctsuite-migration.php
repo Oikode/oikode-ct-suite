@@ -141,10 +141,14 @@ final class Migration {
 					: [];
 				$applied = Migrator::apply_settings( $keys );
 				$from    = sanitize_key( wp_unslash( $_POST['mig_from'] ?? 'settings' ) );
+				$steps   = [ 'sel_cal' => 3, 'sel_svc' => 4 ];
 				$args    = [ 'mig' => 'settings_done', 'n' => count( $applied ), 'wizard' => 1,
-					'step' => 'selection' === $from ? 3 : 2 ];
-				if ( ! empty( $_POST['mig_selection'] ) ) {
-					$res = Migrator::stage_selection();
+					'step' => $steps[ $from ] ?? 2 ];
+				$sel_parts = isset( $_POST['mig_selection'] ) && is_array( $_POST['mig_selection'] )
+					? array_map( 'sanitize_key', wp_unslash( $_POST['mig_selection'] ) )
+					: [];
+				if ( $sel_parts ) {
+					$res = Migrator::stage_selection( $sel_parts );
 					$args['sel'] = $res['staged'];
 					$args['sel_applied'] = $res['applied_now'];
 				}
@@ -152,9 +156,11 @@ final class Migration {
 				break;
 
 			case 'revert_post':
-				$pid = isset( $_POST['mig_post_id'] ) ? absint( $_POST['mig_post_id'] ) : 0;
-				$ok  = $pid ? Migrator::revert_post( $pid ) : false;
-				$this->back( [ 'mig' => $ok ? 'reverted' : 'revert_failed', 'wizard' => 1, 'step' => 5 ] );
+				$pid  = isset( $_POST['mig_post_id'] ) ? absint( $_POST['mig_post_id'] ) : 0;
+				$ok   = $pid ? Migrator::revert_post( $pid ) : false;
+				$from = sanitize_key( wp_unslash( $_POST['mig_from'] ?? 'content' ) );
+				$this->back( [ 'mig' => $ok ? 'reverted' : 'revert_failed', 'wizard' => 1,
+					'step' => 'elementor' === $from ? 6 : 5 ] );
 				break;
 
 			case 'download_report':

@@ -15,7 +15,15 @@ $okcts_mig_active   = Migrator::legacy_plugin_active();
 $okcts_mig_scan     = $okcts_mig_detected ? Migrator::scan() : null;
 $okcts_mig_settings = $okcts_mig_detected ? Migrator::read_settings() : [];
 $okcts_mig_sel      = $okcts_mig_detected ? Migrator::read_selection() : [ 'found' => false, 'counts' => [] ];
-$okcts_mig_sel_pend = Migrator::selection_pending();
+$okcts_mig_pend_cal = Migrator::selection_pending( 'calendars' );
+$okcts_mig_pend_svc = Migrator::selection_pending( 'services' );
+$okcts_sel_applied  = get_transient( 'okcts_mig_selection_applied' );
+if ( $okcts_sel_applied ) {
+	delete_transient( 'okcts_mig_selection_applied' );
+}
+// Anzahl ausgewählter Alt-Einträge pro Bereich.
+$okcts_sel_n_cal = (int) ( $okcts_mig_sel['counts']['calendars'] ?? 0 );
+$okcts_sel_n_svc = (int) ( $okcts_mig_sel['counts']['services'] ?? 0 ) + (int) ( $okcts_mig_sel['counts']['service_groups'] ?? 0 );
 $okcts_mig_report   = Migrator::get_report();
 $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['mig'] ) ) : '';
 
@@ -130,10 +138,11 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 						<ol class="ok-mig-steps">
 							<li data-step="1" class="is-active"><b>1</b> <?php esc_html_e( 'Bereiche', 'oikode-ct-suite' ); ?></li>
 							<li data-step="2"><b>2</b> <?php esc_html_e( 'Sync', 'oikode-ct-suite' ); ?></li>
-							<li data-step="3"><b>3</b> <?php esc_html_e( 'Auswahl', 'oikode-ct-suite' ); ?></li>
-							<li data-step="4"><b>4</b> <?php esc_html_e( 'Blöcke', 'oikode-ct-suite' ); ?></li>
-							<li data-step="5"><b>5</b> <?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></li>
-							<li data-step="6"><b>6</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
+							<li data-step="3"><b>3</b> <?php esc_html_e( 'Kalender', 'oikode-ct-suite' ); ?></li>
+							<li data-step="4"><b>4</b> <?php esc_html_e( 'Dienste', 'oikode-ct-suite' ); ?></li>
+							<li data-step="5"><b>5</b> <?php esc_html_e( 'Blöcke', 'oikode-ct-suite' ); ?></li>
+							<li data-step="6"><b>6</b> <?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></li>
+							<li data-step="7"><b>7</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
 						</ol>
 						<div class="ok-mig-body">
 
@@ -148,12 +157,21 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 											<small><?php esc_html_e( 'CT-URL, Auth, Benutzername, Passwort/Token (neu verschlüsselt), Sync-Fenster, Cron', 'oikode-ct-suite' ); ?></small>
 										</span>
 									</label>
-									<?php if ( $okcts_mig_sel['found'] || $okcts_mig_sel_pend ) : ?>
+									<?php if ( $okcts_sel_n_cal || $okcts_mig_pend_cal ) : ?>
 									<label class="ok-mig-scope">
-										<input type="checkbox" class="ok-mig-scope-cb" value="selection" checked />
+										<input type="checkbox" class="ok-mig-scope-cb" value="sel_cal" checked />
 										<span>
-											<strong><?php esc_html_e( 'Kalender-/Dienste-Auswahl', 'oikode-ct-suite' ); ?></strong>
-											<small><?php printf( esc_html__( 'Auswahl-Status, Übersetzungen, Public-Flag, Sortierung, Kalenderbilder (%d Einträge im Alt-Bestand)', 'oikode-ct-suite' ), (int) $okcts_mig_sel['counts']['calendars'] + (int) $okcts_mig_sel['counts']['services'] + (int) $okcts_mig_sel['counts']['service_groups'] ); ?></small>
+											<strong><?php esc_html_e( 'Kalender-Auswahl', 'oikode-ct-suite' ); ?></strong>
+											<small><?php printf( esc_html__( 'is_selected, Public-Flag, Übersetzungen, Kalenderbilder, Sortierung (%d ausgewählt im Alt-Bestand)', 'oikode-ct-suite' ), $okcts_sel_n_cal ); ?></small>
+										</span>
+									</label>
+									<?php endif; ?>
+									<?php if ( $okcts_sel_n_svc || $okcts_mig_pend_svc ) : ?>
+									<label class="ok-mig-scope">
+										<input type="checkbox" class="ok-mig-scope-cb" value="sel_svc" checked />
+										<span>
+											<strong><?php esc_html_e( 'Dienste-Auswahl', 'oikode-ct-suite' ); ?></strong>
+											<small><?php printf( esc_html__( 'Dienste + Dienstgruppen: is_selected, view_all, Übersetzungen, Sortierung (%d ausgewählt im Alt-Bestand)', 'oikode-ct-suite' ), $okcts_sel_n_svc ); ?></small>
 										</span>
 									</label>
 									<?php endif; ?>
@@ -244,6 +262,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 									<form id="okcts-rev-<?php echo (int) $okcts_p['id']; ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:none;">
 										<input type="hidden" name="action" value="okcts_migration" />
 										<input type="hidden" name="okcts_do" value="revert_post" />
+										<input type="hidden" name="mig_from" value="<?php echo esc_attr( $scope ); ?>" />
 										<input type="hidden" name="mig_post_id" value="<?php echo (int) $okcts_p['id']; ?>" />
 										<?php wp_nonce_field( 'okcts_migration' ); ?>
 									</form>
@@ -253,8 +272,8 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 							};
 							?>
 
-							<div class="ok-mig-pane" data-pane="4" hidden>
-								<h4><?php esc_html_e( 'Schritt 4: Blöcke & Shortcodes', 'oikode-ct-suite' ); ?></h4>
+							<div class="ok-mig-pane" data-pane="5" hidden>
+								<h4><?php esc_html_e( 'Schritt 5: Blöcke & Shortcodes', 'oikode-ct-suite' ); ?></h4>
 								<?php if ( $okcts_content_posts ) : ?>
 									<p>
 										<?php printf(
@@ -268,8 +287,8 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 								<?php endif; ?>
 							</div>
 
-							<div class="ok-mig-pane" data-pane="5" hidden>
-								<h4><?php esc_html_e( 'Schritt 5: Elementor', 'oikode-ct-suite' ); ?></h4>
+							<div class="ok-mig-pane" data-pane="6" hidden>
+								<h4><?php esc_html_e( 'Schritt 6: Elementor', 'oikode-ct-suite' ); ?></h4>
 								<?php if ( $okcts_el_posts ) : ?>
 									<p>
 										<?php printf(
@@ -297,18 +316,6 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 											<th><?php esc_html_e( 'Wert (Alt)', 'oikode-ct-suite' ); ?></th>
 										</tr></thead>
 										<tbody>
-										<?php
-										$okcts_sel_applied = get_transient( 'okcts_mig_selection_applied' );
-										if ( $okcts_sel_applied ) :
-											delete_transient( 'okcts_mig_selection_applied' );
-										?>
-											<tr><td colspan="3"><span class="ok-status-success"><?php
-												printf( esc_html__( 'Alt-Auswahl übernommen: %d Kalender, %d Dienste, %d Dienstgruppen.', 'oikode-ct-suite' ),
-													(int) ( $okcts_sel_applied['calendars'] ?? 0 ),
-													(int) ( $okcts_sel_applied['services'] ?? 0 ),
-													(int) ( $okcts_sel_applied['service_groups'] ?? 0 ) );
-											?></span></td></tr>
-										<?php endif; ?>
 										<?php foreach ( $okcts_mig_settings as $okcts_key => $okcts_s ) : ?>
 											<tr>
 												<td><input type="checkbox" name="mig_settings[]" value="<?php echo esc_attr( $okcts_key ); ?>" <?php checked( $okcts_s['found'] ); ?> <?php disabled( ! $okcts_s['found'] ); ?> /></td>
@@ -325,14 +332,30 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 								</form>
 							</div>
 
-							<div class="ok-mig-pane" data-pane="3" hidden>
-								<h4><?php esc_html_e( 'Schritt 3: Kalender-/Dienste-Auswahl', 'oikode-ct-suite' ); ?></h4>
-								<?php if ( $okcts_mig_sel['found'] || $okcts_mig_sel_pend ) : ?>
-									<p><?php esc_html_e( 'Die konfigurierte Auswahl aus den Alt-Tabellen (is_selected, Übersetzungen, Public-Flag, Sortierung, Kalenderbilder). Termine/Kalender selbst kommen per Sync frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></p>
+							<?php
+							// Auswahl-Pane (Kalender bzw. Dienste) – gemeinsames Markup.
+							$okcts_mig_sel_pane = function ( string $part, string $from, int $step, string $title, string $desc, string $table, int $count, bool $pending ) use ( $okcts_sel_applied ) : void {
+								?>
+								<div class="ok-mig-pane" data-pane="<?php echo (int) $step; ?>" hidden>
+									<h4><?php printf( esc_html__( 'Schritt %1$d: %2$s', 'oikode-ct-suite' ), $step, esc_html( $title ) ); ?></h4>
+									<p><?php echo esc_html( $desc ); ?></p>
+									<?php if ( $okcts_sel_applied ) : ?>
+										<p><span class="ok-status-success"><?php
+											printf( esc_html__( 'Alt-Auswahl übernommen: %1$d Kalender, %2$d Dienste, %3$d Dienstgruppen.', 'oikode-ct-suite' ),
+												(int) ( $okcts_sel_applied['calendars'] ?? 0 ),
+												(int) ( $okcts_sel_applied['services'] ?? 0 ),
+												(int) ( $okcts_sel_applied['service_groups'] ?? 0 ) );
+										?></span></p>
+									<?php endif; ?>
+									<?php if ( $pending ) : ?>
+										<p><span class="ok-status-warning"><?php esc_html_e( 'Vorgemerkt – wird beim ersten Sync automatisch übernommen.', 'oikode-ct-suite' ); ?></span></p>
+									<?php elseif ( ! $count ) : ?>
+										<p class="ok-status-success"><?php esc_html_e( 'Keine Auswahl im Alt-Bestand gefunden.', 'oikode-ct-suite' ); ?></p>
+									<?php else : ?>
 									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 										<input type="hidden" name="action" value="okcts_migration" />
 										<input type="hidden" name="okcts_do" value="apply_settings" />
-										<input type="hidden" name="mig_from" value="selection" />
+										<input type="hidden" name="mig_from" value="<?php echo esc_attr( $from ); ?>" />
 										<?php wp_nonce_field( 'okcts_migration' ); ?>
 										<table class="ok-migration-table">
 											<thead><tr>
@@ -342,21 +365,10 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 											</tr></thead>
 											<tbody>
 												<tr>
-													<td><input type="checkbox" name="mig_selection" value="1" <?php checked( ! $okcts_mig_sel_pend ); ?> <?php disabled( ! $okcts_mig_sel['found'] || $okcts_mig_sel_pend ); ?> /></td>
-													<td><strong><?php esc_html_e( 'Kalender-/Dienste-Auswahl', 'oikode-ct-suite' ); ?></strong><br>
-														<small><code>cts_calendars/services/service_groups</code></small></td>
-													<td>
-														<?php if ( $okcts_mig_sel_pend ) : ?>
-															<span class="ok-status-warning"><?php esc_html_e( 'Vorgemerkt – wird beim ersten Sync übernommen.', 'oikode-ct-suite' ); ?></span>
-														<?php else : ?>
-															<?php printf(
-																esc_html__( '%1$d Kalender, %2$d Dienste, %3$d Dienstgruppen ausgewählt (inkl. Kalenderbilder, Übersetzungen, Public-Flag, Sortierung)', 'oikode-ct-suite' ),
-																(int) $okcts_mig_sel['counts']['calendars'],
-																(int) $okcts_mig_sel['counts']['services'],
-																(int) $okcts_mig_sel['counts']['service_groups']
-															); ?>
-														<?php endif; ?>
-													</td>
+													<td><input type="checkbox" class="ok-mig-sel-cb" name="mig_selection[]" value="<?php echo esc_attr( $part ); ?>" checked /></td>
+													<td><strong><?php echo esc_html( $title ); ?></strong><br>
+														<small><code><?php echo esc_html( $table ); ?></code></small></td>
+													<td><?php printf( esc_html__( '%d Einträge ausgewählt – inkl. Konfiguration (s. Beschreibung oben)', 'oikode-ct-suite' ), $count ); ?></td>
 												</tr>
 											</tbody>
 										</table>
@@ -365,13 +377,27 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 											<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Bei leeren Tabellen wird die Auswahl bis zum ersten Sync vorgemerkt.', 'oikode-ct-suite' ); ?></small>
 										</p>
 									</form>
-								<?php else : ?>
-									<p class="ok-status-success"><?php esc_html_e( 'Keine Auswahl im Alt-Bestand gefunden.', 'oikode-ct-suite' ); ?></p>
-								<?php endif; ?>
-							</div>
+									<?php endif; ?>
+								</div>
+								<?php
+							};
 
-							<div class="ok-mig-pane" data-pane="6" hidden>
-								<h4><?php esc_html_e( 'Schritt 6: Abschluss', 'oikode-ct-suite' ); ?></h4>
+							$okcts_mig_sel_pane(
+								'calendars', 'sel_cal', 3,
+								__( 'Kalender-Auswahl', 'oikode-ct-suite' ),
+								__( 'Die konfigurierte Kalender-Auswahl aus dem Alt-Bestand: is_selected, Public-Flag, übersetzte Namen, Kalenderbilder, Sortierung. Die Kalender selbst kommen per Sync frisch aus ChurchTools.', 'oikode-ct-suite' ),
+								'cts_calendars', $okcts_sel_n_cal, $okcts_mig_pend_cal
+							);
+							$okcts_mig_sel_pane(
+								'services', 'sel_svc', 4,
+								__( 'Dienste-Auswahl', 'oikode-ct-suite' ),
+								__( 'Die konfigurierte Auswahl der Dienste und Dienstgruppen: is_selected, view_all, übersetzte Namen, Sortierung.', 'oikode-ct-suite' ),
+								'cts_services / cts_service_groups', $okcts_sel_n_svc, $okcts_mig_pend_svc
+							);
+							?>
+
+							<div class="ok-mig-pane" data-pane="7" hidden>
+								<h4><?php esc_html_e( 'Schritt 7: Abschluss', 'oikode-ct-suite' ); ?></h4>
 								<ul>
 									<li><?php esc_html_e( 'Neuen Sync ausführen (Synchronisation → „Alles synchronisieren") – Termine kommen frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></li>
 									<li><?php esc_html_e( 'Alt-Plugin deaktivieren, aber nicht löschen (Daten bleiben unangetastet).', 'oikode-ct-suite' ); ?></li>
@@ -959,7 +985,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 	var prev   = overlay.querySelector('.ok-mig-prev');
 	var next   = overlay.querySelector('.ok-mig-next');
 	var scopes = overlay.querySelectorAll('.ok-mig-scope-cb');
-	var order  = [1, 2, 3, 4, 5, 6];
+	var order  = [1, 2, 3, 4, 5, 6, 7];
 	var cur    = 1;
 
 	function scopeChecked(v) {
@@ -970,19 +996,19 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 	function visibleSteps() {
 		var s = [1];
 		if (scopeChecked('settings')) s.push(2);
-		if (scopeChecked('selection')) s.push(3);
-		if (scopeChecked('content')) s.push(4);
-		if (scopeChecked('elementor')) s.push(5);
-		s.push(6);
+		if (scopeChecked('sel_cal')) s.push(3);
+		if (scopeChecked('sel_svc')) s.push(4);
+		if (scopeChecked('content')) s.push(5);
+		if (scopeChecked('elementor')) s.push(6);
+		s.push(7);
 		return s;
 	}
 
 	function syncScopes() {
-		// Auswahl-Häkchen in Schritt 3 folgt dem Scope.
-		var sel = overlay.querySelector('.ok-mig-pane[data-pane="3"] input[name="mig_selection"]');
-		if (sel && !sel.disabled) {
-			sel.checked = scopeChecked('selection');
-		}
+		// Auswahl-Häkchen in Schritt 3/4 folgen dem Scope.
+		overlay.querySelectorAll('.ok-mig-sel-cb').forEach(function (cb) {
+			cb.checked = scopeChecked('calendars' === cb.value ? 'sel_cal' : 'sel_svc');
+		});
 	}
 
 	function show(step) {

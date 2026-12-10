@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.8
+
+### Changed
+- **Auswahl-Schritt im Wizard aufgeteilt:** „Kalender-/Dienste-Auswahl" ist jetzt zwei getrennte Bereiche und Panes – Schritt 3 „Kalender-Auswahl" (is_selected, Public-Flag, Übersetzungen, Kalenderbilder, Sortierung) und Schritt 4 „Dienste-Auswahl" (Dienste + Dienstgruppen). Wizard hat damit 7 Schritte: Bereiche → Sync → Kalender → Dienste → Blöcke → Elementor → Abschluss
+- Beide Bereiche lassen sich in Schritt 1 einzeln an/abwählen und nur mit Alt-Treffern eingeblendet; Staging/Pending erfolgt pro Bereich (Kalender können schon übernommen sein, während Dienste noch vorgemerkt sind)
+- `Migrator::stage_selection( array $parts )` akzeptiert Teilbereiche; `selection_pending( $part )` prüft gezielt pro Bereich
+
 ## 0.12.7
 
 ### Changed

@@ -929,20 +929,53 @@ final class Migrator {
 
 	/**
 	 * Speichert die Alt-Auswahl für die Übernahme (pending oder sofort).
+	 *
+	 * @param string[] $parts Teilbereiche: 'calendars', 'services'
+	 *                       ('services' umfasst services + service_groups).
+	 *                       Leer = alles.
 	 */
-	public static function stage_selection(): array {
+	public static function stage_selection( array $parts = [] ): array {
 		$sel = self::read_selection();
 		if ( ! $sel['found'] ) {
 			return [ 'staged' => 0, 'applied_now' => 0 ];
 		}
-		update_option( self::SELECTION_OPTION, $sel['map'], false );
+		$keys = [ 'calendars' => [ 'calendars' ], 'services' => [ 'services', 'service_groups' ] ];
+		$want = [];
+		foreach ( $parts ?: array_keys( $keys ) as $p ) {
+			foreach ( $keys[ $p ] ?? [] as $k ) {
+				$want[] = $k;
+			}
+		}
+		$staged = get_option( self::SELECTION_OPTION, [] );
+		$staged = is_array( $staged ) ? $staged : [];
+		$n      = 0;
+		foreach ( $want as $k ) {
+			if ( ! empty( $sel['map'][ $k ] ) ) {
+				$staged[ $k ] = $sel['map'][ $k ];
+				$n           += (int) $sel['counts'][ $k ];
+			}
+		}
+		update_option( self::SELECTION_OPTION, $staged, false );
 		$applied = self::flush_selection();
-		return [ 'staged' => array_sum( $sel['counts'] ), 'applied_now' => array_sum( $applied ) ];
+		return [ 'staged' => $n, 'applied_now' => array_sum( $applied ) ];
 	}
 
-	public static function selection_pending(): bool {
+	/**
+	 * @param string $part '' = irgendein Bereich, 'calendars'|'services' gezielt.
+	 */
+	public static function selection_pending( string $part = '' ): bool {
 		$m = get_option( self::SELECTION_OPTION, [] );
-		return is_array( $m ) && ( ! empty( $m['calendars'] ) || ! empty( $m['services'] ) || ! empty( $m['service_groups'] ) );
+		if ( ! is_array( $m ) ) {
+			return false;
+		}
+		switch ( $part ) {
+			case 'calendars':
+				return ! empty( $m['calendars'] );
+			case 'services':
+				return ! empty( $m['services'] ) || ! empty( $m['service_groups'] );
+			default:
+				return ! empty( $m['calendars'] ) || ! empty( $m['services'] ) || ! empty( $m['service_groups'] );
+		}
 	}
 
 	/**
