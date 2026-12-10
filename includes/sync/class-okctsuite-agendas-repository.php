@@ -156,8 +156,10 @@ final class AgendasRepository {
 		global $wpdb;
 		$events_table = $wpdb->prefix . 'okct_events';
 		// Tagesbasis: Der heutige Gottesdienst soll auch während/nach
-		// dem Beginn noch gefunden werden (DB-Zeiten UTC).
-		$now          = gmdate( 'Y-m-d 00:00:00' );
+		// dem Beginn noch gefunden werden – „heute" in Site-Zeitzone,
+		// Vergleichswert in UTC (DB-Zeiten sind UTC).
+		$now          = ( new \DateTimeImmutable( 'today', wp_timezone() ) )
+			->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 
 		$sql = 'SELECT e.* FROM ' . $events_table . ' e INNER JOIN ' . $this->table() . ' a ON a.ct_event_id = e.event_id WHERE e.start_datetime >= %s';
 		$args = [ $now ];

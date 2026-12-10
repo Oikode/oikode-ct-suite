@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.24
+
+### Fixed
+- **Zeitzonen:** Tagesgrenzen werden jetzt in der Site-Zeitzone gerechnet statt in UTC — `date_mode="day"` (Listen „ab heute"), die Kalender-Ansichten (Monat/Woche/Tag, inkl. REST-Navigation) und der Agenda-Block (`next_event_with_agenda`) verschoben Termine in den ersten Stunden nach Mitternacht in die falsche Tageszelle bzw. ließen sie verschwinden. Tag-/Zellen-Matching läuft jetzt über das lokale Datum des Termins
+
 ## 0.12.23
 
 ### Added

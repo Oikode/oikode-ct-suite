@@ -1016,7 +1016,7 @@ final class Shortcodes {
 		$view   = in_array( strtolower( (string) $atts['view'] ), [ 'month', 'week', 'day' ], true )
 			? strtolower( (string) $atts['view'] ) : 'month';
 		$anchor = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $atts['date'] )
-			? (string) $atts['date'] : gmdate( 'Y-m-d' );
+			? (string) $atts['date'] : wp_date( 'Y-m-d' );
 		// Info-Modus: genau eine Info-Art pro Termin (tooltip | click | icon).
 		$ei = strtolower( trim( (string) $atts['event_info'] ) );
 		if ( ! in_array( $ei, [ 'direct', 'tooltip', 'click', 'icon', 'none' ], true ) ) {
@@ -1032,18 +1032,16 @@ final class Shortcodes {
 		$atts['event_info'] = $ei;
 		$event_action = in_array( $ei, [ 'click', 'icon' ], true ) ? 'modal' : '';
 
-		// Zeitraum je nach View bestimmen.
+		// Zeitraum je nach View bestimmen (lokale Tagesgrenzen → UTC,
+		// da start_datetime in der DB als UTC gespeichert ist).
 		if ( 'week' === $view ) {
-			// Montag der Anker-Woche bis Sonntag.
 			$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
-			$from = $week_start . ' 00:00:00';
-			$to   = gmdate( 'Y-m-d', strtotime( $week_start . ' +6 days' ) ) . ' 23:59:59';
+			[ $from, $to ] = self::day_window_utc( $week_start, gmdate( 'Y-m-d', strtotime( $week_start . ' +6 days' ) ) );
 		} elseif ( 'day' === $view ) {
-			$from = $anchor . ' 00:00:00';
-			$to   = $anchor . ' 23:59:59';
+			[ $from, $to ] = self::day_window_utc( $anchor, $anchor );
 		} else {
-			$from = substr( $anchor, 0, 7 ) . '-01 00:00:00';
-			$to   = gmdate( 'Y-m-t 23:59:59', strtotime( $from ) );
+			$month_start = substr( $anchor, 0, 7 ) . '-01';
+			[ $from, $to ] = self::day_window_utc( $month_start, gmdate( 'Y-m-t', strtotime( $month_start ) ) );
 		}
 
 		$events = $this->fetch_range_events( $from, $to, $atts );
@@ -1203,13 +1201,15 @@ final class Shortcodes {
 		$is_archive = '1' === (string) ( $atts['archive'] ?? '0' );
 		$date_mode  = 'day' === (string) ( $atts['date_mode'] ?? 'now' ) ? 'day' : 'now';
 		if ( 'day' === $date_mode ) {
-			$today = gmdate( 'Y-m-d 00:00:00' );
+			// „Heute"-Grenze in Site-Zeitzone, Vergleichswerte in UTC.
+			$today_utc = ( new \DateTimeImmutable( 'today', wp_timezone() ) )
+				->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 			if ( $is_archive ) {
 				$from = gmdate( 'Y-m-d 00:00:00', time() - YEAR_IN_SECONDS );
-				$to   = $today;
+				$to   = $today_utc;
 			} else {
-				$from = $today;
-				$to   = gmdate( 'Y-m-d 00:00:00', time() + YEAR_IN_SECONDS );
+				$from = $today_utc;
+				$to   = gmdate( 'Y-m-d H:i:s', time() + YEAR_IN_SECONDS );
 			}
 		} else {
 			if ( $is_archive ) {
@@ -1506,7 +1506,7 @@ final class Shortcodes {
 		$month_start = $month . '-01 00:00:00';
 		$first_day   = (int) gmdate( 'N', strtotime( $month_start ) ); // 1=Mo, 7=So
 		$days_in_month = (int) gmdate( 't', strtotime( $month_start ) );
-		$today       = gmdate( 'Y-m-d' );
+		$today       = wp_date( 'Y-m-d' );
 
 		$out = '';
 		// Wochentags-Header
@@ -1525,7 +1525,7 @@ final class Shortcodes {
 			$out .= '<div class="okcts-calendar-day' . ( $is_today ? ' okcts-calendar-day-today' : '' ) . '">';
 			$out .= '<div class="okcts-calendar-date">' . $d . '</div>';
 			$day_events = array_filter( $events, function ( $e ) use ( $date ) {
-				return gmdate( 'Y-m-d', strtotime( $e->start_datetime ) ) === $date;
+				return self::local_event_date( $e ) === $date;
 			} );
 			foreach ( $day_events as $event ) {
 				$cal_id    = (string) $event->calendar_id;
@@ -1598,6 +1598,25 @@ final class Shortcodes {
 	}
 
 	/**
+	 * Lokaler Tag (Y-m-d, Site-Zeitzone) → UTC-Fenster für die DB-Abfrage.
+	 * start_datetime wird UTC gespeichert; Tagesgrenzen sind lokal.
+	 *
+	 * @return array{0:string, 1:string} [from, to] in UTC 'Y-m-d H:i:s'
+	 */
+	private static function day_window_utc( string $start_date, string $end_date ): array {
+		$tz   = wp_timezone();
+		$utc  = new \DateTimeZone( 'UTC' );
+		$from = ( new \DateTimeImmutable( $start_date . ' 00:00:00', $tz ) )->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$to   = ( new \DateTimeImmutable( $end_date . ' 23:59:59', $tz ) )->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		return [ $from, $to ];
+	}
+
+	/** Kalendertag eines Events in Site-Zeitzone (start_datetime ist UTC). */
+	private static function local_event_date( object $event ): string {
+		return wp_date( 'Y-m-d', strtotime( (string) $event->start_datetime ) );
+	}
+
+	/**
 	 * Wochenansicht: 7 Spalten (Mo–So) mit Terminen.
 	 */
 	private static function render_week_grid(
@@ -1612,7 +1631,7 @@ final class Shortcodes {
 		string $dummy_url = ''
 	): string {
 		$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
-		$today      = gmdate( 'Y-m-d' );
+		$today      = wp_date( 'Y-m-d' );
 		$weekday_full = [ 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag' ];
 
 		$out = '<div class="okcts-week-grid">';
@@ -1620,7 +1639,7 @@ final class Shortcodes {
 			$date = gmdate( 'Y-m-d', strtotime( $week_start . " +{$i} days" ) );
 			$is_today = $date === $today;
 			$day_events = array_values( array_filter( $events, function ( $e ) use ( $date ) {
-				return gmdate( 'Y-m-d', strtotime( $e->start_datetime ) ) === $date;
+				return self::local_event_date( $e ) === $date;
 			} ) );
 			$out .= '<div class="okcts-week-day' . ( $is_today ? ' okcts-week-day-today' : '' ) . '">';
 			$out .= '<div class="okcts-week-day-header">';
@@ -1654,7 +1673,7 @@ final class Shortcodes {
 		string $dummy_url = ''
 	): string {
 		$day_events = array_values( array_filter( $events, function ( $e ) use ( $anchor ) {
-			return gmdate( 'Y-m-d', strtotime( $e->start_datetime ) ) === $anchor;
+			return self::local_event_date( $e ) === $anchor;
 		} ) );
 		if ( empty( $day_events ) ) {
 			return '<div class="okcts-day-empty">' . esc_html__( 'Keine Termine an diesem Tag.', 'oikode-ct-suite' ) . '</div>';
@@ -1773,7 +1792,7 @@ final class Shortcodes {
 		$view   = in_array( strtolower( (string) $request->get_param( 'view' ) ), [ 'month', 'week', 'day' ], true )
 			? strtolower( (string) $request->get_param( 'view' ) ) : 'month';
 		$anchor = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $request->get_param( 'date' ) )
-			? (string) $request->get_param( 'date' ) : gmdate( 'Y-m-d' );
+			? (string) $request->get_param( 'date' ) : wp_date( 'Y-m-d' );
 		$atts = [
 			'calendar'      => sanitize_text_field( (string) $request->get_param( 'calendar' ) ),
 			'show_location' => $request->get_param( 'show_location' ) ? '1' : '0',
@@ -1789,14 +1808,12 @@ final class Shortcodes {
 		$atts['show_services'] = null === $request->get_param( 'show_services' ) || $request->get_param( 'show_services' ) ? '1' : '0';
 		if ( 'week' === $view ) {
 			$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
-			$from = $week_start . ' 00:00:00';
-			$to   = gmdate( 'Y-m-d', strtotime( $week_start . ' +6 days' ) ) . ' 23:59:59';
+			[ $from, $to ] = self::day_window_utc( $week_start, gmdate( 'Y-m-d', strtotime( $week_start . ' +6 days' ) ) );
 		} elseif ( 'day' === $view ) {
-			$from = $anchor . ' 00:00:00';
-			$to   = $anchor . ' 23:59:59';
+			[ $from, $to ] = self::day_window_utc( $anchor, $anchor );
 		} else {
-			$from = substr( $anchor, 0, 7 ) . '-01 00:00:00';
-			$to   = gmdate( 'Y-m-t 23:59:59', strtotime( $from ) );
+			$month_start = substr( $anchor, 0, 7 ) . '-01';
+			[ $from, $to ] = self::day_window_utc( $month_start, gmdate( 'Y-m-t', strtotime( $month_start ) ) );
 		}
 		$events = $this->fetch_range_events( $from, $to, $atts );
 		[ $calendar_names, $calendar_rows ] = $this->calendar_maps();
