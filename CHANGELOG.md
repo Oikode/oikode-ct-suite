@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.21
+
+### Fixed
+- **Elementor-Migration:** `carousel_autoplay` und `carousel_variant` aus Alt-Widget-Settings werden jetzt übernommen statt verworfen — boolsche Alt-Werte werden auf 5s normalisiert. „Attribut ohne Entsprechung" erscheint dafür nicht mehr
+
 ## 0.12.20
 
 ### Changed

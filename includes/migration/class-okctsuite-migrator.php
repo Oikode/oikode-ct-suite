@@ -660,8 +660,15 @@ final class Migrator {
 				case 'id': case 'limit': case 'columns': case 'calendar': case 'calendars':
 				case 'tags': case 'show_location': case 'show_services': case 'show_time':
 				case 'show_image': case 'class': case 'layout':
+				case 'carousel_variant':
 					$key = 'calendars' === $k ? 'calendar' : $k;
 					$new[ $key ] = $v;
+					break;
+				case 'carousel_autoplay':
+					// Sekunden-Intervall; boolsche Alt-Werte → 5s.
+					$new['carousel_autoplay'] = is_numeric( $v )
+						? (string) (int) $v
+						: ( self::truthy( $v ) ? '5' : '0' );
 					break;
 				case 'show_calendar_name':
 					$new['show_calendar'] = $v;
