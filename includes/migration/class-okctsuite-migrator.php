@@ -32,6 +32,15 @@ final class Migrator {
 	private const EL_LEGACY_WIDGET = 'churchtools_suite_events';
 	private const EL_DATA_META     = '_elementor_data';
 
+	/** Metas, die nicht zum Alt-Content gehören bzw. separat behandelt werden. */
+	private const META_SKIP = [
+		'_elementor_data', '_okcts_mig_original_content', '_okcts_mig_original_elementor_data',
+		'_okcts_migrated_from_cts', '_edit_lock', '_edit_last', '_encloseme', '_pingme',
+		'_wp_old_slug', '_thumbnail_id', '_elementor_css', '_elementor_page_settings',
+		'_elementor_edit_mode', '_elementor_template_type', '_elementor_version',
+		'_wp_page_template', '_elementor_controls_usage', '_oembed',
+	];
+
 	/* ---------------------------------------------------------------
 	 * Erkennung
 	 * ------------------------------------------------------------- */
@@ -146,6 +155,13 @@ final class Migrator {
 				}
 			}
 		}
+
+		// Builder-Reste in beliebigen Post-Meta-Feldern (nicht _elementor_data).
+		foreach ( self::scan_meta() as $pid => $m ) {
+			foreach ( $m['items'] as $item ) {
+				$add_item( $pid, $m['title'], $m['type'], $m['status'], $item );
+			}
+		}
 		$totals['posts'] = count( $posts );
 
 		return [ 'posts' => array_values( $posts ), 'totals' => $totals ];
@@ -192,6 +208,124 @@ final class Migrator {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Scannt beliebige Post-Meta-Werte nach Alt-Shortcodes / Alt-Widget-Resten
+	 * (abgesehen von _elementor_data, das strukturell behandelt wird).
+	 * Fängt Page-Builder/Theme-Felder ab, die nicht in post_content liegen.
+	 */
+	private static function scan_meta(): array {
+		global $wpdb;
+
+		$likes = [ '%' . $wpdb->esc_like( self::EL_LEGACY_WIDGET ) . '%' ];
+		foreach ( self::LEGACY_SHORTCODES as $sc ) {
+			$likes[] = '%' . $wpdb->esc_like( '[' . $sc ) . '%';
+		}
+		$where = implode( ' OR ', array_map( fn( $l ) => "pm.meta_value LIKE '{$l}'", $likes ) );
+		$skip  = implode( "','", array_map( 'esc_sql', self::META_SKIP ) );
+
+		$rows = $wpdb->get_results(
+			"SELECT p.ID, p.post_title, p.post_type, p.post_status, pm.meta_key, pm.meta_value
+			 FROM {$wpdb->postmeta} pm
+			 JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+			 WHERE pm.meta_key NOT IN ('{$skip}')
+			   AND pm.meta_key NOT LIKE '\_okcts\_%'
+			   AND p.post_status IN ('publish','draft','future','private')
+			   AND ( {$where} )
+			 ORDER BY p.ID"
+		);
+
+		$out = [];
+		foreach ( (array) $rows as $row ) {
+			$val   = (string) $row->meta_value;
+			$items = [];
+			foreach ( self::find_shortcodes( $val ) as $f ) {
+				[ $name, $atts, $warnings ] = self::map_shortcode( $f['name'], $f['atts'] );
+				if ( ! $name ) {
+					continue;
+				}
+				if ( is_serialized( $val ) ) {
+					$warnings[] = 'Meta-Wert ist serialisiert – wird nicht automatisch umgeschrieben';
+				}
+				$items[] = [
+					'raw'      => $f['raw'] . ' (meta: ' . $row->meta_key . ')',
+					'name'     => $f['name'],
+					'src'      => 'elementor',
+					'kind'     => 'meta',
+					'meta_key' => (string) $row->meta_key,
+					'new'      => self::render_shortcode( $name, $atts ),
+					'warnings' => $warnings,
+				];
+			}
+			// Alt-Widget-Reste ohne Shortcode (z. B. andere Builder-Strukturen).
+			if ( ! $items && str_contains( $val, self::EL_LEGACY_WIDGET ) ) {
+				$items[] = [
+					'raw'      => 'Alt-Widget-Daten (meta: ' . $row->meta_key . ')',
+					'name'     => self::EL_LEGACY_WIDGET,
+					'src'      => 'elementor',
+					'kind'     => 'meta',
+					'meta_key' => (string) $row->meta_key,
+					'new'      => '(manuell prüfen – unbekanntes Builder-Format)',
+					'warnings' => [ 'Widget-Referenz gefunden, Format unbekannt – nicht automatisch umschreibbar' ],
+				];
+			}
+			if ( $items ) {
+				$pid = (int) $row->ID;
+				if ( ! isset( $out[ $pid ] ) ) {
+					$out[ $pid ] = [
+						'title'  => (string) $row->post_title,
+						'type'   => (string) $row->post_type,
+						'status' => (string) $row->post_status,
+						'items'  => [],
+					];
+				}
+				foreach ( $items as $it ) {
+					$out[ $pid ]['items'][] = $it;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Ersetzt Alt-Shortcodes in beliebigen Post-Meta-Werten.
+	 * Serialisierte Metas werden übersprungen (Längenänderung würde
+	 * die Serialisierung zerstören).
+	 *
+	 * @return int Anzahl der Ersetzungen.
+	 */
+	private static function apply_meta( int $pid ): int {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d", $pid
+		) );
+
+		$n = 0;
+		foreach ( (array) $rows as $row ) {
+			$key = (string) $row->meta_key;
+			$val = (string) $row->meta_value;
+			if ( in_array( $key, self::META_SKIP, true ) || str_starts_with( $key, '_okcts_' ) || is_serialized( $val ) || '' === $val ) {
+				continue;
+			}
+			$found = self::find_shortcodes( $val );
+			if ( ! $found ) {
+				continue;
+			}
+			$new = $val;
+			foreach ( $found as $f ) {
+				[ $name, $atts ] = self::map_shortcode( $f['name'], $f['atts'] );
+				if ( ! $name ) {
+					continue;
+				}
+				$new = str_replace( $f['raw'], self::render_shortcode( $name, $atts ), $new );
+				$n++;
+			}
+			if ( $new !== $val ) {
+				update_post_meta( $pid, $key, wp_slash( $new ) );
+			}
+		}
+		return $n;
 	}
 
 	/**
@@ -549,9 +683,10 @@ final class Migrator {
 				}
 			}
 
-			// Elementor: _elementor_data (Alt-Widget -> Shortcode-Widget,
-			// Alt-Shortcodes in Widget-Settings umschreiben).
-			$el_changed = in_array( 'elementor', $scopes, true ) ? self::apply_elementor( $pid ) : 0;
+			// Builder-Daten: _elementor_data + beliebige Post-Meta-Felder.
+			$el_changed = in_array( 'elementor', $scopes, true )
+				? self::apply_elementor( $pid ) + self::apply_meta( $pid )
+				: 0;
 			if ( $el_changed ) {
 				$stats['replacements'] += $el_changed;
 				$changed = true;

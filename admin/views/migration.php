@@ -124,17 +124,17 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 								<p><?php esc_html_e( 'Wähle die Bereiche aus. Jeder Bereich wird dir vor der Ausführung zur Bestätigung gezeigt – nichts passiert automatisch.', 'oikode-ct-suite' ); ?></p>
 								<div class="ok-mig-scopes">
 									<label class="ok-mig-scope">
-										<input type="checkbox" class="ok-mig-scope-cb" value="content" <?php checked( $okcts_mig_scan['totals']['posts'] > 0 ); ?> <?php disabled( ! $okcts_mig_scan['totals']['posts'] ); ?> />
+										<input type="checkbox" class="ok-mig-scope-cb" value="content" checked />
 										<span>
 											<strong><?php esc_html_e( 'Beitragsinhalte', 'oikode-ct-suite' ); ?></strong>
 											<small><?php printf( esc_html__( 'cts_*-Shortcodes in Beiträgen/Seiten → okcts_* (Original wird gesichert, Rollback pro Beitrag)', 'oikode-ct-suite' ) ); ?></small>
 										</span>
 									</label>
 									<label class="ok-mig-scope">
-										<input type="checkbox" class="ok-mig-scope-cb" value="elementor" <?php checked( ! empty( $okcts_mig_scan['totals']['elementor_widgets'] ) || $okcts_mig_scan['totals']['posts'] > 0 ); ?> <?php disabled( ! $okcts_mig_scan['totals']['posts'] ); ?> />
+										<input type="checkbox" class="ok-mig-scope-cb" value="elementor" checked />
 										<span>
-											<strong><?php esc_html_e( 'Elementor-Daten', 'oikode-ct-suite' ); ?></strong>
-											<small><?php printf( esc_html__( 'Alt-Widget „ChurchTools Events" → Shortcode-Widget + cts_* in Widget-Settings (%d Elementor-Widgets gefunden)', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_widgets'] ); ?></small>
+											<strong><?php esc_html_e( 'Elementor-/Builder-Daten', 'oikode-ct-suite' ); ?></strong>
+											<small><?php printf( esc_html__( 'Alt-Widget → Shortcode-Widget + cts_* in Widget-Settings und Post-Meta-Feldern (%d Widgets gefunden)', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_widgets'] ); ?></small>
 										</span>
 									</label>
 									<label class="ok-mig-scope">

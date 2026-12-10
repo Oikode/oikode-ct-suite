@@ -3,7 +3,7 @@
  * Plugin Name:       Oikode ChurchTools Suite
  * Plugin URI:        https://github.com/Oikode/oikode-ct-suite
  * Description:       Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr.
- * Version:           0.12.2
+ * Version:           0.12.3
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Kai Naumann / Oikode

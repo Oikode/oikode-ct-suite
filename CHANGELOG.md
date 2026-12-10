@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.3
+
+### Fixed
+- Wizard Schritt 1: Bereichs-Checkboxen werden nicht mehr gesperrt, wenn der Scan keine Treffer findet – Inhalte/Builder-Daten bleiben immer auswählbar (Trefferzahlen werden angezeigt)
+- Letzter Schritt zeigt jetzt einen „Schließen"-Button
+
+### Added
+- Scan + Umschreibung decken jetzt **beliebige Post-Meta-Felder** ab (nicht nur `_elementor_data`): Alt-Shortcodes in ACF-/Builder-/Theme-Feldern werden gefunden und ersetzt; serialisierte Meta-Werte werden aus Sicherheitsgründen nur gemeldet, nicht umgeschrieben. Alt-Widget-Reste in unbekannten Formaten werden als Hinweis gelistet
+
 ## 0.12.1
 
 ### Changed
