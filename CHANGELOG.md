@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.13
+
+### Added
+- **`okcts_get_groups()`** in der öffentlichen API (KONZEPT §5): alle synchronisierten CT-Gruppen mit id/name/selected – für das Gruppen-Widget des Elementor-Addons (oikode-ct-elementor v0.3.0) und andere Addons
+
 ## 0.12.12
 
 ### Changed

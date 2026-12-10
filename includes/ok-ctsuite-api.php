@@ -10,6 +10,7 @@
 
 use Oikode\CtSuite\Sync\CalendarsRepository;
 use Oikode\CtSuite\Sync\EventsRepository;
+use Oikode\CtSuite\Sync\GroupsRepository;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,6 +41,25 @@ if ( ! function_exists( 'okcts_get_event_tags' ) ) {
 	 */
 	function okcts_get_event_tags(): array {
 		return array_map( 'strval', ( new EventsRepository() )->distinct_tags() );
+	}
+}
+
+if ( ! function_exists( 'okcts_get_groups' ) ) {
+	/**
+	 * Alle synchronisierten CT-Gruppen für Auswahlfelder.
+	 *
+	 * @return array<int, array{id:string, name:string, selected:bool}>
+	 */
+	function okcts_get_groups(): array {
+		$out = [];
+		foreach ( ( new GroupsRepository() )->all() as $g ) {
+			$out[] = [
+				'id'       => (string) $g->group_id,
+				'name'     => (string) $g->name,
+				'selected' => ! empty( $g->is_selected ),
+			];
+		}
+		return $out;
 	}
 }
 
