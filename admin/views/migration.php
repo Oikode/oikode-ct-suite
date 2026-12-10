@@ -112,10 +112,11 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 							<button type="button" class="ok-mig-close" aria-label="<?php esc_attr_e( 'Schließen', 'oikode-ct-suite' ); ?>">&times;</button>
 						</div>
 						<ol class="ok-mig-steps">
-							<li data-step="1" class="is-active"><b>1</b> <?php esc_html_e( 'Auswahl', 'oikode-ct-suite' ); ?></li>
+							<li data-step="1" class="is-active"><b>1</b> <?php esc_html_e( 'Bereiche', 'oikode-ct-suite' ); ?></li>
 							<li data-step="2"><b>2</b> <?php esc_html_e( 'Inhalte', 'oikode-ct-suite' ); ?></li>
 							<li data-step="3"><b>3</b> <?php esc_html_e( 'Einstellungen', 'oikode-ct-suite' ); ?></li>
-							<li data-step="4"><b>4</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
+							<li data-step="4"><b>4</b> <?php esc_html_e( 'Auswahl', 'oikode-ct-suite' ); ?></li>
+							<li data-step="5"><b>5</b> <?php esc_html_e( 'Abschluss', 'oikode-ct-suite' ); ?></li>
 						</ol>
 						<div class="ok-mig-body">
 
@@ -241,6 +242,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 									<input type="hidden" name="action" value="okcts_migration" />
 									<input type="hidden" name="okcts_do" value="apply_settings" />
+									<input type="hidden" name="mig_from" value="settings" />
 									<?php wp_nonce_field( 'okcts_migration' ); ?>
 									<table class="ok-migration-table">
 										<thead><tr>
@@ -268,36 +270,62 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 												<td><?php echo $okcts_s['found'] ? esc_html( $okcts_s['display'] ) : '<span class="ok-status-inactive">' . esc_html__( '(nicht gesetzt)', 'oikode-ct-suite' ) . '</span>'; ?></td>
 											</tr>
 										<?php endforeach; ?>
-										<?php if ( $okcts_mig_sel['found'] || $okcts_mig_sel_pend ) : ?>
-											<tr>
-												<td><input type="checkbox" name="mig_selection" value="1" <?php checked( ! $okcts_mig_sel_pend ); ?> <?php disabled( ! $okcts_mig_sel['found'] || $okcts_mig_sel_pend ); ?> /></td>
-												<td><strong><?php esc_html_e( 'Kalender-/Dienste-Auswahl', 'oikode-ct-suite' ); ?></strong><br>
-													<small><code>cts_calendars/services/service_groups</code></small></td>
-												<td>
-													<?php if ( $okcts_mig_sel_pend ) : ?>
-														<span class="ok-status-warning"><?php esc_html_e( 'Vorgemerkt – wird beim ersten Sync übernommen.', 'oikode-ct-suite' ); ?></span>
-													<?php elseif ( $okcts_mig_sel['found'] ) : ?>
-														<?php printf(
-															esc_html__( '%1$d Kalender, %2$d Dienste, %3$d Dienstgruppen ausgewählt (inkl. Kalenderbilder, Übersetzungen, Public-Flag, Sortierung)', 'oikode-ct-suite' ),
-															(int) $okcts_mig_sel['counts']['calendars'],
-															(int) $okcts_mig_sel['counts']['services'],
-															(int) $okcts_mig_sel['counts']['service_groups']
-														); ?>
-													<?php endif; ?>
-												</td>
-											</tr>
-										<?php endif; ?>
 										</tbody>
 									</table>
 									<p style="margin-top:12px;">
 										<button type="submit" class="button button-primary"><?php esc_html_e( 'Ausgewählte übernehmen', 'oikode-ct-suite' ); ?></button>
-										<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Passwort/Token werden mit aktuellen Salts neu verschlüsselt. Die Auswahl wird bei leeren Tabellen bis zum ersten Sync vorgemerkt.', 'oikode-ct-suite' ); ?></small>
+										<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Passwort/Token werden mit aktuellen Salts neu verschlüsselt.', 'oikode-ct-suite' ); ?></small>
 									</p>
 								</form>
 							</div>
 
 							<div class="ok-mig-pane" data-pane="4" hidden>
-								<h4><?php esc_html_e( 'Schritt 4: Abschluss', 'oikode-ct-suite' ); ?></h4>
+								<h4><?php esc_html_e( 'Schritt 4: Kalender-/Dienste-Auswahl', 'oikode-ct-suite' ); ?></h4>
+								<?php if ( $okcts_mig_sel['found'] || $okcts_mig_sel_pend ) : ?>
+									<p><?php esc_html_e( 'Die konfigurierte Auswahl aus den Alt-Tabellen (is_selected, Übersetzungen, Public-Flag, Sortierung, Kalenderbilder). Termine/Kalender selbst kommen per Sync frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></p>
+									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+										<input type="hidden" name="action" value="okcts_migration" />
+										<input type="hidden" name="okcts_do" value="apply_settings" />
+										<input type="hidden" name="mig_from" value="selection" />
+										<?php wp_nonce_field( 'okcts_migration' ); ?>
+										<table class="ok-migration-table">
+											<thead><tr>
+												<th style="width:26px;"></th>
+												<th><?php esc_html_e( 'Bereich', 'oikode-ct-suite' ); ?></th>
+												<th><?php esc_html_e( 'Alt-Bestand', 'oikode-ct-suite' ); ?></th>
+											</tr></thead>
+											<tbody>
+												<tr>
+													<td><input type="checkbox" name="mig_selection" value="1" <?php checked( ! $okcts_mig_sel_pend ); ?> <?php disabled( ! $okcts_mig_sel['found'] || $okcts_mig_sel_pend ); ?> /></td>
+													<td><strong><?php esc_html_e( 'Kalender-/Dienste-Auswahl', 'oikode-ct-suite' ); ?></strong><br>
+														<small><code>cts_calendars/services/service_groups</code></small></td>
+													<td>
+														<?php if ( $okcts_mig_sel_pend ) : ?>
+															<span class="ok-status-warning"><?php esc_html_e( 'Vorgemerkt – wird beim ersten Sync übernommen.', 'oikode-ct-suite' ); ?></span>
+														<?php else : ?>
+															<?php printf(
+																esc_html__( '%1$d Kalender, %2$d Dienste, %3$d Dienstgruppen ausgewählt (inkl. Kalenderbilder, Übersetzungen, Public-Flag, Sortierung)', 'oikode-ct-suite' ),
+																(int) $okcts_mig_sel['counts']['calendars'],
+																(int) $okcts_mig_sel['counts']['services'],
+																(int) $okcts_mig_sel['counts']['service_groups']
+															); ?>
+														<?php endif; ?>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+										<p style="margin-top:12px;">
+											<button type="submit" class="button button-primary"><?php esc_html_e( 'Auswahl übernehmen', 'oikode-ct-suite' ); ?></button>
+											<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Bei leeren Tabellen wird die Auswahl bis zum ersten Sync vorgemerkt.', 'oikode-ct-suite' ); ?></small>
+										</p>
+									</form>
+								<?php else : ?>
+									<p class="ok-status-success"><?php esc_html_e( 'Keine Auswahl im Alt-Bestand gefunden.', 'oikode-ct-suite' ); ?></p>
+								<?php endif; ?>
+							</div>
+
+							<div class="ok-mig-pane" data-pane="5" hidden>
+								<h4><?php esc_html_e( 'Schritt 5: Abschluss', 'oikode-ct-suite' ); ?></h4>
 								<ul>
 									<li><?php esc_html_e( 'Neuen Sync ausführen (Synchronisation → „Alles synchronisieren") – Termine kommen frisch aus ChurchTools.', 'oikode-ct-suite' ); ?></li>
 									<li><?php esc_html_e( 'Alt-Plugin deaktivieren, aber nicht löschen (Daten bleiben unangetastet).', 'oikode-ct-suite' ); ?></li>
@@ -829,9 +857,10 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 .ok-mig-pane h4 { margin: 0 0 8px; }
 .ok-mig-scopes {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: 1fr;
 	gap: 10px;
 	margin: 16px 0;
+	max-width: 640px;
 }
 .ok-mig-scope {
 	display: flex;
@@ -884,7 +913,7 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 	var prev   = overlay.querySelector('.ok-mig-prev');
 	var next   = overlay.querySelector('.ok-mig-next');
 	var scopes = overlay.querySelectorAll('.ok-mig-scope-cb');
-	var order  = [1, 2, 3, 4];
+	var order  = [1, 2, 3, 4, 5];
 	var cur    = 1;
 
 	function scopeChecked(v) {
@@ -895,8 +924,9 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 	function visibleSteps() {
 		var s = [1];
 		if (scopeChecked('content') || scopeChecked('elementor')) s.push(2);
-		if (scopeChecked('settings') || scopeChecked('selection')) s.push(3);
-		s.push(4);
+		if (scopeChecked('settings')) s.push(3);
+		if (scopeChecked('selection')) s.push(4);
+		s.push(5);
 		return s;
 	}
 
@@ -908,13 +938,10 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 				inp.disabled = !scopeChecked(inp.value);
 			});
 		}
-		// Auswahl-Häkchen in Schritt 3 folgt dem Scope.
-		var sel = overlay.querySelector('.ok-mig-pane[data-pane="3"] input[name="mig_selection"]');
-		if (sel && !sel.disabled && !scopeChecked('selection')) {
-			sel.checked = false;
-		}
-		if (sel && !sel.disabled && scopeChecked('selection')) {
-			sel.checked = true;
+		// Auswahl-Häkchen in Schritt 4 folgt dem Scope.
+		var sel = overlay.querySelector('.ok-mig-pane[data-pane="4"] input[name="mig_selection"]');
+		if (sel && !sel.disabled) {
+			sel.checked = scopeChecked('selection');
 		}
 	}
 

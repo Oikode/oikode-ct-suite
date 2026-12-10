@@ -139,7 +139,9 @@ final class Migration {
 					? array_map( 'sanitize_key', wp_unslash( $_POST['mig_settings'] ) )
 					: [];
 				$applied = Migrator::apply_settings( $keys );
-				$args    = [ 'mig' => 'settings_done', 'n' => count( $applied ), 'wizard' => 1, 'step' => 3 ];
+				$from    = sanitize_key( wp_unslash( $_POST['mig_from'] ?? 'settings' ) );
+				$args    = [ 'mig' => 'settings_done', 'n' => count( $applied ), 'wizard' => 1,
+					'step' => 'selection' === $from ? 4 : 3 ];
 				if ( ! empty( $_POST['mig_selection'] ) ) {
 					$res = Migrator::stage_selection();
 					$args['sel'] = $res['staged'];
