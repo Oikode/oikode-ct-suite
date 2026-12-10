@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class Addons {
 
 	/** Bekannte Addons: Erkennung → Plugin-Datei + Release-ZIP. */
-	private const ADDONS = [
+	public const ADDONS = [
 		'elementor' => [
 			'detect'  => 'elementor/elementor.php',
 			'file'    => 'oikode-ct-elementor/oikode-ct-elementor.php',
@@ -58,24 +58,15 @@ final class Addons {
 			);
 		}
 		foreach ( self::ADDONS as $key => $a ) {
-			if ( ! $this->plugin_installed( $a['detect'] ) ) {
+			if ( ! $this->detected( $key ) || 'active' === $this->status( $key ) ) {
 				continue;
-			}
-			if ( $this->plugin_active( $a['file'] ) ) {
-				continue; // Addon läuft bereits.
 			}
 			if ( get_user_meta( get_current_user_id(), $a['dismiss'], true ) ) {
 				continue;
 			}
-			$installed = $this->plugin_installed( $a['file'] );
-			$install   = wp_nonce_url(
-				admin_url( 'admin-post.php?action=okcts_addon&do=' . ( $installed ? 'activate' : 'install' ) . '&addon=' . $key ),
-				'okcts_addon_' . $key
-			);
-			$dismiss   = wp_nonce_url(
-				admin_url( 'admin-post.php?action=okcts_addon&do=dismiss&addon=' . $key ),
-				'okcts_addon_' . $key
-			);
+			$installed = 'inactive' === $this->status( $key );
+			$install   = $this->action_url( $key, $installed ? 'activate' : 'install' );
+			$dismiss   = $this->action_url( $key, 'dismiss' );
 			printf(
 				'<div class="notice notice-info"><p><strong>%s</strong> %s <em>%s</em> <a href="%s">%s</a> · <a href="%s">%s</a></p></div>',
 				esc_html__( 'oikode-ct-suite:', 'oikode-ct-suite' ),
@@ -135,6 +126,29 @@ final class Addons {
 		$upgrader = new \Plugin_Upgrader( $skin );
 		$res      = $upgrader->install( $url, [ 'overwrite_package' => true ] );
 		return ( true === $res ) ? true : new \WP_Error( 'addon_install', 'Installation fehlgeschlagen' );
+	}
+
+	/** Status eines Addons: missing | inactive | active. */
+	public function status( string $key ): string {
+		$a = self::ADDONS[ $key ] ?? null;
+		if ( ! $a || ! $this->plugin_installed( $a['file'] ) ) {
+			return 'missing';
+		}
+		return $this->plugin_active( $a['file'] ) ? 'active' : 'inactive';
+	}
+
+	/** Nonce-gesicherte Aktions-URL (install | activate | dismiss). */
+	public function action_url( string $key, string $do ): string {
+		return wp_nonce_url(
+			admin_url( 'admin-post.php?action=okcts_addon&do=' . $do . '&addon=' . $key ),
+			'okcts_addon_' . $key
+		);
+	}
+
+	/** Builder des Addons auf dieser Installation erkannt? */
+	public function detected( string $key ): bool {
+		$a = self::ADDONS[ $key ] ?? null;
+		return $a && $this->plugin_installed( $a['detect'] );
 	}
 
 	private function plugin_installed( string $file ): bool {

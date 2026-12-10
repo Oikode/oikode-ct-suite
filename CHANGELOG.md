@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.16
+
+### Added
+- **Menüpunkt „Addons"** (zwischen Einstellungen und Migration): Übersicht aller bekannten Erweiterungen mit Status-Karte (Aktiv / Installiert, inaktiv / Nicht installiert), Voraussetzungs-Erkennung (z. B. „Elementor: erkannt"), Ein-Klick-Installation/-Aktivierung und GitHub-Link
+
 ## 0.12.15
 
 ### Added

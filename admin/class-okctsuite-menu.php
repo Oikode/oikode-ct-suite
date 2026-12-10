@@ -18,6 +18,7 @@ final class Menu {
 	public const SLUG_GRUPPEN  = 'oikode-ct-suite-gruppen';
 	public const SLUG_SHORTCODES = 'oikode-ct-suite-shortcodes';
 	public const SLUG_SETTINGS = 'oikode-ct-suite-settings';
+	public const SLUG_ADDONS   = 'oikode-ct-suite-addons';
 	public const SLUG_MIGRATION = 'oikode-ct-suite-migration';
 	public const SLUG_DEBUG    = 'oikode-ct-suite-debug';
 
@@ -29,6 +30,7 @@ final class Menu {
 		self::SLUG_GRUPPEN  => 'gruppen',
 		self::SLUG_SHORTCODES => 'shortcodes',
 		self::SLUG_SETTINGS  => 'settings',
+		self::SLUG_ADDONS    => 'addons',
 		self::SLUG_MIGRATION => 'migration',
 		self::SLUG_DEBUG     => 'debug',
 	];
@@ -107,6 +109,14 @@ final class Menu {
 			__( 'Einstellungen', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG_SETTINGS,
+			[ $this, 'render_page' ]
+		);
+		add_submenu_page(
+			self::SLUG,
+			__( 'Addons', 'oikode-ct-suite' ),
+			__( 'Addons', 'oikode-ct-suite' ),
+			'manage_options',
+			self::SLUG_ADDONS,
 			[ $this, 'render_page' ]
 		);
 		add_submenu_page(
