@@ -14,6 +14,8 @@ $okcts_mig_detected = Migrator::legacy_detected();
 $okcts_mig_active   = Migrator::legacy_plugin_active();
 $okcts_mig_scan     = $okcts_mig_detected ? Migrator::scan() : null;
 $okcts_mig_settings = $okcts_mig_detected ? Migrator::read_settings() : [];
+$okcts_mig_sel      = $okcts_mig_detected ? Migrator::read_selection() : [ 'found' => false, 'counts' => [] ];
+$okcts_mig_sel_pend = Migrator::selection_pending();
 $okcts_mig_report   = Migrator::get_report();
 $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['mig'] ) ) : '';
 ?>
@@ -36,7 +38,18 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 	</p></div>
 <?php elseif ( 'settings_done' === $okcts_mig_msg ) : ?>
 	<div class="notice notice-success is-dismissible"><p>
-		<?php printf( esc_html__( '%d Einstellungen übernommen.', 'oikode-ct-suite' ), (int) ( $_GET['n'] ?? 0 ) ); ?>
+		<?php
+		printf( esc_html__( '%d Einstellungen übernommen.', 'oikode-ct-suite' ), (int) ( $_GET['n'] ?? 0 ) );
+		if ( isset( $_GET['sel'] ) ) {
+			echo ' ';
+			printf(
+				(int) ( $_GET['sel_applied'] ?? 0 )
+					? esc_html__( 'Auswahl: %d Einträge sofort übernommen.', 'oikode-ct-suite' )
+					: esc_html__( 'Auswahl: %d Einträge vorgemerkt – wird beim ersten Sync angewendet.', 'oikode-ct-suite' ),
+				(int) ( $_GET['sel'] ?? 0 )
+			);
+		}
+		?>
 	</p></div>
 <?php elseif ( 'reverted' === $okcts_mig_msg ) : ?>
 	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Beitrag aus Backup wiederhergestellt.', 'oikode-ct-suite' ); ?></p></div>
@@ -170,6 +183,18 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 							<th><?php esc_html_e( 'Wert (Alt)', 'oikode-ct-suite' ); ?></th>
 						</tr></thead>
 						<tbody>
+						<?php
+						$okcts_sel_applied = get_transient( 'okcts_mig_selection_applied' );
+						if ( $okcts_sel_applied ) :
+							delete_transient( 'okcts_mig_selection_applied' );
+						?>
+							<tr><td colspan="3"><span class="ok-status-success"><?php
+								printf( esc_html__( 'Alt-Auswahl übernommen: %d Kalender, %d Dienste, %d Dienstgruppen.', 'oikode-ct-suite' ),
+									(int) ( $okcts_sel_applied['calendars'] ?? 0 ),
+									(int) ( $okcts_sel_applied['services'] ?? 0 ),
+									(int) ( $okcts_sel_applied['service_groups'] ?? 0 ) );
+							?></span></td></tr>
+						<?php endif; ?>
 						<?php foreach ( $okcts_mig_settings as $okcts_key => $okcts_s ) : ?>
 							<tr>
 								<td><input type="checkbox" name="mig_settings[]" value="<?php echo esc_attr( $okcts_key ); ?>" <?php checked( $okcts_s['found'] ); ?> <?php disabled( ! $okcts_s['found'] ); ?> /></td>
@@ -177,11 +202,30 @@ $okcts_mig_msg      = isset( $_GET['mig'] ) ? sanitize_key( wp_unslash( $_GET['m
 								<td><?php echo $okcts_s['found'] ? esc_html( $okcts_s['display'] ) : '<span class="ok-status-inactive">' . esc_html__( '(nicht gesetzt)', 'oikode-ct-suite' ) . '</span>'; ?></td>
 							</tr>
 						<?php endforeach; ?>
+						<?php if ( $okcts_mig_sel['found'] || $okcts_mig_sel_pend ) : ?>
+							<tr>
+								<td><input type="checkbox" name="mig_selection" value="1" <?php checked( ! $okcts_mig_sel_pend ); ?> <?php disabled( ! $okcts_mig_sel['found'] || $okcts_mig_sel_pend ); ?> /></td>
+								<td><strong><?php esc_html_e( 'Kalender-/Dienste-Auswahl', 'oikode-ct-suite' ); ?></strong><br>
+									<small><code>cts_calendars/services/service_groups</code></small></td>
+								<td>
+									<?php if ( $okcts_mig_sel_pend ) : ?>
+										<span class="ok-status-warning"><?php esc_html_e( 'Vorgemerkt – wird beim ersten Sync übernommen.', 'oikode-ct-suite' ); ?></span>
+									<?php elseif ( $okcts_mig_sel['found'] ) : ?>
+										<?php printf(
+											esc_html__( '%1$d Kalender, %2$d Dienste, %3$d Dienstgruppen ausgewählt (inkl. Übersetzungen, Public-Flag, Sortierung)', 'oikode-ct-suite' ),
+											(int) $okcts_mig_sel['counts']['calendars'],
+											(int) $okcts_mig_sel['counts']['services'],
+											(int) $okcts_mig_sel['counts']['service_groups']
+										); ?>
+									<?php endif; ?>
+								</td>
+							</tr>
+						<?php endif; ?>
 						</tbody>
 					</table>
 					<p style="margin-top:12px;">
 						<button type="submit" class="button button-primary"><?php esc_html_e( 'Ausgewählte übernehmen', 'oikode-ct-suite' ); ?></button>
-						<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Passwort/Token werden mit aktuellen Salts neu verschlüsselt.', 'oikode-ct-suite' ); ?></small>
+						<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'Passwort/Token werden mit aktuellen Salts neu verschlüsselt. Die Auswahl wird bei leeren Tabellen bis zum ersten Sync vorgemerkt.', 'oikode-ct-suite' ); ?></small>
 					</p>
 				</form>
 

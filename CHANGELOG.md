@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0
+
+### Added
+- **Auswahl-Übernahme im Migrations-Assistenten (Schritt 2):** die konfigurierte Auswahl aus den Alt-Tabellen (Kalender is_selected/is_public/Übersetzung/Sortierung, Dienste, Dienstgruppen inkl. view_all) kann per Häkchen mit übernommen werden. Bei bereits synchronisierten Tabellen sofort, sonst vorgemerkt und beim ersten Sync automatisch angewendet (lazy flush auf admin_init, idempotent)
+
 ## 0.10.1
 
 ### Added

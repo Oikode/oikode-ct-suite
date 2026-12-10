@@ -455,6 +455,119 @@ final class Migrator {
 		return $applied;
 	}
 
+	/* ---------------------------------------------------------------
+	 * Auswahl-Übernahme (Kalender/Dienste/Dienstgruppen)
+	 * ------------------------------------------------------------- */
+
+	public const SELECTION_OPTION = 'okcts_migration_selection';
+
+	/**
+	 * Liest die konfigurierte Auswahl aus den Alt-Tabellen (cts_*).
+	 * Das ist Konfiguration, keine Termindaten – §6-konform übernehmbar.
+	 *
+	 * @return array{found:bool, counts:array, map:array}
+	 */
+	public static function read_selection(): array {
+		global $wpdb;
+		$map    = [ 'calendars' => [], 'services' => [], 'service_groups' => [] ];
+		$counts = [ 'calendars' => 0, 'services' => 0, 'service_groups' => 0 ];
+
+		$tables = [
+			'calendars'      => [ $wpdb->prefix . 'cts_calendars', 'calendar_id', [ 'is_selected', 'is_public', 'name_translated', 'sort_order' ] ],
+			'services'       => [ $wpdb->prefix . 'cts_services', 'service_id', [ 'is_selected', 'name_translated', 'sort_order' ] ],
+			'service_groups' => [ $wpdb->prefix . 'cts_service_groups', 'service_group_id', [ 'is_selected', 'view_all', 'sort_order' ] ],
+		];
+		foreach ( $tables as $key => [ $table, $idcol, $cols ] ) {
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) {
+				continue;
+			}
+			$rows = $wpdb->get_results( "SELECT {$idcol} AS sid, " . implode( ',', $cols ) . " FROM {$table}", ARRAY_A );
+			foreach ( (array) $rows as $r ) {
+				$sid = (string) $r['sid'];
+				unset( $r['sid'] );
+				$map[ $key ][ $sid ] = $r;
+				if ( ! empty( $r['is_selected'] ) ) {
+					$counts[ $key ]++;
+				}
+			}
+		}
+		return [ 'found' => (bool) array_filter( $map ), 'counts' => $counts, 'map' => $map ];
+	}
+
+	/**
+	 * Speichert die Alt-Auswahl für die Übernahme (pending oder sofort).
+	 */
+	public static function stage_selection(): array {
+		$sel = self::read_selection();
+		if ( ! $sel['found'] ) {
+			return [ 'staged' => 0, 'applied_now' => 0 ];
+		}
+		update_option( self::SELECTION_OPTION, $sel['map'], false );
+		$applied = self::flush_selection();
+		return [ 'staged' => array_sum( $sel['counts'] ), 'applied_now' => array_sum( $applied ) ];
+	}
+
+	public static function selection_pending(): bool {
+		$m = get_option( self::SELECTION_OPTION, [] );
+		return is_array( $m ) && ( ! empty( $m['calendars'] ) || ! empty( $m['services'] ) || ! empty( $m['service_groups'] ) );
+	}
+
+	/**
+	 * Überträgt die gestagte Auswahl in die neuen okct_*-Tabellen, sobald
+	 * diese (nach dem ersten Sync) Zeilen enthalten. Idempotent, pro
+	 * Eintrag einmalig.
+	 *
+	 * @return array{calendars:int, services:int, service_groups:int}
+	 */
+	public static function flush_selection(): array {
+		global $wpdb;
+		$applied = [ 'calendars' => 0, 'services' => 0, 'service_groups' => 0 ];
+		$map = get_option( self::SELECTION_OPTION, [] );
+		if ( ! is_array( $map ) || ! $map ) {
+			return $applied;
+		}
+
+		$targets = [
+			'calendars'      => [ $wpdb->prefix . 'okct_calendars', 'calendar_id', [ 'is_selected', 'is_public', 'name_translated', 'sort_order' ] ],
+			'services'       => [ $wpdb->prefix . 'okct_services', 'service_id', [ 'is_selected', 'name_translated', 'sort_order' ] ],
+			'service_groups' => [ $wpdb->prefix . 'okct_service_groups', 'service_group_id', [ 'is_selected', 'view_all', 'sort_order' ] ],
+		];
+		foreach ( $targets as $key => [ $table, $idcol, $cols ] ) {
+			if ( empty( $map[ $key ] ) ) {
+				continue;
+			}
+			foreach ( (array) $map[ $key ] as $sid => $row ) {
+				$sets = [];
+				$vals = [];
+				foreach ( $cols as $c ) {
+					if ( ! array_key_exists( $c, (array) $row ) ) {
+						continue;
+					}
+					$sets[] = "$c = %s";
+					$vals[] = is_null( $row[ $c ] ) ? null : (string) $row[ $c ];
+				}
+				if ( ! $sets ) {
+					continue;
+				}
+				$vals[] = (string) $sid;
+				$n = $wpdb->query( $wpdb->prepare(
+					"UPDATE {$table} SET " . implode( ', ', $sets ) . " WHERE {$idcol} = %s",
+					...$vals
+				) );
+				if ( $n ) {
+					$applied[ $key ]++;
+					unset( $map[ $key ][ $sid ] );
+				}
+			}
+		}
+		if ( empty( $map['calendars'] ) && empty( $map['services'] ) && empty( $map['service_groups'] ) ) {
+			delete_option( self::SELECTION_OPTION );
+		} else {
+			update_option( self::SELECTION_OPTION, $map, false );
+		}
+		return $applied;
+	}
+
 	/**
 	 * Entschlüsselt einen Alt-Secret-Wert (ctsenc:v1: – gleiches Verfahren
 	 * wie SecretStorage, gleiches Key-Material → auf derselben Site lesbar).

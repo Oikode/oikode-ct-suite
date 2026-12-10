@@ -28,6 +28,22 @@ final class Migration {
 		add_action( 'admin_post_okcts_migration', [ $this, 'handle' ] );
 		add_action( 'admin_post_okcts_migration_dismiss', [ $this, 'dismiss' ] );
 		add_action( 'admin_notices', [ $this, 'maybe_banner' ] );
+		// Gestagte Auswahl nach dem ersten Sync übernehmen (lazy).
+		add_action( 'admin_init', [ $this, 'flush_pending_selection' ] );
+	}
+
+	/**
+	 * Wendet eine ausstehende Alt-Auswahl an, sobald die okct_*-Tabellen
+	 * (nach dem ersten Sync) Daten enthalten.
+	 */
+	public function flush_pending_selection(): void {
+		if ( ! Migrator::selection_pending() ) {
+			return;
+		}
+		$applied = Migrator::flush_selection();
+		if ( array_sum( $applied ) ) {
+			set_transient( 'okcts_mig_selection_applied', $applied, 300 );
+		}
 	}
 
 	/**
@@ -115,7 +131,13 @@ final class Migration {
 					? array_map( 'sanitize_key', wp_unslash( $_POST['mig_settings'] ) )
 					: [];
 				$applied = Migrator::apply_settings( $keys );
-				$this->back( [ 'mig' => 'settings_done', 'n' => count( $applied ) ] );
+				$args    = [ 'mig' => 'settings_done', 'n' => count( $applied ) ];
+				if ( ! empty( $_POST['mig_selection'] ) ) {
+					$res = Migrator::stage_selection();
+					$args['sel'] = $res['staged'];
+					$args['sel_applied'] = $res['applied_now'];
+				}
+				$this->back( $args );
 				break;
 
 			case 'revert_post':
