@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.12
+
+### Changed
+- `cron_enabled`-Default wieder auf `true` – der WP-Cron läuft nach der ersten Verbindung automatisch (Standard: 30 Minuten). Die deaktivierten Module (Agenda, Gruppen, Beiträge) respektiert der Cron weiterhin; ohne konfigurierte Verbindung läuft er ins Leere
+
 ## 0.12.11
 
 ### Changed

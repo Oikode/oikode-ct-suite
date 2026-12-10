@@ -37,7 +37,7 @@ final class Connection {
 		'debug_logging'  => false,
 		'sync_days_past'   => 7,
 		'sync_days_future' => 90,
-		'cron_enabled'     => false,
+		'cron_enabled'     => true,
 		'cron_interval'    => 'okcts_30min',
 		'time_mode'        => 'wp',
 		'time_format'      => '',
