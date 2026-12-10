@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.18
+
+### Changed
+- **Addons-Seite als Listenansicht** (Markup wie die WP-Plugin-Tabelle): Zeilenaktionen je nach Status — „Installieren &amp; aktivieren" (fehlt), „Aktivieren" + „Löschen" (inaktiv, mit Bestätigung), „Deaktivieren" (aktiv), dazu GitHub-Link und Beschreibung mit Voraussetzungs-/Status-Zeile
+
+### Added
+- Addons-Handler kann jetzt auch **deaktivieren** und **löschen** (`delete_plugins`; aktives Plugin wird vorher deaktiviert); je Aktion passende WP-Capability (`install_plugins` / `activate_plugins` / `delete_plugins`)
+
 ## 0.12.17
 
 ### Added

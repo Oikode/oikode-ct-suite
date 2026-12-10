@@ -85,34 +85,64 @@ final class Addons {
 		}
 	}
 
-	/** admin_post: install | activate | dismiss. */
+	/** admin_post: install | activate | deactivate | delete | dismiss. */
 	public function handle(): void {
-		if ( ! current_user_can( 'install_plugins' ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
-		}
 		$key = sanitize_key( wp_unslash( $_GET['addon'] ?? '' ) );
 		$do  = sanitize_key( wp_unslash( $_GET['do'] ?? '' ) );
 		$a   = self::ADDONS[ $key ] ?? null;
-		if ( ! $a || ! in_array( $do, [ 'install', 'activate', 'dismiss' ], true ) ) {
+
+		// Je Aktion die passende WP-Capability.
+		$cap = [
+			'install'    => 'install_plugins',
+			'activate'   => 'activate_plugins',
+			'deactivate' => 'activate_plugins',
+			'delete'     => 'delete_plugins',
+			'dismiss'    => 'manage_options',
+		];
+		if ( ! $a || ! isset( $cap[ $do ] ) ) {
 			wp_die( esc_html__( 'Ungültige Anfrage.', 'oikode-ct-suite' ), '', [ 'response' => 400 ] );
+		}
+		if ( ! current_user_can( $cap[ $do ] ) ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( 'okcts_addon_' . $key );
 
-		if ( 'dismiss' === $do ) {
-			update_user_meta( get_current_user_id(), $a['dismiss'], 1 );
-			$this->back();
-		}
-
 		$file = $a['file'];
-		if ( 'install' === $do && ! $this->plugin_installed( $file ) ) {
-			$err = $this->install_zip( $a['zip'] );
-			if ( is_wp_error( $err ) ) {
-				wp_safe_redirect( add_query_arg( 'okcts_addon_err', '1', wp_get_referer() ?: admin_url() ) );
-				exit;
-			}
-		}
-		if ( $this->plugin_installed( $file ) && ! $this->plugin_active( $file ) ) {
-			activate_plugin( $file );
+		switch ( $do ) {
+			case 'dismiss':
+				update_user_meta( get_current_user_id(), $a['dismiss'], 1 );
+				break;
+			case 'install':
+				if ( ! $this->plugin_installed( $file ) ) {
+					$err = $this->install_zip( $a['zip'] );
+					if ( is_wp_error( $err ) ) {
+						wp_safe_redirect( add_query_arg( 'okcts_addon_err', '1', wp_get_referer() ?: admin_url() ) );
+						exit;
+					}
+				}
+				// danach gleich aktivieren
+				if ( $this->plugin_installed( $file ) && ! $this->plugin_active( $file ) ) {
+					activate_plugin( $file );
+				}
+				break;
+			case 'activate':
+				if ( $this->plugin_installed( $file ) && ! $this->plugin_active( $file ) ) {
+					activate_plugin( $file );
+				}
+				break;
+			case 'deactivate':
+				if ( $this->plugin_active( $file ) ) {
+					deactivate_plugins( $file );
+				}
+				break;
+			case 'delete':
+				if ( $this->plugin_installed( $file ) ) {
+					if ( $this->plugin_active( $file ) ) {
+						deactivate_plugins( $file );
+					}
+					delete_plugins( [ $file ] );
+				}
+				break;
 		}
 		$this->back();
 	}
