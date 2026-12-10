@@ -45,7 +45,7 @@ final class Connection {
 		'agenda_enabled'   => true,
 		'agenda_calendars' => [],
 		'agenda_include'   => '',
-		'groups_enabled'   => true,
+		'groups_enabled'   => false,
 		'groups_persons_enabled' => false,
 		'posts_enabled'    => false,
 		'posts_target_type' => 'cpt',

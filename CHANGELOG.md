@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.10
+
+### Changed
+- **Gruppen-Sync ist jetzt opt-in:** `groups_enabled`-Standard von `true` auf `false` – der Gruppen-Sync läuft auf Neuinstallationen nicht mehr ungefragt. Bestandsinstallationen ohne gespeicherte Einstellung bekommen den Schalter ebenfalls als deaktiviert angezeigt (einmalig unter Gruppen → Konfiguration aktivieren). `posts_enabled` war bereits `false`
+
 ## 0.12.9
 
 ### Added
