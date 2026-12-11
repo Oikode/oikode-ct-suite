@@ -24,6 +24,8 @@ final class Cron {
 
 	public const HOOK = 'okcts_cron_sync';
 
+	public const HOOK_KEEPALIVE = 'okcts_cron_keepalive';
+
 	private const CUSTOM_INTERVALS = [ 'okcts_15min', 'okcts_30min' ];
 
 	private static ?Cron $instance = null;
@@ -40,6 +42,7 @@ final class Cron {
 	public function run(): void {
 		add_filter( 'cron_schedules', [ $this, 'add_schedules' ] );
 		add_action( self::HOOK, [ $this, 'run_sync' ] );
+		add_action( self::HOOK_KEEPALIVE, [ $this, 'run_keepalive' ] );
 		add_action( 'init', [ $this, 'maybe_reschedule' ] );
 	}
 
@@ -76,10 +79,40 @@ final class Cron {
 
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( self::HOOK );
+		wp_clear_scheduled_hook( self::HOOK_KEEPALIVE );
+	}
+
+	/**
+	 * Keepalive-Cron: läuft stündlich, sobald die Verbindung konfiguriert ist —
+	 * unabhängig vom Auto-Sync (der kann ausgeschaltet sein, die Session
+	 * soll trotzdem frisch bleiben).
+	 */
+	public function maybe_reschedule_keepalive(): void {
+		$configured = Connection::instance()->is_configured();
+		$scheduled  = wp_next_scheduled( self::HOOK_KEEPALIVE );
+		if ( $configured && ! $scheduled ) {
+			wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'hourly', self::HOOK_KEEPALIVE );
+		} elseif ( ! $configured && $scheduled ) {
+			wp_clear_scheduled_hook( self::HOOK_KEEPALIVE );
+		}
+	}
+
+	/** Keepalive-Event: Session auffrischen / Token validieren. */
+	public function run_keepalive(): void {
+		if ( ! Connection::instance()->is_configured() ) {
+			return;
+		}
+		$result = ( new \Oikode\CtSuite\Api\CtClient() )->keepalive();
+		if ( ! $result['success'] ) {
+			// Nur Fehler im Verlauf festhalten — erfolgreiche Pings würden ihn zuspamen.
+			SyncState::record_error( 'keepalive', $result['message'] );
+			Logger::warning( 'cron', 'Keepalive fehlgeschlagen', [ 'error' => $result['message'] ] );
+		}
 	}
 
 	/** Whitelist/Blacklist: Zeitplan an enabled + interval anpassen. */
 	public function maybe_reschedule(): void {
+		$this->maybe_reschedule_keepalive();
 		$enabled   = self::enabled();
 		$interval  = self::interval();
 		$scheduled = wp_next_scheduled( self::HOOK );

@@ -100,6 +100,12 @@ endif; ?>
 			<?php if ( $ok_conn->last_login() ) : ?>
 				<p class="ok-card-meta"><?php printf( esc_html__( 'Letzte Anmeldung: %s', 'oikode-ct-suite' ), esc_html( $ok_conn->last_login() ) ); ?></p>
 			<?php endif; ?>
+			<?php
+			$ok_keepalive = (string) $ok_conn->get( 'ct_last_keepalive', '' );
+			if ( '' !== $ok_keepalive ) :
+				?>
+				<p class="ok-card-meta"><?php printf( esc_html__( 'Letzte Verbindungsprüfung: %s', 'oikode-ct-suite' ), esc_html( mysql2date( 'd.m.Y H:i', $ok_keepalive ) ) ); ?></p>
+			<?php endif; ?>
 			<?php else : ?>
 			<p class="ok-status ok-status-inactive">
 				<span class="ok-status-indicator"></span>

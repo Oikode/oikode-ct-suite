@@ -249,6 +249,7 @@ $ok_sync_actions = [
 			'services'       => __( 'Dienste', 'oikode-ct-suite' ),
 			'calendars'      => __( 'Kalender', 'oikode-ct-suite' ),
 			'events'         => __( 'Termine', 'oikode-ct-suite' ),
+			'keepalive'      => __( 'Verbindung', 'oikode-ct-suite' ),
 		];
 		?>
 		<?php if ( empty( $ok_history ) ) : ?>

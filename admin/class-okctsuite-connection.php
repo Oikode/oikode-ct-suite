@@ -162,8 +162,9 @@ final class Connection {
 
 		// Credentials geändert => Session-Daten verwerfen.
 		ApiConnection::instance()->update( [
-			'ct_cookies'   => [],
-			'ct_user_info' => [],
+			'ct_cookies'        => [],
+			'ct_user_info'      => [],
+			'ct_last_keepalive' => '',
 		] );
 	}
 

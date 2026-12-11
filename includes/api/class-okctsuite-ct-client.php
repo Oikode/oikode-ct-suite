@@ -122,6 +122,51 @@ final class CtClient {
 	}
 
 	/**
+	 * Keepalive: Session am Leben halten (Passwort-Modus) bzw. Token validieren.
+	 *
+	 * Passwort-Modus: proaktiver Re-Login, wenn Cookies fehlen, abgelaufen
+	 * sind oder in weniger als 90 Minuten ablaufen (Puffer für den
+	 * stündlichen Cron-Takt). Danach whoami-Ping — CT verlängert die
+	 * Session bei Aktivität. Token-Modus: nur whoami-Ping zur Validierung.
+	 *
+	 * @return array{success:bool,message:string}
+	 */
+	public function keepalive(): array {
+		if ( ! $this->conn->is_configured() ) {
+			return [ 'success' => false, 'message' => __( 'Verbindung nicht konfiguriert.', 'oikode-ct-suite' ) ];
+		}
+
+		if ( 'password' === $this->conn->auth_method() ) {
+			$max_expires = 0;
+			foreach ( $this->conn->cookies() as $c ) {
+				if ( ! empty( $c['expires'] ) && is_numeric( $c['expires'] ) ) {
+					$max_expires = max( $max_expires, (int) $c['expires'] );
+				}
+			}
+			$expiring_soon = 0 === $max_expires || $max_expires < time() + 90 * MINUTE_IN_SECONDS;
+			if ( $expiring_soon || ! $this->is_authenticated() ) {
+				$login = $this->login();
+				if ( ! $login['success'] ) {
+					return [ 'success' => false, 'message' => $login['message'] ];
+				}
+			}
+		}
+
+		$result = $this->raw( 'whoami', 'GET' );
+		if ( is_wp_error( $result ) ) {
+			return [ 'success' => false, 'message' => $result->get_error_message() ];
+		}
+
+		$user = $result['data'] ?? [];
+		if ( empty( $user['id'] ) || (int) ( $user['id'] ?? 0 ) < 1 ) {
+			return [ 'success' => false, 'message' => __( 'whoami ohne Benutzeridentität — Zugangsdaten prüfen.', 'oikode-ct-suite' ) ];
+		}
+
+		$this->conn->update( [ 'ct_last_keepalive' => current_time( 'mysql' ) ] );
+		return [ 'success' => true, 'message' => __( 'Verbindung aktiv.', 'oikode-ct-suite' ) ];
+	}
+
+	/**
 	 * Verbindungstest: Login + whoami, speichert user_info.
 	 */
 	public function test_connection(): array {

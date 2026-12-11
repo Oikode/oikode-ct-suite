@@ -88,7 +88,7 @@ final class Settings {
 	/** Schlüssel, die niemals exportiert werden (Site-gebunden/Geheimnisse). */
 	private const EXPORT_SKIP = [
 		'ct_password', 'ct_token', 'ct_cookies', 'ct_user_info',
-		'ct_person_id', 'ct_last_login', 'ct_auth_method',
+		ct_person_id, ct_last_login, ct_auth_method, ct_last_keepalive,
 	];
 
 	/**

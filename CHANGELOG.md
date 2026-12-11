@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.31
+
+### Added
+- **Session-Keepalive-Cron** (wie im Alt-Plugin): stündlicher Hook `okcts_cron_keepalive` hält die Verbindung aktiv — im Passwort-Modus proaktiver Re-Login, wenn Cookies ablaufen/abgelaufen sind (Puffer 90 min), danach whoami-Ping; im Token-Modus Validierungs-Ping. Läuft unabhängig vom Auto-Sync, sobald die Verbindung konfiguriert ist. Fehler landen im Sync-Verlauf als Bereich „Verbindung", Zugangsseite zeigt „Letzte Verbindungsprüfung"
+
+### Fixed
+- PHP-Warning in `distinct_tags()`: CT-Tags als Objekte {id, name} verursachten „Array to string conversion"
+
 ## 0.12.30
 
 ### Fixed

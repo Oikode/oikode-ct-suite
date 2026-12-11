@@ -247,6 +247,10 @@ final class EventsRepository {
 				continue;
 			}
 			foreach ( $decoded as $tag ) {
+				// CT liefert Tags teils als Objekte {id, name} statt Strings.
+				if ( is_array( $tag ) ) {
+					$tag = (string) ( $tag['name'] ?? '' );
+				}
 				$tag = trim( (string) $tag );
 				if ( '' !== $tag ) {
 					$tags[ mb_strtolower( $tag ) ] = $tag;

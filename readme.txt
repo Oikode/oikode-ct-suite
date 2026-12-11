@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.12.30
+Stable tag: 0.12.31
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -71,6 +71,9 @@ Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine an
 == Changelog ==
 
 Das vollständige Changelog steht in [CHANGELOG.md](CHANGELOG.md) bzw. in den [GitHub-Releases](https://github.com/Oikode/oikode-ct-suite/releases).
+
+= 0.12.31 =
+* Session-Keepalive-Cron (stündlich, hält Passwort-Session aktiv / validiert Token); Fix: PHP-Warning bei CT-Tags als Objekten
 
 = 0.12.30 =
 * Fix: Verbindungstest speichert zuerst; Migration überschreibt keine Zugangsdaten mehr; CT-Fehlermeldungen werden durchgereicht; Sync-Status „Teilerfolg" bei Fehlern

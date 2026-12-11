@@ -33,6 +33,7 @@ final class Connection {
 		'ct_cookies'     => [],
 		'ct_person_id'   => null,
 		'ct_last_login'  => '',
+		'ct_last_keepalive' => '',
 		'ct_user_info'   => [],
 		'debug_logging'  => false,
 		'sync_days_past'   => 7,
