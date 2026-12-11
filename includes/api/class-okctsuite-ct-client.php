@@ -44,7 +44,8 @@ final class CtClient {
 			if ( ! $this->conn->is_configured() ) {
 				return [ 'success' => false, 'message' => __( 'ChurchTools-URL und API-Token sind erforderlich.', 'oikode-ct-suite' ) ];
 			}
-			$this->conn->update( [ 'ct_last_login' => current_time( 'mysql' ) ] );
+			// Kein ct_last_login hier: Im Token-Modus findet keine Anmeldung statt,
+			// der Zeitstempel wird erst nach erfolgreichem whoami gesetzt.
 			return [ 'success' => true, 'message' => __( 'API-Token wird verwendet – keine Anmeldung nötig.', 'oikode-ct-suite' ) ];
 		}
 
@@ -146,7 +147,10 @@ final class CtClient {
 			];
 		}
 
-		$this->conn->update( [ 'ct_user_info' => $user ] );
+		$this->conn->update( [
+			'ct_user_info'  => $user,
+			'ct_last_login' => current_time( 'mysql' ),
+		] );
 
 		$name = trim( ( $user['firstName'] ?? '' ) . ' ' . ( $user['lastName'] ?? '' ) );
 		return [
@@ -354,7 +358,14 @@ final class CtClient {
 			if ( 1 === $attempt && ! is_wp_error( $response ) && $using_token && 401 === (int) wp_remote_retrieve_response_code( $response ) ) {
 				$args['headers']['Authorization'] = 'Bearer ' . trim( $this->conn->token() );
 				self::throttle();
-				$response = wp_remote_request( $url, $args );
+				$bearer_response = wp_remote_request( $url, $args );
+				// Nur übernehmen, wenn der Bearer-Versuch das Ergebnis verbessert —
+				// sonst zerstört die OAuth-Fehlerantwort ({"error":"access_denied"})
+				// die eigentlich informative CT-Meldung („No valid token").
+				if ( ! is_wp_error( $bearer_response )
+					&& 401 !== (int) wp_remote_retrieve_response_code( $bearer_response ) ) {
+					$response = $bearer_response;
+				}
 			}
 
 			// Rate-Limit (HTTP 429): Retry-After respektieren und wiederholen.
@@ -418,7 +429,8 @@ final class CtClient {
 		}
 
 		if ( $code < 200 || $code >= 300 ) {
-			$msg = $decoded['message'] ?? $decoded['data']['message'] ?? '';
+			$msg = $decoded['message'] ?? $decoded['data']['message'] ?? $decoded['translatedMessage'] ?? $decoded['error_description'] ?? '';
+			$msg = is_string( $msg ) ? $msg : '';
 			Logger::error( 'api', sprintf( 'API-Fehler HTTP %d: %s', $code, $msg ), [ 'url' => $url, 'endpoint' => $endpoint ] );
 			return new \WP_Error(
 				'api_error',

@@ -136,6 +136,12 @@ final class Connection {
 	}
 
 	private function save_access(): void {
+		$this->persist_access_post();
+		$this->back( [ 'okcts_notice' => 'saved' ] );
+	}
+
+	/** Zugangsdaten aus dem POST persistieren (ohne Redirect). */
+	private function persist_access_post(): void {
 		$method = sanitize_key( wp_unslash( $_POST['ct_auth_method'] ?? 'token' ) );
 		if ( ! in_array( $method, [ 'password', 'token' ], true ) ) {
 			$method = 'token';
@@ -159,11 +165,15 @@ final class Connection {
 			'ct_cookies'   => [],
 			'ct_user_info' => [],
 		] );
-
-		$this->back( [ 'okcts_notice' => 'saved' ] );
 	}
 
 	private function handle_test(): void {
+		// Erst speichern, dann testen — sonst liefe der Test gegen die alten,
+		// noch nicht übernommenen Zugangsdaten.
+		$section = isset( $_POST['okcts_section'] ) ? sanitize_key( wp_unslash( $_POST['okcts_section'] ) ) : '';
+		if ( 'zugang' === $section ) {
+			$this->persist_access_post();
+		}
 		$result = ( new CtClient() )->test_connection();
 
 		// Ergebnis kurzzeitig für die Notice parken.

@@ -1256,11 +1256,26 @@ final class Migrator {
 	 * @return string[] angewendete Keys
 	 */
 	public static function apply_settings( array $keys ): array {
-		$all    = self::read_settings();
-		$patch  = [];
+		$all     = self::read_settings();
+		$current = Connection::instance()->settings();
+		$patch   = [];
 		$applied = [];
 		foreach ( $keys as $k ) {
 			if ( ! isset( $all[ $k ] ) || ! $all[ $k ]['found'] ) {
+				continue;
+			}
+			// Overwrite-Schutz: Bereits konfigurierte Werte (v. a. Zugangsdaten)
+			// niemals mit Alt-Werten überschreiben — sonst kann ein erneuter
+			// Assistenten-Durchlauf eine funktionierende Verbindung zerstören.
+			// „Konfiguriert" heißt: nicht leer und nicht nur der Auslieferungs-Default.
+			$existing = $current[ $k ] ?? null;
+			$default  = Connection::defaults()[ $k ] ?? null;
+			if ( null !== $existing && '' !== $existing && [] !== $existing && false !== $existing && $existing !== $default ) {
+				continue;
+			}
+			// Sonderfall Anmeldemethode: sobald irgendwelche Zugangsdaten
+			// hinterlegt sind, ist die Methode bewusst gewählt — nie anfassen.
+			if ( 'ct_auth_method' === $k && ( '' !== (string) ( $current['ct_token'] ?? '' ) || '' !== (string) ( $current['ct_password'] ?? '' ) || '' !== (string) ( $current['ct_username'] ?? '' ) ) ) {
 				continue;
 			}
 			$patch[ $k ] = $all[ $k ]['value'];

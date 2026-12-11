@@ -70,6 +70,11 @@ final class Connection {
 		return is_array( $stored ) ? array_merge( self::DEFAULTS, $stored ) : self::DEFAULTS;
 	}
 
+	/** @return array<string,mixed> Auslieferungs-Defaults je Schlüssel. */
+	public static function defaults(): array {
+		return self::DEFAULTS;
+	}
+
 	public function get( string $key, $default = null ) {
 		$s = $this->settings();
 		return $s[ $key ] ?? $default;

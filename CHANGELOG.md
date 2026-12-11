@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.30
+
+### Fixed
+- **Zugang/Auth:** „Verbindung testen" speichert jetzt zuerst die Formularwerte — bisher testete der Button gegen die alten, noch nicht gespeicherten Zugangsdaten (Falle bei Methode-Wechsel)
+- **Migration:** Overwrite-Schutz — der Assistent überschreibt keine bereits konfigurierten Werte mehr (v. a. Zugangsdaten); ein erneuter Durchlauf kann eine funktionierende Verbindung nicht mehr zerstören
+- **API-Fehlermeldungen:** Bearer-Fallback überschreibt die informative CT-Fehlermeldung nicht mehr; CTs eigentliche Meldung (z. B. „No valid token") wird jetzt im Sync-Verlauf angezeigt statt nur „HTTP 401"
+- **Token-Modus:** kein irreführender „Letzte Anmeldung"-Zeitstempel mehr ohne echte Prüfung — wird erst nach erfolgreichem whoami gesetzt
+- **Sync-Verlauf:** Status zeigt „Teilerfolg" statt „OK", wenn Fehler auftraten
+
 ## 0.12.29
 
 ### Added

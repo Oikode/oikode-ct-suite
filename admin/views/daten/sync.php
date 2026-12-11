@@ -272,7 +272,11 @@ $ok_sync_actions = [
 							<td><?php echo esc_html( 'cron' === ( $ok_h['trigger'] ?? '' ) ? __( 'Automatisch', 'oikode-ct-suite' ) : __( 'Manuell', 'oikode-ct-suite' ) ); ?></td>
 							<td>
 								<?php if ( 'ok' === ( $ok_h['status'] ?? '' ) ) : ?>
-									<span class="ok-badge ok-badge-success"><?php esc_html_e( 'OK', 'oikode-ct-suite' ); ?></span>
+									<?php if ( (int) ( $ok_h['stats']['errors'] ?? 0 ) > 0 ) : ?>
+										<span class="ok-badge ok-badge-warning"><?php esc_html_e( 'Teilerfolg', 'oikode-ct-suite' ); ?></span>
+									<?php else : ?>
+										<span class="ok-badge ok-badge-success"><?php esc_html_e( 'OK', 'oikode-ct-suite' ); ?></span>
+									<?php endif; ?>
 								<?php else : ?>
 									<span class="ok-badge ok-badge-danger"><?php esc_html_e( 'Fehler', 'oikode-ct-suite' ); ?></span>
 								<?php endif; ?>
