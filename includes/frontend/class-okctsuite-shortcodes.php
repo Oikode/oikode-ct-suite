@@ -1628,13 +1628,10 @@ final class Shortcodes {
 		if ( $date < $start ) {
 			return false;
 		}
-		$end_raw = (string) ( $event->end_datetime ?: $event->start_datetime );
-		$end_ts  = strtotime( $end_raw );
-		// Ende um exakt 00:00 Uhr → letzter sichtbarer Tag ist der Vortag.
-		if ( ' 00:00:00' === substr( $end_raw, -9 ) ) {
-			$end_ts -= 60;
-		}
-		return $date <= wp_date( 'Y-m-d', $end_ts );
+		$end_ts   = strtotime( (string) ( $event->end_datetime ?: $event->start_datetime ) );
+		// Ende um exakt 00:00 Uhr (lokal) → letzter sichtbarer Tag ist der Vortag.
+		$end_date = wp_date( 'Y-m-d', '00:00:00' === wp_date( 'H:i:s', $end_ts ) ? $end_ts - 60 : $end_ts );
+		return $date <= $end_date;
 	}
 
 	/**

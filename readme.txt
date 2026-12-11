@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.12.25
+Stable tag: 0.12.26
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -69,6 +69,20 @@ Priorität: Terminbild aus ChurchTools → Kalender-Bild (im Admin zuweisbar) �
 Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine anonyme Installations-Meldung** an oikode.de (Site-URL, WordPress-/PHP-/Plugin-Version, Locale, Multisite-Flag – keine Inhalte, keine Nutzerdaten, keine ChurchTools-Zugangsdaten). Die Meldung dient ausschließlich der Statistik. Die Übertragung kann mit `define( 'OKCTS_NO_PING', true );` in wp-config.php deaktiviert werden; der lokale Eintrag bleibt unter „Debug & Logs → Installations-Info" einsehbar.
 
 == Changelog ==
+
+Das vollständige Changelog steht in [CHANGELOG.md](CHANGELOG.md) bzw. in den [GitHub-Releases](https://github.com/Oikode/oikode-ct-suite/releases).
+
+= 0.12.26 =
+* i18n-Basis (Textdomain + .pot), Smoke-Tests, PHP-Lint-CI, Carousel-Routing-Fix in der Migration, Mitternachts-Grenze mehrtägiger Termine
+
+= 0.12.25 =
+* Mehrtägige Termine in allen Kalender-Ansichten und „heute"-Listen, Konfigurations-Export/Import (JSON, ohne Zugangsdaten), WP-Kategorien für synchronisierte Beiträge
+
+= 0.12.24 =
+* Fix: Tagesgrenzen in Site-Zeitzone statt UTC – Termine kurz nach Mitternacht lokal erschienen am falschen Tag bzw. fehlten
+
+= 0.12.23 =
+* Migrations-Assistent feature-complete: Gutenberg-Blöcke `churchtools-suite/events` werden migriert, Posts Sync aus dem Alt-Addon (Schritt „Beiträge")
 
 = 0.3.32 =
 * Karussell-Varianten: cards, full (1 große Slide), peek (nächste Karte blinzelt rein), minimal (ohne Bild)

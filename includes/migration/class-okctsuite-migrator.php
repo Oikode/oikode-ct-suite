@@ -829,7 +829,8 @@ final class Migrator {
 				$target = 'okcts_countdown';
 				break;
 			case 'cts_carousel':
-				$target = 'okcts_events';
+				// Karussell ist ein Layout des Events-Shortcodes (eigener Block, kein Shortcode).
+				$target         = 'okcts_events';
 				$atts['layout'] = 'carousel';
 				break;
 			case 'cts_event':
@@ -842,6 +843,9 @@ final class Migrator {
 					$target = 'okcts_grid';
 				} elseif ( 0 === strpos( $view, 'calendar-' ) ) {
 					$target = 'okcts_calendar';
+				} elseif ( 0 === strpos( $view, 'carousel' ) ) {
+					$target         = 'okcts_events';
+					$atts['layout'] = 'carousel';
 				} else {
 					$target = 'okcts_events';
 				}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.26
+
+### Added
+- **i18n-Basis:** `load_plugin_textdomain()` wird jetzt beim Plugin-Start geladen; `languages/oikode-ct-suite.pot` mit allen 659 Textstrings als Übersetzungsvorlage
+- **Smoke-Tests:** `tests/smoke.php` (34 Assertions, standalone ohne WordPress) deckt Migrator-Mapping (Shortcodes, Blöcke, Elementor) und Kalender-Zeitlogik ab — lokal via `php tests/smoke.php`
+- **PHP-Lint-CI:** `.github/workflows/php-lint.yml` lintet alle PHP-Dateien bei Push/PR
+- **Migration:** `churchtools_events view="carousel-*"` routet jetzt korrekt auf `okcts_events layout="carousel"`
+
+### Fixed
+- **`event_covers_date`:** Mitternachts-Erkennung (Ende exakt 00:00 Uhr) prüfte den UTC-String statt der lokalen Zeit — Termine, die lokal um Mitternacht enden, wurden einen Tag zu lang angezeigt
+
 ## 0.12.25
 
 ### Added
