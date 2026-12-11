@@ -1173,6 +1173,62 @@ body.okcts-modal-open {
 	cursor: pointer;
 }
 
+.okcts-calendar-more:hover,
+.okcts-calendar-more:focus {
+	color: #111827;
+	text-decoration: underline;
+}
+
+/* Termine ab dem 3. in der Zelle verstecken – „+N“-Popover zeigt alle */
+.okcts-calendar-day > .okcts-calendar-event-extra {
+	display: none;
+}
+
+/* „+N“-Tages-Popover: alle Termine des Tages als Liste */
+.okcts-calendar-daypop {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 500;
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+	padding: 22px 6px 6px;
+	min-width: 150px;
+}
+
+.okcts-calendar-daypop-date {
+	font-size: 11px;
+	font-weight: 600;
+	color: #374151;
+	padding: 0 4px 4px;
+	border-bottom: 1px solid #f3f4f6;
+	margin-bottom: 4px;
+}
+
+.okcts-calendar-daypop-close {
+	position: absolute;
+	top: 3px;
+	right: 5px;
+	border: 0;
+	background: transparent;
+	font-size: 16px;
+	line-height: 1;
+	color: #6b7280;
+	cursor: pointer;
+	padding: 2px 4px;
+}
+
+.okcts-calendar-daypop-close:hover {
+	color: #111827;
+}
+
+.okcts-calendar-daypop .okcts-calendar-event {
+	margin-bottom: 3px;
+}
+
 /* Tooltip für Termin-Details */
 .okcts-calendar-tooltip {
 	position: fixed;

@@ -1533,7 +1533,10 @@ final class Shortcodes {
 			$day_events = array_filter( $events, function ( $e ) use ( $date ) {
 				return self::event_covers_date( $e, $date );
 			} );
+			$ev_index = 0;
 			foreach ( $day_events as $event ) {
+				$ev_index++;
+				$ev_extra  = $ev_index > 2 ? ' okcts-calendar-event-extra' : '';
 				$cal_id    = (string) $event->calendar_id;
 				$cal_row   = $calendar_rows[ $cal_id ] ?? null;
 				$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
@@ -1558,7 +1561,7 @@ final class Shortcodes {
 				$clickable    = 'modal' === $event_action ? ' okcts-event-clickable' : '';
 				$tip_attr     = 'tooltip' === $ei_mode ? ' data-okcts-tooltip="' . esc_attr( $tooltip_text ) . '"' : '';
 				$info_icon    = 'icon' === $ei_mode ? self::info_icon_html() : '';
-				$out .= '<div class="okcts-calendar-event' . $clickable . '"' . $style . $tip_attr . ( 'modal' === $event_action ? ' role="button" tabindex="0"' : '' ) . '>';
+				$out .= '<div class="okcts-calendar-event' . $clickable . $ev_extra . '"' . $style . $tip_attr . ( 'modal' === $event_action ? ' role="button" tabindex="0"' : '' ) . '>';
 				$out .= '<span class="okcts-calendar-event-title">' . esc_html( (string) $event->title ) . '</span>';
 				if ( '1' === (string) $atts['show_time'] && '' !== $time_txt ) {
 					$out .= '<span class="okcts-calendar-event-time">' . esc_html( $time_txt ) . '</span>';
@@ -1573,7 +1576,7 @@ final class Shortcodes {
 				$out .= '</div>';
 			}
 			if ( count( $day_events ) > 2 ) {
-				$out .= '<div class="okcts-calendar-more">+' . ( count( $day_events ) - 2 ) . '</div>';
+				$out .= '<div class="okcts-calendar-more" role="button" tabindex="0" title="' . esc_attr__( 'Alle Termine des Tages anzeigen', 'oikode-ct-suite' ) . '">+' . ( count( $day_events ) - 2 ) . '</div>';
 			}
 			$out .= '</div>';
 		}

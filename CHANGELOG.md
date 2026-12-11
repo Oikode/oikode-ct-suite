@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.29
+
+### Added
+- **„+N"-Tages-Popover im Kalender:** In der Monatsansicht werden pro Zelle maximal 2 Termine angezeigt; das „+N"-Badge öffnet jetzt per Klick/Enter ein Popover mit allen Terminen des Tages (Schließen per ×/Escape/Außen-Klick). Termine im Popover sind wie gewohnt klickbar (Detail-Modal) und haben Tooltips — Tastatur-bedienbar
+
 ## 0.12.28
 
 ### Added

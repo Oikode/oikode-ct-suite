@@ -78,6 +78,68 @@
 			}
 		} );
 
+		// „+N"-Tages-Popover: Klick/Enter auf das Badge zeigt alle Termine des Tages.
+		function closeDaypops() {
+			cal.querySelectorAll( '.okcts-calendar-daypop' ).forEach( function ( p ) {
+				p.remove();
+			} );
+		}
+		function openDaypop( badge ) {
+			var cell = badge.closest( '.okcts-calendar-day' );
+			if ( ! cell ) {
+				return;
+			}
+			var existing = cell.querySelector( '.okcts-calendar-daypop' );
+			closeDaypops();
+			if ( existing ) {
+				return; // war offen → Klick schließt nur (Toggle)
+			}
+			var pop = document.createElement( 'div' );
+			pop.className = 'okcts-calendar-daypop';
+			var close = document.createElement( 'button' );
+			close.type = 'button';
+			close.className = 'okcts-calendar-daypop-close';
+			close.setAttribute( 'aria-label', 'Schließen' );
+			close.textContent = '×';
+			pop.appendChild( close );
+			var dateLabel = cell.querySelector( '.okcts-calendar-date' );
+			if ( dateLabel ) {
+				var head = document.createElement( 'div' );
+				head.className = 'okcts-calendar-daypop-date';
+				head.textContent = dateLabel.textContent;
+				pop.appendChild( head );
+			}
+			cell.querySelectorAll( ':scope > .okcts-calendar-event' ).forEach( function ( ev ) {
+				pop.appendChild( ev.cloneNode( true ) );
+			} );
+			cell.appendChild( pop );
+		}
+		cal.addEventListener( 'click', function ( e ) {
+			var badge = e.target.closest( '.okcts-calendar-more' );
+			if ( badge ) {
+				e.stopPropagation();
+				openDaypop( badge );
+				return;
+			}
+			if ( e.target.closest( '.okcts-calendar-daypop-close' ) ) {
+				closeDaypops();
+				return;
+			}
+			if ( ! e.target.closest( '.okcts-calendar-daypop' ) ) {
+				closeDaypops();
+			}
+		} );
+		cal.addEventListener( 'keydown', function ( e ) {
+			if ( 'Escape' === e.key ) {
+				closeDaypops();
+				return;
+			}
+			if ( ( 'Enter' === e.key || ' ' === e.key ) && e.target.classList.contains( 'okcts-calendar-more' ) ) {
+				e.preventDefault();
+				openDaypop( e.target );
+			}
+		} );
+
 		// View-Umschalter
 		cal.querySelectorAll( '.okcts-calendar-view-btn' ).forEach( function ( btn ) {
 			btn.addEventListener( 'click', function () {
