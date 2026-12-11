@@ -7,6 +7,7 @@
 
 namespace Oikode\CtSuite\Admin;
 
+use Oikode\CtSuite\Api\Connection;
 use Oikode\CtSuite\Sync\ServiceGroupsRepository;
 use Oikode\CtSuite\Sync\ServicesRepository;
 
@@ -73,6 +74,10 @@ final class Dienste {
 		foreach ( $services->all() as $service ) {
 			$services->set_selected( (string) $service->service_id, in_array( (string) $service->service_id, $service_ids, true ) );
 		}
+
+		Connection::instance()->update( [
+			'services_persons_enabled' => ! empty( $_POST['services_persons_enabled'] ),
+		] );
 
 		$this->back( [ 'okcts_notice' => 'selection_saved' ] );
 	}

@@ -40,11 +40,13 @@ final class EventServicesRepository {
 		) );
 
 		$row = [
-			'event_id'     => $event_id,
-			'service_id'   => isset( $data['service_id'] ) ? (string) $data['service_id'] : null,
-			'service_name' => $service_name,
-			'person_name'  => isset( $data['person_name'] ) ? (string) $data['person_name'] : null,
-			'updated_at'   => current_time( 'mysql' ),
+			'event_id'        => $event_id,
+			'service_id'      => isset( $data['service_id'] ) ? (string) $data['service_id'] : null,
+			'service_name'    => $service_name,
+			'person_name'     => isset( $data['person_name'] ) ? (string) $data['person_name'] : null,
+			'person_id'       => isset( $data['person_id'] ) ? (int) $data['person_id'] : null,
+			'person_image_id' => isset( $data['person_image_id'] ) ? (int) $data['person_image_id'] : null,
+			'updated_at'      => current_time( 'mysql' ),
 		];
 
 		if ( $existing ) {

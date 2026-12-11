@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Activator {
 
-	public const DB_VERSION = '1.5.1';
+	public const DB_VERSION = '1.5.2';
 
 	public static function activate(): void {
 		global $wpdb;
@@ -122,6 +122,8 @@ final class Activator {
 			service_id varchar(100) DEFAULT NULL,
 			service_name varchar(255) DEFAULT NULL,
 			person_name varchar(255) DEFAULT NULL,
+			person_id bigint(20) unsigned DEFAULT NULL,
+			person_image_id bigint(20) unsigned DEFAULT NULL,
 			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
 			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
 			PRIMARY KEY  (id),

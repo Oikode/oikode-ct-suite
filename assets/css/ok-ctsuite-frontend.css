@@ -385,6 +385,61 @@
 	content: ': ';
 }
 
+.okcts-service-person + .okcts-service-person::before {
+	content: ', ';
+}
+
+/* === Personen-Hover-Karte (Dienst-Personen, opt-in) === */
+.okcts-person-hover {
+	position: relative;
+	cursor: default;
+	border-bottom: 1px dotted #9ca3af;
+}
+
+.okcts-person-card {
+	position: absolute;
+	bottom: calc(100% + 8px);
+	right: 0;
+	z-index: 1000;
+	display: none;
+	align-items: center;
+	gap: 10px;
+	min-width: 190px;
+	padding: 10px;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+	text-align: left;
+}
+
+.okcts-person-hover:hover .okcts-person-card,
+.okcts-person-hover:focus .okcts-person-card,
+.okcts-person-hover:focus-within .okcts-person-card {
+	display: flex;
+}
+
+.okcts-person-card img {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	object-fit: cover;
+	flex-shrink: 0;
+}
+
+.okcts-person-card-meta {
+	display: flex;
+	flex-direction: column;
+	font-size: 12px;
+	line-height: 1.3;
+	color: #111827;
+}
+
+.okcts-person-card-service {
+	color: #6b7280;
+	font-size: 11px;
+}
+
 .okcts-style-compact .okcts-event-services {
 	font-size: 10px;
 }

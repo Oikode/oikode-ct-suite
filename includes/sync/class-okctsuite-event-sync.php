@@ -489,11 +489,15 @@ final class EventSync {
 				continue;
 			}
 
+			[ $person_id, $person_image_id ] = $this->extract_service_person_media( $event_service );
+
 			$ok = $this->event_services->upsert( [
-				'event_id'     => $event_id,
-				'service_id'   => $service_id,
-				'service_name' => (string) $service->name,
-				'person_name'  => $this->extract_service_person_name( $event_service ),
+				'event_id'        => $event_id,
+				'service_id'      => $service_id,
+				'service_name'    => (string) $service->name,
+				'person_name'     => $this->extract_service_person_name( $event_service ),
+				'person_id'       => $person_id,
+				'person_image_id' => $person_image_id,
 			] );
 			if ( $ok ) {
 				$imported++;
@@ -501,6 +505,38 @@ final class EventSync {
 		}
 
 		return $imported;
+	}
+
+	/**
+	 * Person-ID + Foto-Attachment der zugewiesenen Person.
+	 * Nur aktiv, wenn „Dienst-Personen" in den Einstellungen an ist
+	 * (Datenminimierung, KONZEPT §2a — analog groups_persons_enabled).
+	 *
+	 * @return array{0:int|null,1:int|null} [person_id, attachment_id]
+	 */
+	private function extract_service_person_media( array $event_service ): array {
+		if ( empty( \Oikode\CtSuite\Api\Connection::instance()->get( 'services_persons_enabled', false ) ) ) {
+			return [ null, null ];
+		}
+		$person = $event_service['person'] ?? null;
+		if ( ! is_array( $person ) ) {
+			return [ null, null ];
+		}
+		$person_id = (int) ( $event_service['personId'] ?? $person['domainIdentifier'] ?? $person['id'] ?? 0 );
+		if ( $person_id <= 0 ) {
+			return [ null, null ];
+		}
+		$attachment_id = null;
+		$image_url     = (string) ( $person['imageUrl'] ?? '' );
+		if ( '' !== $image_url ) {
+			$dl            = \Oikode\CtSuite\Image\ImageImporter::hires_url( $image_url, 800 );
+			$attachment_id = \Oikode\CtSuite\Image\ImageImporter::find_existing_image_by_url( $dl );
+			if ( ! $attachment_id ) {
+				$name          = $this->extract_service_person_name( $event_service );
+				$attachment_id = \Oikode\CtSuite\Image\ImageImporter::import_image( $dl, $name, 'ctperson-' . $person_id, 'ctperson-' . $person_id );
+			}
+		}
+		return [ $person_id, $attachment_id ?: null ];
 	}
 
 	/** Anzeigename der zugewiesenen Person (person-Objekt oder Fallback). */

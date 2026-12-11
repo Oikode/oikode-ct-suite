@@ -1877,8 +1877,12 @@ final class Shortcodes {
 				continue;
 			}
 			$person = trim( (string) ( $es->person_name ?? '' ) );
-			if ( '' !== $person && ! in_array( $person, $grouped[ $svc ]['persons'] ?? [], true ) ) {
-				$grouped[ $svc ]['persons'][] = $person;
+			$img    = (int) ( $es->person_image_id ?? 0 );
+			if ( '' !== $person ) {
+				$key = $person . '|' . $img;
+				if ( ! isset( $grouped[ $svc ]['persons'][ $key ] ) ) {
+					$grouped[ $svc ]['persons'][ $key ] = [ 'name' => $person, 'image_id' => $img ];
+				}
 			}
 			$grouped[ $svc ]['name'] = $svc;
 		}
@@ -1890,11 +1894,31 @@ final class Shortcodes {
 			$html .= '<span class="okcts-service-badge">';
 			$html .= '<span class="okcts-service-name">' . esc_html( $data['name'] ) . '</span>';
 			if ( ! empty( $data['persons'] ) ) {
-				$html .= '<span class="okcts-service-person">' . esc_html( implode( ', ', $data['persons'] ) ) . '</span>';
+				foreach ( $data['persons'] as $p ) {
+					$html .= self::service_person_html( (string) $p['name'], (int) $p['image_id'], (string) $data['name'] );
+				}
 			}
 			$html .= '</span>';
 		}
 		return $html . '</div>';
+	}
+
+	/**
+	 * Personen-Chip mit Hover-Karte (Foto + Name + Dienst).
+	 * Ohne Foto bleibt es ein einfacher Name.
+	 */
+	private static function service_person_html( string $name, int $image_id, string $service ): string {
+		$img = $image_id ? wp_get_attachment_image_url( $image_id, 'thumbnail' ) : '';
+		if ( ! $img ) {
+			return '<span class="okcts-service-person">' . esc_html( $name ) . '</span>';
+		}
+		return '<span class="okcts-service-person okcts-person-hover" tabindex="0">'
+			. esc_html( $name )
+			. '<span class="okcts-person-card" role="tooltip">'
+			. '<img src="' . esc_url( $img ) . '" alt="' . esc_attr( $name ) . '" loading="lazy">'
+			. '<span class="okcts-person-card-meta"><strong>' . esc_html( $name ) . '</strong>'
+			. '<span class="okcts-person-card-service">' . esc_html( $service ) . '</span></span>'
+			. '</span></span>';
 	}
 
 	/**

@@ -100,6 +100,16 @@ foreach ( $ok_groups as $ok_g ) {
 					</table>
 				<?php endif; ?>
 
+				<div style="margin:16px 0;padding:12px;border:1px solid #e5e7eb;border-radius:8px;">
+					<label style="display:inline-flex;align-items:center;gap:8px;">
+						<input type="checkbox" name="services_persons_enabled" value="1" <?php checked( ! empty( \Oikode\CtSuite\Api\Connection::instance()->get( 'services_persons_enabled', false ) ) ); ?> />
+						<strong><?php esc_html_e( 'Personendetails bei Diensten anzeigen', 'oikode-ct-suite' ); ?></strong>
+					</label>
+					<p class="ok-form-description" style="margin:6px 0 0 26px;">
+						<?php esc_html_e( 'Speichert Personen-ID und importiert das ChurchTools-Foto der zugewiesenen Person. Im Frontend erscheint der Name dann als Hover-Karte mit Foto und Dienst (nur bei ausgewählten Diensten). Deaktiviert = nur der Name wird gespeichert.', 'oikode-ct-suite' ); ?>
+					</p>
+				</div>
+
 				<div class="ok-submit">
 					<button type="submit" class="ok-button ok-button-primary">
 						<svg class="ok-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.27
+
+### Added
+- **Personendetails bei Diensten (opt-in):** Neuer Schalter „Personendetails bei Diensten anzeigen" unter *Dienste → Auswahl* — speichert die ChurchTools-Personen-ID und importiert das Foto der zugewiesenen Person (Dedup über `ctperson-{id}`, geteilt mit den Gruppen-Leitern). Im Frontend wird der Personenname zur Hover-Karte mit Foto, Name und Dienst (Tastatur-fokussierbar). Deaktiviert (Standard) bleibt es beim bisherigen Namen — Datenminimierung nach KONZEPT §2a
+
 ## 0.12.26
 
 ### Added
