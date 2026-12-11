@@ -158,6 +158,7 @@
 			calendar:           cal.getAttribute( 'data-okcts-calendar-ids' ) || '',
 			show_time:          cal.getAttribute( 'data-okcts-show-time' ) || '1',
 			show_location:      cal.getAttribute( 'data-okcts-show-location' ) || '1',
+			show_map:           cal.getAttribute( 'data-okcts-show-map' ) || '1',
 			color_mode:         cal.getAttribute( 'data-okcts-color-mode' ) || '',
 			use_calendar_colors: cal.getAttribute( 'data-okcts-use-cal-colors' ) || '1',
 			event_info:          cal.getAttribute( 'data-okcts-event-info' ) || 'icon',

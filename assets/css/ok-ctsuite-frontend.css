@@ -440,6 +440,48 @@
 	font-size: 11px;
 }
 
+/* === Orts-Block in der Detail-Ansicht (OSM-Karte + Route) === */
+.okcts-detail-place {
+	margin-top: 14px;
+	padding-top: 12px;
+	border-top: 1px solid #f3f4f6;
+}
+
+.okcts-place-address {
+	font-size: 13px;
+	color: #374151;
+	margin-bottom: 6px;
+}
+
+.okcts-place-links {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.okcts-place-link {
+	font-size: 12px;
+	color: #1e40af;
+	text-decoration: none;
+	border-bottom: 1px solid transparent;
+}
+
+.okcts-place-link:hover {
+	border-bottom-color: #1e40af;
+}
+
+.okcts-place-route {
+	font-weight: 500;
+}
+
+.okcts-place-map {
+	display: block;
+	width: 100%;
+	height: 220px;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+}
+
 .okcts-style-compact .okcts-event-services {
 	font-size: 10px;
 }

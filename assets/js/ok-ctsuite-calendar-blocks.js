@@ -38,6 +38,7 @@
 			calendar: { type: 'string', default: '' },
 			view: { type: 'string', default: 'month' },
 			show_location: { type: 'boolean', default: true },
+			show_map: { type: 'boolean', default: true },
 			show_time: { type: 'boolean', default: true },
 			info_icon: { type: 'boolean', default: true }, // veraltet → event_info
 			event_info: { type: 'string', default: '' }, // tooltip | click | icon | none
@@ -92,6 +93,11 @@
 						label: __( 'Ort', 'oikode-ct-suite' ),
 						checked: attributes.show_location,
 						onChange: function ( v ) { setAttributes( { show_location: v } ); }
+					} ),
+					el( ToggleControl, {
+						label: __( 'Karte (OpenStreetMap)', 'oikode-ct-suite' ),
+						checked: attributes.show_map,
+						onChange: function ( v ) { setAttributes( { show_map: v } ); }
 					} ),
 					el( ToggleControl, {
 						label: __( 'Kalender', 'oikode-ct-suite' ),

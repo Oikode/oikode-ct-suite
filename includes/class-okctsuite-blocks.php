@@ -182,6 +182,7 @@ final class Blocks {
 			'calendar'      => [ 'type' => 'string', 'default' => '' ],
 			'sort'          => [ 'type' => 'string', 'default' => 'asc' ],
 			'show_location' => [ 'type' => 'boolean', 'default' => true ],
+			'show_map'      => [ 'type' => 'boolean', 'default' => true ],
 			'show_time'     => [ 'type' => 'boolean', 'default' => true ],
 			'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
 			'show_services' => [ 'type' => 'boolean', 'default' => false ],
@@ -254,6 +255,7 @@ final class Blocks {
 				'calendar'      => [ 'type' => 'string', 'default' => '' ],
 				'view'          => [ 'type' => 'string', 'default' => 'month' ],
 				'show_location' => [ 'type' => 'boolean', 'default' => true ],
+			'show_map'      => [ 'type' => 'boolean', 'default' => true ],
 				'show_time'     => [ 'type' => 'boolean', 'default' => true ],
 				'info_icon'     => [ 'type' => 'boolean', 'default' => true ], // veraltet → event_info
 				'event_info'    => [ 'type' => 'string', 'default' => '' ], // tooltip | click | icon | none
@@ -293,6 +295,7 @@ final class Blocks {
 				'calendar'      => [ 'type' => 'string', 'default' => '' ],
 				'sort'          => [ 'type' => 'string', 'default' => 'asc' ],
 				'show_location' => [ 'type' => 'boolean', 'default' => true ],
+			'show_map'      => [ 'type' => 'boolean', 'default' => true ],
 				'show_time'     => [ 'type' => 'boolean', 'default' => true ],
 				'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
 				'show_services' => [ 'type' => 'boolean', 'default' => false ],
@@ -325,6 +328,7 @@ final class Blocks {
 			'archive'       => [ 'type' => 'boolean', 'default' => false ],
 			'date_mode'     => [ 'type' => 'string', 'default' => 'now' ],
 			'show_location' => [ 'type' => 'boolean', 'default' => true ],
+			'show_map'      => [ 'type' => 'boolean', 'default' => true ],
 			'show_time'     => [ 'type' => 'boolean', 'default' => true ],
 			'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
 			'show_services' => [ 'type' => 'boolean', 'default' => false ],
@@ -366,6 +370,7 @@ final class Blocks {
 			'id'            => [ 'type' => 'number', 'default' => 0 ],
 			'style'         => [ 'type' => 'string', 'default' => 'hero' ], // hero | card | minimal | ring | banner | split
 			'show_location' => [ 'type' => 'boolean', 'default' => true ],
+			'show_map'      => [ 'type' => 'boolean', 'default' => true ],
 			'show_time'     => [ 'type' => 'boolean', 'default' => true ],
 			'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
 			'show_image'    => [ 'type' => 'boolean', 'default' => true ],
@@ -483,6 +488,7 @@ final class Blocks {
 				'calendar'      => sanitize_text_field( (string) ( $attributes['calendar'] ?? '' ) ),
 				'sort'          => in_array( $sort, [ 'asc', 'desc' ], true ) ? $sort : 'asc',
 				'show_location' => ! empty( $attributes['show_location'] ) ? '1' : '0',
+				'show_map'      => isset( $attributes['show_map'] ) && ! $attributes['show_map'] ? '0' : '1',
 				'show_time'     => ! empty( $attributes['show_time'] ) ? '1' : '0',
 				'show_calendar' => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
 				'show_services' => ! empty( $attributes['show_services'] ) ? '1' : '0',
@@ -512,7 +518,7 @@ final class Blocks {
 			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
 
 			$html = do_shortcode( sprintf(
-				'[%s limit="%d" layout="%s" carousel_autoplay="%d" carousel_variant="%s" columns="%d" grid_style="%s" archive="%s" date_mode="%s" calendar="%s" sort="%s" show_location="%s" show_time="%s" show_calendar="%s" show_services="%s" show_image="%s" time_range="%s" month_separator="%s" tags="%s" show_info="%s" info_chars="%d" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" event_info="%s" event_action="%s" use_calendar_colors="%s" color_mode="%s" style="%s" class="%s"]',
+				'[%s limit="%d" layout="%s" carousel_autoplay="%d" carousel_variant="%s" columns="%d" grid_style="%s" archive="%s" date_mode="%s" calendar="%s" sort="%s" show_location="%s" show_map="%s" show_time="%s" show_calendar="%s" show_services="%s" show_image="%s" time_range="%s" month_separator="%s" tags="%s" show_info="%s" info_chars="%d" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" event_info="%s" event_action="%s" use_calendar_colors="%s" color_mode="%s" style="%s" class="%s"]',
 				'grid' === $atts['layout'] ? 'okcts_grid' : 'okcts_events',
 				$atts['limit'],
 				$atts['layout'],
@@ -525,6 +531,7 @@ final class Blocks {
 				esc_attr( $atts['calendar'] ),
 				$atts['sort'],
 				$atts['show_location'],
+				$atts['show_map'],
 				$atts['show_time'],
 				$atts['show_calendar'],
 				$atts['show_services'],
@@ -775,6 +782,7 @@ final class Blocks {
 				'view'          => in_array( strtolower( (string) ( $attributes['view'] ?? 'month' ) ), [ 'month', 'week', 'day' ], true )
 					? strtolower( (string) ( $attributes['view'] ?? 'month' ) ) : 'month',
 				'show_location' => ! empty( $attributes['show_location'] ) ? '1' : '0',
+				'show_map'      => isset( $attributes['show_map'] ) && ! $attributes['show_map'] ? '0' : '1',
 				'show_time'     => ! empty( $attributes['show_time'] ) ? '1' : '0',
 				'info_icon'     => ! empty( $attributes['info_icon'] ) ? '1' : '0',
 				'event_info'    => in_array( strtolower( (string) ( $attributes['event_info'] ?? '' ) ), [ 'direct', 'tooltip', 'click', 'icon', 'none' ], true )
@@ -798,10 +806,11 @@ final class Blocks {
 			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
 
 			$html = do_shortcode( sprintf(
-				'[okcts_calendar calendar="%s" view="%s" show_location="%s" show_time="%s" info_icon="%s" event_info="%s" tags="%s" show_calendar="%s" time_range="%s" show_services="%s" color_mode="%s" use_calendar_colors="%s" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" class="%s"]',
+				'[okcts_calendar calendar="%s" view="%s" show_location="%s" show_map="%s" show_time="%s" info_icon="%s" event_info="%s" tags="%s" show_calendar="%s" time_range="%s" show_services="%s" color_mode="%s" use_calendar_colors="%s" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" class="%s"]',
 				esc_attr( $atts['calendar'] ),
 				esc_attr( $atts['view'] ),
 				$atts['show_location'],
+				$atts['show_map'],
 				$atts['show_time'],
 				$atts['info_icon'],
 				esc_attr( $atts['event_info'] ),

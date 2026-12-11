@@ -102,6 +102,7 @@ final class Shortcodes {
 			'archive'         => '0', // '1' = nur vergangene Termine (Archiv)
 			'date_mode'       => 'now', // 'now' = ab/bis jetzt, 'day' = ab/bis heute 0:00 Uhr
 			'show_location'   => '1',
+			'show_map'        => '1',
 			'show_time'       => '1',
 			'show_calendar'   => '1',
 			'show_services'   => '0',
@@ -376,7 +377,7 @@ final class Shortcodes {
 
 			// Versteckter Detail-Block für das Klick-Modal.
 			if ( 'modal' === $event_action ) {
-				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
 			}
 
 			$out .= '</li>';
@@ -697,7 +698,7 @@ final class Shortcodes {
 		$out .= '</div>'; // .okcts-grid-body
 
 		if ( 'modal' === $event_action ) {
-			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
 		}
 
 		return $out . '</article>';
@@ -992,6 +993,7 @@ final class Shortcodes {
 		$atts = shortcode_atts( [
 			'calendar'      => '',
 			'show_location' => '1',
+			'show_map'      => '1',
 			'show_time'     => '1',
 			'view'          => 'month', // month | week | day
 			'date'          => '', // Anker-Datum Y-m-d (Default: heute)
@@ -1109,6 +1111,7 @@ final class Shortcodes {
 			. ' data-okcts-calendar-ids="' . esc_attr( $atts['calendar'] ) . '"'
 			. ' data-okcts-show-time="' . esc_attr( $atts['show_time'] ) . '"'
 			. ' data-okcts-show-location="' . esc_attr( $atts['show_location'] ) . '"'
+			. ' data-okcts-show-map="' . esc_attr( $atts['show_map'] ?? '1' ) . '"'
 			. ' data-okcts-color-mode="' . esc_attr( $atts['color_mode'] ) . '"'
 			. ' data-okcts-use-cal-colors="' . esc_attr( $atts['use_calendar_colors'] ) . '"'
 			. ' data-okcts-event-info="' . esc_attr( $atts['event_info'] ) . '"'
@@ -1288,6 +1291,7 @@ final class Shortcodes {
 			'style'          => 'card', // card | split | minimal
 			'show_image'     => '1',
 			'show_location'  => '1',
+			'show_map'       => '1',
 			'show_time'      => '1',
 			'time_range'     => '0',
 			'show_calendar'  => '1',
@@ -1564,7 +1568,7 @@ final class Shortcodes {
 				}
 				$out .= $info_icon;
 				if ( 'modal' === $event_action ) {
-					$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
+					$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
 				}
 				$out .= '</div>';
 			}
@@ -1763,7 +1767,7 @@ final class Shortcodes {
 			}
 			$out .= '</div></div>';
 			if ( 'modal' === $event_action ) {
-				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
 			}
 			return $out . '</div>';
 		}
@@ -1779,7 +1783,7 @@ final class Shortcodes {
 		}
 		$out .= $info_icon;
 		if ( 'modal' === $event_action ) {
-			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ) );
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
 		}
 		return $out . '</div>';
 	}
@@ -1814,6 +1818,7 @@ final class Shortcodes {
 		$atts = [
 			'calendar'      => sanitize_text_field( (string) $request->get_param( 'calendar' ) ),
 			'show_location' => $request->get_param( 'show_location' ) ? '1' : '0',
+			'show_map'      => null === $request->get_param( 'show_map' ) || $request->get_param( 'show_map' ) ? '1' : '0',
 			'show_time'     => $request->get_param( 'show_time' ) ? '1' : '0',
 			'color_mode'    => sanitize_text_field( (string) $request->get_param( 'color_mode' ) ),
 			'use_calendar_colors' => $request->get_param( 'use_calendar_colors' ) ? '1' : '0',
@@ -1924,7 +1929,7 @@ final class Shortcodes {
 	/**
 	 * Vollständige Detail-Ansicht für das Klick-Modal (versteckt im Listenelement).
 	 */
-	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url, string $info_source = 'appointment' ): string {
+	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url, string $info_source = 'appointment', bool $show_map = true ): string {
 		$html = '<div class="okcts-event-detail" hidden>';
 
 		$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null );
@@ -1968,7 +1973,56 @@ final class Shortcodes {
 			$html .= '<div class="okcts-detail-services">' . $services_html . '</div>';
 		}
 
+		$html .= self::location_block_html( $event, $show_map );
+
 		return $html . '</div></div>';
+	}
+
+	/**
+	 * Orts-Block für die Detail-Ansicht: Adresszeile, OpenStreetMap-Embed
+	 * (kostenlos, ohne API-Key) und Route-Links.
+	 * Nutzt die bereits synchronisierten Adress- und Geo-Felder des Events.
+	 */
+	private static function location_block_html( object $event, bool $show_map ): string {
+		$name   = trim( (string) ( $event->location_name ?: ( $event->address_name ?? '' ) ) );
+		$street = trim( (string) ( $event->address_street ?? '' ) );
+		$city   = trim( trim( (string) ( $event->address_zip ?? '' ) ) . ' ' . trim( (string) ( $event->address_city ?? '' ) ) );
+		$lat    = isset( $event->latitude ) && '' !== (string) $event->latitude ? (float) $event->latitude : null;
+		$lng    = isset( $event->longitude ) && '' !== (string) $event->longitude ? (float) $event->longitude : null;
+
+		$addr = implode( ', ', array_filter( [ $name, $street, $city ] ) );
+		if ( '' === $addr && null === $lat ) {
+			return '';
+		}
+
+		$map_query = null !== $lat ? $lat . ',' . $lng : $addr;
+
+		$html  = '<div class="okcts-detail-place">';
+		$html .= '<div class="okcts-place-address">' . esc_html( $addr ) . '</div>';
+		$html .= '<div class="okcts-place-links">';
+
+		if ( null !== $lat ) {
+			$html .= '<a class="okcts-place-link" href="' . esc_url( sprintf( 'https://www.openstreetmap.org/?mlat=%s&mlon=%s#map=17/%s/%s', $lat, $lng, $lat, $lng ) ) . '" target="_blank" rel="noopener noreferrer">'
+				. esc_html__( 'Karte (OpenStreetMap)', 'oikode-ct-suite' ) . '</a>';
+			$html .= '<a class="okcts-place-link okcts-place-route" href="' . esc_url( sprintf( 'https://www.openstreetmap.org/directions?to=%s%%2C%s', $lat, $lng ) ) . '" target="_blank" rel="noopener noreferrer">'
+				. esc_html__( 'Route planen', 'oikode-ct-suite' ) . '</a>';
+		} else {
+			$html .= '<a class="okcts-place-link" href="' . esc_url( 'https://www.openstreetmap.org/search?query=' . rawurlencode( $addr ) ) . '" target="_blank" rel="noopener noreferrer">'
+				. esc_html__( 'Karte (OpenStreetMap)', 'oikode-ct-suite' ) . '</a>';
+			$html .= '<a class="okcts-place-link okcts-place-route" href="' . esc_url( 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode( $addr ) ) . '" target="_blank" rel="noopener noreferrer">'
+				. esc_html__( 'Route planen', 'oikode-ct-suite' ) . '</a>';
+		}
+		$html .= '</div>';
+
+		if ( $show_map && null !== $lat ) {
+			$d = 0.004;
+			$bbox = sprintf( '%F%%2C%F%%2C%F%%2C%F', $lng - $d, $lat - $d, $lng + $d, $lat + $d );
+			$html .= '<iframe class="okcts-place-map" loading="lazy" title="' . esc_attr__( 'Karte', 'oikode-ct-suite' ) . '" src="'
+				. esc_url( sprintf( 'https://www.openstreetmap.org/export/embed.html?bbox=%s&layer=mapnik&marker=%s%%2C%s', $bbox, $lat, $lng ) )
+				. '"></iframe>';
+		}
+
+		return $html . '</div>';
 	}
 
 	/**

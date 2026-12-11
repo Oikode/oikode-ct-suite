@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.12.27
+Stable tag: 0.12.28
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -71,6 +71,9 @@ Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine an
 == Changelog ==
 
 Das vollständige Changelog steht in [CHANGELOG.md](CHANGELOG.md) bzw. in den [GitHub-Releases](https://github.com/Oikode/oikode-ct-suite/releases).
+
+= 0.12.28 =
+* Orts-Block im Termin-Detail: volle Adresse, OpenStreetMap-Embed (kein API-Key) + „Route planen"-Links; neues Attribut/Toggle `show_map`
 
 = 0.12.27 =
 * Personendetails bei Diensten (opt-in): Hover-Karte mit Foto + Name + Dienst an den Personen-Chips

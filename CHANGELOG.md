@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.28
+
+### Added
+- **Orts-Block in der Detail-Ansicht:** Volle Adresse (Ort, Straße, PLZ/Ort — die Felder wurden bereits synchronisiert, aber nicht angezeigt), OpenStreetMap-Embed bei vorhandenen Geo-Koordinaten (kostenlos, kein API-Key) sowie Links „Karte (OpenStreetMap)" und „Route planen". Neues Attribut `show_map` (Standard an) steuert das eingebettete Karten-Iframe separat; Links erscheinen auch ohne Geo (OSM-Suche bzw. Google-Maps-Route). In Blöcken als Toggle „Karte (OpenStreetMap)" im Inspektor; AJAX-Kalendernavigation übernimmt die Einstellung
+
 ## 0.12.27
 
 ### Added
