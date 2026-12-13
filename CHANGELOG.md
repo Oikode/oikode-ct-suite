@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.34
+
+### Changed
+- Block-Editor zeigt nur noch sinnvolle Schalter: „Karte (OpenStreetMap)" erscheint nur bei Event-Info Klick/Icon (sonst gibt es kein Modal), „Beschreibung" entfällt bei „Keine"
+
 ## 0.12.33
 
 ### Fixed

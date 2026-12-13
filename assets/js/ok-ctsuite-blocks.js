@@ -195,10 +195,12 @@
 						checked: attributes.show_location,
 						onChange: function ( v ) { setAttributes( { show_location: v } ); }
 					} ),
-					el( ToggleControl, {
+					// Karte wirkt nur im Detail-Modal — also nur bei Klick/Icon anbieten.
+					[ 'click', 'icon' ].indexOf( attributes.event_info || ( attributes.event_action === 'modal' ? 'click' : 'direct' ) ) !== -1 && el( ToggleControl, {
 						label: __( 'Karte (OpenStreetMap)', 'oikode-ct-suite' ),
 						checked: attributes.show_map,
-						onChange: function ( v ) { setAttributes( { show_map: v } ); }
+						onChange: function ( v ) { setAttributes( { show_map: v } ); },
+						help: __( 'Im Detail-Modal, wenn Koordinaten vorhanden.', 'oikode-ct-suite' )
 					} ),
 					el( ToggleControl, {
 						label: __( 'Kalender', 'oikode-ct-suite' ),
@@ -210,7 +212,7 @@
 						checked: attributes.show_services,
 						onChange: function ( v ) { setAttributes( { show_services: v } ); }
 					} ),
-					attributes.style !== 'minimal' && el( ToggleControl, {
+					attributes.style !== 'minimal' && ( attributes.event_info || 'direct' ) !== 'none' && el( ToggleControl, {
 						label: __( 'Beschreibung', 'oikode-ct-suite' ),
 						checked: attributes.show_info,
 						onChange: function ( v ) { setAttributes( { show_info: v } ); }
