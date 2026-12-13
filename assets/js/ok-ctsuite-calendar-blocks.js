@@ -94,7 +94,8 @@
 						checked: attributes.show_location,
 						onChange: function ( v ) { setAttributes( { show_location: v } ); }
 					} ),
-					el( ToggleControl, {
+					// Karte wirkt nur im Detail-Modal — nur bei Klick/Icon sinnvoll.
+					[ 'click', 'icon' ].indexOf( attributes.event_info || 'icon' ) !== -1 && el( ToggleControl, {
 						label: __( 'Karte (OpenStreetMap)', 'oikode-ct-suite' ),
 						checked: attributes.show_map,
 						onChange: function ( v ) { setAttributes( { show_map: v } ); }

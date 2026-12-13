@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.35
+
+### Changed
+- Schalter-Matrix auch im Kalender-Block: „Karte (OpenStreetMap)" nur bei Event-Info Klick/Icon sichtbar (Elementor-Widgets v0.3.6 mit eigener Condition-Logik)
+
 ## 0.12.34
 
 ### Changed
