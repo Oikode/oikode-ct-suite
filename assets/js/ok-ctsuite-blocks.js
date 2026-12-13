@@ -233,7 +233,8 @@
 						{ label: __( 'Klick', 'oikode-ct-suite' ), value: 'click' },
 						{ label: __( 'Keine', 'oikode-ct-suite' ), value: 'none' }
 					], function ( v ) { setAttributes( { event_info: v } ); } ),
-					! isCarousel && el( ToggleControl, {
+					// Monatstrenner wirken nur in der Listenansicht sinnvoll.
+					! isCarousel && 'grid' !== ( attributes.layout || 'list' ) && el( ToggleControl, {
 						label: __( 'Monatstrenner', 'oikode-ct-suite' ),
 						checked: attributes.month_separator,
 						onChange: function ( v ) { setAttributes( { month_separator: v } ); }
