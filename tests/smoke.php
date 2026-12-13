@@ -11,6 +11,10 @@
 error_reporting( E_ALL );
 define( 'ABSPATH', __DIR__ . '/../' );
 define( 'OKCTS_VERSION', 'test' );
+define( 'MINUTE_IN_SECONDS', 60 );
+define( 'HOUR_IN_SECONDS', 3600 );
+define( 'DAY_IN_SECONDS', 86400 );
+define( 'WEEK_IN_SECONDS', 604800 );
 
 // ── WP-Stubs ────────────────────────────────────────────────────────────
 function __( $s, $d = null ) { return $s; }
@@ -244,6 +248,47 @@ ok( ! $ecd->invoke( null, $ev, '2026-12-15' ), 'Termin endet vor dem 15.' );
 $ev2 = (object) [ 'start_datetime' => '2026-12-12 10:00:00', 'end_datetime' => '2026-12-13 23:00:00' ]; // lokal 14.12. 00:00
 ok( $ecd->invoke( null, $ev2, '2026-12-13' ), 'Ende 00:00 lokal: 13. sichtbar' );
 ok( ! $ecd->invoke( null, $ev2, '2026-12-14' ), 'Ende 00:00 lokal: 14. NICHT sichtbar' );
+
+// ── Alle Klassen-Dateien laden + Konstanten evaluieren ─────────────────
+// Fängt Korruptionen wie unquotierte Literale in const-Arrays, die
+// php -l nicht findet (gültige Syntax, aber Laufzeitfehler).
+$loaded       = 0;
+$load_errors  = [];
+$scan_dirs = [ $dir . '/includes', $dir . '/admin' ];
+$scan_files = [];
+foreach ( $scan_dirs as $sd ) {
+	foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $sd, FilesystemIterator::SKIP_DOTS ) ) as $fp ) {
+		$scan_files[] = $fp->getPathname();
+	}
+}
+foreach ( $scan_files as $path ) {
+	if ( 'php' !== pathinfo( $path, PATHINFO_EXTENSION ) ) {
+		continue;
+	}
+	// Nur reine Klassen-Dateien: keine Views/Templates, keine ausführbaren Skripte.
+	if ( str_contains( $path, 'views' ) || ! str_contains( basename( $path ), 'class-' ) ) {
+		continue;
+	}
+	try {
+		require_once $path;
+		$loaded++;
+	} catch ( Throwable $e ) {
+		$load_errors[] = basename( $path ) . ': ' . $e->getMessage();
+	}
+}
+ok( [] === $load_errors, "Alle $loaded Klassen-Dateien ladbar" . ( $load_errors ? ' — ' . implode( ' | ', $load_errors ) : '' ) );
+
+$const_errors = [];
+foreach ( get_declared_classes() as $c ) {
+	if ( str_starts_with( $c, 'Oikode\\' ) ) {
+		try {
+			( new ReflectionClass( $c ) )->getConstants();
+		} catch ( Throwable $e ) {
+			$const_errors[] = $c . ': ' . $e->getMessage();
+		}
+	}
+}
+ok( [] === $const_errors, 'Klassenkonstanten evaluierbar' . ( $const_errors ? ' — ' . implode( ' | ', $const_errors ) : '' ) );
 
 // ── Ergebnis ────────────────────────────────────────────────────────────
 echo "\n══════════════════════════════════\n$pass bestanden, $fail fehlgeschlagen\n";

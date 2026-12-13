@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.32
+
+### Fixed
+- **Hotfix: Fatal Error** — in v0.12.30 waren im Export-Skip-Array von `class-okctsuite-settings.php` versehentlich unquotierte Literale gelandet (`ct_person_id` statt `'ct_person_id'`), was beim Laden der Klasse einen Fatal Error auslöste und die ganze Installation lahmlegte
+- Smoke-Tests laden jetzt alle 46 Klassen-Dateien und evaluieren die Klassenkonstanten per Reflection — diese Fehlerklasse (gültige Syntax, Laufzeitfehler) wird ab jetzt vor jedem Release abgefangen
+
 ## 0.12.31
 
 ### Added
