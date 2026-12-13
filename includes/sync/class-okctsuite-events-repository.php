@@ -230,6 +230,30 @@ final class EventsRepository {
 	}
 
 	/**
+	 * Tags aus der JSON-Spalte normalisieren: CT liefert teils Strings,
+	 * teils Objekte {id, name}. Gibt einheitlich getrimmte Strings zurück.
+	 *
+	 * @return string[]
+	 */
+	public static function normalize_tags( ?string $json ): array {
+		$decoded = json_decode( (string) $json, true );
+		if ( ! is_array( $decoded ) ) {
+			return [];
+		}
+		$out = [];
+		foreach ( $decoded as $tag ) {
+			if ( is_array( $tag ) ) {
+				$tag = (string) ( $tag['name'] ?? '' );
+			}
+			$tag = trim( (string) $tag );
+			if ( '' !== $tag ) {
+				$out[] = $tag;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Alle verschiedenen Tags kommender Termine (für Filter-/Block-Auswahl).
 	 *
 	 * @return string[] sortiert, eindeutige Tag-Namen
@@ -242,19 +266,8 @@ final class EventsRepository {
 		);
 		$tags = [];
 		foreach ( $rows as $raw ) {
-			$decoded = json_decode( (string) $raw, true );
-			if ( ! is_array( $decoded ) ) {
-				continue;
-			}
-			foreach ( $decoded as $tag ) {
-				// CT liefert Tags teils als Objekte {id, name} statt Strings.
-				if ( is_array( $tag ) ) {
-					$tag = (string) ( $tag['name'] ?? '' );
-				}
-				$tag = trim( (string) $tag );
-				if ( '' !== $tag ) {
-					$tags[ mb_strtolower( $tag ) ] = $tag;
-				}
+			foreach ( self::normalize_tags( (string) $raw ) as $tag ) {
+				$tags[ mb_strtolower( $tag ) ] = $tag;
 			}
 		}
 		$tags = array_values( $tags );

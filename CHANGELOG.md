@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.33
+
+### Fixed
+- **Fatal Error beim Tag-Filter** (`trim(): Argument #1 must be of type string, array given`): CT liefert Tags teils als Objekte {id, name} — `filter_events_by_tags` ist daran gecrasht. Neue zentrale `EventsRepository::normalize_tags()`, die in Filter, `distinct_tags()` und Block-Editor-Auswahl einheitlich Strings garantiert
+
 ## 0.12.32
 
 ### Fixed

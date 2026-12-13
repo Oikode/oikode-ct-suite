@@ -707,11 +707,7 @@ final class Shortcodes {
 	/** ODER-Tag-Filter: Event passt, wenn mindestens ein Filter-Tag trifft. */
 	private static function filter_events_by_tags( array $events, array $tag_filter ): array {
 		return array_values( array_filter( $events, function ( $e ) use ( $tag_filter ) {
-			$decoded = json_decode( (string) ( $e->tags ?? '' ), true );
-			if ( ! is_array( $decoded ) ) {
-				return false;
-			}
-			$event_tags = array_map( 'mb_strtolower', array_map( 'trim', $decoded ) );
+			$event_tags = array_map( 'mb_strtolower', EventsRepository::normalize_tags( (string) ( $e->tags ?? '' ) ) );
 			foreach ( $tag_filter as $t ) {
 				if ( in_array( mb_strtolower( $t ), $event_tags, true ) ) {
 					return true;

@@ -872,11 +872,10 @@ final class Blocks {
 		foreach ( $events as $e ) {
 			$date = Time::format( (string) $e->start_datetime, 'date' );
 			$time = Time::format( (string) $e->start_datetime, 'time' );
-			$tags = json_decode( (string) ( $e->tags ?? '' ), true );
 			$options[] = [
 				'id'        => (int) $e->id,
 				'calendar'  => (string) $e->calendar_id,
-				'tags'      => is_array( $tags ) ? array_values( $tags ) : [],
+				'tags'      => EventsRepository::normalize_tags( (string) ( $e->tags ?? '' ) ),
 				'label'     => trim( $date . ' ' . $time ) . ' – ' . (string) $e->title,
 			];
 		}
