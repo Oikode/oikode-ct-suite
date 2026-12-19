@@ -21,7 +21,6 @@ final class Updater {
 	private const CACHE_KEY  = 'okctsuite_latest_release';
 	private const CACHE_TTL  = 12 * HOUR_IN_SECONDS;
 	private const FAIL_TTL   = HOUR_IN_SECONDS;
-	private const HOST       = 'dev-oikode.test';
 
 	private static ?Updater $instance = null;
 
@@ -42,14 +41,16 @@ final class Updater {
 		add_filter( 'plugins_api', [ $this, 'plugin_information' ], 10, 3 );
 	}
 
-	/** Update-Check nur auf dev-oikode.test – sonst überall inaktiv. */
+	/**
+	 * Update-Check standardmäßig aktiv (GitHub-Releases).
+	 * Opt-out: OKCTS_UPDATE_CHECK = false definieren oder Filter okcts_update_check_enabled.
+	 */
 	private function is_enabled(): bool {
 		if ( defined( 'OKCTS_UPDATE_CHECK' ) ) {
 			return (bool) OKCTS_UPDATE_CHECK;
 		}
-		$enabled = ( self::HOST === wp_parse_url( home_url(), PHP_URL_HOST ) );
 		/** @param bool $enabled */
-		return (bool) apply_filters( 'okcts_update_check_enabled', $enabled );
+		return (bool) apply_filters( 'okcts_update_check_enabled', true );
 	}
 
 	/**
