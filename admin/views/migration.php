@@ -67,7 +67,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 		<?php
 		printf(
 			/* translators: 1: updated posts, 2: rewritten shortcodes, 3: skipped */
-			esc_html__( 'Content migrated: %1\$d posts updated, %2\$d shortcodes rewritten, %3\$d skipped. Originals are backed up in post meta.', 'oikode-ct-suite' ),
+			esc_html__( 'Content migrated: %1$d posts updated, %2$d shortcodes rewritten, %3$d skipped. Originals are backed up in post meta.', 'oikode-ct-suite' ),
 			(int) ( $_GET['upd'] ?? 0 ), (int) ( $_GET['repl'] ?? 0 ), (int) ( $_GET['skip'] ?? 0 )
 		);
 		?>
@@ -91,7 +91,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 	<div class="notice notice-success is-dismissible"><p>
 		<?php
 		printf(
-			esc_html__( 'Posts sync applied: %1\$d posts linked (okct_ctposts), %2\$d skipped. Legacy meta remains untouched – the next sync updates the posts in the new format.', 'oikode-ct-suite' ),
+			esc_html__( 'Posts sync applied: %1$d posts linked (okct_ctposts), %2$d skipped. Legacy meta remains untouched – the next sync updates the posts in the new format.', 'oikode-ct-suite' ),
 			(int) ( $_GET['upd'] ?? 0 ), (int) ( $_GET['skip'] ?? 0 )
 		);
 		?>
@@ -207,7 +207,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 										<input type="checkbox" class="ok-mig-scope-cb" value="content" checked />
 										<span>
 											<strong><?php esc_html_e( 'Blocks & shortcodes', 'oikode-ct-suite' ); ?></strong><?php $okcts_ran_badge( 'content' ); ?>
-											<small><?php printf( esc_html__( '%1\$d occurrences in %2\$d posts — legacy shortcodes (cts_*) and the legacy block (churchtools-suite/events) are rewritten to the new shortcodes/blocks. Original is backed up, rollback per post', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['content_items'], count( $okcts_content_posts ) ); ?></small>
+											<small><?php printf( esc_html__( '%1$d occurrences in %2$d posts — legacy shortcodes (cts_*) and the legacy block (churchtools-suite/events) are rewritten to the new shortcodes/blocks. Original is backed up, rollback per post', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['content_items'], count( $okcts_content_posts ) ); ?></small>
 										</span>
 									</label>
 									<?php endif; ?>
@@ -216,7 +216,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 										<input type="checkbox" class="ok-mig-scope-cb" value="elementor" checked />
 										<span>
 											<strong><?php esc_html_e( 'Elementor', 'oikode-ct-suite' ); ?></strong><?php $okcts_ran_badge( 'elementor' ); ?>
-											<small><?php printf( esc_html__( '%1\$d occurrences — legacy widget → shortcode widget + legacy shortcodes (cts_*) in widget/meta settings', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_items'] ); ?></small>
+											<small><?php printf( esc_html__( '%1$d occurrences — legacy widget → shortcode widget + legacy shortcodes (cts_*) in widget/meta settings', 'oikode-ct-suite' ), (int) $okcts_mig_scan['totals']['elementor_items'] ); ?></small>
 										</span>
 									</label>
 									<?php endif; ?>
@@ -313,7 +313,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 								<?php if ( $okcts_content_posts ) : ?>
 									<p>
 										<?php printf(
-											esc_html__( '%1\$d posts with %2\$d occurrences (legacy shortcodes + legacy blocks) found in post_content. Check the box and run.', 'oikode-ct-suite' ),
+											esc_html__( '%1$d posts with %2$d occurrences (legacy shortcodes + legacy blocks) found in post_content. Check the box and run.', 'oikode-ct-suite' ),
 											count( $okcts_content_posts ), (int) $okcts_mig_scan['totals']['content_items']
 										); ?>
 									</p>
@@ -328,7 +328,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 								<?php if ( $okcts_el_posts ) : ?>
 									<p>
 										<?php printf(
-											esc_html__( '%1\$d posts with %2\$d occurrences found in Elementor/meta data. Legacy widgets become Elementor shortcode widgets using the new suite shortcodes; shortcodes in widget settings and meta fields are replaced.', 'oikode-ct-suite' ),
+											esc_html__( '%1$d posts with %2$d occurrences found in Elementor/meta data. Legacy widgets become Elementor shortcode widgets using the new suite shortcodes; shortcodes in widget settings and meta fields are replaced.', 'oikode-ct-suite' ),
 											count( $okcts_el_posts ), (int) $okcts_mig_scan['totals']['elementor_items']
 										); ?>
 									</p>
@@ -373,11 +373,11 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 							$okcts_mig_sel_pane = function ( string $part, string $from, int $step, string $title, string $desc, string $table, int $count, bool $pending ) use ( $okcts_sel_applied, $okcts_ran_badge ) : void {
 								?>
 								<div class="ok-mig-pane" data-pane="<?php echo (int) $step; ?>" hidden>
-									<h4><?php printf( esc_html__( 'Step %1\$d: %2\$s', 'oikode-ct-suite' ), $step, esc_html( $title ) ); ?><?php $okcts_ran_badge( $from ); ?></h4>
+									<h4><?php printf( esc_html__( 'Step %1$d: %2$s', 'oikode-ct-suite' ), $step, esc_html( $title ) ); ?><?php $okcts_ran_badge( $from ); ?></h4>
 									<p><?php echo esc_html( $desc ); ?></p>
 									<?php if ( $okcts_sel_applied ) : ?>
 										<p><span class="ok-status-success"><?php
-											printf( esc_html__( 'Legacy selection applied: %1\$d calendars, %2\$d services, %3\$d service groups.', 'oikode-ct-suite' ),
+											printf( esc_html__( 'Legacy selection applied: %1$d calendars, %2$d services, %3$d service groups.', 'oikode-ct-suite' ),
 												(int) ( $okcts_sel_applied['calendars'] ?? 0 ),
 												(int) ( $okcts_sel_applied['services'] ?? 0 ),
 												(int) ( $okcts_sel_applied['service_groups'] ?? 0 ) );

@@ -35,7 +35,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 			<?php
 			printf(
 				/* translators: 1: Anzahl Gruppen, 2: Anzahl Leiter */
-				esc_html__( 'There are still %1\$d groups and %2\$d leaders/contact persons stored. Deleting removes all group data including the selection (photos remain in the media library); a new sync restores the base data. Keeping leaves everything unchanged.', 'oikode-ct-suite' ),
+				esc_html__( 'There are still %1$d groups and %2$d leaders/contact persons stored. Deleting removes all group data including the selection (photos remain in the media library); a new sync restores the base data. Keeping leaves everything unchanged.', 'oikode-ct-suite' ),
 				count( $ok_groups ),
 				(int) $ok_leaders_n
 			);
@@ -140,7 +140,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 				<?php
 				printf(
 					/* translators: 1: Zeitpunkt, 2: Anzahl Gruppen */
-					esc_html__( 'Last sync: %1\$s – %2\$d groups in the database.', 'oikode-ct-suite' ),
+					esc_html__( 'Last sync: %1$s – %2$d groups in the database.', 'oikode-ct-suite' ),
 					esc_html( $ok_last ),
 					count( $ok_groups )
 				);

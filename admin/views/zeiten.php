@@ -58,7 +58,7 @@ $ok_gnotice   = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET
 							<?php
 							printf(
 								/* translators: 1: WordPress-Zeitformat, 2: Beispiel */
-								esc_html__( 'Empty = WordPress setting (%1\$s, e.g. %2\$s). PHP date format, e.g. H:i or G:i.', 'oikode-ct-suite' ),
+								esc_html__( 'Empty = WordPress setting (%1$s, e.g. %2$s). PHP date format, e.g. H:i or G:i.', 'oikode-ct-suite' ),
 								esc_html( $ok_wp_tfmt ),
 								esc_html( wp_date( $ok_wp_tfmt, time() ) )
 							);

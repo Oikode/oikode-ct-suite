@@ -168,7 +168,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 				<?php
 				printf(
 					/* translators: 1: Zeitpunkt, 2: Anzahl importierter Beiträge */
-					esc_html__( 'Last sync: %1\$s – %2\$d posts in the database.', 'oikode-ct-suite' ),
+					esc_html__( 'Last sync: %1$s – %2$d posts in the database.', 'oikode-ct-suite' ),
 					esc_html( $ok_last ),
 					(int) $ok_mapped
 				);

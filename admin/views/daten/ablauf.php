@@ -64,7 +64,7 @@ if ( $ok_aenabled ) {
 								<?php
 								printf(
 									/* translators: 1: Agenden, 2: Ablauf-Einträge, 3: Lieder */
-									esc_html__( 'Sync state: %1\$d agendas with %2\$d items, %3\$d songs in the database.', 'oikode-ct-suite' ),
+									esc_html__( 'Sync state: %1$d agendas with %2$d items, %3$d songs in the database.', 'oikode-ct-suite' ),
 									(int) $ok_astats['agendas'],
 									(int) $ok_astats['items'],
 									(int) $ok_astats['songs']

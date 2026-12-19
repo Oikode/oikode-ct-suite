@@ -137,7 +137,7 @@ final class Sync {
 		if ( 'agendas' === $kind ) {
 			return sprintf(
 				/* translators: 1: geprüfte Events, 2: Agenden, 3: Ablauf-Einträge, 4: Lieder, 5: Fehler */
-				__( '%1\$d events checked, %2\$d agendas synced (%3\$d items, %4\$d songs%5\$s)', 'oikode-ct-suite' ),
+				__( '%1$d events checked, %2$d agendas synced (%3$d items, %4$d songs%5$s)', 'oikode-ct-suite' ),
 				(int) $stats['events_checked'],
 				(int) $stats['agendas_synced'],
 				(int) $stats['items_imported'],
@@ -149,7 +149,7 @@ final class Sync {
 		if ( 'service_groups' === $kind ) {
 			return sprintf(
 				/* translators: 1: Gesamt, 2: neu, 3: aktualisiert, 4: Fehler */
-				__( '%1\$d service groups synced (%2\$d new, %3\$d updated%4\$s)', 'oikode-ct-suite' ),
+				__( '%1$d service groups synced (%2$d new, %3$d updated%4$s)', 'oikode-ct-suite' ),
 				(int) $stats['total'],
 				(int) $stats['inserted'],
 				(int) $stats['updated'],
@@ -160,7 +160,7 @@ final class Sync {
 		if ( 'services' === $kind ) {
 			return sprintf(
 				/* translators: 1: Gesamt, 2: neu, 3: aktualisiert, 4: übersprungen, 5: Fehler */
-				__( '%1\$d services synced (%2\$d new, %3\$d updated, %4\$d skipped%5\$s)', 'oikode-ct-suite' ),
+				__( '%1$d services synced (%2$d new, %3$d updated, %4$d skipped%5$s)', 'oikode-ct-suite' ),
 				(int) $stats['total'],
 				(int) $stats['inserted'],
 				(int) $stats['updated'],
@@ -172,7 +172,7 @@ final class Sync {
 		if ( 'calendars' === $kind ) {
 			return sprintf(
 				/* translators: 1: Kalendertotal, 2: neue Kalender, 3: aktualisierte Kalender, 4: Fehler */
-				__( '%1\$d calendars synced (%2\$d new, %3\$d updated%4\$s)', 'oikode-ct-suite' ),
+				__( '%1$d calendars synced (%2$d new, %3$d updated%4$s)', 'oikode-ct-suite' ),
 				(int) $stats['total'],
 				(int) $stats['inserted'],
 				(int) $stats['updated'],
@@ -182,7 +182,7 @@ final class Sync {
 
 		return sprintf(
 			/* translators: 1: Kalender, 2: Appointments, 3: neue Termine, 4: aktualisierte Termine, 5: übersprungene, 6: zugeordnete Dienste, 7: Fehler */
-			__( '%1\$d calendars processed, %2\$d events found (%3\$d new, %4\$d updated, %5\$d skipped%6\$s, %7\$d services)', 'oikode-ct-suite' ),
+			__( '%1$d calendars processed, %2$d events found (%3$d new, %4$d updated, %5$d skipped%6$s, %7$d services)', 'oikode-ct-suite' ),
 			(int) $stats['calendars_processed'],
 			(int) $stats['appointments_found'],
 			(int) $stats['events_inserted'],

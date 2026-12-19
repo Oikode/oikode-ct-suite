@@ -79,7 +79,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php
 				printf(
 					/* translators: 1: Anzahl Kalender, 2: Anzahl Termine */
-					esc_html__( '%1\$d calendars, %2\$d events synced.', 'oikode-ct-suite' ),
+					esc_html__( '%1$d calendars, %2$d events synced.', 'oikode-ct-suite' ),
 					$ok_cal_count,
 					$ok_ev_count
 				);

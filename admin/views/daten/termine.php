@@ -167,8 +167,8 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 			printf(
 				/* translators: 1: Anzahl angezeigter Termine, 2: Gesamtzahl, 3: von-datum, 4: bis-datum */
 				$ok_has_view_opts
-					? esc_html__( '%1\$d of %2\$d events in the sync period (%3\$s – %4\$s, filtered).', 'oikode-ct-suite' )
-					: esc_html__( '%1\$d of %2\$d events in the sync period (%3\$s – %4\$s). The newest %5\$d are shown.', 'oikode-ct-suite' ),
+					? esc_html__( '%1$d of %2$d events in the sync period (%3$s – %4$s, filtered).', 'oikode-ct-suite' )
+					: esc_html__( '%1$d of %2$d events in the sync period (%3$s – %4$s). The newest %5$d are shown.', 'oikode-ct-suite' ),
 				(int) $ok_shown,
 				(int) $ok_total,
 				esc_html( Time::format( $ok_from, 'date' ) ),

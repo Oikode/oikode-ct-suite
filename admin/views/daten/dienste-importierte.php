@@ -35,7 +35,7 @@ $ok_rows     = $ok_repo->all_with_event( $ok_per_page, ( $ok_page - 1 ) * $ok_pe
 				<?php
 				printf(
 					/* translators: 1: Anzahl Zuordnungen, 2: Anzahl Termine mit Diensten */
-					esc_html__( '%1\$d assignments on %2\$d events', 'oikode-ct-suite' ),
+					esc_html__( '%1$d assignments on %2$d events', 'oikode-ct-suite' ),
 					esc_html( number_format_i18n( $ok_total ) ),
 					esc_html( number_format_i18n( $ok_repo->count_events_with_services() ) )
 				);

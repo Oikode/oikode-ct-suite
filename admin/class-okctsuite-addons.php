@@ -79,7 +79,7 @@ final class Addons {
 				esc_html__( 'oikode-ct-suite:', 'oikode-ct-suite' ),
 				sprintf(
 					/* translators: 1: builder name, 2: addon name */
-					esc_html__( '%1\$s was detected – there is an addon for it: %2\$s', 'oikode-ct-suite' ),
+					esc_html__( '%1$s was detected – there is an addon for it: %2$s', 'oikode-ct-suite' ),
 					esc_html( $a['label'] ),
 					esc_html( $a['name'] )
 				),
