@@ -8,6 +8,8 @@
 
 namespace Oikode\CtSuite\Admin;
 
+use Oikode\CtSuite\Migration\Migrator;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Menu {
@@ -119,14 +121,18 @@ final class Menu {
 			self::SLUG_ADDONS,
 			[ $this, 'render_page' ]
 		);
-		add_submenu_page(
-			self::SLUG,
-			__( 'Migration', 'oikode-ct-suite' ),
-			__( 'Migration', 'oikode-ct-suite' ),
-			'manage_options',
-			self::SLUG_MIGRATION,
-			[ $this, 'render_page' ]
-		);
+		// Nur relevant bei Alt-Installation (churchtools-suite*-Plugin
+		// oder Rest-Optionen vorhanden) – sonst Menüpunkt ausblenden.
+		if ( Migrator::legacy_detected() ) {
+			add_submenu_page(
+				self::SLUG,
+				__( 'Migration', 'oikode-ct-suite' ),
+				__( 'Migration', 'oikode-ct-suite' ),
+				'manage_options',
+				self::SLUG_MIGRATION,
+				[ $this, 'render_page' ]
+			);
+		}
 		add_submenu_page(
 			self::SLUG,
 			__( 'Debug', 'oikode-ct-suite' ),
