@@ -50,6 +50,13 @@ This plugin connects to the following external services:
 
 Ausführliche Anleitung mit allen Attributen: [Dokumentation](https://oikode.de).
 
+== Screenshots ==
+
+1. Kalender mit Monats-, Wochen- und Tagesansicht (Shortcode `okcts_calendar`)
+2. Karten-Raster der Termine mit Bildern und Datum-Badges (`okcts_grid`)
+3. Gruppenverzeichnis aus ChurchTools mit Bildern und Leitung (`okcts_groups`)
+4. Karussell-Ansicht der Termine (`okcts_events` mit layout="carousel")
+
 == Frequently Asked Questions ==
 
 = Welche ChurchTools-Version wird unterstützt? =
