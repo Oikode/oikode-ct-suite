@@ -6,7 +6,7 @@ msgstr ""
 "PO-Revision-Date: 2026-02-25 00:00+0100\n"
 "Last-Translator: Kai Naumann\n"
 "Language-Team: Oikode\n"
-"Language: de_DE_formal\n"
+"Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -2682,3 +2682,18 @@ msgstr "•••••••• (hinterlegt – leer lassen zum Behalten)"
 msgid "✓ migrated on %s"
 msgstr "✓ migriert am %s"
 
+
+msgid "Integration Suite for ChurchTools"
+msgstr "Integration Suite für ChurchTools"
+
+msgid "Help improve the plugin by sharing anonymous usage info (site URL, WP/PHP/plugin version, locale). No content, user or ChurchTools data is sent."
+msgstr "Hilf mit, das Plugin zu verbessern, indem du anonyme Nutzungsinfos teilst (Site-URL, WP-/PHP-/Plugin-Version, Sprache). Es werden keine Inhalte, Nutzer- oder ChurchTools-Daten gesendet."
+
+msgid "Allow"
+msgstr "Erlauben"
+
+msgid "No thanks"
+msgstr "Nein danke"
+
+msgid "Access denied"
+msgstr "Zugriff verweigert"

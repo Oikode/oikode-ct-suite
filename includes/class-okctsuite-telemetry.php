@@ -58,7 +58,76 @@ final class Telemetry {
 		if ( defined( 'OKCTS_PING' ) ) {
 			return (bool) OKCTS_PING;
 		}
-		return (bool) \Oikode\CtSuite\ApiConnection::instance()->get( 'telemetry_optin', false );
+		return (bool) Api\Connection::instance()->get( 'telemetry_optin', false );
+	}
+
+	/**
+	 * Admin-Opt-in-Notice: fragt einmalig nach Einwilligung, bevor
+	 * irgendetwas an oikode.de geht (wp.org-Guideline: Tracking nur
+	 * mit explizitem Consent). Geantwortet = Notice verschwindet.
+	 */
+	public function admin_hooks(): void {
+		add_action( 'admin_notices', [ $this, 'render_optin_notice' ] );
+		add_action( 'admin_post_okcts_telemetry_choice', [ $this, 'handle_optin_choice' ] );
+	}
+
+	public function render_optin_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		// Konstanten entscheiden bereits – dann muss nicht gefragt werden.
+		if ( defined( 'OKCTS_PING' ) || ( defined( 'OKCTS_NO_PING' ) && OKCTS_NO_PING ) ) {
+			return;
+		}
+		if ( '' !== (string) get_option( 'okcts_telemetry_choice', '' ) ) {
+			return;
+		}
+		// Bereits per Settings-Checkbox entschieden.
+		if ( Api\Connection::instance()->get( 'telemetry_optin', false ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$id     = $screen ? $screen->id : '';
+		if ( false === strpos( $id, 'oikode-ct-suite' ) && ! in_array( $id, [ 'dashboard', 'plugins' ], true ) ) {
+			return;
+		}
+
+		$url = admin_url( 'admin-post.php' );
+		?>
+		<div class="notice notice-info">
+			<p>
+				<strong><?php esc_html_e( 'Integration Suite for ChurchTools', 'oikode-ct-suite' ); ?></strong><br>
+				<?php esc_html_e( 'Help improve the plugin by sharing anonymous usage info (site URL, WP/PHP/plugin version, locale). No content, user or ChurchTools data is sent.', 'oikode-ct-suite' ); ?>
+			</p>
+			<p>
+				<a class="button button-primary" href="<?php echo esc_url( wp_nonce_url( add_query_arg( [ 'action' => 'okcts_telemetry_choice', 'choice' => 'yes' ], $url ), 'okcts_telemetry_choice' ) ); ?>">
+					<?php esc_html_e( 'Allow', 'oikode-ct-suite' ); ?>
+				</a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( add_query_arg( [ 'action' => 'okcts_telemetry_choice', 'choice' => 'no' ], $url ), 'okcts_telemetry_choice' ) ); ?>">
+					<?php esc_html_e( 'No thanks', 'oikode-ct-suite' ); ?>
+				</a>
+			</p>
+		</div>
+		<?php
+	}
+
+	public function handle_optin_choice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Access denied', 'oikode-ct-suite' ) );
+		}
+		check_admin_referer( 'okcts_telemetry_choice' );
+
+		$choice = isset( $_GET['choice'] ) && 'yes' === $_GET['choice'] ? 'yes' : 'no';
+		update_option( 'okcts_telemetry_choice', $choice, false );
+
+		if ( 'yes' === $choice ) {
+			Api\Connection::instance()->update( [ 'telemetry_optin' => true ] );
+			$this->ping( 'optin' );
+		}
+
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
 	}
 
 	/** Info lokal speichern und (non-blocking) an oikode.de senden. */
