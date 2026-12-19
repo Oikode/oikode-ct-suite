@@ -24,6 +24,14 @@ Oikode ChurchTools Suite verbindet WordPress mit Eurer ChurchTools-Instanz. Term
 * Automatische Synchronisation per Cron oder manuell im Admin
 * Kein ChurchTools-Account nötig: API-Token oder Login-Verfahren
 
+== External services ==
+
+This plugin connects to the following external services:
+
+* **ChurchTools API** (your own instance, e.g. https://your-church.church.tools): required. The plugin authenticates with the API token or username/password you enter, and retrieves calendars, events, services, groups and posts. Your credentials never leave your site (stored encrypted in your own database); they are sent only to your own ChurchTools instance.
+* **GitHub Releases / GitHub API** (api.github.com, github.com/Oikode): optional. The built-in update checker queries the latest release metadata and downloads the plugin ZIP from GitHub Releases when an update is available. It can be disabled via the `OKCTS_UPDATE_CHECK` constant or the `okcts_update_check_enabled` filter. It is automatically disabled in builds distributed via wordpress.org (no Update URI header).
+* **oikode.de usage ping** (oikode.de/api/ct-suite/ping.php): optional and OFF by default. If you explicitly enable "Share anonymous usage info" under Integration Suite → Settings → Logging, the plugin transmits site URL, WordPress/PHP/plugin versions, locale and a multisite flag. No content, user or ChurchTools data is transmitted.
+
 == Installation ==
 
 1. Plugin über „Plugins → Installieren → Plugin hochladen" als ZIP installieren oder aus dem wordpress.org-Verzeichnis installieren.

@@ -42,15 +42,20 @@ final class Updater {
 	}
 
 	/**
-	 * Update-Check standardmäßig aktiv (GitHub-Releases).
-	 * Opt-out: OKCTS_UPDATE_CHECK = false definieren oder Filter okcts_update_check_enabled.
+	 * Update-Check standardmäßig aktiv — aber nur, solange der Plugin-Header
+	 * „Update URI" auf das GitHub-Repo zeigt. In einem wp.org-Build fehlt der
+	 * Header (WP-Core liefert Updates), dann deaktiviert sich der Updater
+	 * von selbst. Opt-out zusätzlich: OKCTS_UPDATE_CHECK oder Filter.
 	 */
 	private function is_enabled(): bool {
 		if ( defined( 'OKCTS_UPDATE_CHECK' ) ) {
 			return (bool) OKCTS_UPDATE_CHECK;
 		}
+		$header    = get_file_data( OKCTS_FILE, [ 'update_uri' => 'Update URI' ] );
+		$update_uri = trim( (string) ( $header['update_uri'] ?? '' ) );
+		$enabled   = str_contains( $update_uri, 'github.com/Oikode' );
 		/** @param bool $enabled */
-		return (bool) apply_filters( 'okcts_update_check_enabled', true );
+		return (bool) apply_filters( 'okcts_update_check_enabled', $enabled );
 	}
 
 	/**

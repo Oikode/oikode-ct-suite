@@ -381,6 +381,18 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 									</span>
 								</td>
 							</tr>
+							<tr>
+								<th scope="row"><label for="telemetry_optin"><?php esc_html_e( 'Usage info', 'oikode-ct-suite' ); ?></label></th>
+								<td>
+									<label style="display:inline-flex;align-items:center;gap:8px;">
+										<input type="checkbox" id="telemetry_optin" name="telemetry_optin" value="1" <?php checked( (bool) $ok_conn->get( 'telemetry_optin', false ) ); ?>>
+										<?php esc_html_e( 'Share anonymous usage info with oikode.de', 'oikode-ct-suite' ); ?>
+									</label>
+									<span class="ok-form-description">
+										<?php esc_html_e( 'Off by default. When enabled, the plugin sends site URL, WordPress/PHP/plugin versions, locale and multisite flag to oikode.de on activation and version updates. No content, no user or ChurchTools data.', 'oikode-ct-suite' ); ?>
+									</span>
+								</td>
+							</tr>
 						</table>
 					</div>
 					<div class="ok-submit">

@@ -74,7 +74,8 @@ final class Settings {
 		}
 
 		ApiConnection::instance()->update( [
-			'debug_logging' => ! empty( $_POST['debug_logging'] ),
+			'debug_logging'   => ! empty( $_POST['debug_logging'] ),
+			'telemetry_optin' => ! empty( $_POST['telemetry_optin'] ),
 		] );
 
 		wp_safe_redirect( add_query_arg( [
@@ -89,6 +90,7 @@ final class Settings {
 	private const EXPORT_SKIP = [
 		'ct_password', 'ct_token', 'ct_cookies', 'ct_user_info',
 		'ct_person_id', 'ct_last_login', 'ct_auth_method', 'ct_last_keepalive',
+		'telemetry_optin',
 	];
 
 	/**

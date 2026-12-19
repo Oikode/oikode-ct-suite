@@ -2,9 +2,10 @@
 /**
  * Telemetry: minimale, anonyme Installations-Info.
  *
- * Wird automatisch gesendet bei Aktivierung und bei jedem Versions-Update:
- * Site-URL, WP-/PHP-/Plugin-Version, Locale, Multisite-Flag.
- * Keine Inhalte, keine Nutzer- oder ChurchTools-Daten.
+ * Opt-in: gesendet wird nur mit aktiviertem Schalter
+ * (Integration Suite → Einstellungen → Logging) oder
+ * define( 'OKCTS_PING', true ). Inhalt: Site-URL, WP-/PHP-/Plugin-Version,
+ * Locale, Multisite-Flag. Keine Inhalte, keine Nutzer- oder ChurchTools-Daten.
  * Ziel: oikode.de/api/ct-suite/ping (Empfangs-Skript: server/ct-suite-ping.php)
  *
  * Die lokale Kopie liegt in der Option `okcts_install_info` und ist
@@ -46,6 +47,20 @@ final class Telemetry {
 		}
 	}
 
+	/**
+	 * Übertragung erlaubt? Opt-in: Admin-Schalter oder OKCTS_PING = true.
+	 * Hard-off: OKCTS_NO_PING = true blockiert immer.
+	 */
+	public static function enabled(): bool {
+		if ( defined( 'OKCTS_NO_PING' ) && OKCTS_NO_PING ) {
+			return false;
+		}
+		if ( defined( 'OKCTS_PING' ) ) {
+			return (bool) OKCTS_PING;
+		}
+		return (bool) \Oikode\CtSuite\ApiConnection::instance()->get( 'telemetry_optin', false );
+	}
+
 	/** Info lokal speichern und (non-blocking) an oikode.de senden. */
 	public function ping( string $reason ): void {
 		$info = [
@@ -67,9 +82,8 @@ final class Telemetry {
 
 		update_option( self::OPTION, $info, false );
 
-		// Opt-out: define( 'OKCTS_NO_PING', true ); in wp-config.php
-		// verhindert die Übertragung an oikode.de (lokale Info bleibt).
-		if ( defined( 'OKCTS_NO_PING' ) && OKCTS_NO_PING ) {
+		// Übertragung nur mit Opt-in (lokale Info bleibt immer).
+		if ( ! self::enabled() ) {
 			return;
 		}
 
