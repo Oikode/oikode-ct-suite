@@ -84,7 +84,7 @@ $ok_render_th = static function ( string $label, string $col, string $filter = '
 		</a>
 		<?php if ( '' !== $filter ) : ?>
 		<details class="ok-col-filter">
-			<summary aria-label="<?php echo esc_attr( sprintf( /* translators: %s: Spaltenname */ __( '%s filtern', 'oikode-ct-suite' ), $label ) ); ?>">
+			<summary aria-label="<?php echo esc_attr( sprintf( /* translators: %s: Spaltenname */ __( 'Filter %s', 'oikode-ct-suite' ), $label ) ); ?>">
 				<svg class="ok-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
 			</summary>
 			<div class="ok-col-filter-panel">
@@ -106,7 +106,7 @@ $ok_render_th = static function ( string $label, string $col, string $filter = '
 
 					<?php if ( 'calendar' === $filter ) : ?>
 						<?php if ( empty( $ok_calendars ) ) : ?>
-							<span class="ok-form-description"><?php esc_html_e( 'Keine Kalender vorhanden.', 'oikode-ct-suite' ); ?></span>
+							<span class="ok-form-description"><?php esc_html_e( 'No calendars available.', 'oikode-ct-suite' ); ?></span>
 						<?php else : ?>
 							<?php foreach ( $ok_calendars as $ok_cal ) : ?>
 								<?php
@@ -120,19 +120,19 @@ $ok_render_th = static function ( string $label, string $col, string $filter = '
 									<?php echo esc_html( $ok_cal->name ); ?>
 								</label>
 							<?php endforeach; ?>
-							<span class="ok-form-description"><?php esc_html_e( 'Keine Auswahl = alle Kalender.', 'oikode-ct-suite' ); ?></span>
+							<span class="ok-form-description"><?php esc_html_e( 'No selection = all calendars.', 'oikode-ct-suite' ); ?></span>
 						<?php endif; ?>
 					<?php else : ?>
 						<?php $ok_param = 'location' === $col ? 'ok_loc' : 'ok_title'; ?>
 						<label class="ok-col-filter-label" for="ok_f_<?php echo esc_attr( $col ); ?>">
 							<?php echo esc_html( $label ); ?>
 						</label>
-						<input type="search" id="ok_f_<?php echo esc_attr( $col ); ?>" name="<?php echo esc_attr( $ok_param ); ?>" value="<?php echo esc_attr( 'location' === $col ? $ok_loc : $ok_title ); ?>" placeholder="<?php esc_attr_e( 'Enthält …', 'oikode-ct-suite' ); ?>">
+						<input type="search" id="ok_f_<?php echo esc_attr( $col ); ?>" name="<?php echo esc_attr( $ok_param ); ?>" value="<?php echo esc_attr( 'location' === $col ? $ok_loc : $ok_title ); ?>" placeholder="<?php esc_attr_e( 'Contains …', 'oikode-ct-suite' ); ?>">
 					<?php endif; ?>
 
 					<div class="ok-col-filter-actions">
-						<button type="submit" class="ok-button ok-button-primary ok-button-small"><?php esc_html_e( 'Anwenden', 'oikode-ct-suite' ); ?></button>
-						<a class="ok-button ok-button-secondary ok-button-small" href="<?php echo esc_url( $ok_clear_url ); ?>"><?php esc_html_e( 'Leeren', 'oikode-ct-suite' ); ?></a>
+						<button type="submit" class="ok-button ok-button-primary ok-button-small"><?php esc_html_e( 'Apply', 'oikode-ct-suite' ); ?></button>
+						<a class="ok-button ok-button-secondary ok-button-small" href="<?php echo esc_url( $ok_clear_url ); ?>"><?php esc_html_e( 'Clear', 'oikode-ct-suite' ); ?></a>
 					</div>
 				</form>
 			</div>
@@ -158,7 +158,7 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 <div class="ok-card ok-card-wide">
 	<div class="ok-card-header">
 		<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-		<h3><?php esc_html_e( 'Terminvorschau', 'oikode-ct-suite' ); ?></h3>
+		<h3><?php esc_html_e( 'Event preview', 'oikode-ct-suite' ); ?></h3>
 	</div>
 	<div class="ok-card-body">
 
@@ -167,8 +167,8 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 			printf(
 				/* translators: 1: Anzahl angezeigter Termine, 2: Gesamtzahl, 3: von-datum, 4: bis-datum */
 				$ok_has_view_opts
-					? esc_html__( '%1$d von %2$d Terminen im Sync-Zeitraum (%3$s – %4$s, gefiltert).', 'oikode-ct-suite' )
-					: esc_html__( '%1$d von %2$d Terminen im Sync-Zeitraum (%3$s – %4$s). Es werden die neuesten %5$d angezeigt.', 'oikode-ct-suite' ),
+					? esc_html__( '%1\$d of %2\$d events in the sync period (%3\$s – %4\$s, filtered).', 'oikode-ct-suite' )
+					: esc_html__( '%1\$d of %2\$d events in the sync period (%3\$s – %4\$s). The newest %5\$d are shown.', 'oikode-ct-suite' ),
 				(int) $ok_shown,
 				(int) $ok_total,
 				esc_html( Time::format( $ok_from, 'date' ) ),
@@ -178,7 +178,7 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 			?>
 			<?php if ( $ok_has_view_opts ) : ?>
 				<a href="<?php echo esc_url( $ok_sec_url( 'termine' ) ); ?>" class="ok-button ok-button-secondary ok-button-small" style="margin-left:8px;">
-					<?php esc_html_e( 'Filter zurücksetzen', 'oikode-ct-suite' ); ?>
+					<?php esc_html_e( 'Reset filters', 'oikode-ct-suite' ); ?>
 				</a>
 			<?php endif; ?>
 		</p>
@@ -186,25 +186,25 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 		<?php if ( $ok_agenda_view > 0 && isset( $ok_with_agenda[ $ok_agenda_view ] ) ) : ?>
 			<div class="ok-agenda-detail" style="margin-bottom:20px;padding:16px;border:1px solid var(--ok-admin-border,#e2e8f0);border-radius:8px;background:#fff;">
 				<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-					<strong><?php esc_html_e( 'Ablauf (Agenda)', 'oikode-ct-suite' ); ?></strong>
-					<a href="<?php echo esc_url( $ok_sec_url( 'termine' ) ); ?>" class="ok-button ok-button-secondary ok-button-small"><?php esc_html_e( 'Schließen', 'oikode-ct-suite' ); ?></a>
+					<strong><?php esc_html_e( 'Agenda', 'oikode-ct-suite' ); ?></strong>
+					<a href="<?php echo esc_url( $ok_sec_url( 'termine' ) ); ?>" class="ok-button ok-button-secondary ok-button-small"><?php esc_html_e( 'Close', 'oikode-ct-suite' ); ?></a>
 				</div>
 				<?php echo do_shortcode( '[okcts_agenda event="' . $ok_agenda_view . '" show_before="1"]' ); ?>
 			</div>
 		<?php endif; ?>
 
 		<?php if ( empty( $ok_events ) ) : ?>
-			<p class="ok-card-detail"><?php echo $ok_has_filter ? esc_html__( 'Keine Termine für die gewählten Filter.', 'oikode-ct-suite' ) : esc_html__( 'Keine Termine im Zeitraum – zuerst unter „Kalender → Synchronisation" synchronisieren.', 'oikode-ct-suite' ); ?></p>
+			<p class="ok-card-detail"><?php echo $ok_has_filter ? esc_html__( 'No events for the selected filters.', 'oikode-ct-suite' ) : esc_html__( 'No events in this period – sync first under “Calendars → Sync”.', 'oikode-ct-suite' ); ?></p>
 		<?php else : ?>
 			<table class="ok-table">
 				<thead>
 					<tr>
 						<th><?php echo $ok_render_th( __( 'Start', 'oikode-ct-suite' ), 'start' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
-						<th><?php echo $ok_render_th( __( 'Ende', 'oikode-ct-suite' ), 'end' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
-						<th><?php echo $ok_render_th( __( 'Titel', 'oikode-ct-suite' ), 'title', 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
-						<th><?php echo $ok_render_th( __( 'Kalender', 'oikode-ct-suite' ), 'calendar', 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
-						<th><?php echo $ok_render_th( __( 'Ort', 'oikode-ct-suite' ), 'location', 'location' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
-						<th><?php esc_html_e( 'Ablauf', 'oikode-ct-suite' ); ?></th>
+						<th><?php echo $ok_render_th( __( 'End', 'oikode-ct-suite' ), 'end' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
+						<th><?php echo $ok_render_th( __( 'Title', 'oikode-ct-suite' ), 'title', 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
+						<th><?php echo $ok_render_th( __( 'Calendar', 'oikode-ct-suite' ), 'calendar', 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
+						<th><?php echo $ok_render_th( __( 'Location', 'oikode-ct-suite' ), 'location', 'location' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
+						<th><?php esc_html_e( 'Agenda', 'oikode-ct-suite' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -226,7 +226,7 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 							<td><?php echo esc_html( (string) ( $ok_ev->location_name ?? '' ) ); ?></td>
 							<td>
 								<?php if ( isset( $ok_with_agenda[ (int) $ok_ev->id ] ) ) : ?>
-									<a href="<?php echo esc_url( add_query_arg( 'agenda', (int) $ok_ev->id, $ok_sec_url( 'termine' ) ) ); ?>" class="ok-button ok-button-secondary ok-button-small" title="<?php esc_attr_e( 'Ablauf anzeigen', 'oikode-ct-suite' ); ?>">
+									<a href="<?php echo esc_url( add_query_arg( 'agenda', (int) $ok_ev->id, $ok_sec_url( 'termine' ) ) ); ?>" class="ok-button ok-button-secondary ok-button-small" title="<?php esc_attr_e( 'Show agenda', 'oikode-ct-suite' ); ?>">
 										<svg class="ok-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
 										<?php esc_html_e( 'Agenda', 'oikode-ct-suite' ); ?>
 									</a>
@@ -243,7 +243,7 @@ $ok_total = $ok_have['events'] ? $ok_repo->count_upcoming( $ok_from, $ok_to ) : 
 	<div class="ok-card-footer">
 		<a class="ok-button ok-button-secondary ok-button-small" href="<?php echo esc_url( $ok_sec_url( 'kalender' ) ); ?>">
 			<svg class="ok-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-			<?php esc_html_e( 'Zur Kalender-Auswahl', 'oikode-ct-suite' ); ?>
+			<?php esc_html_e( 'To the calendar selection', 'oikode-ct-suite' ); ?>
 		</a>
 	</div>
 </div>

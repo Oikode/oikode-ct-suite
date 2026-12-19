@@ -23,19 +23,19 @@ $ok_rows     = $ok_repo->all_with_event( $ok_per_page, ( $ok_page - 1 ) * $ok_pe
 <div class="ok-card ok-card-wide">
 	<div class="ok-card-header">
 		<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-		<h3><?php esc_html_e( 'Importierte Dienst-Zuordnungen', 'oikode-ct-suite' ); ?></h3>
+		<h3><?php esc_html_e( 'Imported service assignments', 'oikode-ct-suite' ); ?></h3>
 	</div>
 	<div class="ok-card-body">
 		<?php if ( empty( $ok_rows ) ) : ?>
 			<p class="ok-card-detail">
-				<?php esc_html_e( 'Noch keine Zuordnungen. Wähle Dienste unter „Auswahl" und synchronisiere die Termine.', 'oikode-ct-suite' ); ?>
+				<?php esc_html_e( 'No assignments yet. Select services under “Selection” and sync the events.', 'oikode-ct-suite' ); ?>
 			</p>
 		<?php else : ?>
 			<p class="ok-form-description">
 				<?php
 				printf(
 					/* translators: 1: Anzahl Zuordnungen, 2: Anzahl Termine mit Diensten */
-					esc_html__( '%1$d Zuordnungen auf %2$d Terminen', 'oikode-ct-suite' ),
+					esc_html__( '%1\$d assignments on %2\$d events', 'oikode-ct-suite' ),
 					esc_html( number_format_i18n( $ok_total ) ),
 					esc_html( number_format_i18n( $ok_repo->count_events_with_services() ) )
 				);
@@ -44,9 +44,9 @@ $ok_rows     = $ok_repo->all_with_event( $ok_per_page, ( $ok_page - 1 ) * $ok_pe
 			<table class="ok-table">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( 'Termin', 'oikode-ct-suite' ); ?></th>
-						<th><?php esc_html_e( 'Datum', 'oikode-ct-suite' ); ?></th>
-						<th><?php esc_html_e( 'Dienst', 'oikode-ct-suite' ); ?></th>
+						<th><?php esc_html_e( 'Event', 'oikode-ct-suite' ); ?></th>
+						<th><?php esc_html_e( 'Date', 'oikode-ct-suite' ); ?></th>
+						<th><?php esc_html_e( 'Service', 'oikode-ct-suite' ); ?></th>
 						<th><?php esc_html_e( 'Person', 'oikode-ct-suite' ); ?></th>
 					</tr>
 				</thead>

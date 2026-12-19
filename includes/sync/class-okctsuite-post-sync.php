@@ -44,7 +44,7 @@ class PostSync {
 		$ui = ! empty( Connection::instance()->settings()['posts_enabled'] );
 
 		register_post_type( self::CPT, [
-			'label'               => __( 'CT-Beiträge', 'oikode-ct-suite' ),
+			'label'               => __( 'CT posts', 'oikode-ct-suite' ),
 			'public'              => true,
 			'show_ui'             => $ui,
 			'show_in_menu'        => $ui,
@@ -56,7 +56,7 @@ class PostSync {
 			'capability_type'     => 'post',
 		] );
 		register_taxonomy( self::TAX, [ self::CPT, 'post' ], [
-			'label'        => __( 'CT-Gruppe', 'oikode-ct-suite' ),
+			'label'        => __( 'CT group', 'oikode-ct-suite' ),
 			'public'       => false,
 			'show_ui'      => true,
 			'show_in_rest' => true,

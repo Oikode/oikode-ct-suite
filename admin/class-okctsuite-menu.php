@@ -65,32 +65,32 @@ final class Menu {
 		// Erster Eintrag ersetzt den autonomen Top-Level-Duplikat-Eintrag.
 		add_submenu_page(
 			self::SLUG,
-			__( 'Übersicht', 'oikode-ct-suite' ),
-			__( 'Übersicht', 'oikode-ct-suite' ),
+			__( 'Overview', 'oikode-ct-suite' ),
+			__( 'Overview', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG,
 			[ $this, 'render_page' ]
 		);
 		add_submenu_page(
 			self::SLUG,
-			__( 'Kalender & Termine', 'oikode-ct-suite' ),
-			__( 'Kalender & Termine', 'oikode-ct-suite' ),
+			__( 'Calendars & events', 'oikode-ct-suite' ),
+			__( 'Calendars & events', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG_DATA,
 			[ $this, 'render_page' ]
 		);
 		add_submenu_page(
 			self::SLUG,
-			__( 'Beiträge', 'oikode-ct-suite' ),
-			__( 'Beiträge', 'oikode-ct-suite' ),
+			__( 'Posts', 'oikode-ct-suite' ),
+			__( 'Posts', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG_BEITRAEGE,
 			[ $this, 'render_page' ]
 		);
 		add_submenu_page(
 			self::SLUG,
-			__( 'Gruppen', 'oikode-ct-suite' ),
-			__( 'Gruppen', 'oikode-ct-suite' ),
+			__( 'Groups', 'oikode-ct-suite' ),
+			__( 'Groups', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG_GRUPPEN,
 			[ $this, 'render_page' ]
@@ -105,8 +105,8 @@ final class Menu {
 		);
 		add_submenu_page(
 			self::SLUG,
-			__( 'Einstellungen', 'oikode-ct-suite' ),
-			__( 'Einstellungen', 'oikode-ct-suite' ),
+			__( 'Settings', 'oikode-ct-suite' ),
+			__( 'Settings', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG_SETTINGS,
 			[ $this, 'render_page' ]

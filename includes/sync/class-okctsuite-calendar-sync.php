@@ -64,7 +64,7 @@ final class CalendarSync {
 	 */
 	private function import_calendar( array $calendar_data ): array|\WP_Error {
 		if ( empty( $calendar_data['id'] ) ) {
-			return new \WP_Error( 'missing_id', __( 'Kalender-ID fehlt', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'missing_id', __( 'Calendar ID missing', 'oikode-ct-suite' ) );
 		}
 
 		$existing = $this->repo->get_by_calendar_id( (string) $calendar_data['id'] );
@@ -89,7 +89,7 @@ final class CalendarSync {
 
 		$id = $this->repo->upsert_by_calendar_id( $data );
 		if ( ! $id ) {
-			return new \WP_Error( 'upsert_failed', __( 'Kalender konnte nicht gespeichert werden', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'upsert_failed', __( 'Calendar could not be saved', 'oikode-ct-suite' ) );
 		}
 
 		return [ 'id' => $id, 'action' => $action ];

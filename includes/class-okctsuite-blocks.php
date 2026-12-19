@@ -169,6 +169,17 @@ final class Blocks {
 			);
 		}
 
+		// Editor-Übersetzungen: WP lädt {domain}-{locale}-{md5(src)}.json aus languages/.
+		foreach ( [
+			'ok-ctsuite-block-ui',
+			'ok-ctsuite-blocks',
+			'ok-ctsuite-calendar-blocks',
+			'ok-ctsuite-grid-blocks',
+			'ok-ctsuite-extra-blocks',
+		] as $ok_i18n_handle ) {
+			wp_set_script_translations( $ok_i18n_handle, 'oikode-ct-suite', OKCTS_DIR . 'languages' );
+		}
+
 		// Gemeinsame Attribute für Liste + Karussell (identischer Render-Pfad).
 		$events_attrs = [
 			'limit'         => [ 'type' => 'number', 'default' => 5 ],
@@ -229,7 +240,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/carousel', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [ 'limit' => 6 ] ],
-			'title'            => esc_html__( 'ChurchTools: Karussell', 'oikode-ct-suite' ),
+			'title'            => esc_html__( 'ChurchTools: Carousel', 'oikode-ct-suite' ),
 			'icon'             => 'slides',
 			'category'         => 'oikode-ct-suite',
 			'supports'         => [
@@ -349,7 +360,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/event', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [] ],
-			'title'            => esc_html__( 'ChurchTools: Termin', 'oikode-ct-suite' ),
+			'title'            => esc_html__( 'ChurchTools: Event', 'oikode-ct-suite' ),
 			'icon'             => 'calendar-alt',
 			'category'         => 'oikode-ct-suite',
 			'supports'         => [
@@ -400,7 +411,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/agenda', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [] ],
-			'title'            => esc_html__( 'ChurchTools: Ablauf', 'oikode-ct-suite' ),
+			'title'            => esc_html__( 'ChurchTools: Agenda', 'oikode-ct-suite' ),
 			'icon'             => 'list-view',
 			'category'         => 'oikode-ct-suite',
 			'supports'         => [
@@ -435,7 +446,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/groups', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [] ],
-			'title'            => esc_html__( 'ChurchTools: Gruppen', 'oikode-ct-suite' ),
+			'title'            => esc_html__( 'ChurchTools: Groups', 'oikode-ct-suite' ),
 			'icon'             => 'groups',
 			'category'         => 'oikode-ct-suite',
 			'supports'         => [

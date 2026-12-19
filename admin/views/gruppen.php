@@ -16,13 +16,13 @@ use Oikode\CtSuite\Api\Connection as ApiConnection;
 defined( 'ABSPATH' ) || exit;
 
 $ok_groups_nav = [
-	'konfiguration' => __( 'Konfiguration', 'oikode-ct-suite' ),
-	'verzeichnis'   => __( 'Gruppen', 'oikode-ct-suite' ),
+	'konfiguration' => __( 'Configuration', 'oikode-ct-suite' ),
+	'verzeichnis'   => __( 'Groups', 'oikode-ct-suite' ),
 ];
 
 $ok_sections = [
-	'konfiguration' => [ 'label' => __( 'Einstellungen & Auswahl', 'oikode-ct-suite' ), 'group' => 'konfiguration', 'partial' => 'konfiguration' ],
-	'liste'         => [ 'label' => __( 'Synchronisierte Gruppen', 'oikode-ct-suite' ), 'group' => 'verzeichnis',   'partial' => 'liste' ],
+	'konfiguration' => [ 'label' => __( 'Settings & selection', 'oikode-ct-suite' ), 'group' => 'konfiguration', 'partial' => 'konfiguration' ],
+	'liste'         => [ 'label' => __( 'Synced groups', 'oikode-ct-suite' ), 'group' => 'verzeichnis',   'partial' => 'liste' ],
 ];
 
 $ok_section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : 'konfiguration'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -44,14 +44,14 @@ $ok_notice_key  = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_G
 $ok_sync_notice = Sync::notice();
 ?>
 <div class="ok-section-header">
-	<h2><?php esc_html_e( 'Gruppen', 'oikode-ct-suite' ); ?></h2>
+	<h2><?php esc_html_e( 'Groups', 'oikode-ct-suite' ); ?></h2>
 	<p class="ok-section-description">
-		<?php esc_html_e( 'ChurchTools-Gruppen auf der Website: Verzeichnis mit Beschreibung, Treffzeiten und optional Leitungskontakten.', 'oikode-ct-suite' ); ?>
+		<?php esc_html_e( 'ChurchTools groups on the website: directory with description, meeting times and optional leader contacts.', 'oikode-ct-suite' ); ?>
 	</p>
 </div>
 
 <?php if ( ! $ok_table_ok ) : ?>
-	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Die Gruppen-Tabelle fehlt. Bitte das Plugin einmal deaktivieren und wieder aktivieren.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'The groups table is missing. Please deactivate and reactivate the plugin once.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>
 
 <?php if ( ! $ok_conn->is_configured() ) : ?>
@@ -59,21 +59,21 @@ $ok_sync_notice = Sync::notice();
 		<?php
 		printf(
 			/* translators: %s: Link zu den Einstellungen */
-			esc_html__( 'ChurchTools-Verbindung ist nicht konfiguriert. Bitte zuerst %s hinterlegen.', 'oikode-ct-suite' ),
-			'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_SETTINGS . '&section=tenant' ) ) . '">' . esc_html__( 'Tenant und Zugang', 'oikode-ct-suite' ) . '</a>'
+			esc_html__( 'ChurchTools connection is not configured. Please provide %s first.', 'oikode-ct-suite' ),
+			'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_SETTINGS . '&section=tenant' ) ) . '">' . esc_html__( 'Tenant and access', 'oikode-ct-suite' ) . '</a>'
 		);
 		?>
 	</p></div>
 <?php endif; ?>
 
 <?php if ( 'selection_saved' === $ok_notice_key || 'settings_saved' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Gruppen-Einstellungen gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Group settings saved.', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'data_deleted' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Gruppendaten wurden entfernt (Fotos bleiben in der Mediathek).', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Group data was removed (photos remain in the media library).', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'data_kept' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Gruppendaten bleiben erhalten.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Group data is kept.', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'invalid' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Ungültige Aktion.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Invalid action.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>
 
 <?php if ( $ok_sync_notice ) : ?>
@@ -82,7 +82,7 @@ $ok_sync_notice = Sync::notice();
 
 <div class="ok-settings-layout">
 
-	<nav class="ok-settings-nav" aria-label="<?php esc_attr_e( 'Gruppen-Bereiche', 'oikode-ct-suite' ); ?>">
+	<nav class="ok-settings-nav" aria-label="<?php esc_attr_e( 'Group sections', 'oikode-ct-suite' ); ?>">
 		<?php foreach ( $ok_groups_nav as $ok_gkey => $ok_glabel ) : ?>
 			<div class="ok-nav-group"><?php echo esc_html( $ok_glabel ); ?></div>
 			<?php foreach ( $ok_sections as $ok_key => $ok_sec ) : ?>

@@ -78,17 +78,17 @@ final class Migration {
 		printf(
 			'<div class="notice notice-info"><p><strong>%s</strong> %s <a href="%s">%s</a> · <a href="%s">%s</a></p></div>',
 			esc_html__( 'oikode-ct-suite:', 'oikode-ct-suite' ),
-			esc_html__( 'churchtools-suite wurde auf dieser Installation erkannt.', 'oikode-ct-suite' ),
+			esc_html__( 'churchtools-suite was detected on this installation.', 'oikode-ct-suite' ),
 			esc_url( $mig_url ),
-			esc_html__( 'Migrations-Assistent öffnen', 'oikode-ct-suite' ),
+			esc_html__( 'Open migration wizard', 'oikode-ct-suite' ),
 			esc_url( $dismiss ),
-			esc_html__( 'Hinweis ausblenden', 'oikode-ct-suite' )
+			esc_html__( 'Dismiss notice', 'oikode-ct-suite' )
 		);
 	}
 
 	public function dismiss(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'No permission.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( 'okcts_migration_dismiss' );
 		update_user_meta( get_current_user_id(), 'okcts_mig_banner_dismissed', 1 );
@@ -105,7 +105,7 @@ final class Migration {
 
 	public function handle(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'No permission.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( 'okcts_migration' );
 
@@ -130,7 +130,7 @@ final class Migration {
 					Migrator::mark_ran( $ok_scope );
 				}
 				Migrator::save_report( sprintf(
-					"Inhalts-Migration vom %s (Bereiche: %s)\n%d Beiträge aktualisiert, %d Shortcodes/Blöcke umgeschrieben, %d übersprungen.\n",
+					__( "Content migration from %s (scopes: %s)\n%d posts updated, %d shortcodes/blocks rewritten, %d skipped.\n", 'oikode-ct-suite' ),
 					current_time( 'mysql' ), implode( ',', $scopes ), $stats['updated'], $stats['replacements'], $stats['skipped']
 				) );
 				$from = sanitize_key( wp_unslash( $_POST['mig_from'] ?? 'content' ) );
@@ -175,7 +175,7 @@ final class Migration {
 				$stats = Migrator::apply_postsync( $ids );
 				Migrator::mark_ran( 'postsync' );
 				Migrator::save_report( sprintf(
-					"Posts-Sync-Migration vom %s\n%d Beiträge übernommen (okct_ctposts + _okcts_post_guid), %d übersprungen.\n",
+					__( "Posts sync migration from %s\n%d posts applied (okct_ctposts + _okcts_post_guid), %d skipped.\n", 'oikode-ct-suite' ),
 					current_time( 'mysql' ), $stats['migrated'], $stats['skipped']
 				) );
 				$this->back( [
@@ -208,8 +208,8 @@ final class Migration {
 				$report = Migrator::get_report();
 				header( 'Content-Type: text/plain; charset=utf-8' );
 				header( 'Content-Disposition: attachment; filename="okcts-migration-report.txt"' );
-				echo 'oikode-ct-suite – Migrations-Report' . "\n" . str_repeat( '=', 40 ) . "\n\n";
-				echo $report['text'] ?? '(kein Report vorhanden)';
+				echo __( 'oikode-ct-suite – Migration report', 'oikode-ct-suite' ) . "\n" . str_repeat( '=', 40 ) . "\n\n";
+				echo $report['text'] ?? __( '(no report available)', 'oikode-ct-suite' );
 				exit;
 		}
 

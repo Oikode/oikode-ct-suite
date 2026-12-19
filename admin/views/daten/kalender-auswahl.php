@@ -48,12 +48,12 @@ $ok_hidden_count = count( $ok_calendars ) - count( $ok_filtered );
 <div class="ok-card ok-card-wide">
 	<div class="ok-card-header">
 		<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
-		<h3><?php esc_html_e( 'Kalender & Auswahl', 'oikode-ct-suite' ); ?></h3>
+		<h3><?php esc_html_e( 'Calendar & selection', 'oikode-ct-suite' ); ?></h3>
 	</div>
 	<div class="ok-card-body">
 		<?php if ( empty( $ok_calendars ) ) : ?>
 			<p class="ok-card-detail">
-				<?php esc_html_e( 'Noch keine Kalender vorhanden. Unter „Synchronisation" die Kalender von ChurchTools laden.', 'oikode-ct-suite' ); ?>
+				<?php esc_html_e( 'No calendars yet. Load the calendars from ChurchTools under “Sync”.', 'oikode-ct-suite' ); ?>
 			</p>
 		<?php else : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -67,25 +67,25 @@ $ok_hidden_count = count( $ok_calendars ) - count( $ok_filtered );
 					if ( ! $ok_show_all && $ok_hidden_count > 0 ) {
 						printf(
 							/* translators: %d: Anzahl ausgeblendeter Kalender */
-							esc_html__( 'Es werden nur Kalender angezeigt, die synchronisiert werden. %d weitere Kalender sind ausgeblendet.', 'oikode-ct-suite' ),
+							esc_html__( 'Only calendars that are synced are shown. %d more calendars are hidden.', 'oikode-ct-suite' ),
 							(int) $ok_hidden_count
 						);
 						echo ' ';
 						printf(
 							'<a href="%s">%s</a>',
 							esc_url( add_query_arg( 'ok_all', '1', $ok_sec_url( 'kalender' ) ) ),
-							esc_html__( 'Alle anzeigen', 'oikode-ct-suite' )
+							esc_html__( 'Show all', 'oikode-ct-suite' )
 						);
 					} elseif ( $ok_show_all && $ok_hidden_count > 0 ) {
-						esc_html_e( 'Alle Kalender aus ChurchTools.', 'oikode-ct-suite' );
+						esc_html_e( 'All calendars from ChurchTools.', 'oikode-ct-suite' );
 						echo ' ';
 						printf(
 							'<a href="%s">%s</a>',
 							esc_url( $ok_sec_url( 'kalender' ) ),
-							esc_html__( 'Nur synchronisierte anzeigen', 'oikode-ct-suite' )
+							esc_html__( 'Show synced only', 'oikode-ct-suite' )
 						);
 					} else {
-						esc_html_e( 'Kalender, die synchronisiert werden: ausgewählte Kalender und alle mit bereits synchronisierten Terminen.', 'oikode-ct-suite' );
+						esc_html_e( 'Calendars that are synced: selected calendars and all with already synced events.', 'oikode-ct-suite' );
 					}
 					?>
 				</p>
@@ -94,12 +94,12 @@ $ok_hidden_count = count( $ok_calendars ) - count( $ok_filtered );
 					<thead>
 						<tr>
 							<th style="width:48px;"></th>
-							<th><?php esc_html_e( 'Farbe', 'oikode-ct-suite' ); ?></th>
-							<th><?php esc_html_e( 'Kalender', 'oikode-ct-suite' ); ?></th>
-							<th><?php esc_html_e( 'CT-ID', 'oikode-ct-suite' ); ?></th>
-							<th><?php esc_html_e( 'Sichtbar', 'oikode-ct-suite' ); ?></th>
-							<th><?php esc_html_e( 'Bild', 'oikode-ct-suite' ); ?></th>
-							<th><?php esc_html_e( 'Vorlage', 'oikode-ct-suite' ); ?></th>
+							<th><?php esc_html_e( 'Color', 'oikode-ct-suite' ); ?></th>
+							<th><?php esc_html_e( 'Calendar', 'oikode-ct-suite' ); ?></th>
+							<th><?php esc_html_e( 'CT ID', 'oikode-ct-suite' ); ?></th>
+							<th><?php esc_html_e( 'Visible', 'oikode-ct-suite' ); ?></th>
+							<th><?php esc_html_e( 'Image', 'oikode-ct-suite' ); ?></th>
+							<th><?php esc_html_e( 'Template', 'oikode-ct-suite' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -119,11 +119,11 @@ $ok_hidden_count = count( $ok_calendars ) - count( $ok_filtered );
 										<br><span class="ok-form-description"><?php echo esc_html( $ok_cal->name_translated ); ?></span>
 									<?php endif; ?>
 									<?php if ( ! empty( $ok_event_counts[ $ok_cid ] ) ) : ?>
-										<br><span class="ok-form-description"><?php echo esc_html( sprintf( /* translators: %d: Anzahl Termine */ _n( '%d Termin', '%d Termine', (int) $ok_event_counts[ $ok_cid ], 'oikode-ct-suite' ), (int) $ok_event_counts[ $ok_cid ] ) ); ?></span>
+										<br><span class="ok-form-description"><?php echo esc_html( sprintf( /* translators: %d: Anzahl Termine */ _n( '%d event', '%d events', (int) $ok_event_counts[ $ok_cid ], 'oikode-ct-suite' ), (int) $ok_event_counts[ $ok_cid ] ) ); ?></span>
 									<?php endif; ?>
 								</td>
 								<td><code><?php echo esc_html( $ok_cid ); ?></code></td>
-								<td><?php echo $ok_cal->is_public ? esc_html__( 'Ja', 'oikode-ct-suite' ) : esc_html__( 'Nein', 'oikode-ct-suite' ); ?></td>
+								<td><?php echo $ok_cal->is_public ? esc_html__( 'Yes', 'oikode-ct-suite' ) : esc_html__( 'No', 'oikode-ct-suite' ); ?></td>
 								<td>
 									<?php
 									$ok_img_id  = (int) ( $ok_cal->calendar_image_id ?? 0 );
@@ -135,24 +135,24 @@ $ok_hidden_count = count( $ok_calendars ) - count( $ok_filtered );
 											<?php if ( $ok_img_url ) : ?>
 												<img src="<?php echo esc_url( $ok_img_url ); ?>" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;">
 											<?php else : ?>
-												<span class="ok-form-description"><?php esc_html_e( 'Kein Bild', 'oikode-ct-suite' ); ?></span>
+												<span class="ok-form-description"><?php esc_html_e( 'No image', 'oikode-ct-suite' ); ?></span>
 											<?php endif; ?>
 										</div>
 										<div style="display:flex;gap:6px;flex-wrap:wrap;">
-											<button type="button" class="ok-button ok-button-secondary ok-button-small ok-media-select" data-title="<?php esc_attr_e( 'Kalender-Bild auswählen', 'oikode-ct-suite' ); ?>">
+											<button type="button" class="ok-button ok-button-secondary ok-button-small ok-media-select" data-title="<?php esc_attr_e( 'Choose calendar image', 'oikode-ct-suite' ); ?>">
 												<svg class="ok-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-												<?php esc_html_e( 'Wählen', 'oikode-ct-suite' ); ?>
+												<?php esc_html_e( 'Choose', 'oikode-ct-suite' ); ?>
 											</button>
 											<button type="button" class="ok-button ok-button-danger ok-button-small ok-media-remove" <?php echo $ok_img_id ? '' : 'style="display:none;"'; ?>>
-												<?php esc_html_e( 'Entfernen', 'oikode-ct-suite' ); ?>
+												<?php esc_html_e( 'Remove', 'oikode-ct-suite' ); ?>
 											</button>
 										</div>
 									</div>
 								</td>
 								<td>
 									<?php $ok_tpl_sel = $ok_template_by_attachment[ $ok_img_id ]['key'] ?? ''; ?>
-									<select class="ok-template-select" aria-label="<?php esc_attr_e( 'Vorlage', 'oikode-ct-suite' ); ?>">
-										<option value=""><?php esc_html_e( 'Eigene Auswahl', 'oikode-ct-suite' ); ?></option>
+									<select class="ok-template-select" aria-label="<?php esc_attr_e( 'Template', 'oikode-ct-suite' ); ?>">
+										<option value=""><?php esc_html_e( 'Custom selection', 'oikode-ct-suite' ); ?></option>
 										<?php foreach ( $ok_templates as $ok_tpl ) : ?>
 											<option
 												value="<?php echo esc_attr( (string) $ok_tpl['attachment_id'] ); ?>"
@@ -172,7 +172,7 @@ $ok_hidden_count = count( $ok_calendars ) - count( $ok_filtered );
 				<div class="ok-submit">
 					<button type="submit" class="ok-button ok-button-primary">
 						<svg class="ok-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-						<?php esc_html_e( 'Auswahl speichern', 'oikode-ct-suite' ); ?>
+						<?php esc_html_e( 'Save selection', 'oikode-ct-suite' ); ?>
 					</button>
 				</div>
 			</form>
@@ -181,7 +181,7 @@ $ok_hidden_count = count( $ok_calendars ) - count( $ok_filtered );
 	<div class="ok-card-footer">
 		<a class="ok-button ok-button-secondary ok-button-small" href="<?php echo esc_url( $ok_sec_url( 'sync' ) ); ?>">
 			<svg class="ok-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-			<?php esc_html_e( 'Zum Sync', 'oikode-ct-suite' ); ?>
+			<?php esc_html_e( 'To sync', 'oikode-ct-suite' ); ?>
 		</a>
 	</div>
 </div>

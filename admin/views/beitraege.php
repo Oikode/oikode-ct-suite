@@ -16,13 +16,13 @@ use Oikode\CtSuite\Api\Connection as ApiConnection;
 defined( 'ABSPATH' ) || exit;
 
 $ok_groups = [
-	'konfiguration' => __( 'Konfiguration', 'oikode-ct-suite' ),
-	'beitraege'     => __( 'Beiträge', 'oikode-ct-suite' ),
+	'konfiguration' => __( 'Configuration', 'oikode-ct-suite' ),
+	'beitraege'     => __( 'Posts', 'oikode-ct-suite' ),
 ];
 
 $ok_sections = [
-	'konfiguration' => [ 'label' => __( 'Einstellungen', 'oikode-ct-suite' ),          'group' => 'konfiguration', 'partial' => 'konfiguration' ],
-	'liste'         => [ 'label' => __( 'Importierte Beiträge', 'oikode-ct-suite' ),   'group' => 'beitraege',     'partial' => 'liste' ],
+	'konfiguration' => [ 'label' => __( 'Settings', 'oikode-ct-suite' ),          'group' => 'konfiguration', 'partial' => 'konfiguration' ],
+	'liste'         => [ 'label' => __( 'Imported posts', 'oikode-ct-suite' ),   'group' => 'beitraege',     'partial' => 'liste' ],
 ];
 
 $ok_section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : 'konfiguration'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -44,14 +44,14 @@ $ok_notice_key  = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_G
 $ok_sync_notice = Sync::notice();
 ?>
 <div class="ok-section-header">
-	<h2><?php esc_html_e( 'Beiträge', 'oikode-ct-suite' ); ?></h2>
+	<h2><?php esc_html_e( 'Posts', 'oikode-ct-suite' ); ?></h2>
 	<p class="ok-section-description">
-		<?php esc_html_e( 'ChurchTools-Gruppenbeiträge als native WordPress-Beiträge: Bilder, Titel und Inhalt werden zu Gutenberg-Blöcken.', 'oikode-ct-suite' ); ?>
+		<?php esc_html_e( 'ChurchTools group posts as native WordPress posts: images, title and content become Gutenberg blocks.', 'oikode-ct-suite' ); ?>
 	</p>
 </div>
 
 <?php if ( ! $ok_table_ok ) : ?>
-	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Die Beitrags-Tabelle fehlt. Bitte das Plugin einmal deaktivieren und wieder aktivieren.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'The posts table is missing. Please deactivate and reactivate the plugin once.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>
 
 <?php if ( ! $ok_conn->is_configured() ) : ?>
@@ -59,21 +59,21 @@ $ok_sync_notice = Sync::notice();
 		<?php
 		printf(
 			/* translators: %s: Link zu den Einstellungen */
-			esc_html__( 'ChurchTools-Verbindung ist nicht konfiguriert. Bitte zuerst %s hinterlegen.', 'oikode-ct-suite' ),
-			'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_SETTINGS . '&section=tenant' ) ) . '">' . esc_html__( 'Tenant und Zugang', 'oikode-ct-suite' ) . '</a>'
+			esc_html__( 'ChurchTools connection is not configured. Please provide %s first.', 'oikode-ct-suite' ),
+			'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_SETTINGS . '&section=tenant' ) ) . '">' . esc_html__( 'Tenant and access', 'oikode-ct-suite' ) . '</a>'
 		);
 		?>
 	</p></div>
 <?php endif; ?>
 
 <?php if ( 'settings_saved' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Beitrags-Einstellungen gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Post settings saved.', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'data_deleted' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Importierte Beiträge wurden endgültig gelöscht (Bilder bleiben in der Mediathek).', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Imported posts were permanently deleted (images remain in the media library).', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'data_kept' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Beitragsdaten bleiben erhalten.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Post data is kept.', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'invalid' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Ungültige Aktion.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Invalid action.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>
 
 <?php if ( $ok_sync_notice ) : ?>
@@ -82,7 +82,7 @@ $ok_sync_notice = Sync::notice();
 
 <div class="ok-settings-layout">
 
-	<nav class="ok-settings-nav" aria-label="<?php esc_attr_e( 'Beitrags-Bereiche', 'oikode-ct-suite' ); ?>">
+	<nav class="ok-settings-nav" aria-label="<?php esc_attr_e( 'Post sections', 'oikode-ct-suite' ); ?>">
 		<?php foreach ( $ok_groups as $ok_gkey => $ok_glabel ) : ?>
 			<div class="ok-nav-group"><?php echo esc_html( $ok_glabel ); ?></div>
 			<?php foreach ( $ok_sections as $ok_key => $ok_sec ) : ?>

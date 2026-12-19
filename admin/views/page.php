@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 		</h1>
 		<span class="ok-version"><?php echo esc_html( 'v' . OKCTS_VERSION ); ?></span>
 		<p class="ok-subtitle">
-			<?php esc_html_e( 'Anbindung an ChurchTools – Kalender, Termine, Dienste und mehr.', 'oikode-ct-suite' ); ?>
+			<?php esc_html_e( 'Connection to ChurchTools – calendars, events, services and more.', 'oikode-ct-suite' ); ?>
 		</p>
 	</div>
 

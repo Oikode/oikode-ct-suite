@@ -23,11 +23,11 @@ final class ImageImporter {
 	 */
 	public static function import_image( string $image_url, string $title = '', string $event_id = '', string $filename = '' ) {
 		if ( '' === $image_url ) {
-			return new \WP_Error( 'empty_url', __( 'Bild-URL ist leer', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'empty_url', __( 'Image URL is empty', 'oikode-ct-suite' ) );
 		}
 
 		if ( ! filter_var( $image_url, FILTER_VALIDATE_URL ) ) {
-			return new \WP_Error( 'invalid_url', __( 'Ungültige Bild-URL', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'invalid_url', __( 'Invalid image URL', 'oikode-ct-suite' ) );
 		}
 
 		// CT liefert transformierte URLs mit Query-Parametern: erst Original,
@@ -59,7 +59,7 @@ final class ImageImporter {
 		if ( is_wp_error( $tmp_file ) ) {
 			return new \WP_Error(
 				'download_failed',
-				sprintf( __( 'Fehler beim Herunterladen von %s: %s', 'oikode-ct-suite' ), esc_url( $image_url ), $tmp_file->get_error_message() )
+				sprintf( __( 'Error downloading %s: %s', 'oikode-ct-suite' ), esc_url( $image_url ), $tmp_file->get_error_message() )
 			);
 		}
 
@@ -94,7 +94,7 @@ final class ImageImporter {
 			@unlink( $tmp_file );
 			return new \WP_Error(
 				'invalid_type',
-				sprintf( __( 'Nur Bilder (JPG, PNG, GIF, WebP) sind erlaubt. Erhalten: "%s"', 'oikode-ct-suite' ), $file_type['type'] ?: 'UNKNOWN' )
+				sprintf( __( 'Only images (JPG, PNG, GIF, WebP) are allowed. Received: "%s"', 'oikode-ct-suite' ), $file_type['type'] ?: 'UNKNOWN' )
 			);
 		}
 
@@ -122,7 +122,7 @@ final class ImageImporter {
 
 		if ( ! @rename( $tmp_file, $target_file ) ) {
 			@unlink( $tmp_file );
-			return new \WP_Error( 'move_failed', __( 'Fehler beim Verschieben der Datei', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'move_failed', __( 'Error moving the file', 'oikode-ct-suite' ) );
 		}
 
 		$attachment = [
@@ -172,7 +172,7 @@ final class ImageImporter {
 	 */
 	public static function import_local_file( string $source_path, string $title = '', string $slug = '', array $meta = [] ) {
 		if ( '' === $source_path || ! file_exists( $source_path ) || ! is_readable( $source_path ) ) {
-			return new \WP_Error( 'missing_file', __( 'Lokale Bilddatei nicht gefunden.', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'missing_file', __( 'Local image file not found.', 'oikode-ct-suite' ) );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -184,7 +184,7 @@ final class ImageImporter {
 			return new \WP_Error( 'upload_dir_error', $upload_dir['error'] );
 		}
 		if ( ! wp_mkdir_p( $upload_dir['path'] ) ) {
-			return new \WP_Error( 'upload_dir_create_failed', __( 'Upload-Verzeichnis konnte nicht erstellt werden.', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'upload_dir_create_failed', __( 'Upload directory could not be created.', 'oikode-ct-suite' ) );
 		}
 
 		$file_name    = basename( $source_path );
@@ -192,7 +192,7 @@ final class ImageImporter {
 		$target_file  = trailingslashit( $upload_dir['path'] ) . $target_name;
 
 		if ( ! @copy( $source_path, $target_file ) ) {
-			return new \WP_Error( 'copy_failed', __( 'Datei konnte nicht in die Mediathek kopiert werden.', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'copy_failed', __( 'File could not be copied to the media library.', 'oikode-ct-suite' ) );
 		}
 
 		$extension = strtolower( (string) pathinfo( $target_file, PATHINFO_EXTENSION ) );

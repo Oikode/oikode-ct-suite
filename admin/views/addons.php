@@ -15,7 +15,7 @@ $ok_ad = Addons::instance();
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Addons', 'oikode-ct-suite' ); ?></h2>
 	<p class="ok-section-description">
-		<?php esc_html_e( 'Optionale Erweiterungen der Suite – z. B. native Widgets für Pagebuilder. Sie nutzen dieselben Daten und Darstellungen wie die Blöcke und Shortcodes und lassen sich einzeln installieren.', 'oikode-ct-suite' ); ?>
+		<?php esc_html_e( 'Optional extensions of the suite – e.g. native widgets for page builders. They use the same data and renderings as the blocks and shortcodes and can be installed individually.', 'oikode-ct-suite' ); ?>
 	</p>
 </div>
 
@@ -23,7 +23,7 @@ $ok_ad = Addons::instance();
 	<thead>
 		<tr>
 			<th scope="col" class="manage-column column-name column-primary"><?php esc_html_e( 'Addon', 'oikode-ct-suite' ); ?></th>
-			<th scope="col" class="manage-column column-description"><?php esc_html_e( 'Beschreibung', 'oikode-ct-suite' ); ?></th>
+			<th scope="col" class="manage-column column-description"><?php esc_html_e( 'Description', 'oikode-ct-suite' ); ?></th>
 		</tr>
 	</thead>
 	<tbody>
@@ -39,25 +39,25 @@ $ok_ad = Addons::instance();
 						<?php if ( 'missing' === $ok_status ) : ?>
 							<span class="activate">
 								<a href="<?php echo esc_url( $ok_ad->action_url( $ok_key, 'install' ) ); ?>">
-									<?php esc_html_e( 'Installieren &amp; aktivieren', 'oikode-ct-suite' ); ?>
+									<?php esc_html_e( 'Install &amp; activate', 'oikode-ct-suite' ); ?>
 								</a>
 							</span>
 						<?php elseif ( 'inactive' === $ok_status ) : ?>
 							<span class="activate">
 								<a href="<?php echo esc_url( $ok_ad->action_url( $ok_key, 'activate' ) ); ?>">
-									<?php esc_html_e( 'Aktivieren', 'oikode-ct-suite' ); ?>
+									<?php esc_html_e( 'Activate', 'oikode-ct-suite' ); ?>
 								</a>
 							</span> |
 							<span class="delete">
 								<a href="<?php echo esc_url( $ok_ad->action_url( $ok_key, 'delete' ) ); ?>" class="delete"
-									onclick="return confirm('<?php echo esc_js( sprintf( __( '%s wirklich löschen? Das Plugin-Verzeichnis wird von der Installation entfernt.', 'oikode-ct-suite' ), $ok_a['name'] ) ); ?>');">
-									<?php esc_html_e( 'Löschen', 'oikode-ct-suite' ); ?>
+									onclick="return confirm('<?php echo esc_js( sprintf( __( 'Really delete %s? The plugin directory will be removed from the installation.', 'oikode-ct-suite' ), $ok_a['name'] ) ); ?>');">
+									<?php esc_html_e( 'Delete', 'oikode-ct-suite' ); ?>
 								</a>
 							</span>
 						<?php else : ?>
 							<span class="deactivate">
 								<a href="<?php echo esc_url( $ok_ad->action_url( $ok_key, 'deactivate' ) ); ?>">
-									<?php esc_html_e( 'Deaktivieren', 'oikode-ct-suite' ); ?>
+									<?php esc_html_e( 'Deactivate', 'oikode-ct-suite' ); ?>
 								</a>
 							</span>
 						<?php endif; ?>
@@ -69,21 +69,21 @@ $ok_ad = Addons::instance();
 					</div>
 				</td>
 				<td class="column-description desc">
-					<div class="plugin-description"><p><?php echo esc_html( $ok_a['desc'] ); ?></p></div>
+					<div class="plugin-description"><p><?php echo esc_html( Addons::description( $ok_key ) ); ?></p></div>
 					<div class="second">
 						<p>
-							<?php printf( esc_html__( 'Voraussetzung: %s', 'oikode-ct-suite' ), esc_html( $ok_a['label'] ) ); ?> —
+							<?php printf( esc_html__( 'Requirement: %s', 'oikode-ct-suite' ), esc_html( $ok_a['label'] ) ); ?> —
 							<?php echo $ok_detect
-								? '<span class="ok-status-success">' . esc_html__( 'erkannt', 'oikode-ct-suite' ) . '</span>'
-								: '<span class="ok-status-inactive">' . esc_html__( 'nicht installiert', 'oikode-ct-suite' ) . '</span>'; ?>
+								? '<span class="ok-status-success">' . esc_html__( 'detected', 'oikode-ct-suite' ) . '</span>'
+								: '<span class="ok-status-inactive">' . esc_html__( 'not installed', 'oikode-ct-suite' ) . '</span>'; ?>
 							·
 							<?php
 							if ( 'active' === $ok_status ) {
-								echo '<span class="ok-status-success">' . esc_html__( 'Aktiv', 'oikode-ct-suite' ) . '</span>';
+								echo '<span class="ok-status-success">' . esc_html__( 'Active', 'oikode-ct-suite' ) . '</span>';
 							} elseif ( 'inactive' === $ok_status ) {
-								echo '<span class="ok-status-inactive">' . esc_html__( 'Installiert, inaktiv', 'oikode-ct-suite' ) . '</span>';
+								echo '<span class="ok-status-inactive">' . esc_html__( 'Installed, inactive', 'oikode-ct-suite' ) . '</span>';
 							} else {
-								echo '<span class="ok-status-inactive">' . esc_html__( 'Nicht installiert', 'oikode-ct-suite' ) . '</span>';
+								echo '<span class="ok-status-inactive">' . esc_html__( 'Not installed', 'oikode-ct-suite' ) . '</span>';
 							}
 							?>
 						</p>

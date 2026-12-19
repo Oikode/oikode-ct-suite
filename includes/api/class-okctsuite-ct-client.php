@@ -42,15 +42,15 @@ final class CtClient {
 	public function login(): array {
 		if ( 'token' === $this->conn->auth_method() ) {
 			if ( ! $this->conn->is_configured() ) {
-				return [ 'success' => false, 'message' => __( 'ChurchTools-URL und API-Token sind erforderlich.', 'oikode-ct-suite' ) ];
+				return [ 'success' => false, 'message' => __( 'ChurchTools URL and API token are required.', 'oikode-ct-suite' ) ];
 			}
 			// Kein ct_last_login hier: Im Token-Modus findet keine Anmeldung statt,
 			// der Zeitstempel wird erst nach erfolgreichem whoami gesetzt.
-			return [ 'success' => true, 'message' => __( 'API-Token wird verwendet – keine Anmeldung nötig.', 'oikode-ct-suite' ) ];
+			return [ 'success' => true, 'message' => __( 'API token is used – no login needed.', 'oikode-ct-suite' ) ];
 		}
 
 		if ( '' === $this->conn->url() || '' === $this->conn->username() || '' === $this->conn->password() ) {
-			return [ 'success' => false, 'message' => __( 'ChurchTools-URL, Benutzername und Passwort sind erforderlich.', 'oikode-ct-suite' ) ];
+			return [ 'success' => false, 'message' => __( 'ChurchTools URL, username and password are required.', 'oikode-ct-suite' ) ];
 		}
 
 		$login_url = trailingslashit( $this->conn->url() ) . 'api/login';
@@ -66,7 +66,7 @@ final class CtClient {
 
 		if ( is_wp_error( $response ) ) {
 			Logger::warning( 'auth', sprintf( 'Login-Verbindungsfehler an %s: %s', $login_url, $response->get_error_message() ) );
-			return [ 'success' => false, 'message' => __( 'Verbindungsfehler: ', 'oikode-ct-suite' ) . $response->get_error_message() ];
+			return [ 'success' => false, 'message' => __( 'Connection error: ', 'oikode-ct-suite' ) . $response->get_error_message() ];
 		}
 
 		$code = wp_remote_retrieve_response_code( $response );
@@ -79,13 +79,13 @@ final class CtClient {
 				'url'      => $login_url,
 				'response' => wp_remote_retrieve_body( $response ),
 			] );
-			return [ 'success' => false, 'message' => sprintf( __( 'Login fehlgeschlagen (HTTP %d). %s', 'oikode-ct-suite' ), $code, $msg ) ];
+			return [ 'success' => false, 'message' => sprintf( __( 'Login failed (HTTP %d). %s', 'oikode-ct-suite' ), $code, $msg ) ];
 		}
 		if ( 'success' !== ( $data['data']['status'] ?? '' ) ) {
 			Logger::warning( 'auth', sprintf( 'Login abgelehnt an %s: %s', $login_url, ( $data['data']['message'] ?? 'unbekannt' ) ), [
 				'response' => wp_remote_retrieve_body( $response ),
 			] );
-			return [ 'success' => false, 'message' => __( 'Login fehlgeschlagen: ', 'oikode-ct-suite' ) . ( $data['data']['message'] ?? __( 'Unbekannter Fehler', 'oikode-ct-suite' ) ) ];
+			return [ 'success' => false, 'message' => __( 'Login failed: ', 'oikode-ct-suite' ) . ( $data['data']['message'] ?? __( 'Unknown error', 'oikode-ct-suite' ) ) ];
 		}
 
 		$cookies = [];
@@ -99,7 +99,7 @@ final class CtClient {
 			];
 		}
 		if ( empty( $cookies ) ) {
-			return [ 'success' => false, 'message' => __( 'Keine Session-Cookies erhalten.', 'oikode-ct-suite' ) ];
+			return [ 'success' => false, 'message' => __( 'No session cookies received.', 'oikode-ct-suite' ) ];
 		}
 
 		$update = [
@@ -112,7 +112,7 @@ final class CtClient {
 		$this->conn->update( $update );
 		Logger::info( 'auth', sprintf( 'Passwort-Login erfolgreich an %s.', $login_url ), [ 'person_id' => $update['ct_person_id'] ?? null ] );
 
-		return [ 'success' => true, 'message' => __( 'Erfolgreich mit ChurchTools verbunden.', 'oikode-ct-suite' ) ];
+		return [ 'success' => true, 'message' => __( 'Successfully connected to ChurchTools.', 'oikode-ct-suite' ) ];
 	}
 
 	public function is_authenticated(): bool {
@@ -133,7 +133,7 @@ final class CtClient {
 	 */
 	public function keepalive(): array {
 		if ( ! $this->conn->is_configured() ) {
-			return [ 'success' => false, 'message' => __( 'Verbindung nicht konfiguriert.', 'oikode-ct-suite' ) ];
+			return [ 'success' => false, 'message' => __( 'Connection not configured.', 'oikode-ct-suite' ) ];
 		}
 
 		if ( 'password' === $this->conn->auth_method() ) {
@@ -159,11 +159,11 @@ final class CtClient {
 
 		$user = $result['data'] ?? [];
 		if ( empty( $user['id'] ) || (int) ( $user['id'] ?? 0 ) < 1 ) {
-			return [ 'success' => false, 'message' => __( 'whoami ohne Benutzeridentität — Zugangsdaten prüfen.', 'oikode-ct-suite' ) ];
+			return [ 'success' => false, 'message' => __( 'whoami without user identity — check credentials.', 'oikode-ct-suite' ) ];
 		}
 
 		$this->conn->update( [ 'ct_last_keepalive' => current_time( 'mysql' ) ] );
-		return [ 'success' => true, 'message' => __( 'Verbindung aktiv.', 'oikode-ct-suite' ) ];
+		return [ 'success' => true, 'message' => __( 'Connection active.', 'oikode-ct-suite' ) ];
 	}
 
 	/**
@@ -188,7 +188,7 @@ final class CtClient {
 		if ( ! $has_identity ) {
 			return [
 				'success' => false,
-				'message' => __( 'Token akzeptiert, aber keine Benutzeridentität erkannt.', 'oikode-ct-suite' ),
+				'message' => __( 'Token accepted, but no user identity detected.', 'oikode-ct-suite' ),
 			];
 		}
 
@@ -202,7 +202,7 @@ final class CtClient {
 			'success' => true,
 			'message' => sprintf(
 				/* translators: %s: Benutzername/E-Mail aus ChurchTools */
-				__( 'Verbindung erfolgreich! Angemeldet als %s', 'oikode-ct-suite' ),
+				__( 'Connection successful! Logged in as %s', 'oikode-ct-suite' ),
 				$name !== '' ? $name : ( $user['email'] ?? '?' )
 			),
 			'user_info' => $user,
@@ -269,7 +269,7 @@ final class CtClient {
 
 			$data = $response['data'] ?? [];
 			if ( ! is_array( $data ) ) {
-				return new \WP_Error( 'invalid_response', __( 'Paginierung: data ist kein Array.', 'oikode-ct-suite' ), [ 'endpoint' => $endpoint ] );
+				return new \WP_Error( 'invalid_response', __( 'Pagination: data is not an array.', 'oikode-ct-suite' ), [ 'endpoint' => $endpoint ] );
 			}
 
 			// Endpunkte ohne Paginierung liefern auf jeder Seite dasselbe:
@@ -343,7 +343,7 @@ final class CtClient {
 		$using_token = 'token' === $this->conn->auth_method();
 
 		if ( $using_token && ! $this->conn->is_configured() ) {
-			return new \WP_Error( 'missing_token', __( 'API-Token oder ChurchTools-URL fehlen.', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'missing_token', __( 'API token or ChurchTools URL is missing.', 'oikode-ct-suite' ) );
 		}
 		if ( ! $this->is_authenticated() ) {
 			$login = $this->login();
@@ -447,7 +447,7 @@ final class CtClient {
 			Logger::error( 'api', sprintf( 'Ungültige Antwort (HTTP %d, kein JSON).', $code ), [ 'url' => $url ] );
 			return new \WP_Error(
 				'invalid_response',
-				sprintf( __( 'ChurchTools API lieferte eine ungültige Antwort (HTTP %d).', 'oikode-ct-suite' ), $code ),
+				sprintf( __( 'ChurchTools API returned an invalid response (HTTP %d).', 'oikode-ct-suite' ), $code ),
 				[ 'status' => $code, 'url' => $url ]
 			);
 		}
@@ -455,7 +455,7 @@ final class CtClient {
 		$decoded = json_decode( $body, true );
 		if ( null === $decoded && JSON_ERROR_NONE !== json_last_error() ) {
 			Logger::error( 'api', 'Antwort ist kein gültiges JSON.', [ 'url' => $url ] );
-			return new \WP_Error( 'json_decode_failed', __( 'API-Antwort ist kein gültiges JSON.', 'oikode-ct-suite' ), [ 'status' => $code, 'url' => $url ] );
+			return new \WP_Error( 'json_decode_failed', __( 'API response is not valid JSON.', 'oikode-ct-suite' ), [ 'status' => $code, 'url' => $url ] );
 		}
 
 		// 401 im Passwort-Modus: einmal neu einloggen und wiederholen.
@@ -479,7 +479,7 @@ final class CtClient {
 			Logger::error( 'api', sprintf( 'API-Fehler HTTP %d: %s', $code, $msg ), [ 'url' => $url, 'endpoint' => $endpoint ] );
 			return new \WP_Error(
 				'api_error',
-				sprintf( __( 'API-Fehler (HTTP %d). %s', 'oikode-ct-suite' ), $code, $msg ),
+				sprintf( __( 'API error (HTTP %d). %s', 'oikode-ct-suite' ), $code, $msg ),
 				[ 'status' => $code, 'url' => $url, 'endpoint' => $endpoint ]
 			);
 		}

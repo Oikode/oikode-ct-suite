@@ -388,8 +388,8 @@ final class Shortcodes {
 		if ( 'modal' === $event_action ) {
 			$out .= '<div class="okcts-modal" hidden>';
 			$out .= '<div class="okcts-modal-backdrop"></div>';
-			$out .= '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="Termin-Details">';
-			$out .= '<button type="button" class="okcts-modal-close" aria-label="Schließen">'
+			$out .= '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="' . esc_attr__( 'Event details', 'oikode-ct-suite' ) . '">';
+			$out .= '<button type="button" class="okcts-modal-close" aria-label="' . esc_attr__( 'Close', 'oikode-ct-suite' ) . '">'
 				. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
 				. '</button>';
 			$out .= '<div class="okcts-modal-content"></div>';
@@ -468,15 +468,15 @@ final class Shortcodes {
 		}
 		$out .= '</div></div>';
 		$arrow = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="%s"/></svg>';
-		$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-prev" aria-label="' . esc_attr__( 'Vorheriger Termin', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '15 18 9 12 15 6' ) . '</button>';
-		$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-next" aria-label="' . esc_attr__( 'Nächster Termin', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '9 18 15 12 9 6' ) . '</button>';
+		$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-prev" aria-label="' . esc_attr__( 'Previous event', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '15 18 9 12 15 6' ) . '</button>';
+		$out .= '<button type="button" class="okcts-carousel-btn okcts-carousel-next" aria-label="' . esc_attr__( 'Next event', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '9 18 15 12 9 6' ) . '</button>';
 		$out .= '<div class="okcts-carousel-dots" hidden></div>';
 		$out .= '</div>';
 
 		if ( 'modal' === $event_action ) {
 			$out .= '<div class="okcts-modal" hidden><div class="okcts-modal-backdrop"></div>'
-				. '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="Termin-Details">'
-				. '<button type="button" class="okcts-modal-close" aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>'
+				. '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="' . esc_attr__( 'Event details', 'oikode-ct-suite' ) . '">'
+				. '<button type="button" class="okcts-modal-close" aria-label="' . esc_attr__( 'Close', 'oikode-ct-suite' ) . '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>'
 				. '<div class="okcts-modal-content"></div></div></div>';
 		}
 		foreach ( [ 'ok-ctsuite-events', 'ok-ctsuite-carousel' ] as $h ) {
@@ -540,8 +540,8 @@ final class Shortcodes {
 		if ( 'modal' === $event_action ) {
 			$out .= '<div class="okcts-modal" hidden>';
 			$out .= '<div class="okcts-modal-backdrop"></div>';
-			$out .= '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="Termin-Details">';
-			$out .= '<button type="button" class="okcts-modal-close" aria-label="Schließen">'
+			$out .= '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="' . esc_attr__( 'Event details', 'oikode-ct-suite' ) . '">';
+			$out .= '<button type="button" class="okcts-modal-close" aria-label="' . esc_attr__( 'Close', 'oikode-ct-suite' ) . '">'
 				. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
 				. '</button>';
 			$out .= '<div class="okcts-modal-content"></div>';
@@ -850,7 +850,7 @@ final class Shortcodes {
 				: '';
 			$out .= '<div class="okcts-countdown-hero' . ( $has_image ? ' okcts-has-image' : '' ) . '" style="' . esc_attr( $bg_style ) . '">';
 			$out .= '<div class="okcts-countdown-hero-inner">';
-			$out .= $this->countdown_timer_html( [ __( 'Tage', 'oikode-ct-suite' ), __( 'Std', 'oikode-ct-suite' ), __( 'Min', 'oikode-ct-suite' ), __( 'Sek', 'oikode-ct-suite' ) ] );
+			$out .= $this->countdown_timer_html( [ __( 'Days', 'oikode-ct-suite' ), __( 'Hrs', 'oikode-ct-suite' ), __( 'Min', 'oikode-ct-suite' ), __( 'Sec', 'oikode-ct-suite' ) ] );
 			$out .= '<div class="okcts-countdown-content">';
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
@@ -870,7 +870,7 @@ final class Shortcodes {
 			if ( $img_url && $img_url !== $dummy_url ) {
 				$out .= '<div class="okcts-countdown-ring-img"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy"></div>';
 			}
-			$out .= $this->countdown_timer_html( [ __( 'Tage', 'oikode-ct-suite' ), __( 'Std', 'oikode-ct-suite' ), __( 'Min', 'oikode-ct-suite' ), __( 'Sek', 'oikode-ct-suite' ) ] );
+			$out .= $this->countdown_timer_html( [ __( 'Days', 'oikode-ct-suite' ), __( 'Hrs', 'oikode-ct-suite' ), __( 'Min', 'oikode-ct-suite' ), __( 'Sec', 'oikode-ct-suite' ) ] );
 			$out .= '<div class="okcts-countdown-ring-info">';
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
@@ -901,7 +901,7 @@ final class Shortcodes {
 				$out .= '<span class="okcts-countdown-time">' . esc_html( implode( ' · ', $meta_bits ) ) . '</span>';
 			}
 			$out .= '</div>';
-			$out .= $this->countdown_timer_html( [ __( 'T', 'oikode-ct-suite' ), __( 'H', 'oikode-ct-suite' ), __( 'M', 'oikode-ct-suite' ), __( 'S', 'oikode-ct-suite' ) ] );
+			$out .= $this->countdown_timer_html( [ __( 'D', 'oikode-ct-suite' ), __( 'H', 'oikode-ct-suite' ), __( 'M', 'oikode-ct-suite' ), __( 'S', 'oikode-ct-suite' ) ] );
 			$out .= '</div>';
 		} elseif ( 'split' === $style ) {
 			// Split: Bild links, Timer + Infos rechts (oder Akzent-Panel ohne Bild).
@@ -924,7 +924,7 @@ final class Shortcodes {
 			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
 				$out .= '<p class="okcts-countdown-location">' . esc_html( (string) $event->location_name ) . '</p>';
 			}
-			$out .= $this->countdown_timer_html( [ __( 'Tage', 'oikode-ct-suite' ), __( 'Std', 'oikode-ct-suite' ), __( 'Min', 'oikode-ct-suite' ), __( 'Sek', 'oikode-ct-suite' ) ] );
+			$out .= $this->countdown_timer_html( [ __( 'Days', 'oikode-ct-suite' ), __( 'Hrs', 'oikode-ct-suite' ), __( 'Min', 'oikode-ct-suite' ), __( 'Sec', 'oikode-ct-suite' ) ] );
 			$out .= '</div></div>';
 		} else {
 			// Card / Minimal: kompakte Darstellung mit Timer links/oben.
@@ -933,7 +933,7 @@ final class Shortcodes {
 				$out .= '<div class="okcts-countdown-image"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy"></div>';
 			}
 			$out .= '<div class="okcts-countdown-main">';
-			$out .= $this->countdown_timer_html( [ __( 'T', 'oikode-ct-suite' ), __( 'H', 'oikode-ct-suite' ), __( 'M', 'oikode-ct-suite' ), __( 'S', 'oikode-ct-suite' ) ] );
+			$out .= $this->countdown_timer_html( [ __( 'D', 'oikode-ct-suite' ), __( 'H', 'oikode-ct-suite' ), __( 'M', 'oikode-ct-suite' ), __( 'S', 'oikode-ct-suite' ) ] );
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
 				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
@@ -1116,18 +1116,18 @@ final class Shortcodes {
 			. ' data-okcts-time-range="' . esc_attr( $atts['time_range'] ) . '"'
 			. ' data-okcts-show-services="' . esc_attr( $atts['show_services'] ) . '">';
 		$out .= '<div class="okcts-calendar-header">';
-		$out .= '<button type="button" class="okcts-calendar-nav-button okcts-calendar-prev" aria-label="Zurück">';
+		$out .= '<button type="button" class="okcts-calendar-nav-button okcts-calendar-prev" aria-label="' . esc_attr__( 'Back', 'oikode-ct-suite' ) . '">';
 		$out .= '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
 		$out .= '</button>';
 		$out .= '<h3 class="okcts-calendar-title">' . esc_html( self::calendar_title( $view, $anchor ) ) . '</h3>';
 		$out .= '<div class="okcts-calendar-header-right">';
 		// View-Umschalter (Monat / Woche / Tag)
 		$out .= '<div class="okcts-calendar-views">';
-		foreach ( [ 'month' => 'Monat', 'week' => 'Woche', 'day' => 'Tag' ] as $v => $vlabel ) {
+		foreach ( [ 'month' => __( 'Month', 'oikode-ct-suite' ), 'week' => __( 'Week', 'oikode-ct-suite' ), 'day' => __( 'Day', 'oikode-ct-suite' ) ] as $v => $vlabel ) {
 			$out .= '<button type="button" class="okcts-calendar-view-btn' . ( $v === $view ? ' active' : '' ) . '" data-okcts-view="' . esc_attr( $v ) . '">' . esc_html( $vlabel ) . '</button>';
 		}
 		$out .= '</div>';
-		$out .= '<button type="button" class="okcts-calendar-nav-button okcts-calendar-next" aria-label="Vor">';
+		$out .= '<button type="button" class="okcts-calendar-nav-button okcts-calendar-next" aria-label="' . esc_attr__( 'Next', 'oikode-ct-suite' ) . '">';
 		$out .= '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
 		$out .= '</button>';
 		$out .= '</div>';
@@ -1149,8 +1149,8 @@ final class Shortcodes {
 		if ( 'modal' === $event_action ) {
 			$out .= '<div class="okcts-modal" hidden>';
 			$out .= '<div class="okcts-modal-backdrop"></div>';
-			$out .= '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="Termin-Details">';
-			$out .= '<button type="button" class="okcts-modal-close" aria-label="Schließen">'
+			$out .= '<div class="okcts-modal-dialog" role="dialog" aria-modal="true" aria-label="' . esc_attr__( 'Event details', 'oikode-ct-suite' ) . '">';
+			$out .= '<button type="button" class="okcts-modal-close" aria-label="' . esc_attr__( 'Close', 'oikode-ct-suite' ) . '">'
 				. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
 				. '</button>';
 			$out .= '<div class="okcts-modal-content"></div>';
@@ -1572,7 +1572,7 @@ final class Shortcodes {
 				$out .= '</div>';
 			}
 			if ( count( $day_events ) > 2 ) {
-				$out .= '<div class="okcts-calendar-more" role="button" tabindex="0" title="' . esc_attr__( 'Alle Termine des Tages anzeigen', 'oikode-ct-suite' ) . '">+' . ( count( $day_events ) - 2 ) . '</div>';
+				$out .= '<div class="okcts-calendar-more" role="button" tabindex="0" title="' . esc_attr__( 'Show all events of the day', 'oikode-ct-suite' ) . '">+' . ( count( $day_events ) - 2 ) . '</div>';
 			}
 			$out .= '</div>';
 		}
@@ -1653,7 +1653,7 @@ final class Shortcodes {
 	): string {
 		$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
 		$today      = wp_date( 'Y-m-d' );
-		$weekday_full = [ 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag' ];
+		$weekday_full = [ __( 'Monday', 'oikode-ct-suite' ), __( 'Tuesday', 'oikode-ct-suite' ), __( 'Wednesday', 'oikode-ct-suite' ), __( 'Thursday', 'oikode-ct-suite' ), __( 'Friday', 'oikode-ct-suite' ), __( 'Saturday', 'oikode-ct-suite' ), __( 'Sunday', 'oikode-ct-suite' ) ];
 
 		$out = '<div class="okcts-week-grid">';
 		for ( $i = 0; $i < 7; $i++ ) {
@@ -1697,7 +1697,7 @@ final class Shortcodes {
 			return self::event_covers_date( $e, $anchor );
 		} ) );
 		if ( empty( $day_events ) ) {
-			return '<div class="okcts-day-empty">' . esc_html__( 'Keine Termine an diesem Tag.', 'oikode-ct-suite' ) . '</div>';
+			return '<div class="okcts-day-empty">' . esc_html__( 'No events on this day.', 'oikode-ct-suite' ) . '</div>';
 		}
 		$out = '<div class="okcts-day-list">';
 		foreach ( $day_events as $event ) {
@@ -2002,21 +2002,21 @@ final class Shortcodes {
 
 		if ( null !== $lat ) {
 			$html .= '<a class="okcts-place-link" href="' . esc_url( sprintf( 'https://www.openstreetmap.org/?mlat=%s&mlon=%s#map=17/%s/%s', $lat, $lng, $lat, $lng ) ) . '" target="_blank" rel="noopener noreferrer">'
-				. esc_html__( 'Karte (OpenStreetMap)', 'oikode-ct-suite' ) . '</a>';
+				. esc_html__( 'Map (OpenStreetMap)', 'oikode-ct-suite' ) . '</a>';
 			$html .= '<a class="okcts-place-link okcts-place-route" href="' . esc_url( sprintf( 'https://www.openstreetmap.org/directions?to=%s%%2C%s', $lat, $lng ) ) . '" target="_blank" rel="noopener noreferrer">'
-				. esc_html__( 'Route planen', 'oikode-ct-suite' ) . '</a>';
+				. esc_html__( 'Plan route', 'oikode-ct-suite' ) . '</a>';
 		} else {
 			$html .= '<a class="okcts-place-link" href="' . esc_url( 'https://www.openstreetmap.org/search?query=' . rawurlencode( $addr ) ) . '" target="_blank" rel="noopener noreferrer">'
-				. esc_html__( 'Karte (OpenStreetMap)', 'oikode-ct-suite' ) . '</a>';
+				. esc_html__( 'Map (OpenStreetMap)', 'oikode-ct-suite' ) . '</a>';
 			$html .= '<a class="okcts-place-link okcts-place-route" href="' . esc_url( 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode( $addr ) ) . '" target="_blank" rel="noopener noreferrer">'
-				. esc_html__( 'Route planen', 'oikode-ct-suite' ) . '</a>';
+				. esc_html__( 'Plan route', 'oikode-ct-suite' ) . '</a>';
 		}
 		$html .= '</div>';
 
 		if ( $show_map && null !== $lat ) {
 			$d = 0.004;
 			$bbox = sprintf( '%F%%2C%F%%2C%F%%2C%F', $lng - $d, $lat - $d, $lng + $d, $lat + $d );
-			$html .= '<iframe class="okcts-place-map" loading="lazy" title="' . esc_attr__( 'Karte', 'oikode-ct-suite' ) . '" src="'
+			$html .= '<iframe class="okcts-place-map" loading="lazy" title="' . esc_attr__( 'Card', 'oikode-ct-suite' ) . '" src="'
 				. esc_url( sprintf( 'https://www.openstreetmap.org/export/embed.html?bbox=%s&layer=mapnik&marker=%s%%2C%s', $bbox, $lat, $lng ) )
 				. '"></iframe>';
 		}
@@ -2376,10 +2376,10 @@ final class Shortcodes {
 		$persons_repo = $show_leaders ? new \Oikode\CtSuite\Sync\GroupPersonsRepository() : null;
 
 		$weekdays = [
-			'0' => __( 'Sonntag', 'oikode-ct-suite' ), '1' => __( 'Montag', 'oikode-ct-suite' ),
-			'2' => __( 'Dienstag', 'oikode-ct-suite' ), '3' => __( 'Mittwoch', 'oikode-ct-suite' ),
-			'4' => __( 'Donnerstag', 'oikode-ct-suite' ), '5' => __( 'Freitag', 'oikode-ct-suite' ),
-			'6' => __( 'Samstag', 'oikode-ct-suite' ), '7' => __( 'Sonntag', 'oikode-ct-suite' ),
+			'0' => __( 'Sunday', 'oikode-ct-suite' ), '1' => __( 'Monday', 'oikode-ct-suite' ),
+			'2' => __( 'Tuesday', 'oikode-ct-suite' ), '3' => __( 'Wednesday', 'oikode-ct-suite' ),
+			'4' => __( 'Thursday', 'oikode-ct-suite' ), '5' => __( 'Friday', 'oikode-ct-suite' ),
+			'6' => __( 'Saturday', 'oikode-ct-suite' ), '7' => __( 'Sunday', 'oikode-ct-suite' ),
 		];
 
 		$wrapper = trim( 'okcts-groups okcts-groups-' . $layout . ' ' . sanitize_html_class( (string) $atts['class'] ) );
@@ -2414,7 +2414,7 @@ final class Shortcodes {
 			if ( $show_leaders && $persons_repo ) {
 				$leaders = $persons_repo->for_group( (int) $group->group_id );
 				if ( $leaders ) {
-					$out .= '<div class="okcts-group-leaders"><span class="okcts-group-leaders-label">' . esc_html__( 'Leitung:', 'oikode-ct-suite' ) . '</span>';
+					$out .= '<div class="okcts-group-leaders"><span class="okcts-group-leaders-label">' . esc_html__( 'Leadership:', 'oikode-ct-suite' ) . '</span>';
 					foreach ( $leaders as $leader ) {
 						$out .= '<span class="okcts-group-leader">';
 						$img_url = '';
@@ -2435,11 +2435,11 @@ final class Shortcodes {
 
 			// Anmeldung: nur bei in CT öffentlich freigeschalteten Gruppen.
 			if ( ! empty( $group->is_public ) ) {
-				$signup_label = ! empty( $group->sign_up_headline ) ? (string) $group->sign_up_headline : __( 'Anmelden', 'oikode-ct-suite' );
+				$signup_label = ! empty( $group->sign_up_headline ) ? (string) $group->sign_up_headline : __( 'Log in', 'oikode-ct-suite' );
 				if ( ! empty( $group->homepage_url ) ) {
 					$out .= '<a class="okcts-group-signup" href="' . esc_url( (string) $group->homepage_url ) . '" target="_blank" rel="noopener">' . esc_html( $signup_label ) . '</a>';
 				} else {
-					$out .= '<span class="okcts-group-signup-hint">' . esc_html__( 'Anmeldung möglich', 'oikode-ct-suite' ) . '</span>';
+					$out .= '<span class="okcts-group-signup-hint">' . esc_html__( 'Login possible', 'oikode-ct-suite' ) . '</span>';
 				}
 			}
 

@@ -17,20 +17,20 @@ defined( 'ABSPATH' ) || exit;
 
 // Gruppen (Reihenfolge = Anzeige-Reihenfolge).
 $ok_groups = [
-	'kalender' => __( 'Kalender', 'oikode-ct-suite' ),
-	'termine'  => __( 'Termine', 'oikode-ct-suite' ),
-	'dienste'  => __( 'Dienste', 'oikode-ct-suite' ),
-	'ablauf'   => __( 'Ablauf (Agenda)', 'oikode-ct-suite' ),
+	'kalender' => __( 'Calendar', 'oikode-ct-suite' ),
+	'termine'  => __( 'Events', 'oikode-ct-suite' ),
+	'dienste'  => __( 'Services', 'oikode-ct-suite' ),
+	'ablauf'   => __( 'Agenda', 'oikode-ct-suite' ),
 ];
 
 // Sektionen: label, group ('' = direkter Side-Nav-Punkt), partial.
 $ok_sections = [
-	'kalender'               => [ 'label' => __( 'Kalender & Auswahl', 'oikode-ct-suite' ), 'group' => 'kalender', 'partial' => 'kalender-auswahl' ],
-	'termine'                => [ 'label' => __( 'Termine', 'oikode-ct-suite' ),              'group' => 'termine',  'partial' => 'termine' ],
-	'dienste'                => [ 'label' => __( 'Auswahl', 'oikode-ct-suite' ),              'group' => 'dienste',  'partial' => 'dienste-auswahl' ],
-	'dienste-importierte'    => [ 'label' => __( 'Importierte', 'oikode-ct-suite' ),          'group' => 'dienste',  'partial' => 'dienste-importierte' ],
-	'ablauf'                 => [ 'label' => __( 'Konfiguration', 'oikode-ct-suite' ),       'group' => 'ablauf',   'partial' => 'ablauf' ],
-	'sync'                   => [ 'label' => __( 'Synchronisation', 'oikode-ct-suite' ),     'group' => '',         'partial' => 'sync' ],
+	'kalender'               => [ 'label' => __( 'Calendar & selection', 'oikode-ct-suite' ), 'group' => 'kalender', 'partial' => 'kalender-auswahl' ],
+	'termine'                => [ 'label' => __( 'Events', 'oikode-ct-suite' ),              'group' => 'termine',  'partial' => 'termine' ],
+	'dienste'                => [ 'label' => __( 'Selection', 'oikode-ct-suite' ),              'group' => 'dienste',  'partial' => 'dienste-auswahl' ],
+	'dienste-importierte'    => [ 'label' => __( 'Imported', 'oikode-ct-suite' ),          'group' => 'dienste',  'partial' => 'dienste-importierte' ],
+	'ablauf'                 => [ 'label' => __( 'Configuration', 'oikode-ct-suite' ),       'group' => 'ablauf',   'partial' => 'ablauf' ],
+	'sync'                   => [ 'label' => __( 'Sync', 'oikode-ct-suite' ),     'group' => '',         'partial' => 'sync' ],
 ];
 
 $ok_section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : 'kalender'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -69,14 +69,14 @@ $ok_notice_key  = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_G
 $ok_sync_notice = Sync::notice();
 ?>
 <div class="ok-section-header">
-	<h2><?php esc_html_e( 'Kalender & Termine', 'oikode-ct-suite' ); ?></h2>
+	<h2><?php esc_html_e( 'Calendars & events', 'oikode-ct-suite' ); ?></h2>
 	<p class="ok-section-description">
-		<?php esc_html_e( 'Synchronisierte ChurchTools-Daten: Kalender, Termine und Dienste.', 'oikode-ct-suite' ); ?>
+		<?php esc_html_e( 'Synced ChurchTools data: calendars, events and services.', 'oikode-ct-suite' ); ?>
 	</p>
 </div>
 
 <?php if ( ! $ok_tables_ok ) : ?>
-	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Plugin-Tabellen fehlen. Bitte das Plugin einmal deaktivieren und wieder aktivieren.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Plugin tables are missing. Please deactivate and reactivate the plugin once.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>
 
 <?php if ( ! $ok_conn->is_configured() ) : ?>
@@ -84,19 +84,19 @@ $ok_sync_notice = Sync::notice();
 		<?php
 		printf(
 			/* translators: %s: Link zu den Einstellungen */
-			esc_html__( 'ChurchTools-Verbindung ist nicht konfiguriert. Bitte zuerst %s hinterlegen.', 'oikode-ct-suite' ),
-			'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_SETTINGS . '&section=tenant' ) ) . '">' . esc_html__( 'Tenant und Zugang', 'oikode-ct-suite' ) . '</a>'
+			esc_html__( 'ChurchTools connection is not configured. Please provide %s first.', 'oikode-ct-suite' ),
+			'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_SETTINGS . '&section=tenant' ) ) . '">' . esc_html__( 'Tenant and access', 'oikode-ct-suite' ) . '</a>'
 		);
 		?>
 	</p></div>
 <?php endif; ?>
 
 <?php if ( 'selection_saved' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Auswahl gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Selection saved.', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'invalid' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Ungültige Aktion.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Invalid action.', 'oikode-ct-suite' ); ?></p></div>
 <?php elseif ( 'settings_saved' === $ok_notice_key ) : ?>
-	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Einstellungen gespeichert.', 'oikode-ct-suite' ); ?></p></div>
+	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Settings saved.', 'oikode-ct-suite' ); ?></p></div>
 <?php endif; ?>
 
 <?php if ( $ok_sync_notice ) : ?>
@@ -105,7 +105,7 @@ $ok_sync_notice = Sync::notice();
 
 <div class="ok-settings-layout">
 
-	<nav class="ok-settings-nav" aria-label="<?php esc_attr_e( 'Kalender-&-Termine-Bereiche', 'oikode-ct-suite' ); ?>">
+	<nav class="ok-settings-nav" aria-label="<?php esc_attr_e( 'Calendar & event sections', 'oikode-ct-suite' ); ?>">
 		<?php foreach ( $ok_groups as $ok_gkey => $ok_glabel ) : ?>
 			<div class="ok-nav-group"><?php echo esc_html( $ok_glabel ); ?></div>
 			<?php foreach ( $ok_sections as $ok_key => $ok_sec ) : ?>

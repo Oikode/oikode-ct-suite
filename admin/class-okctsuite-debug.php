@@ -42,19 +42,19 @@ final class Debug {
 
 	public function handle_clear(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'No permission.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( self::NONCE );
 
 		Logger::clear_log();
-		Logger::info( 'debug', 'Log wurde über den Admin-Bereich geleert.' );
+		Logger::info( 'debug', __( 'Log cleared via admin area.', 'oikode-ct-suite' ) );
 
 		$this->back( 'cleared' );
 	}
 
 	public function handle_export(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'No permission.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( self::NONCE );
 

@@ -50,11 +50,11 @@ final class Cron {
 	public function add_schedules( array $schedules ): array {
 		$schedules['okcts_15min'] = [
 			'interval' => 15 * MINUTE_IN_SECONDS,
-			'display'  => __( 'Alle 15 Minuten (CT-Suite)', 'oikode-ct-suite' ),
+			'display'  => __( 'Every 15 minutes (CT Suite)', 'oikode-ct-suite' ),
 		];
 		$schedules['okcts_30min'] = [
 			'interval' => 30 * MINUTE_IN_SECONDS,
-			'display'  => __( 'Alle 30 Minuten (CT-Suite)', 'oikode-ct-suite' ),
+			'display'  => __( 'Every 30 minutes (CT Suite)', 'oikode-ct-suite' ),
 		];
 		return $schedules;
 	}

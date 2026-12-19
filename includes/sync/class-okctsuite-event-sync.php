@@ -56,7 +56,7 @@ final class EventSync {
 		}
 
 		if ( empty( $calendar_ids ) ) {
-			return new \WP_Error( 'no_calendars_selected', __( 'Keine Kalender ausgewählt.', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'no_calendars_selected', __( 'No calendars selected.', 'oikode-ct-suite' ) );
 		}
 
 		Logger::info( 'event_sync', 'Termin-Sync gestartet', [
@@ -176,12 +176,12 @@ final class EventSync {
 
 		$appointment_id = $base['id'] ?? null;
 		if ( ! $appointment_id ) {
-			return new \WP_Error( 'missing_id', __( 'Appointment hat keine ID', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'missing_id', __( 'Appointment has no ID', 'oikode-ct-suite' ) );
 		}
 
 		$title = (string) ( $base['title'] ?? $base['caption'] ?? $calc['caption'] ?? '' );
 		if ( '' === $title ) {
-			$title = __( 'Unbenannt', 'oikode-ct-suite' );
+			$title = __( 'Unnamed', 'oikode-ct-suite' );
 		}
 		if ( ! empty( $appointment['titleSuffix'] ) ) {
 			$title .= ' ' . (string) $appointment['titleSuffix'];
@@ -246,7 +246,7 @@ final class EventSync {
 		$start     = $this->format_datetime( $start_raw );
 		$end       = $this->format_datetime( $end_raw );
 		if ( '' === $start ) {
-			return new \WP_Error( 'missing_start', __( 'Appointment ohne gültiges Startdatum', 'oikode-ct-suite' ) );
+			return new \WP_Error( 'missing_start', __( 'Appointment without a valid start date', 'oikode-ct-suite' ) );
 		}
 
 		// Tags (optional, JSON).

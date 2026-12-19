@@ -126,7 +126,7 @@ final class ServiceSync {
 			'raw_payload'      => wp_json_encode( $group ),
 		] );
 
-		return $ok ? [ 'id' => $ok, 'action' => $existing ? 'update' : 'insert' ] : new \WP_Error( 'upsert_failed', __( 'Service-Gruppe konnte nicht gespeichert werden', 'oikode-ct-suite' ) );
+		return $ok ? [ 'id' => $ok, 'action' => $existing ? 'update' : 'insert' ] : new \WP_Error( 'upsert_failed', __( 'Service group could not be saved', 'oikode-ct-suite' ) );
 	}
 
 	/** @return array{id:int,action:string}|\WP_Error */
@@ -143,6 +143,6 @@ final class ServiceSync {
 			'raw_payload'      => wp_json_encode( $service ),
 		] );
 
-		return $ok ? [ 'id' => $ok, 'action' => $existing ? 'update' : 'insert' ] : new \WP_Error( 'upsert_failed', __( 'Dienst konnte nicht gespeichert werden', 'oikode-ct-suite' ) );
+		return $ok ? [ 'id' => $ok, 'action' => $existing ? 'update' : 'insert' ] : new \WP_Error( 'upsert_failed', __( 'Service could not be saved', 'oikode-ct-suite' ) );
 	}
 }

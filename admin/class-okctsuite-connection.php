@@ -57,17 +57,17 @@ final class Connection {
 		printf(
 			'<div class="notice notice-info"><p><strong>%s</strong> %s <a href="%s">%s</a> · <a href="%s">%s</a></p></div>',
 			esc_html__( 'oikode-ct-suite:', 'oikode-ct-suite' ),
-			esc_html__( 'Die ChurchTools-Verbindung ist noch nicht eingerichtet.', 'oikode-ct-suite' ),
+			esc_html__( 'The ChurchTools connection is not configured yet.', 'oikode-ct-suite' ),
 			esc_url( $settings_url ),
-			esc_html__( 'ChurchTools-URL und Zugang eintragen', 'oikode-ct-suite' ),
+			esc_html__( 'Enter ChurchTools URL and credentials', 'oikode-ct-suite' ),
 			esc_url( $dismiss ),
-			esc_html__( 'Hinweis ausblenden', 'oikode-ct-suite' )
+			esc_html__( 'Dismiss notice', 'oikode-ct-suite' )
 		);
 	}
 
 	public function dismiss_setup(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'No permission.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( 'okcts_setup_dismiss' );
 		update_user_meta( get_current_user_id(), 'okcts_setup_dismissed', 1 );
@@ -87,7 +87,7 @@ final class Connection {
 
 	public function handle(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'No permission.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( 'okcts_connection' );
 

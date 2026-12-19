@@ -53,7 +53,7 @@ final class Sync {
 
 	public function handle(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'No permission.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( 'okcts_sync' );
 
@@ -95,7 +95,7 @@ final class Sync {
 		if ( get_transient( 'okcts_sync_lock' ) ) {
 			set_transient( 'okcts_sync_notice_' . get_current_user_id(), [
 				'type'    => 'warning',
-				'message' => __( 'Eine Synchronisation läuft bereits – bitte kurz warten.', 'oikode-ct-suite' ),
+				'message' => __( 'A sync is already running – please wait a moment.', 'oikode-ct-suite' ),
 			], MINUTE_IN_SECONDS );
 			$this->back( [ 'okcts_notice' => 'sync_locked' ] );
 			return;
@@ -110,7 +110,7 @@ final class Sync {
 			'posts'            => ( new \Oikode\CtSuite\Sync\PostSync() )->sync(),
 			'service_groups'   => ( new ServiceSync() )->sync_groups(),
 			'services'         => ( new ServiceSync() )->sync_services(),
-			default            => new \WP_Error( 'unknown_sync', __( 'Unbekannter Sync-Typ.', 'oikode-ct-suite' ) ),
+			default            => new \WP_Error( 'unknown_sync', __( 'Unknown sync type.', 'oikode-ct-suite' ) ),
 		};
 
 		if ( is_wp_error( $result ) ) {
@@ -137,59 +137,59 @@ final class Sync {
 		if ( 'agendas' === $kind ) {
 			return sprintf(
 				/* translators: 1: geprüfte Events, 2: Agenden, 3: Ablauf-Einträge, 4: Lieder, 5: Fehler */
-				__( '%1$d Termine geprüft, %2$d Abläufe synchronisiert (%3$d Einträge, %4$d Lieder%5$s)', 'oikode-ct-suite' ),
+				__( '%1\$d events checked, %2\$d agendas synced (%3\$d items, %4\$d songs%5\$s)', 'oikode-ct-suite' ),
 				(int) $stats['events_checked'],
 				(int) $stats['agendas_synced'],
 				(int) $stats['items_imported'],
 				(int) $stats['songs_imported'],
-				(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d Fehler', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
+				(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d errors', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
 			);
 		}
 
 		if ( 'service_groups' === $kind ) {
 			return sprintf(
 				/* translators: 1: Gesamt, 2: neu, 3: aktualisiert, 4: Fehler */
-				__( '%1$d Dienst-Gruppen synchronisiert (%2$d neu, %3$d aktualisiert%4$s)', 'oikode-ct-suite' ),
+				__( '%1\$d service groups synced (%2\$d new, %3\$d updated%4\$s)', 'oikode-ct-suite' ),
 				(int) $stats['total'],
 				(int) $stats['inserted'],
 				(int) $stats['updated'],
-				(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d Fehler', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
+				(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d errors', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
 			);
 		}
 
 		if ( 'services' === $kind ) {
 			return sprintf(
 				/* translators: 1: Gesamt, 2: neu, 3: aktualisiert, 4: übersprungen, 5: Fehler */
-				__( '%1$d Dienste synchronisiert (%2$d neu, %3$d aktualisiert, %4$d übersprungen%5$s)', 'oikode-ct-suite' ),
+				__( '%1\$d services synced (%2\$d new, %3\$d updated, %4\$d skipped%5\$s)', 'oikode-ct-suite' ),
 				(int) $stats['total'],
 				(int) $stats['inserted'],
 				(int) $stats['updated'],
 				(int) ( $stats['skipped'] ?? 0 ),
-				(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d Fehler', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
+				(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d errors', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
 			);
 		}
 
 		if ( 'calendars' === $kind ) {
 			return sprintf(
 				/* translators: 1: Kalendertotal, 2: neue Kalender, 3: aktualisierte Kalender, 4: Fehler */
-				__( '%1$d Kalender synchronisiert (%2$d neu, %3$d aktualisiert%4$s)', 'oikode-ct-suite' ),
+				__( '%1\$d calendars synced (%2\$d new, %3\$d updated%4\$s)', 'oikode-ct-suite' ),
 				(int) $stats['total'],
 				(int) $stats['inserted'],
 				(int) $stats['updated'],
-				(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d Fehler', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
+				(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d errors', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
 			);
 		}
 
 		return sprintf(
 			/* translators: 1: Kalender, 2: Appointments, 3: neue Termine, 4: aktualisierte Termine, 5: übersprungene, 6: zugeordnete Dienste, 7: Fehler */
-			__( '%1$d Kalender verarbeitet, %2$d Termine gefunden (%3$d neu, %4$d aktualisiert, %5$d übersprungen%6$s, %7$d Dienste)', 'oikode-ct-suite' ),
+			__( '%1\$d calendars processed, %2\$d events found (%3\$d new, %4\$d updated, %5\$d skipped%6\$s, %7\$d services)', 'oikode-ct-suite' ),
 			(int) $stats['calendars_processed'],
 			(int) $stats['appointments_found'],
 			(int) $stats['events_inserted'],
 			(int) $stats['events_updated'],
 			(int) $stats['events_skipped'],
-			(int) ( $stats['services_imported'] ?? 0 ) > 0 ? sprintf( ', ' . __( '%d Dienste', 'oikode-ct-suite' ), (int) $stats['services_imported'] ) : '',
-			(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d Fehler', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
+			(int) ( $stats['services_imported'] ?? 0 ) > 0 ? sprintf( ', ' . __( '%d services', 'oikode-ct-suite' ), (int) $stats['services_imported'] ) : '',
+			(int) $stats['errors'] > 0 ? sprintf( ', ' . __( '%d errors', 'oikode-ct-suite' ), (int) $stats['errors'] ) : ''
 		);
 	}
 

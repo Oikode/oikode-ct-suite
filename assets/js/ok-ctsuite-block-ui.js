@@ -42,7 +42,7 @@
 	/** Tab-Leiste „Einstellungen | Design" für den Inspector. */
 	function tabBar( activeTab, setActiveTab ) {
 		var tabs = [
-			{ id: 'einstellungen', label: __( 'Einstellungen', 'oikode-ct-suite' ) },
+			{ id: 'einstellungen', label: __( 'Settings', 'oikode-ct-suite' ) },
 			{ id: 'design', label: __( 'Design', 'oikode-ct-suite' ) }
 		];
 		return el( 'div', {
@@ -113,7 +113,7 @@
 				} );
 			} )
 			: [ el( 'p', { key: 'none', style: { fontSize: '12px', color: '#999', fontStyle: 'italic' } },
-				__( 'Keine Kalender synchronisiert.', 'oikode-ct-suite' ) ) ];
+				__( 'No calendars synced.', 'oikode-ct-suite' ) ) ];
 	}
 
 	/** Tag-Checkboxen (Mehrfachauswahl, ODER). */
@@ -129,7 +129,7 @@
 				} );
 			} )
 			: [ el( 'p', { key: 'none', style: { fontSize: '12px', color: '#999', fontStyle: 'italic' } },
-				__( 'Keine Tags in den synchronisierten Terminen.', 'oikode-ct-suite' ) ) ];
+				__( 'No tags in the synced events.', 'oikode-ct-suite' ) ) ];
 	}
 
 	/** Filter-PanelBody: Hinweis + Kalender + Tags. */
@@ -141,7 +141,7 @@
 			onToggle: onToggle
 		},
 			el( 'p', { style: { fontSize: '11px', color: '#666', marginBottom: '8px' } },
-				hint || __( 'Keine Auswahl = alle synchronisierten Kalender. Tags: ODER-Filter.', 'oikode-ct-suite' )
+				hint || __( 'No selection = all synced calendars. Tags: OR filter.', 'oikode-ct-suite' )
 			),
 			calendarControls( attributes, setAttributes, onPatch ),
 			el( 'p', { style: { fontSize: '11px', color: '#666', marginTop: '16px', marginBottom: '4px', fontWeight: 600 } },
@@ -156,14 +156,14 @@
 		var colorMode = attributes.color_mode
 			|| ( attributes.use_calendar_colors ? 'calendar' : 'theme' );
 		return el( PanelBody, {
-			title: __( 'Farbmodus', 'oikode-ct-suite' ),
+			title: __( 'Color mode', 'oikode-ct-suite' ),
 			initialOpen: true,
 			opened: opened,
 			onToggle: onToggle
-		}, segControl( __( 'Farbe', 'oikode-ct-suite' ), colorMode, [
-			{ label: __( 'Kalender', 'oikode-ct-suite' ), value: 'calendar' },
+		}, segControl( __( 'Color', 'oikode-ct-suite' ), colorMode, [
+			{ label: __( 'Calendar', 'oikode-ct-suite' ), value: 'calendar' },
 			{ label: __( 'Theme', 'oikode-ct-suite' ), value: 'theme' },
-			{ label: __( 'Individuell', 'oikode-ct-suite' ), value: 'custom' }
+			{ label: __( 'Custom', 'oikode-ct-suite' ), value: 'custom' }
 		], function ( v ) { setAttributes( { color_mode: v } ); } ) );
 	}
 
@@ -175,7 +175,7 @@
 			return null;
 		}
 		return el( PanelColorSettings, {
-			title: __( 'Individuelle Farben', 'oikode-ct-suite' ),
+			title: __( 'Custom colors', 'oikode-ct-suite' ),
 			initialOpen: true,
 			opened: opened,
 			onToggle: onToggle,
@@ -183,17 +183,17 @@
 				{
 					value: attributes.color_primary,
 					onChange: function ( v ) { setAttributes( { color_primary: v } ); },
-					label: __( 'Akzentfarbe', 'oikode-ct-suite' )
+					label: __( 'Accent color', 'oikode-ct-suite' )
 				},
 				{
 					value: attributes.color_text,
 					onChange: function ( v ) { setAttributes( { color_text: v } ); },
-					label: __( 'Textfarbe', 'oikode-ct-suite' )
+					label: __( 'Text color', 'oikode-ct-suite' )
 				},
 				{
 					value: attributes.color_bg,
 					onChange: function ( v ) { setAttributes( { color_bg: v } ); },
-					label: __( 'Hintergrund', 'oikode-ct-suite' )
+					label: __( 'Background', 'oikode-ct-suite' )
 				}
 			]
 		} );

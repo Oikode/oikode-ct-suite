@@ -104,9 +104,9 @@
 			var einstellungenPanels = [
 				! forceCarousel && presets.length > 0 && UI.panel( __( 'Preset', 'oikode-ct-suite' ), 'preset', state, [
 					el( SelectControl, {
-						label: __( 'Preset anwenden', 'oikode-ct-suite' ),
+						label: __( 'Apply preset', 'oikode-ct-suite' ),
 						value: '',
-						options: [ { label: __( '— Preset wählen —', 'oikode-ct-suite' ), value: '' } ].concat(
+						options: [ { label: __( '— Choose preset —', 'oikode-ct-suite' ), value: '' } ].concat(
 							presets.map( function ( p ) { return { label: p.name, value: p.id }; } )
 						),
 						onChange: function ( v ) {
@@ -115,45 +115,45 @@
 								applyPreset( preset, attributes, setAttributes );
 							}
 						},
-						help: __( 'Überschreibt die Attribute mit der gespeicherten Kombination.', 'oikode-ct-suite' )
+						help: __( 'Overwrites the attributes with the saved combination.', 'oikode-ct-suite' )
 					} )
 				], true ),
-				UI.panel( __( 'Stil', 'oikode-ct-suite' ), 'layout_stil', state, [
+				UI.panel( __( 'Style', 'oikode-ct-suite' ), 'layout_stil', state, [
 					! forceCarousel && el( 'p', { className: 'okcts-block-hint', style: { margin: '0 0 8px', opacity: 0.75, fontSize: '12px' } },
-						__( 'Tipp: Für eine Slider-Ansicht gibt es den eigenen Block „ChurchTools: Karussell“.', 'oikode-ct-suite' )
+						__( 'Tip: for a slider view there is the dedicated block “ChurchTools: Carousel”.', 'oikode-ct-suite' )
 					),
-					segControl( __( 'Stil', 'oikode-ct-suite' ), forceCarousel ? ( attributes.grid_style || 'modern' ) : attributes.style, [
+					segControl( __( 'Style', 'oikode-ct-suite' ), forceCarousel ? ( attributes.grid_style || 'modern' ) : attributes.style, [
 						{ label: __( 'Modern', 'oikode-ct-suite' ), value: 'modern' },
-						{ label: __( 'Kompakt', 'oikode-ct-suite' ), value: 'compact' },
+						{ label: __( 'Compact', 'oikode-ct-suite' ), value: 'compact' },
 						{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
 					], function ( v ) { setAttributes( forceCarousel ? { grid_style: v } : { style: v } ); } )
 				], true ),
-				isCarousel && UI.panel( __( 'Karussell', 'oikode-ct-suite' ), 'karussell', state, [
-					segControl( __( 'Variante', 'oikode-ct-suite' ), attributes.carousel_variant || 'cards', [
-						{ label: __( 'Karten', 'oikode-ct-suite' ), value: 'cards' },
-						{ label: __( 'Groß (1)', 'oikode-ct-suite' ), value: 'full' },
+				isCarousel && UI.panel( __( 'Carousel', 'oikode-ct-suite' ), 'karussell', state, [
+					segControl( __( 'Variant', 'oikode-ct-suite' ), attributes.carousel_variant || 'cards', [
+						{ label: __( 'Cards', 'oikode-ct-suite' ), value: 'cards' },
+						{ label: __( 'Large (1)', 'oikode-ct-suite' ), value: 'full' },
 						{ label: __( 'Peek', 'oikode-ct-suite' ), value: 'peek' },
 						{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
 					], function ( v ) { setAttributes( { carousel_variant: v } ); } ),
-					'minimal' !== ( attributes.carousel_variant || 'cards' ) && 'full' !== ( attributes.carousel_variant || 'cards' ) && segControl( __( 'Slides pro Ansicht', 'oikode-ct-suite' ), attributes.columns || 3, [
+					'minimal' !== ( attributes.carousel_variant || 'cards' ) && 'full' !== ( attributes.carousel_variant || 'cards' ) && segControl( __( 'Slides per view', 'oikode-ct-suite' ), attributes.columns || 3, [
 						{ label: '1', value: 1 },
 						{ label: '2', value: 2 },
 						{ label: '3', value: 3 },
 						{ label: '4', value: 4 }
 					], function ( v ) { setAttributes( { columns: parseInt( v, 10 ) || 3 } ); } ),
 					el( TextControl, {
-						label: __( 'Autoplay (Sekunden)', 'oikode-ct-suite' ),
+						label: __( 'Autoplay (seconds)', 'oikode-ct-suite' ),
 						type: 'number',
 						value: attributes.carousel_autoplay,
 						onChange: function ( v ) { setAttributes( { carousel_autoplay: Math.max( 0, Math.min( 60, parseInt( v, 10 ) || 0 ) ) } ); },
 						min: 0,
 						max: 60,
-						help: __( '0 = Autoplay aus. Pausiert bei Hover/Fokus.', 'oikode-ct-suite' )
+						help: __( '0 = autoplay off. Pauses on hover/focus.', 'oikode-ct-suite' )
 					} )
 				] ),
-				UI.panel( __( 'Inhalt', 'oikode-ct-suite' ), 'inhalt', state, [
+				UI.panel( __( 'Content', 'oikode-ct-suite' ), 'inhalt', state, [
 					el( TextControl, {
-						label: __( 'Anzahl', 'oikode-ct-suite' ),
+						label: __( 'Count', 'oikode-ct-suite' ),
 						type: 'number',
 						value: attributes.limit,
 						onChange: function ( v ) { setAttributes( { limit: Math.max( 1, Math.min( 50, parseInt( v, 10 ) || 1 ) ) } ); },
@@ -161,81 +161,81 @@
 						max: 50
 					} ),
 					el( ToggleControl, {
-						label: __( 'Archiv', 'oikode-ct-suite' ),
+						label: __( 'Archive', 'oikode-ct-suite' ),
 						checked: attributes.archive,
 						onChange: function ( v ) { setAttributes( { archive: v } ); }
 					} ),
-					segControl( __( 'Zeitbereich', 'oikode-ct-suite' ), attributes.date_mode || 'now', [
-						{ label: __( 'Jetzt', 'oikode-ct-suite' ), value: 'now' },
-						{ label: __( 'Heute 0:00', 'oikode-ct-suite' ), value: 'day' }
+					segControl( __( 'Time range', 'oikode-ct-suite' ), attributes.date_mode || 'now', [
+						{ label: __( 'Now', 'oikode-ct-suite' ), value: 'now' },
+						{ label: __( 'Today 0:00', 'oikode-ct-suite' ), value: 'day' }
 					], function ( v ) { setAttributes( { date_mode: v } ); } ),
-					segControl( __( 'Sortierung', 'oikode-ct-suite' ), attributes.sort, [
-						{ label: __( 'Aufsteigend', 'oikode-ct-suite' ), value: 'asc' },
-						{ label: __( 'Absteigend', 'oikode-ct-suite' ), value: 'desc' }
+					segControl( __( 'Sorting', 'oikode-ct-suite' ), attributes.sort, [
+						{ label: __( 'Ascending', 'oikode-ct-suite' ), value: 'asc' },
+						{ label: __( 'Descending', 'oikode-ct-suite' ), value: 'desc' }
 					], function ( v ) { setAttributes( { sort: v } ); } )
 				] ),
-				UI.panel( __( 'Anzeige', 'oikode-ct-suite' ), 'anzeige', state, [
+				UI.panel( __( 'Display', 'oikode-ct-suite' ), 'anzeige', state, [
 					attributes.style !== 'minimal' && el( ToggleControl, {
-						label: __( 'Bild', 'oikode-ct-suite' ),
+						label: __( 'Image', 'oikode-ct-suite' ),
 						checked: attributes.show_image,
 						onChange: function ( v ) { setAttributes( { show_image: v } ); }
 					} ),
 					el( ToggleControl, {
-						label: __( 'Uhrzeit', 'oikode-ct-suite' ),
+						label: __( 'Time', 'oikode-ct-suite' ),
 						checked: attributes.show_time,
 						onChange: function ( v ) { setAttributes( { show_time: v } ); }
 					} ),
 					el( ToggleControl, {
-						label: __( 'Endzeit', 'oikode-ct-suite' ),
+						label: __( 'End time', 'oikode-ct-suite' ),
 						checked: attributes.time_range,
 						onChange: function ( v ) { setAttributes( { time_range: v } ); }
 					} ),
 					el( ToggleControl, {
-						label: __( 'Ort', 'oikode-ct-suite' ),
+						label: __( 'Location', 'oikode-ct-suite' ),
 						checked: attributes.show_location,
 						onChange: function ( v ) { setAttributes( { show_location: v } ); }
 					} ),
 					// Karte wirkt nur im Detail-Modal — also nur bei Klick/Icon anbieten.
 					[ 'click', 'icon' ].indexOf( attributes.event_info || ( attributes.event_action === 'modal' ? 'click' : 'direct' ) ) !== -1 && el( ToggleControl, {
-						label: __( 'Karte (OpenStreetMap)', 'oikode-ct-suite' ),
+						label: __( 'Map (OpenStreetMap)', 'oikode-ct-suite' ),
 						checked: attributes.show_map,
 						onChange: function ( v ) { setAttributes( { show_map: v } ); },
-						help: __( 'Im Detail-Modal, wenn Koordinaten vorhanden.', 'oikode-ct-suite' )
+						help: __( 'In the detail modal, when coordinates exist.', 'oikode-ct-suite' )
 					} ),
 					el( ToggleControl, {
-						label: __( 'Kalender', 'oikode-ct-suite' ),
+						label: __( 'Calendar', 'oikode-ct-suite' ),
 						checked: attributes.show_calendar,
 						onChange: function ( v ) { setAttributes( { show_calendar: v } ); }
 					} ),
 					attributes.style !== 'minimal' && el( ToggleControl, {
-						label: __( 'Dienste', 'oikode-ct-suite' ),
+						label: __( 'Services', 'oikode-ct-suite' ),
 						checked: attributes.show_services,
 						onChange: function ( v ) { setAttributes( { show_services: v } ); }
 					} ),
 					attributes.style !== 'minimal' && ( attributes.event_info || 'direct' ) !== 'none' && el( ToggleControl, {
-						label: __( 'Beschreibung', 'oikode-ct-suite' ),
+						label: __( 'Description', 'oikode-ct-suite' ),
 						checked: attributes.show_info,
 						onChange: function ( v ) { setAttributes( { show_info: v } ); }
 					} ),
 					attributes.style !== 'minimal' && attributes.show_info && el( TextControl, {
-						label: __( 'Textlänge', 'oikode-ct-suite' ),
+						label: __( 'Text length', 'oikode-ct-suite' ),
 						type: 'number',
 						value: attributes.info_chars,
 						onChange: function ( v ) { setAttributes( { info_chars: parseInt( v, 10 ) || 0 } ); },
 						min: 0,
 						max: 2000,
-						help: __( 'Max. Zeichen inkl. „…" am Ende.', 'oikode-ct-suite' )
+						help: __( 'Max. characters incl. “…” at the end.', 'oikode-ct-suite' )
 					} ),
-					segControl( __( 'Event-Info', 'oikode-ct-suite' ), attributes.event_info || ( attributes.event_action === 'modal' ? 'click' : 'direct' ), [
-						{ label: __( 'Direkt', 'oikode-ct-suite' ), value: 'direct' },
+					segControl( __( 'Event info', 'oikode-ct-suite' ), attributes.event_info || ( attributes.event_action === 'modal' ? 'click' : 'direct' ), [
+						{ label: __( 'Direct', 'oikode-ct-suite' ), value: 'direct' },
 						{ label: __( 'Icon', 'oikode-ct-suite' ), value: 'icon' },
 						{ label: __( 'Tooltip', 'oikode-ct-suite' ), value: 'tooltip' },
-						{ label: __( 'Klick', 'oikode-ct-suite' ), value: 'click' },
-						{ label: __( 'Keine', 'oikode-ct-suite' ), value: 'none' }
+						{ label: __( 'Click', 'oikode-ct-suite' ), value: 'click' },
+						{ label: __( 'None', 'oikode-ct-suite' ), value: 'none' }
 					], function ( v ) { setAttributes( { event_info: v } ); } ),
 					// Monatstrenner wirken nur in der Listenansicht sinnvoll.
 					! isCarousel && 'grid' !== ( attributes.layout || 'list' ) && el( ToggleControl, {
-						label: __( 'Monatstrenner', 'oikode-ct-suite' ),
+						label: __( 'Month separator', 'oikode-ct-suite' ),
 						checked: attributes.month_separator,
 						onChange: function ( v ) { setAttributes( { month_separator: v } ); }
 					} )
@@ -246,7 +246,7 @@
 					state.openPanel === 'filter',
 					function ( isOpen ) { state.setOpenPanel( isOpen ? 'filter' : '' ); },
 					null,
-					__( 'Keine Auswahl = alle synchronisierten Kalender. Tags: ODER-Filter.', 'oikode-ct-suite' )
+					__( 'No selection = all synced calendars. Tags: OR filter.', 'oikode-ct-suite' )
 				)
 			];
 
@@ -263,9 +263,9 @@
 					state.openDesignPanel === 'individuelle_farben',
 					function ( isOpen ) { state.setOpenDesignPanel( isOpen ? 'individuelle_farben' : '' ); }
 				),
-				UI.designPanel( __( 'Design-Details', 'oikode-ct-suite' ), 'design_details', state, [
+				UI.designPanel( __( 'Design details', 'oikode-ct-suite' ), 'design_details', state, [
 					el( TextControl, {
-						label: __( 'Abstand', 'oikode-ct-suite' ),
+						label: __( 'Gap', 'oikode-ct-suite' ),
 						type: 'number',
 						value: attributes.gap,
 						onChange: function ( v ) { setAttributes( { gap: Math.max( 0, Math.min( 80, parseInt( v, 10 ) || 0 ) ) } ); },
@@ -281,12 +281,12 @@
 						max: 40
 					} ),
 					el( TextareaControl, {
-						label: __( 'Eigenes CSS', 'oikode-ct-suite' ),
+						label: __( 'Custom CSS', 'oikode-ct-suite' ),
 						value: attributes.custom_css,
 						onChange: function ( v ) { setAttributes( { custom_css: v } ); },
 						rows: 6,
 						placeholder: '.okcts-event-title { color: #cc0000; }',
-						help: __( 'Nur für diesen Block.', 'oikode-ct-suite' )
+						help: __( 'Only for this block.', 'oikode-ct-suite' )
 					} )
 				] )
 			];
@@ -308,8 +308,8 @@
 	};
 
 	registerBlockType('oikode-ct-suite/events', {
-		title: __('ChurchTools: Liste', 'oikode-ct-suite'),
-		description: __('Kommende Termine aus ChurchTools als Liste anzeigen', 'oikode-ct-suite'),
+		title: __('ChurchTools: List', 'oikode-ct-suite'),
+		description: __('Show upcoming events from ChurchTools as a list', 'oikode-ct-suite'),
 		icon: blockIcon,
 		category: 'oikode-ct-suite',
 		keywords: ['termine', 'events', 'kalender', 'churchtools'],
@@ -330,8 +330,8 @@
 	);
 
 	registerBlockType('oikode-ct-suite/carousel', {
-		title: __('ChurchTools: Karussell', 'oikode-ct-suite'),
-		description: __('Kommende Termine aus ChurchTools als Karussell anzeigen', 'oikode-ct-suite'),
+		title: __('ChurchTools: Carousel', 'oikode-ct-suite'),
+		description: __('Show upcoming events from ChurchTools as a carousel', 'oikode-ct-suite'),
 		icon: carouselIcon,
 		category: 'oikode-ct-suite',
 		keywords: ['termine', 'events', 'karussell', 'slider', 'churchtools'],

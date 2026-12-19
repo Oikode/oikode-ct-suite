@@ -22,10 +22,17 @@ final class Addons {
 			'name'    => 'oikode-ct-elementor',
 			'zip'     => 'https://github.com/Oikode/oikode-ct-elementor/releases/latest/download/oikode-ct-elementor.zip',
 			'label'   => 'Elementor',
-			'desc'    => 'Widgets für Termine, Raster, Kalender, Termin, Karussell, Countdown, Ablauf und Gruppen – dieselbe Ausgabe wie die Blöcke, direkt in Elementor.',
 			'dismiss' => 'okcts_addon_el_dismissed',
 		],
 	];
+
+	/** Übersetzte Addon-Beschreibung — Konstanten dürfen kein __() aufrufen. */
+	public static function description( string $key ): string {
+		return match ( $key ) {
+			'elementor' => __( 'Widgets for events, grid, calendar, single event, carousel, countdown, agenda and groups – same output as the blocks, directly in Elementor.', 'oikode-ct-suite' ),
+			default     => '',
+		};
+	}
 
 	private static ?Addons $instance = null;
 
@@ -54,7 +61,7 @@ final class Addons {
 			printf(
 				'<div class="notice notice-error"><p><strong>%s</strong> %s</p></div>',
 				esc_html__( 'oikode-ct-suite:', 'oikode-ct-suite' ),
-				esc_html__( 'Addon-Installation fehlgeschlagen – bitte das Release-ZIP manuell unter Plugins → Installieren → „Plugin hochladen" hochladen.', 'oikode-ct-suite' )
+				esc_html__( 'Addon installation failed – please upload the release ZIP manually via Plugins → Add New → “Upload Plugin”.', 'oikode-ct-suite' )
 			);
 		}
 		foreach ( self::ADDONS as $key => $a ) {
@@ -72,15 +79,15 @@ final class Addons {
 				esc_html__( 'oikode-ct-suite:', 'oikode-ct-suite' ),
 				sprintf(
 					/* translators: 1: builder name, 2: addon name */
-					esc_html__( '%1$s wurde erkannt – dafür gibt es das Addon %2$s:', 'oikode-ct-suite' ),
+					esc_html__( '%1\$s was detected – there is an addon for it: %2\$s', 'oikode-ct-suite' ),
 					esc_html( $a['label'] ),
 					esc_html( $a['name'] )
 				),
-				esc_html( $a['desc'] ),
+				esc_html( self::description( $key ) ),
 				esc_url( $install ),
-				esc_html( $installed ? __( 'Jetzt aktivieren', 'oikode-ct-suite' ) : __( 'Jetzt installieren &amp; aktivieren', 'oikode-ct-suite' ) ),
+				esc_html( $installed ? __( 'Activate now', 'oikode-ct-suite' ) : __( 'Install &amp; activate now', 'oikode-ct-suite' ) ),
 				esc_url( $dismiss ),
-				esc_html__( 'Hinweis ausblenden', 'oikode-ct-suite' )
+				esc_html__( 'Dismiss notice', 'oikode-ct-suite' )
 			);
 		}
 	}
@@ -100,10 +107,10 @@ final class Addons {
 			'dismiss'    => 'manage_options',
 		];
 		if ( ! $a || ! isset( $cap[ $do ] ) ) {
-			wp_die( esc_html__( 'Ungültige Anfrage.', 'oikode-ct-suite' ), '', [ 'response' => 400 ] );
+			wp_die( esc_html__( 'Invalid request.', 'oikode-ct-suite' ), '', [ 'response' => 400 ] );
 		}
 		if ( ! current_user_can( $cap[ $do ] ) ) {
-			wp_die( esc_html__( 'Keine Berechtigung.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
+			wp_die( esc_html__( 'No permission.', 'oikode-ct-suite' ), '', [ 'response' => 403 ] );
 		}
 		check_admin_referer( 'okcts_addon_' . $key );
 

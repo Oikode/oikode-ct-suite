@@ -42,7 +42,7 @@
 	/** Termin-Optionen, gefiltert nach Kalender-/Tag-Auswahl. */
 	function eventOptions( attributes ) {
 		attributes = attributes || {};
-		var opts = [ { label: __( 'Automatisch (nächster Termin)', 'oikode-ct-suite' ), value: '0' } ];
+		var opts = [ { label: __( 'Automatic (next event)', 'oikode-ct-suite' ), value: '0' } ];
 		( blocks.events || [] ).forEach( function ( e ) {
 			if ( eventMatches( e, attributes ) ) {
 				opts.push( { label: e.label, value: String( e.id ) } );
@@ -66,19 +66,19 @@
 	}
 
 	var SORT_OPTS = [
-		{ label: __( 'Aufsteigend', 'oikode-ct-suite' ), value: 'asc' },
-		{ label: __( 'Absteigend', 'oikode-ct-suite' ), value: 'desc' }
+		{ label: __( 'Ascending', 'oikode-ct-suite' ), value: 'asc' },
+		{ label: __( 'Descending', 'oikode-ct-suite' ), value: 'desc' }
 	];
 	var DATE_OPTS = [
-		{ label: __( 'Jetzt', 'oikode-ct-suite' ), value: 'now' },
-		{ label: __( 'Heute 0:00', 'oikode-ct-suite' ), value: 'day' }
+		{ label: __( 'Now', 'oikode-ct-suite' ), value: 'now' },
+		{ label: __( 'Today 0:00', 'oikode-ct-suite' ), value: 'day' }
 	];
 	var EVENT_INFO_OPTS = [
-		{ label: __( 'Direkt', 'oikode-ct-suite' ), value: 'direct' },
+		{ label: __( 'Direct', 'oikode-ct-suite' ), value: 'direct' },
 		{ label: __( 'Icon', 'oikode-ct-suite' ), value: 'icon' },
 		{ label: __( 'Tooltip', 'oikode-ct-suite' ), value: 'tooltip' },
-		{ label: __( 'Klick', 'oikode-ct-suite' ), value: 'click' },
-		{ label: __( 'Keine', 'oikode-ct-suite' ), value: 'none' }
+		{ label: __( 'Click', 'oikode-ct-suite' ), value: 'click' },
+		{ label: __( 'None', 'oikode-ct-suite' ), value: 'none' }
 	];
 
 	/** Anzeige-Panel: dieselben Toggles wie im Liste-Block. */
@@ -89,29 +89,29 @@
 		var children = [];
 		if ( ! isMinimal ) {
 			children.push( el( ToggleControl, {
-				label: __( 'Bild', 'oikode-ct-suite' ),
+				label: __( 'Image', 'oikode-ct-suite' ),
 				checked: attributes.show_image !== false,
 				onChange: function ( v ) { setAttributes( { show_image: v } ); }
 			} ) );
 		}
 		children.push(
 			el( ToggleControl, {
-				label: __( 'Uhrzeit', 'oikode-ct-suite' ),
+				label: __( 'Time', 'oikode-ct-suite' ),
 				checked: attributes.show_time !== false,
 				onChange: function ( v ) { setAttributes( { show_time: v } ); }
 			} ),
 			el( ToggleControl, {
-				label: __( 'Endzeit', 'oikode-ct-suite' ),
+				label: __( 'End time', 'oikode-ct-suite' ),
 				checked: !! attributes.time_range,
 				onChange: function ( v ) { setAttributes( { time_range: v } ); }
 			} ),
 			el( ToggleControl, {
-				label: __( 'Ort', 'oikode-ct-suite' ),
+				label: __( 'Location', 'oikode-ct-suite' ),
 				checked: attributes.show_location !== false,
 				onChange: function ( v ) { setAttributes( { show_location: v } ); }
 			} ),
 			el( ToggleControl, {
-				label: __( 'Kalender', 'oikode-ct-suite' ),
+				label: __( 'Calendar', 'oikode-ct-suite' ),
 				checked: attributes.show_calendar !== false,
 				onChange: function ( v ) { setAttributes( { show_calendar: v } ); }
 			} )
@@ -119,35 +119,35 @@
 		if ( ! isMinimal ) {
 			children.push(
 				el( ToggleControl, {
-					label: __( 'Dienste', 'oikode-ct-suite' ),
+					label: __( 'Services', 'oikode-ct-suite' ),
 					checked: !! attributes.show_services,
 					onChange: function ( v ) { setAttributes( { show_services: v } ); }
 				} ),
 				el( ToggleControl, {
-					label: __( 'Beschreibung', 'oikode-ct-suite' ),
+					label: __( 'Description', 'oikode-ct-suite' ),
 					checked: attributes.show_info !== false,
 					onChange: function ( v ) { setAttributes( { show_info: v } ); }
 				} )
 			);
 			if ( attributes.show_info !== false ) {
 				children.push( el( TextControl, {
-					label: __( 'Textlänge', 'oikode-ct-suite' ),
+					label: __( 'Text length', 'oikode-ct-suite' ),
 					type: 'number',
 					value: attributes.info_chars,
 					onChange: function ( v ) { setAttributes( { info_chars: parseInt( v, 10 ) || 0 } ); },
 					min: 0,
 					max: 2000,
-					help: __( 'Max. Zeichen inkl. „…" am Ende.', 'oikode-ct-suite' )
+					help: __( 'Max. characters incl. “…” at the end.', 'oikode-ct-suite' )
 				} ) );
 			}
 		}
 		if ( opts.eventInfo ) {
-			children.push( segControl( __( 'Event-Info', 'oikode-ct-suite' ),
+			children.push( segControl( __( 'Event info', 'oikode-ct-suite' ),
 				attributes.event_info || ( attributes.event_action === 'modal' ? 'click' : 'direct' ),
 				EVENT_INFO_OPTS,
 				function ( v ) { setAttributes( { event_info: v } ); } ) );
 		}
-		return UI.panel( __( 'Anzeige', 'oikode-ct-suite' ), 'anzeige', state, children );
+		return UI.panel( __( 'Display', 'oikode-ct-suite' ), 'anzeige', state, children );
 	}
 
 	/** Inhalt-Panel: Termin-Auswahl (event). */
@@ -155,8 +155,8 @@
 		var children = [];
 		if ( cfg.withIdPicker ) {
 			children.push( el( SelectControl, {
-				label: __( 'Termin', 'oikode-ct-suite' ),
-				help: __( 'Optional: „Automatisch" = erster Treffer der Filter. Kalender/Tags unten als Vorfilter.', 'oikode-ct-suite' ),
+				label: __( 'Event', 'oikode-ct-suite' ),
+				help: __( 'Optional: “Automatic” = first match of the filters. Calendars/tags below as pre-filter.', 'oikode-ct-suite' ),
 				value: String( attributes.id || 0 ),
 				options: eventOptions( attributes ),
 				onChange: function ( v ) { setAttributes( { id: parseInt( v, 10 ) || 0 } ); }
@@ -164,16 +164,16 @@
 		}
 		children.push(
 			el( ToggleControl, {
-				label: __( 'Archiv', 'oikode-ct-suite' ),
+				label: __( 'Archive', 'oikode-ct-suite' ),
 				checked: !! attributes.archive,
 				onChange: function ( v ) { setAttributes( { archive: v } ); }
 			} ),
-			segControl( __( 'Zeitbereich', 'oikode-ct-suite' ), attributes.date_mode || 'now', DATE_OPTS,
+			segControl( __( 'Time range', 'oikode-ct-suite' ), attributes.date_mode || 'now', DATE_OPTS,
 				function ( v ) { setAttributes( { date_mode: v } ); } ),
-			segControl( __( 'Sortierung', 'oikode-ct-suite' ), attributes.sort || 'asc', SORT_OPTS,
+			segControl( __( 'Sorting', 'oikode-ct-suite' ), attributes.sort || 'asc', SORT_OPTS,
 				function ( v ) { setAttributes( { sort: v } ); } )
 		);
-		return UI.panel( __( 'Inhalt', 'oikode-ct-suite' ), 'inhalt', state, children );
+		return UI.panel( __( 'Content', 'oikode-ct-suite' ), 'inhalt', state, children );
 	}
 
 	/** Gemeinsame edit()-Funktion für den Detail-Block. */
@@ -190,8 +190,8 @@
 			};
 
 			var einstellungenPanels = [
-				UI.panel( __( 'Stil', 'oikode-ct-suite' ), 'stil', state, [
-					segControl( __( 'Stil', 'oikode-ct-suite' ), attributes.style, cfg.styleOptions,
+				UI.panel( __( 'Style', 'oikode-ct-suite' ), 'stil', state, [
+					segControl( __( 'Style', 'oikode-ct-suite' ), attributes.style, cfg.styleOptions,
 						function ( v ) { setAttributes( { style: v } ); } )
 				], true ),
 				contentPanel( attributes, setAttributes, cfg, state ),
@@ -202,7 +202,7 @@
 					state.openPanel === 'filter',
 					function ( isOpen ) { state.setOpenPanel( isOpen ? 'filter' : '' ); },
 					null,
-					__( 'Keine Auswahl = alle synchronisierten Kalender. Tags: ODER-Filter. Als Vorfilter für die Termin-Auswahl.', 'oikode-ct-suite' )
+					__( 'No selection = all synced calendars. Tags: OR filter. Used as pre-filter for the event selection.', 'oikode-ct-suite' )
 				)
 			];
 
@@ -219,7 +219,7 @@
 					state.openDesignPanel === 'individuelle_farben',
 					function ( isOpen ) { state.setOpenDesignPanel( isOpen ? 'individuelle_farben' : '' ); }
 				),
-				UI.designPanel( __( 'Design-Details', 'oikode-ct-suite' ), 'design_details', state, [
+				UI.designPanel( __( 'Design details', 'oikode-ct-suite' ), 'design_details', state, [
 					el( TextControl, {
 						label: __( 'Radius', 'oikode-ct-suite' ),
 						type: 'number',
@@ -229,12 +229,12 @@
 						max: 40
 					} ),
 					el( TextareaControl, {
-						label: __( 'Eigenes CSS', 'oikode-ct-suite' ),
+						label: __( 'Custom CSS', 'oikode-ct-suite' ),
 						value: attributes.custom_css,
 						onChange: function ( v ) { setAttributes( { custom_css: v } ); },
 						rows: 6,
 						placeholder: '.okcts-event-title { color: #cc0000; }',
-						help: __( 'Nur für diesen Block.', 'oikode-ct-suite' )
+						help: __( 'Only for this block.', 'oikode-ct-suite' )
 					} )
 				] )
 			];
@@ -288,7 +288,7 @@
 	};
 
 	// Einzeltermin.
-	detailBlock( 'oikode-ct-suite/event', __( 'ChurchTools: Termin', 'oikode-ct-suite' ), 'calendar-alt',
+	detailBlock( 'oikode-ct-suite/event', __( 'ChurchTools: Event', 'oikode-ct-suite' ), 'calendar-alt',
 		Object.assign( {}, commonAttrs, {
 			id: { type: 'number', default: 0 },
 			style: { type: 'string', default: 'card' }
@@ -299,9 +299,9 @@
 			eventInfo: false,
 			carousel: false,
 			styleOptions: [
-				{ label: __( 'Karte', 'oikode-ct-suite' ), value: 'card' },
-				{ label: __( 'Geteilt (Bild links)', 'oikode-ct-suite' ), value: 'split' },
-				{ label: __( 'Minimal (Zeile)', 'oikode-ct-suite' ), value: 'minimal' }
+				{ label: __( 'Card', 'oikode-ct-suite' ), value: 'card' },
+				{ label: __( 'Split (image left)', 'oikode-ct-suite' ), value: 'split' },
+				{ label: __( 'Minimal (row)', 'oikode-ct-suite' ), value: 'minimal' }
 			]
 		} );
 
@@ -317,11 +317,11 @@
 			eventInfo: false,
 			carousel: false,
 			styleOptions: [
-				{ label: __( 'Hero (Vollbild)', 'oikode-ct-suite' ), value: 'hero' },
-				{ label: __( 'Karte', 'oikode-ct-suite' ), value: 'card' },
-				{ label: __( 'Ringe (zentriert)', 'oikode-ct-suite' ), value: 'ring' },
-				{ label: __( 'Geteilt (Bild links)', 'oikode-ct-suite' ), value: 'split' },
-				{ label: __( 'Banner (Leiste)', 'oikode-ct-suite' ), value: 'banner' },
+				{ label: __( 'Hero (full screen)', 'oikode-ct-suite' ), value: 'hero' },
+				{ label: __( 'Card', 'oikode-ct-suite' ), value: 'card' },
+				{ label: __( 'Rings (centered)', 'oikode-ct-suite' ), value: 'ring' },
+				{ label: __( 'Split (image left)', 'oikode-ct-suite' ), value: 'split' },
+				{ label: __( 'Banner (bar)', 'oikode-ct-suite' ), value: 'banner' },
 				{ label: __( 'Minimal', 'oikode-ct-suite' ), value: 'minimal' }
 			]
 		} );
@@ -333,7 +333,7 @@
 
 		wp.blocks.registerBlockType( 'oikode-ct-suite/agenda', {
 			apiVersion: 3,
-			title: __( 'ChurchTools: Ablauf', 'oikode-ct-suite' ),
+			title: __( 'ChurchTools: Agenda', 'oikode-ct-suite' ),
 			icon: 'list-view',
 			category: 'oikode-ct-suite',
 			attributes: {
@@ -360,82 +360,82 @@
 				var setAttributes = props.setAttributes;
 				var blockProps = useBlockProps();
 
-				var eventOpts = [ { label: __( 'Automatisch (nächster Termin mit Ablauf)', 'oikode-ct-suite' ), value: 0 } ];
+				var eventOpts = [ { label: __( 'Automatic (next event with agenda)', 'oikode-ct-suite' ), value: 0 } ];
 				( blocks.events || [] ).forEach( function ( e ) {
 					eventOpts.push( { label: e.label, value: e.id } );
 				} );
 
-				var calOpts = [ { label: __( 'Alle Kalender', 'oikode-ct-suite' ), value: '' } ];
+				var calOpts = [ { label: __( 'All calendars', 'oikode-ct-suite' ), value: '' } ];
 				( blocks.calendars || [] ).forEach( function ( c ) {
 					calOpts.push( { label: c.label, value: String( c.value !== undefined ? c.value : c.id ) } );
 				} );
 
 				return el( 'div', blockProps,
 					el( InspectorControls, {},
-						el( PanelBody, { title: __( 'Termin', 'oikode-ct-suite' ), initialOpen: true },
+						el( PanelBody, { title: __( 'Event', 'oikode-ct-suite' ), initialOpen: true },
 							el( SelectControl, {
-								label: __( 'Termin', 'oikode-ct-suite' ),
+								label: __( 'Event', 'oikode-ct-suite' ),
 								value: attributes.event || 0,
 								options: eventOpts,
 								onChange: function ( v ) { setAttributes( { event: parseInt( v, 10 ) || 0 } ); },
-								help: __( 'Nur Termine mit synchronisierter Agenda zeigen Inhalt.', 'oikode-ct-suite' )
+								help: __( 'Only events with a synced agenda show content.', 'oikode-ct-suite' )
 							} ),
 							attributes.event === 0 ? el( SelectControl, {
-								label: __( 'Kalender (bei automatischer Wahl)', 'oikode-ct-suite' ),
+								label: __( 'Calendar (for automatic selection)', 'oikode-ct-suite' ),
 								value: attributes.calendar || '',
 								options: calOpts,
 								onChange: function ( v ) { setAttributes( { calendar: v } ); }
 							} ) : null
 						),
-						el( PanelBody, { title: __( 'Anzeige', 'oikode-ct-suite' ), initialOpen: true },
+						el( PanelBody, { title: __( 'Display', 'oikode-ct-suite' ), initialOpen: true },
 							el( ToggleControl, {
-								label: __( 'Titel-Zeile', 'oikode-ct-suite' ),
+								label: __( 'Title row', 'oikode-ct-suite' ),
 								checked: attributes.show_title !== false,
 								onChange: function ( v ) { setAttributes( { show_title: v } ); }
 							} ),
 							attributes.show_title !== false ? el( TextControl, {
-								label: __( 'Eigener Titel (leer = Termin-Titel)', 'oikode-ct-suite' ),
+								label: __( 'Custom title (empty = event title)', 'oikode-ct-suite' ),
 								value: attributes.title || '',
 								onChange: function ( v ) { setAttributes( { title: v } ); }
 							} ) : null,
 							el( ToggleControl, {
-								label: __( 'Uhrzeiten', 'oikode-ct-suite' ),
+								label: __( 'Times', 'oikode-ct-suite' ),
 								checked: attributes.show_times !== false,
 								onChange: function ( v ) { setAttributes( { show_times: v } ); }
 							} ),
 							el( ToggleControl, {
-								label: __( 'Lieder hervorheben', 'oikode-ct-suite' ),
+								label: __( 'Highlight songs', 'oikode-ct-suite' ),
 								checked: attributes.show_songs !== false,
 								onChange: function ( v ) { setAttributes( { show_songs: v } ); }
 							} ),
 							el( ToggleControl, {
-								label: __( 'Zwischenüberschriften', 'oikode-ct-suite' ),
+								label: __( 'Subheadings', 'oikode-ct-suite' ),
 								checked: attributes.show_headers !== false,
 								onChange: function ( v ) { setAttributes( { show_headers: v } ); }
 							} ),
 							el( ToggleControl, {
-								label: __( 'Vor dem Gottesdienst (Probe etc.)', 'oikode-ct-suite' ),
+								label: __( 'Before the service (rehearsal etc.)', 'oikode-ct-suite' ),
 								checked: !! attributes.show_before,
 								onChange: function ( v ) { setAttributes( { show_before: v } ); }
 							} ),
 							el( ToggleControl, {
-								label: __( 'Notizen', 'oikode-ct-suite' ),
+								label: __( 'Notes', 'oikode-ct-suite' ),
 								checked: attributes.show_note !== false,
 								onChange: function ( v ) { setAttributes( { show_note: v } ); }
 							} ),
 							el( ToggleControl, {
-								label: __( 'Lied-Details (Autor · Copyright · CCLI)', 'oikode-ct-suite' ),
+								label: __( 'Song details (author · copyright · CCLI)', 'oikode-ct-suite' ),
 								checked: !! attributes.show_song_details,
 								onChange: function ( v ) { setAttributes( { show_song_details: v } ); }
 							} ),
 							el( ToggleControl, {
-								label: __( 'Dauer der Einträge', 'oikode-ct-suite' ),
-								help: __( 'Nur sichtbar, wenn Dauern in ChurchTools gepflegt sind.', 'oikode-ct-suite' ),
+								label: __( 'Duration of items', 'oikode-ct-suite' ),
+								help: __( 'Only visible when durations are maintained in ChurchTools.', 'oikode-ct-suite' ),
 								checked: !! attributes.show_duration,
 								onChange: function ( v ) { setAttributes( { show_duration: v } ); }
 							} )
 						),
-						el( PanelBody, { title: __( 'Ausschnitt (Filter)', 'oikode-ct-suite' ), initialOpen: false },
+						el( PanelBody, { title: __( 'Excerpt (filter)', 'oikode-ct-suite' ), initialOpen: false },
 							( function () {
 								var typeList = ( attributes.types || '' ).split( ',' ).map( function ( t ) { return t.trim(); } ).filter( Boolean );
 								var typeToggle = function ( slug, label ) {
@@ -451,26 +451,26 @@
 									} );
 								};
 								return el( 'div', {},
-									el( 'p', { className: 'components-base-control__label', style: { marginBottom: '4px' } }, __( 'Eintrags-Typen', 'oikode-ct-suite' ) ),
-									typeToggle( 'header', __( 'Überschriften', 'oikode-ct-suite' ) ),
-									typeToggle( 'text', __( 'Texte', 'oikode-ct-suite' ) ),
-									typeToggle( 'song', __( 'Lieder', 'oikode-ct-suite' ) ),
+									el( 'p', { className: 'components-base-control__label', style: { marginBottom: '4px' } }, __( 'Item types', 'oikode-ct-suite' ) ),
+									typeToggle( 'header', __( 'Headings', 'oikode-ct-suite' ) ),
+									typeToggle( 'text', __( 'Texts', 'oikode-ct-suite' ) ),
+									typeToggle( 'song', __( 'Songs', 'oikode-ct-suite' ) ),
 									el( TextControl, {
-										label: __( 'Nur Titel mit … (kommasepariert)', 'oikode-ct-suite' ),
+										label: __( 'Only titles containing … (comma-separated)', 'oikode-ct-suite' ),
 										value: attributes.only || '',
-										placeholder: __( 'z. B. Predigt, Lesung', 'oikode-ct-suite' ),
-										help: __( 'Teilstring-Suche; „*" als Platzhalter möglich.', 'oikode-ct-suite' ),
+										placeholder: __( 'e.g. sermon, reading', 'oikode-ct-suite' ),
+										help: __( 'Substring search; “*” can be used as wildcard.', 'oikode-ct-suite' ),
 										onChange: function ( v ) { setAttributes( { only: v } ); }
 									} ),
 									el( TextControl, {
-										label: __( 'Titel ausschließen …', 'oikode-ct-suite' ),
+										label: __( 'Exclude titles containing …', 'oikode-ct-suite' ),
 										value: attributes.exclude || '',
-										placeholder: __( 'z. B. Musikprobe, Zeit:', 'oikode-ct-suite' ),
+										placeholder: __( 'e.g. band rehearsal, time:', 'oikode-ct-suite' ),
 										onChange: function ( v ) { setAttributes( { exclude: v } ); }
 									} ),
 									el( ToggleControl, {
-										label: __( 'Globale Freigabeliste anwenden', 'oikode-ct-suite' ),
-										help: __( 'Aus = alle synchronisierten Einträge zeigen (nur für interne Seiten).', 'oikode-ct-suite' ),
+										label: __( 'Apply global allowlist', 'oikode-ct-suite' ),
+										help: __( 'Off = show all synced items (only for internal pages).', 'oikode-ct-suite' ),
 										checked: attributes.global_filter !== false,
 										onChange: function ( v ) { setAttributes( { global_filter: v } ); }
 									} )
@@ -478,14 +478,14 @@
 							} )()
 						),
 						el( PanelBody, { title: __( 'Design', 'oikode-ct-suite' ), initialOpen: false },
-							el( 'p', { className: 'components-base-control__label' }, __( 'Akzentfarbe (leer = Standard)', 'oikode-ct-suite' ) ),
+							el( 'p', { className: 'components-base-control__label' }, __( 'Accent color (empty = default)', 'oikode-ct-suite' ) ),
 							el( ColorPicker, {
 								color: attributes.color_primary || '#1e3a5f',
 								onChange: function ( v ) { setAttributes( { color_primary: v } ); },
 								enableAlpha: false
 							} ),
 							el( TextControl, {
-								label: __( 'CSS-Klasse', 'oikode-ct-suite' ),
+								label: __( 'CSS class', 'oikode-ct-suite' ),
 								value: attributes.class || '',
 								onChange: function ( v ) { setAttributes( { class: v } ); }
 							} )
@@ -508,7 +508,7 @@
 
 		wp.blocks.registerBlockType( 'oikode-ct-suite/groups', {
 			apiVersion: 3,
-			title: __( 'ChurchTools: Gruppen', 'oikode-ct-suite' ),
+			title: __( 'ChurchTools: Groups', 'oikode-ct-suite' ),
 			icon: 'groups',
 			category: 'oikode-ct-suite',
 			attributes: {
@@ -529,9 +529,9 @@
 
 				return el( 'div', blockProps,
 					el( InspectorControls, {},
-						el( PanelBody, { title: __( 'Auswahl', 'oikode-ct-suite' ), initialOpen: true },
+						el( PanelBody, { title: __( 'Selection', 'oikode-ct-suite' ), initialOpen: true },
 							el( TextControl, {
-								label: __( 'Nur diese Gruppen-IDs (kommasepariert, leer = alle freigegebenen)', 'oikode-ct-suite' ),
+								label: __( 'Only these group IDs (comma-separated, empty = all approved)', 'oikode-ct-suite' ),
 								value: attributes.ids || '',
 								onChange: function ( v ) { setAttributes( { ids: v } ); }
 							} ),
@@ -539,42 +539,42 @@
 								label: __( 'Layout', 'oikode-ct-suite' ),
 								value: attributes.layout || 'grid',
 								options: [
-									{ label: __( 'Raster', 'oikode-ct-suite' ), value: 'grid' },
-									{ label: __( 'Liste', 'oikode-ct-suite' ), value: 'list' }
+									{ label: __( 'Grid', 'oikode-ct-suite' ), value: 'grid' },
+									{ label: __( 'List', 'oikode-ct-suite' ), value: 'list' }
 								],
 								onChange: function ( v ) { setAttributes( { layout: v } ); }
 							} ),
 							( attributes.layout !== 'list' ) ? el( RangeControl, {
-								label: __( 'Spalten', 'oikode-ct-suite' ),
+								label: __( 'Columns', 'oikode-ct-suite' ),
 								value: attributes.columns || 3,
 								min: 1,
 								max: 4,
 								onChange: function ( v ) { setAttributes( { columns: v } ); }
 							} ) : null
 						),
-						el( PanelBody, { title: __( 'Anzeige', 'oikode-ct-suite' ), initialOpen: true },
+						el( PanelBody, { title: __( 'Display', 'oikode-ct-suite' ), initialOpen: true },
 							el( ToggleControl, {
-								label: __( 'Bild', 'oikode-ct-suite' ),
+								label: __( 'Image', 'oikode-ct-suite' ),
 								checked: attributes.show_image !== false,
 								onChange: function ( v ) { setAttributes( { show_image: v } ); }
 							} ),
 							el( ToggleControl, {
-								label: __( 'Treffzeit', 'oikode-ct-suite' ),
+								label: __( 'Meeting time', 'oikode-ct-suite' ),
 								checked: attributes.show_meeting !== false,
 								onChange: function ( v ) { setAttributes( { show_meeting: v } ); }
 							} ),
 							el( ToggleControl, {
-								label: __( 'Beschreibung', 'oikode-ct-suite' ),
+								label: __( 'Description', 'oikode-ct-suite' ),
 								checked: attributes.show_note !== false,
 								onChange: function ( v ) { setAttributes( { show_note: v } ); }
 							} ),
 							el( ToggleControl, {
-								label: __( 'Leiter/Kontaktpersonen', 'oikode-ct-suite' ),
+								label: __( 'Leaders/contact persons', 'oikode-ct-suite' ),
 								checked: attributes.show_leaders === true,
 								onChange: function ( v ) { setAttributes( { show_leaders: v } ); }
 							} ),
 							attributes.show_note !== false ? el( TextControl, {
-								label: __( 'Beschreibung kürzen auf (Zeichen, 0 = voll)', 'oikode-ct-suite' ),
+								label: __( 'Trim description to (chars, 0 = full)', 'oikode-ct-suite' ),
 								type: 'number',
 								value: attributes.note_chars,
 								onChange: function ( v ) { setAttributes( { note_chars: Math.max( 0, parseInt( v, 10 ) || 0 ) } ); }

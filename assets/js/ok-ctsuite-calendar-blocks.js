@@ -28,8 +28,8 @@
 
 	registerBlockType('oikode-ct-suite/calendar', {
 		apiVersion: 3,
-		title: __('ChurchTools: Kalender', 'oikode-ct-suite'),
-		description: __('Monatskalender mit Termin-Badges.', 'oikode-ct-suite'),
+		title: __('ChurchTools: Calendar', 'oikode-ct-suite'),
+		description: __('Month calendar with event badges.', 'oikode-ct-suite'),
 		icon: blockIcon,
 		category: 'oikode-ct-suite',
 		keywords: ['kalender', 'calendar', 'termine', 'churchtools'],
@@ -70,53 +70,53 @@
 					state.openPanel === 'filter',
 					function ( isOpen ) { state.setOpenPanel( isOpen ? 'filter' : '' ); },
 					null,
-					__( 'Keine Auswahl = alle synchronisierten Kalender.', 'oikode-ct-suite' )
+					__( 'No selection = all synced calendars.', 'oikode-ct-suite' )
 				),
-				UI.panel( __( 'Anzeige', 'oikode-ct-suite' ), 'anzeige', state, [
-					segControl( __( 'Ansicht', 'oikode-ct-suite' ), attributes.view || 'month', [
-						{ label: __( 'Monat', 'oikode-ct-suite' ), value: 'month' },
-						{ label: __( 'Woche', 'oikode-ct-suite' ), value: 'week' },
-						{ label: __( 'Tag', 'oikode-ct-suite' ), value: 'day' }
+				UI.panel( __( 'Display', 'oikode-ct-suite' ), 'anzeige', state, [
+					segControl( __( 'View', 'oikode-ct-suite' ), attributes.view || 'month', [
+						{ label: __( 'Month', 'oikode-ct-suite' ), value: 'month' },
+						{ label: __( 'Week', 'oikode-ct-suite' ), value: 'week' },
+						{ label: __( 'Day', 'oikode-ct-suite' ), value: 'day' }
 					], function ( v ) { setAttributes( { view: v } ); } ),
 					el( ToggleControl, {
-						label: __( 'Uhrzeit', 'oikode-ct-suite' ),
+						label: __( 'Time', 'oikode-ct-suite' ),
 						checked: attributes.show_time,
 						onChange: function ( v ) { setAttributes( { show_time: v } ); }
 					} ),
 					el( ToggleControl, {
-						label: __( 'Endzeit', 'oikode-ct-suite' ),
+						label: __( 'End time', 'oikode-ct-suite' ),
 						checked: !! attributes.time_range,
 						onChange: function ( v ) { setAttributes( { time_range: v } ); },
-						help: __( '„von – bis" in Badge/Tooltip', 'oikode-ct-suite' )
+						help: __( '“from – to” in badge/tooltip', 'oikode-ct-suite' )
 					} ),
 					el( ToggleControl, {
-						label: __( 'Ort', 'oikode-ct-suite' ),
+						label: __( 'Location', 'oikode-ct-suite' ),
 						checked: attributes.show_location,
 						onChange: function ( v ) { setAttributes( { show_location: v } ); }
 					} ),
 					// Karte wirkt nur im Detail-Modal — nur bei Klick/Icon sinnvoll.
 					[ 'click', 'icon' ].indexOf( attributes.event_info || 'icon' ) !== -1 && el( ToggleControl, {
-						label: __( 'Karte (OpenStreetMap)', 'oikode-ct-suite' ),
+						label: __( 'Map (OpenStreetMap)', 'oikode-ct-suite' ),
 						checked: attributes.show_map,
 						onChange: function ( v ) { setAttributes( { show_map: v } ); }
 					} ),
 					el( ToggleControl, {
-						label: __( 'Kalender', 'oikode-ct-suite' ),
+						label: __( 'Calendar', 'oikode-ct-suite' ),
 						checked: attributes.show_calendar !== false,
 						onChange: function ( v ) { setAttributes( { show_calendar: v } ); }
 					} ),
 					el( ToggleControl, {
-						label: __( 'Dienste', 'oikode-ct-suite' ),
+						label: __( 'Services', 'oikode-ct-suite' ),
 						checked: attributes.show_services !== false,
 						onChange: function ( v ) { setAttributes( { show_services: v } ); },
-						help: __( 'Im Detail-Modal', 'oikode-ct-suite' )
+						help: __( 'In the detail modal', 'oikode-ct-suite' )
 					} ),
-					segControl( __( 'Event-Info', 'oikode-ct-suite' ), attributes.event_info || 'icon', [
-						{ label: __( 'Direkt', 'oikode-ct-suite' ), value: 'direct' },
+					segControl( __( 'Event info', 'oikode-ct-suite' ), attributes.event_info || 'icon', [
+						{ label: __( 'Direct', 'oikode-ct-suite' ), value: 'direct' },
 						{ label: __( 'Icon', 'oikode-ct-suite' ), value: 'icon' },
 						{ label: __( 'Tooltip', 'oikode-ct-suite' ), value: 'tooltip' },
-						{ label: __( 'Klick', 'oikode-ct-suite' ), value: 'click' },
-						{ label: __( 'Keine', 'oikode-ct-suite' ), value: 'none' }
+						{ label: __( 'Click', 'oikode-ct-suite' ), value: 'click' },
+						{ label: __( 'None', 'oikode-ct-suite' ), value: 'none' }
 					], function ( v ) { setAttributes( { event_info: v } ); } )
 				] )
 			];
@@ -134,9 +134,9 @@
 					state.openDesignPanel === 'individuelle_farben',
 					function ( isOpen ) { state.setOpenDesignPanel( isOpen ? 'individuelle_farben' : '' ); }
 				),
-				UI.designPanel( __( 'Design-Details', 'oikode-ct-suite' ), 'design_details', state, [
+				UI.designPanel( __( 'Design details', 'oikode-ct-suite' ), 'design_details', state, [
 					el( TextControl, {
-						label: __( 'Abstand', 'oikode-ct-suite' ),
+						label: __( 'Gap', 'oikode-ct-suite' ),
 						type: 'number',
 						value: attributes.gap,
 						onChange: function ( v ) { setAttributes( { gap: Math.max( 0, Math.min( 20, parseInt( v, 10 ) || 0 ) ) } ); },
@@ -152,12 +152,12 @@
 						max: 40
 					} ),
 					el( TextareaControl, {
-						label: __( 'Eigenes CSS', 'oikode-ct-suite' ),
+						label: __( 'Custom CSS', 'oikode-ct-suite' ),
 						value: attributes.custom_css,
 						onChange: function ( v ) { setAttributes( { custom_css: v } ); },
 						rows: 6,
 						placeholder: '.okcts-calendar-event { border-radius: 8px; }',
-						help: __( 'Nur für diesen Block.', 'oikode-ct-suite' )
+						help: __( 'Only for this block.', 'oikode-ct-suite' )
 					} )
 				] )
 			];
