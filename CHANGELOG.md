@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0
+
+### Changed
+- **i18n: Quellstrings auf Englisch umgestellt** — alle ~890 sichtbaren Texte (Admin, Frontend, Block-Editor, Migrations-Assistent, Addons) liegen jetzt als englische msgids im Source vor; Deutsch wird als echte Übersetzung über `languages/oikode-ct-suite-de_DE` (po/mo) ausgeliefert
+- Hardkodierte Frontend-Strings gewrapped: Modal-/Kalender-aria-labels, Wochentage, Monatsansicht-Umschalter, Debug-Log-Text, Migrations-Report, Addon-Beschreibung (neu `Addons::description()`)
+- Block-Editor: `wp_set_script_translations` für alle 5 Editor-Handles + generierte JED-JSONs — Editor-Labels sind jetzt übersetzbar
+- `.pot`-Template aus dem neuen EN-Source regeneriert
+
+### Notes
+- Deutsche Sites unverändert deutsch, solange `WPLANG=de_DE` (bzw. Site-Sprache Deutsch) gesetzt ist
+
 ## 0.12.35
 
 ### Changed
