@@ -2,9 +2,13 @@
 /**
  * Updater: prüft GitHub-Releases und bietet Plugin-Updates an.
  *
- * Aktiv nur auf dev-oikode.test (Hostname-Check). Auf anderen Installationen
- * ist der Updater komplett inaktiv. Überschreibbar über die Konstante
- * OKCTS_UPDATE_CHECK (bool) oder den Filter okcts_update_check_enabled.
+ * Aktiv, solange der Plugin-Header „Update URI" auf ein Oikode-GitHub-Repo
+ * zeigt (wp.org-Builds ohne den Header deaktivieren den Updater von selbst).
+ * Überschreibbar über die Konstante OKCTS_UPDATE_CHECK (bool) oder den
+ * Filter okcts_update_check_enabled.
+ *
+ * Verwaltet neben der Suite auch das Elementor-Addon
+ * (oikode-ct-elementor), sofern installiert.
  *
  * @package Oikode\CtSuite
  */
@@ -15,12 +19,29 @@ defined( 'ABSPATH' ) || exit;
 
 final class Updater {
 
-	private const REPO_API   = 'https://api.github.com/repos/Oikode/oikode-ct-suite/releases/latest';
-	private const RELEASES   = 'https://github.com/Oikode/oikode-ct-suite/releases';
-	private const ASSET_NAME = 'oikode-ct-suite.zip';
-	private const CACHE_KEY  = 'okctsuite_latest_release';
-	private const CACHE_TTL  = 12 * HOUR_IN_SECONDS;
-	private const FAIL_TTL   = HOUR_IN_SECONDS;
+	private const CACHE_TTL = 12 * HOUR_IN_SECONDS;
+	private const FAIL_TTL  = HOUR_IN_SECONDS;
+
+	/**
+	 * Verwaltete Plugins: slug => Repo-Metadaten.
+	 * basename/version werden zur Laufzeit aus der Installation gelesen.
+	 */
+	private const MANAGED = [
+		'oikode-ct-suite' => [
+			'repo'  => 'Oikode/oikode-ct-suite',
+			'asset' => 'oikode-ct-suite.zip',
+			'cache' => 'okctsuite_latest_release',
+			'name'  => 'Oikode ChurchTools Suite',
+			'desc'  => 'Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr.',
+		],
+		'oikode-ct-elementor' => [
+			'repo'  => 'Oikode/oikode-ct-elementor',
+			'asset' => 'oikode-ct-elementor.zip',
+			'cache' => 'okcte_latest_release',
+			'name'  => 'Oikode ChurchTools Elementor',
+			'desc'  => 'Elementor-Widgets für die ChurchTools-Integration (oikode-ct-suite erforderlich).',
+		],
+	];
 
 	private static ?Updater $instance = null;
 
@@ -59,7 +80,29 @@ final class Updater {
 	}
 
 	/**
-	 * Neue Version aus dem transient->response bereitstellen.
+	 * Installierte Version/Basename eines verwalteten Plugins —
+	 * null, wenn das Plugin nicht installiert ist (kein Update-Angebot).
+	 *
+	 * @return array{basename:string, version:string}|null
+	 */
+	private static function installed( string $slug ): ?array {
+		if ( 'oikode-ct-suite' === $slug ) {
+			return [ 'basename' => OKCTS_BASENAME, 'version' => OKCTS_VERSION ];
+		}
+		if ( 'oikode-ct-elementor' === $slug ) {
+			$basename = 'oikode-ct-elementor/oikode-ct-elementor.php';
+			$file     = WP_PLUGIN_DIR . '/' . $basename;
+			if ( ! file_exists( $file ) ) {
+				return null;
+			}
+			$data = get_plugin_data( $file, false, false );
+			return [ 'basename' => $basename, 'version' => (string) ( $data['Version'] ?? '0' ) ];
+		}
+		return null;
+	}
+
+	/**
+	 * Neue Versionen verwalteter Plugins in transient->response eintragen.
 	 *
 	 * @param object|false $transient
 	 * @return object
@@ -75,62 +118,74 @@ final class Updater {
 			$transient->no_update = [];
 		}
 
-		$release = $this->latest_release();
-
-		if ( ! $release || empty( $release['version'] ) || empty( $release['package'] ) ) {
-			return $transient;
-		}
-
-		if ( version_compare( $release['version'], OKCTS_VERSION, '<=' ) ) {
-			if ( ! isset( $transient->response[ OKCTS_BASENAME ] ) && ! isset( $transient->no_update[ OKCTS_BASENAME ] ) ) {
-				$transient->no_update[ OKCTS_BASENAME ] = $this->plugin_data( OKCTS_VERSION, '', self::RELEASES );
+		foreach ( self::MANAGED as $slug => $cfg ) {
+			$inst = self::installed( $slug );
+			if ( ! $inst ) {
+				continue; // Plugin nicht installiert → nichts anbieten
 			}
-			return $transient;
-		}
+			$basename = $inst['basename'];
+			$release  = $this->latest_release( $cfg );
 
-		$transient->response[ OKCTS_BASENAME ] = $this->plugin_data(
-			$release['version'],
-			$release['package'],
-			$release['url']
-		);
-		unset( $transient->no_update[ OKCTS_BASENAME ] );
+			if ( ! $release || empty( $release['version'] ) || empty( $release['package'] ) ) {
+				continue;
+			}
+
+			if ( version_compare( $release['version'], (string) $inst['version'], '<=' ) ) {
+				if ( ! isset( $transient->response[ $basename ] ) && ! isset( $transient->no_update[ $basename ] ) ) {
+					$transient->no_update[ $basename ] = $this->plugin_data( $slug, $basename, (string) $inst['version'], '', self::releases_url( $cfg ) );
+				}
+				continue;
+			}
+
+			$transient->response[ $basename ] = $this->plugin_data(
+				$slug, $basename, $release['version'], $release['package'], $release['url']
+			);
+			unset( $transient->no_update[ $basename ] );
+		}
 
 		return $transient;
 	}
 
 	/** Details-Modal im Plugin-Dialog („View version x details"). */
 	public function plugin_information( $result, string $action, object $args ) {
-		if ( 'plugin_information' !== $action || empty( $args->slug ) || 'oikode-ct-suite' !== $args->slug ) {
+		if ( 'plugin_information' !== $action || empty( $args->slug ) || ! isset( self::MANAGED[ (string) $args->slug ] ) ) {
 			return $result;
 		}
+		$slug = (string) $args->slug;
+		$cfg  = self::MANAGED[ $slug ];
+		$inst = self::installed( $slug );
 
-		$release = $this->latest_release();
-		$version = ( $release && ! empty( $release['version'] ) ) ? $release['version'] : OKCTS_VERSION;
+		$release = $this->latest_release( $cfg );
+		$version = ( $release && ! empty( $release['version'] ) ) ? $release['version'] : (string) ( $inst['version'] ?? '' );
 		$package = ( $release && ! empty( $release['package'] ) ) ? $release['package'] : '';
 
 		$result = (object) [
-			'name'          => 'Oikode ChurchTools Suite',
-			'slug'          => 'oikode-ct-suite',
+			'name'          => $cfg['name'],
+			'slug'          => $slug,
 			'version'       => $version,
 			'author'        => '<a href="https://oikode.de">Kai Naumann / Oikode</a>',
 			'author_profile'=> 'https://oikode.de',
-			'homepage'      => 'https://github.com/Oikode/oikode-ct-suite',
+			'homepage'      => 'https://github.com/' . $cfg['repo'],
 			'download_link' => $package,
 			'requires'      => '6.4',
 			'tested'        => '',
 			'requires_php'  => '8.1',
 			'sections'      => [
-				'description' => '<p>Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr.</p>',
-				'changelog'   => '<p>siehe <a href="' . esc_url( self::RELEASES ) . '">GitHub Releases</a></p>',
+				'description' => '<p>' . esc_html( $cfg['desc'] ) . '</p>',
+				'changelog'   => '<p>siehe <a href="' . esc_url( self::releases_url( $cfg ) ) . '">GitHub Releases</a></p>',
 			],
 		];
 
 		return $result;
 	}
 
+	private static function releases_url( array $cfg ): string {
+		return 'https://github.com/' . $cfg['repo'] . '/releases';
+	}
+
 	/** @return array{version:string,package:string,url:string}|null */
-	private function latest_release(): ?array {
-		$cached = get_site_transient( self::CACHE_KEY );
+	private function latest_release( array $cfg ): ?array {
+		$cached = get_site_transient( $cfg['cache'] );
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
@@ -138,7 +193,7 @@ final class Updater {
 			return null; // negativer Cache (Fehler)
 		}
 
-		$response = wp_remote_get( self::REPO_API, [
+		$response = wp_remote_get( 'https://api.github.com/repos/' . $cfg['repo'] . '/releases/latest', [
 			'timeout' => 10,
 			'headers' => [
 				'Accept'     => 'application/vnd.github+json',
@@ -147,24 +202,24 @@ final class Updater {
 		] );
 
 		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			set_site_transient( self::CACHE_KEY, 'error', self::FAIL_TTL );
+			set_site_transient( $cfg['cache'], 'error', self::FAIL_TTL );
 			return null;
 		}
 
 		$data    = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		$version = isset( $data['tag_name'] ) ? ltrim( (string) $data['tag_name'], 'vV' ) : '';
 		$package = '';
-		$url     = isset( $data['html_url'] ) ? (string) $data['html_url'] : self::RELEASES;
+		$url     = isset( $data['html_url'] ) ? (string) $data['html_url'] : self::releases_url( $cfg );
 
 		foreach ( (array) ( $data['assets'] ?? [] ) as $asset ) {
-			if ( isset( $asset['name'], $asset['browser_download_url'] ) && self::ASSET_NAME === $asset['name'] ) {
+			if ( isset( $asset['name'], $asset['browser_download_url'] ) && $cfg['asset'] === $asset['name'] ) {
 				$package = (string) $asset['browser_download_url'];
 				break;
 			}
 		}
 
 		if ( '' === $version || '' === $package ) {
-			set_site_transient( self::CACHE_KEY, 'error', self::FAIL_TTL );
+			set_site_transient( $cfg['cache'], 'error', self::FAIL_TTL );
 			return null;
 		}
 
@@ -173,16 +228,16 @@ final class Updater {
 			'package' => $package,
 			'url'     => $url,
 		];
-		set_site_transient( self::CACHE_KEY, $release, self::CACHE_TTL );
+		set_site_transient( $cfg['cache'], $release, self::CACHE_TTL );
 
 		return $release;
 	}
 
 	/** WP erwartet update-Einträge als Objekt (Plugin_Upgrader greift per ->package darauf zu). */
-	private function plugin_data( string $version, string $package, string $url ): object {
+	private function plugin_data( string $slug, string $basename, string $version, string $package, string $url ): object {
 		return (object) [
-			'slug'        => 'oikode-ct-suite',
-			'plugin'      => OKCTS_BASENAME,
+			'slug'        => $slug,
+			'plugin'      => $basename,
 			'new_version' => $version,
 			'url'         => $url,
 			'package'     => $package,
