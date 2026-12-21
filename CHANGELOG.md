@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.2
+
+### Changed
+- Opt-in-Notice im Oikode-Brand-Look (Indigo-Verlauf, Brand-Buttons) statt WP-Standard-Notice
+
 ## 0.13.1
 
 ### Fixed
