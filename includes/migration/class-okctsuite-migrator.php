@@ -1072,8 +1072,11 @@ final class Migrator {
 				case 'custom_bg_color':
 					$new['color_bg'] = $v;
 					break;
-				case 'date_from': case 'date_to': case 'from': case 'to':
-					$warnings[] = "Attribut '$k' entfällt – neues Plugin nutzt archive + date_mode";
+				case 'date_from': case 'from':
+					$new['date_from'] = self::iso_date( $v );
+					break;
+				case 'date_to': case 'to':
+					$new['date_to'] = self::iso_date( $v );
 					break;
 				case 'show_tags':
 					$new['show_tags'] = self::truthy( $v ) ? '1' : '0';
@@ -1085,6 +1088,12 @@ final class Migrator {
 		}
 
 		return [ $target, $new, $warnings ];
+	}
+
+	/** Datums-String auf Y-m-d normalisieren (leer/ungültig → ''). */
+	private static function iso_date( $v ): string {
+		$t = strtotime( trim( (string) $v ) );
+		return $t ? gmdate( 'Y-m-d', $t ) : '';
 	}
 
 	private static function truthy( $v ): bool {

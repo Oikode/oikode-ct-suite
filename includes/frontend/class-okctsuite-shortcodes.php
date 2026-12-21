@@ -101,6 +101,8 @@ final class Shortcodes {
 			'sort'            => 'asc',
 			'archive'         => '0', // '1' = nur vergangene Termine (Archiv)
 			'date_mode'       => 'now', // 'now' = ab/bis jetzt, 'day' = ab/bis heute 0:00 Uhr
+			'date_from'       => '', // freies Start-Datum (Y-m-d) – übersteuert date_mode
+			'date_to'         => '', // freies End-Datum (Y-m-d, inkl. Tagesende)
 			'show_location'   => '1',
 			'show_map'        => '1',
 			'show_time'       => '1',
@@ -1208,6 +1210,31 @@ final class Shortcodes {
 	 *
 	 * @return array{0:object[],1:array,2:array} [events, calendar_names, calendar_rows]
 	 */
+	/**
+	 * Site-Datum („Y-m-d" oder „Y-m-d H:i[:s]") → UTC-Grenze.
+	 * mode 'start' = Tagesbeginn, 'end' = Tagesende (bei reiner Datumsangabe).
+	 */
+	private static function site_day_to_utc( string $raw, string $mode ): ?string {
+		$raw = trim( $raw );
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$/', $raw ) ) {
+			return null;
+		}
+		$has_time = str_contains( $raw, ' ' ) || str_contains( $raw, 'T' );
+		if ( $has_time ) {
+			$norm = str_replace( 'T', ' ', $raw );
+			if ( substr_count( $norm, ':' ) < 2 ) {
+				$norm .= ':00';
+			}
+		} else {
+			$norm = $raw . ( 'end' === $mode ? ' 23:59:59' : ' 00:00:00' );
+		}
+		$dt = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $norm, wp_timezone() );
+		if ( ! $dt ) {
+			return null;
+		}
+		return $dt->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+	}
+
 	private function fetch_events_context( array $atts, int $limit ): array {
 		$is_archive = '1' === (string) ( $atts['archive'] ?? '0' );
 		$date_mode  = 'day' === (string) ( $atts['date_mode'] ?? 'now' ) ? 'day' : 'now';
@@ -1231,12 +1258,23 @@ final class Shortcodes {
 				$to   = gmdate( 'Y-m-d H:i:s', time() + YEAR_IN_SECONDS );
 			}
 		}
+		// Expliziter Zeitraum übersteuert date_mode/archive (Site-Tage → UTC).
+		$has_range  = false;
+		$range_from = self::site_day_to_utc( (string) ( $atts['date_from'] ?? '' ), 'start' );
+		$range_to   = self::site_day_to_utc( (string) ( $atts['date_to'] ?? '' ), 'end' );
+		if ( null !== $range_from || null !== $range_to ) {
+			$has_range = true;
+			$from      = $range_from ?? gmdate( 'Y-m-d 00:00:00', 0 );
+			$to        = $range_to ?? gmdate( 'Y-m-d H:i:s', time() + 5 * YEAR_IN_SECONDS );
+		}
+
 		$tag_filter   = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $atts['tags'] ?? '' ) ) ) ) );
 		$sort         = 'desc' === strtolower( (string) ( $atts['sort'] ?? 'asc' ) ) ? 'start_desc' : 'start_asc';
 		$fetch_limit  = ! empty( $tag_filter ) ? 100 : max( 1, min( 100, $limit ) );
 
-		// day-Modus: mehrtägige Termine, die „heute" laufen, mit einbeziehen.
-		$events = $this->fetch_range_events( $from, $to, $atts, $sort, $fetch_limit, 'day' === $date_mode );
+		// day-Modus/freier Zeitraum: mehrtägige Termine, die ins Fenster
+		// hineinragen, mit einbeziehen.
+		$events = $this->fetch_range_events( $from, $to, $atts, $sort, $fetch_limit, $has_range || 'day' === $date_mode );
 
 		if ( ! empty( $tag_filter ) ) {
 			$events = array_slice( $events, 0, $limit );
