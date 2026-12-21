@@ -41,6 +41,34 @@ final class Updater {
 			'name'  => 'Oikode ChurchTools Elementor',
 			'desc'  => 'Elementor-Widgets für die ChurchTools-Integration (oikode-ct-suite erforderlich).',
 		],
+		'oikode-ct-wpbakery' => [
+			'repo'  => 'Oikode/oikode-ct-wpbakery',
+			'asset' => 'oikode-ct-wpbakery.zip',
+			'cache' => 'okctwb_latest_release',
+			'name'  => 'Oikode ChurchTools WPBakery',
+			'desc'  => 'WPBakery-Elemente für die ChurchTools-Integration (oikode-ct-suite erforderlich).',
+		],
+		'oikode-ct-divi' => [
+			'repo'  => 'Oikode/oikode-ct-divi',
+			'asset' => 'oikode-ct-divi.zip',
+			'cache' => 'okctd_latest_release',
+			'name'  => 'Oikode ChurchTools Divi',
+			'desc'  => 'Divi-Module für die ChurchTools-Integration (oikode-ct-suite erforderlich).',
+		],
+		'oikode-ct-beaver-builder' => [
+			'repo'  => 'Oikode/oikode-ct-beaver-builder',
+			'asset' => 'oikode-ct-beaver-builder.zip',
+			'cache' => 'okctbv_latest_release',
+			'name'  => 'Oikode ChurchTools Beaver Builder',
+			'desc'  => 'Beaver-Builder-Module für die ChurchTools-Integration (oikode-ct-suite erforderlich).',
+		],
+		'oikode-ct-bricks' => [
+			'repo'  => 'Oikode/oikode-ct-bricks',
+			'asset' => 'oikode-ct-bricks.zip',
+			'cache' => 'okctbr_latest_release',
+			'name'  => 'Oikode ChurchTools Bricks',
+			'desc'  => 'Bricks-Elemente für die ChurchTools-Integration (oikode-ct-suite erforderlich).',
+		],
 	];
 
 	private static ?Updater $instance = null;
