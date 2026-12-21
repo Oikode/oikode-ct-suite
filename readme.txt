@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.13.0
+Stable tag: 0.13.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -86,6 +86,10 @@ Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine an
 == Changelog ==
 
 Das vollständige Changelog steht in [CHANGELOG.md](CHANGELOG.md) bzw. in den [GitHub-Releases](https://github.com/Oikode/oikode-ct-suite/releases).
+
+= 0.13.1 =
+* Fix: Fatal Error durch %-Platzhalter-Artefakte in migrierten Admin-Strings; Telemetry-Klassenreferenz korrigiert
+* Neu: Opt-in-Notice, de_DE_formal, Update-Check standardmäßig aktiv, External-Services-Abschnitt
 
 = 0.12.33 =
 * Hotfix: Fatal Error beim Tag-Filter im Kalender/Listen (CT-Tags als Objekte) behoben

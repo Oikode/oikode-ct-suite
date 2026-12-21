@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.13.1
+
+### Fixed
+- **Fatal Error in Admin-Views**: migrierte Strings enthielten `%1\$d`-Backslash-Artefakte in single-quoted PHP-Strings → `ValueError: Unknown format specifier` bei `printf` (68 Stellen, 10 Dateien)
+- `Telemetry::enabled()` referenzierte nicht existierende Klasse `Oikode\CtSuite\ApiConnection` → korrigiert auf `Api\Connection` (Fatal beim Update-Ping)
+
+### Added
+- **Opt-in-Notice**: einmalige Admin-Abfrage zur Übermittlung anonymer Nutzungsinfos (Plugin-Seiten, Dashboard, Plugins-Seite); „Erlauben" aktiviert Telemetry + sendet ersten Ping, „Nein danke" blendet dauerhaft aus
+- `de_DE_formal`-Übersetzung (po/mo + JED-JSONs) — Sites mit „Deutsch (Sie)" bleiben deutsch
+- readme.txt: Abschnitt „External services" (ChurchTools-API, GitHub-API, oikode.de-Ping) + Screenshots-Sektion
+- wporg-assets: Icon, Banner, 4 Screenshots als Ablage für das wp.org-Listing
+
+### Changed
+- GitHub-Release-Update-Check **standardmäßig aktiv** (vorher nur Dev) — Gate über `Update URI`-Header: zeigt er nicht auf github.com/Oikode, bleibt der Updater aus (wp.org-sicher)
+- Telemetry ist jetzt echtes Opt-in (Schalter *Einstellungen → Logging*, aus per Default; `OKCTS_NO_PING` blockiert weiterhin komplett)
+- Menüpunkt „Migration" nur noch sichtbar, wenn ein `churchtools-suite*`-Alt-Plugin oder Rest-Optionen gefunden werden
+- Release-ZIP verschlankt: explizite Dateiliste, kein composer.json/public/ mehr; leere Deactivator-Platzhalterdatei entfernt
+
 ## 0.13.0
 
 ### Changed
