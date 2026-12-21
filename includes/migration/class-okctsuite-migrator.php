@@ -43,6 +43,7 @@ final class Migrator {
 	];
 
 	private const EL_LEGACY_WIDGET = 'churchtools_suite_events';
+	private const EL_NEW_WIDGET    = 'okcts_events';
 	private const EL_DATA_META     = '_elementor_data';
 
 	/** Metas, die nicht zum Alt-Content gehören bzw. separat behandelt werden. */
@@ -455,24 +456,47 @@ final class Migrator {
 				$s = is_array( $el['settings'] ?? null ) ? $el['settings'] : [];
 				[ $name, $atts, $warnings ] = self::map_elementor_widget( $s );
 				$new = self::render_shortcode( $name, $atts );
-				if ( $write ) {
-					// Alt-Widget -> Core-Shortcode-Widget (rendert ohne Addon).
-					$el = [
-						'id'         => $el['id'] ?? '',
-						'elType'     => 'widget',
-						'widgetType' => 'shortcode',
-						'settings'   => [ 'shortcode' => $new ],
-						'elements'   => [],
+				if ( self::new_widget_available() ) {
+					// oikode-ct-elementor aktiv -> echtes Legacy-Compat-Widget.
+					[ $wsettings, $wwarn ] = self::map_elementor_settings( $s );
+					$warnings = array_merge( $warnings, $wwarn );
+					if ( $write ) {
+						$el = [
+							'id'         => $el['id'] ?? '',
+							'elType'     => 'widget',
+							'widgetType' => self::EL_NEW_WIDGET,
+							'settings'   => $wsettings,
+							'elements'   => [],
+						];
+					}
+					$items[] = [
+						'raw'      => 'Elementor-Widget: ' . self::EL_LEGACY_WIDGET . ' (view=' . ( $s['view_type'] ?? '?' ) . ')',
+						'name'     => self::EL_LEGACY_WIDGET,
+						'src'      => 'elementor',
+						'kind'     => 'elementor-widget',
+						'new'      => 'Elementor-Widget: ' . self::EL_NEW_WIDGET,
+						'warnings' => $warnings,
+					];
+				} else {
+					if ( $write ) {
+						// Ohne Addon -> Core-Shortcode-Widget (rendert eigenständig).
+						$el = [
+							'id'         => $el['id'] ?? '',
+							'elType'     => 'widget',
+							'widgetType' => 'shortcode',
+							'settings'   => [ 'shortcode' => $new ],
+							'elements'   => [],
+						];
+					}
+					$items[] = [
+						'raw'      => 'Elementor-Widget: ' . self::EL_LEGACY_WIDGET . ' (view=' . ( $s['view_type'] ?? '?' ) . ')',
+						'name'     => self::EL_LEGACY_WIDGET,
+						'src'      => 'elementor',
+						'kind'     => 'elementor-widget',
+						'new'      => 'Shortcode-Widget: ' . $new,
+						'warnings' => $warnings,
 					];
 				}
-				$items[] = [
-					'raw'      => 'Elementor-Widget: ' . self::EL_LEGACY_WIDGET . ' (view=' . ( $s['view_type'] ?? '?' ) . ')',
-					'name'     => self::EL_LEGACY_WIDGET,
-					'src'      => 'elementor',
-					'kind'     => 'elementor-widget',
-					'new'      => 'Shortcode-Widget: ' . $new,
-					'warnings' => $warnings,
-				];
 			} elseif ( $is_widget && is_array( $el['settings'] ?? null ) ) {
 				self::walk_settings( $el['settings'], $items, $write, (string) ( $el['widgetType'] ?? '?' ) );
 			}
@@ -521,6 +545,119 @@ final class Migrator {
 	 *
 	 * @return array{0:string, 1:array, 2:array}
 	 */
+	/**
+	 * Ist das neue oikode-ct-elementor-Addon aktiv (Legacy-Widget registrierbar)?
+	 */
+	private static function new_widget_available(): bool {
+		return class_exists( '\\Oikode\\CtElementor\\Widgets\\LegacyEventsWidget' );
+	}
+
+	/**
+	 * Mappt Alt-Widget-Settings (churchtools_suite_events) auf die
+	 * Setting-Keys des neuen okcts_events-Legacy-Widgets.
+	 *
+	 * @return array{0:array, 1:array} [Settings, Warnungen]
+	 */
+	private static function map_elementor_settings( array $s ): array {
+		$warnings = [];
+		$n        = [];
+		$n['view_type'] = in_array( (string) ( $s['view_type'] ?? '' ), [ 'list', 'grid', 'calendar', 'event', 'carousel', 'countdown' ], true )
+			? (string) $s['view_type'] : 'list';
+
+		// Ansichts-Templates
+		$list_map = [
+			'modern' => 'modern', 'minimal' => 'minimal',
+			'simple' => 'compact', 'classic' => 'compact', 'classic-with-images' => 'modern',
+		];
+		if ( '' !== (string) ( $s['view_list'] ?? '' ) ) {
+			$n['style'] = $list_map[ (string) $s['view_list'] ] ?? 'modern';
+		}
+		if ( '' !== (string) ( $s['view_grid'] ?? '' ) ) {
+			$n['grid_style'] = 'simple' === $s['view_grid'] ? 'compact' : 'modern';
+		}
+		// Alt kannte nur Monats-Varianten → immer 'month'.
+		$n['cal_view'] = 'month';
+		if ( '' !== (string) ( $s['view_carousel'] ?? '' ) ) {
+			$n['carousel_variant'] = 'carousel-einzel-event' === $s['view_carousel'] ? 'full' : 'cards';
+		}
+		// countdown-klassisch → card.
+		$n['cd_style'] = 'card';
+
+		if ( '' !== (string) ( $s['event_id'] ?? '' ) ) {
+			$n['event_id'] = (string) $s['event_id'];
+		}
+		if ( '' !== (string) ( $s['limit'] ?? '' ) ) {
+			$n['limit'] = (int) $s['limit'];
+		}
+		$cols = '' !== (string) ( $s['slides_per_view'] ?? '' ) ? $s['slides_per_view'] : ( $s['columns'] ?? '' );
+		if ( '' !== (string) $cols ) {
+			$n['columns'] = (string) $cols;
+		}
+		if ( self::truthy( $s['autoplay'] ?? '' ) ) {
+			$delay = (int) ( $s['autoplay_delay'] ?? 0 );
+			$n['carousel_autoplay'] = $delay > 0 ? max( 1, (int) round( $delay / 1000 ) ) : 5;
+		}
+		// SELECT2-Arrays 1:1 (neues Widget nutzt ebenfalls Multiple-Select2).
+		if ( is_array( $s['calendars'] ?? null ) && $s['calendars'] ) {
+			$n['calendar'] = $s['calendars'];
+		}
+		if ( is_array( $s['tags'] ?? null ) && $s['tags'] ) {
+			$n['tags'] = $s['tags'];
+		}
+		if ( self::truthy( $s['show_past_events'] ?? '' ) ) {
+			$n['archive'] = '1';
+		}
+		if ( isset( $s['event_action'] ) ) {
+			$n['event_info'] = 'modal' === $s['event_action'] ? 'click'
+				: ( 'none' === $s['event_action'] ? 'none' : 'direct' );
+			if ( 'page' === $s['event_action'] ) {
+				$warnings[] = 'event_action "page" ohne Pendant → event_info=direct';
+			}
+		}
+		// Switcher: 'yes'/'' → '1'/''.
+		foreach ( [
+			'show_location'        => 'show_location',
+			'show_time'            => 'show_time',
+			'show_calendar_name'   => 'show_calendar',
+			'show_services'        => 'show_services',
+			'show_images'          => 'show_image',
+			'show_month_separator' => 'month_separator',
+		] as $old => $new ) {
+			if ( isset( $s[ $old ] ) ) {
+				$n[ $new ] = self::truthy( $s[ $old ] ) ? '1' : '';
+			}
+		}
+		foreach ( [ 'show_event_description', 'show_appointment_description' ] as $d ) {
+			if ( isset( $s[ $d ] ) ) {
+				$n['show_info'] = self::truthy( $s[ $d ] ) ? '1' : '';
+			}
+		}
+		if ( self::truthy( $s['show_tags'] ?? '' ) ) {
+			$warnings[] = 'show_tags im Widget ohne Control-Pendant (nur als Shortcode-Attribut verfügbar)';
+		}
+		// Design
+		if ( '' !== (string) ( $s['style_mode'] ?? '' ) ) {
+			$n['color_mode'] = (string) $s['style_mode'];
+		}
+		foreach ( [
+			'custom_primary_color'    => 'color_primary',
+			'custom_text_color'       => 'color_text',
+			'custom_background_color' => 'color_bg',
+		] as $old => $new ) {
+			if ( '' !== (string) ( $s[ $old ] ?? '' ) ) {
+				$n[ $new ] = (string) $s[ $old ];
+			}
+		}
+		if ( '' !== (string) ( $s['custom_border_radius'] ?? '' ) ) {
+			$n['radius'] = (int) $s['custom_border_radius'];
+		}
+		if ( '' !== (string) ( $s['custom_css'] ?? '' ) ) {
+			$warnings[] = 'custom_css nicht übertragbar';
+		}
+
+		return [ $n, $warnings ];
+	}
+
 	public static function map_elementor_widget( array $s ): array {
 		$warnings = [];
 		$view     = (string) ( $s['view_type'] ?? 'list' );

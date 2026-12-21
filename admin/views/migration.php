@@ -328,7 +328,7 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 								<?php if ( $okcts_el_posts ) : ?>
 									<p>
 										<?php printf(
-											esc_html__( '%1$d posts with %2$d occurrences found in Elementor/meta data. Legacy widgets become Elementor shortcode widgets using the new suite shortcodes; shortcodes in widget settings and meta fields are replaced.', 'oikode-ct-suite' ),
+											esc_html__( '%1$d posts with %2$d occurrences found in Elementor/meta data. Legacy widgets become okcts_events widgets (or shortcode widgets when the Elementor addon is inactive); shortcodes in widget settings and meta fields are replaced.', 'oikode-ct-suite' ),
 											count( $okcts_el_posts ), (int) $okcts_mig_scan['totals']['elementor_items']
 										); ?>
 									</p>
