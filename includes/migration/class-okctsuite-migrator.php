@@ -622,6 +622,7 @@ final class Migrator {
 			'show_services'        => 'show_services',
 			'show_images'          => 'show_image',
 			'show_month_separator' => 'month_separator',
+			'show_tags'            => 'show_tags',
 		] as $old => $new ) {
 			if ( isset( $s[ $old ] ) ) {
 				$n[ $new ] = self::truthy( $s[ $old ] ) ? '1' : '';
@@ -631,9 +632,6 @@ final class Migrator {
 			if ( isset( $s[ $d ] ) ) {
 				$n['show_info'] = self::truthy( $s[ $d ] ) ? '1' : '';
 			}
-		}
-		if ( self::truthy( $s['show_tags'] ?? '' ) ) {
-			$warnings[] = 'show_tags im Widget ohne Control-Pendant (nur als Shortcode-Attribut verfügbar)';
 		}
 		// Design
 		if ( '' !== (string) ( $s['style_mode'] ?? '' ) ) {
