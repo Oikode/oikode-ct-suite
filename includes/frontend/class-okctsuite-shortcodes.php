@@ -110,6 +110,7 @@ final class Shortcodes {
 			'time_range'      => '0', // '1' = „von – bis" mit Endzeit
 			'month_separator' => '1',
 			'tags'            => '', // kommagetrennt, ODER-Filter
+			'show_tags'       => '0', // '1' = Event-Tags als Badges (Grid/Karussell)
 			'show_info'       => '1', // Beschreibung/Detailinfos
 			'info_source'     => 'appointment', // appointment | event | both | auto
 			'info_chars'      => '0', // max. Zeichen der Beschreibung (0 = 20 Wörter)
@@ -676,6 +677,17 @@ final class Shortcodes {
 			$out .= '<span class="okcts-event-calendar">' . esc_html( $calendar_names[ $cal_id ] ) . '</span>';
 		}
 		$out .= '</div>';
+
+		if ( '1' === (string) ( $atts['show_tags'] ?? '0' ) ) {
+			$event_tags = EventsRepository::normalize_tags( (string) ( $event->tags ?? '' ) );
+			if ( $event_tags ) {
+				$out .= '<div class="okcts-grid-tags">';
+				foreach ( $event_tags as $ok_tag ) {
+					$out .= '<span class="okcts-tag">' . esc_html( $ok_tag ) . '</span>';
+				}
+				$out .= '</div>';
+			}
+		}
 
 		if ( '1' === (string) $atts['show_info'] ) {
 			$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'appointment' ) );

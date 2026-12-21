@@ -200,8 +200,12 @@ ok( 2 === ( $atts['columns'] ?? null ), 'slides_per_view → columns' );
 ok( '#112233' === ( $atts['color_primary'] ?? '' ), 'custom_primary_color → color_primary' );
 ok( true === ( $atts['show_location'] ?? null ), 'show_location als bool true' );
 
-[ , , $warn ] = Migrator::map_block( [ 'viewType' => 'list', 'show_tags' => '1' ] );
-ok( ! empty( $warn ), 'Warnung für show_tags ohne Pendant' );
+[ , , $warn ] = Migrator::map_block( [ 'viewType' => 'list', 'show_filter' => '1' ] );
+ok( ! empty( $warn ), 'Warnung für show_filter ohne Pendant' );
+
+[ , $atts_tag, $warn_tag ] = Migrator::map_block( [ 'viewType' => 'carousel', 'show_tags' => '1' ] );
+ok( true === ( $atts_tag['show_tags'] ?? null ), 'show_tags → show_tags (bool)' );
+ok( empty( $warn_tag ), 'show_tags ohne Warnung' );
 
 // ── 3. Block-Find/Rewrite (private, via Reflection) ────────────────────
 section( 'find_blocks + render_block' );

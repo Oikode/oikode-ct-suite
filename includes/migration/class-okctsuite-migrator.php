@@ -777,8 +777,11 @@ final class Migrator {
 						$new['carousel_autoplay'] = 0;
 					}
 					break;
+				case 'show_tags':
+					$set( 'show_tags', $bool( $k ) );
+					break;
 				// Ohne Pendant → Warnung
-				case 'show_tags': case 'show_filter': case 'image_fit':
+				case 'show_filter': case 'image_fit':
 				case 'custom_font_size': case 'custom_padding':
 				case 'hero_title_font_size': case 'hero_layout_preset':
 				case 'hero_mobile_optimize': case 'loop':
@@ -938,7 +941,7 @@ final class Migrator {
 					$warnings[] = "Attribut '$k' entfällt – neues Plugin nutzt archive + date_mode";
 					break;
 				case 'show_tags':
-					$warnings[] = "Attribut 'show_tags' entfällt (kein Pendant)";
+					$new['show_tags'] = self::truthy( $v ) ? '1' : '0';
 					break;
 				default:
 					$warnings[] = "Attribut '$k' ohne Entsprechung – wurde verworfen";
