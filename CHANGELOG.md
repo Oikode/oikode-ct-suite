@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.5
+
+### Added
+- **Multi-Plugin-Updater**: der GitHub-Update-Check deckt jetzt auch `oikode-ct-elementor` ab (eigener Release-Check + Cache, nur wenn installiert) — Addon-Updates erscheinen als normale WP-Updates
+- **Upgrade-Migrations-Framework** (`Migration\Migrations`): versionierte Steps für Daten-Migrationen bei Releases (Optionen, Backfills, Cache-Aufräumen, Block-/Content-Fixes) — idempotent, geloggt, einmalig pro Version
+
 ## 0.13.4
 
 ### Added
