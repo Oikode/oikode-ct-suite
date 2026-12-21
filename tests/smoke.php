@@ -294,6 +294,23 @@ foreach ( get_declared_classes() as $c ) {
 }
 ok( [] === $const_errors, 'Klassenkonstanten evaluierbar' . ( $const_errors ? ' — ' . implode( ' | ', $const_errors ) : '' ) );
 
+// ── 4. Upgrade-Migrations: STEPS sortiert + aufrufbar ───────────────────
+section( 'Migrations-Steps' );
+$ref   = new ReflectionClass( \Oikode\CtSuite\Migration\Migrations::class );
+$prop  = $ref->getConstant( 'STEPS' );
+$vers  = array_keys( $prop );
+$sorted = $vers;
+usort( $sorted, 'version_compare' );
+ok( $vers === $sorted, 'STEPS aufsteigend sortiert' );
+$bad_cb = [];
+foreach ( $prop as $ver => $cb ) {
+	// private static Methoden sind intern via call_user_func erreichbar.
+	if ( ! is_callable( $cb ) && ! ( is_array( $cb ) && method_exists( $cb[0], (string) $cb[1] ) ) ) {
+		$bad_cb[] = $ver;
+	}
+}
+ok( [] === $bad_cb, 'Alle Steps vorhanden/aufrufbar' . ( $bad_cb ? ' — ' . implode( ',', $bad_cb ) : '' ) );
+
 // ── Ergebnis ────────────────────────────────────────────────────────────
 echo "\n══════════════════════════════════\n$pass bestanden, $fail fehlgeschlagen\n";
 exit( $fail ? 1 : 0 );

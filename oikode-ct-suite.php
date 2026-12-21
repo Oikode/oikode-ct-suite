@@ -37,6 +37,7 @@ register_deactivation_hook( __FILE__, [ Oikode\CtSuite\Cron::class, 'deactivate'
 add_action( 'plugins_loaded', function () {
 	load_plugin_textdomain( 'oikode-ct-suite', false, dirname( OKCTS_BASENAME ) . '/languages' );
 	Oikode\CtSuite\Activator::maybe_upgrade();
+	Oikode\CtSuite\Migration\Migrations::maybe_run();
 	Oikode\CtSuite\Telemetry::instance()->maybe_ping();
 	Oikode\CtSuite\Telemetry::instance()->admin_hooks();
 	Oikode\CtSuite\Loader::instance()->run();
