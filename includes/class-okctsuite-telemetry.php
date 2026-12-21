@@ -95,16 +95,16 @@ final class Telemetry {
 
 		$url = admin_url( 'admin-post.php' );
 		?>
-		<div class="notice notice-info">
-			<p>
-				<strong><?php esc_html_e( 'Integration Suite for ChurchTools', 'oikode-ct-suite' ); ?></strong><br>
-				<?php esc_html_e( 'Help improve the plugin by sharing anonymous usage info (site URL, WP/PHP/plugin version, locale). No content, user or ChurchTools data is sent.', 'oikode-ct-suite' ); ?>
+		<div class="notice" style="background:linear-gradient(135deg,#eef2ff 0%,#f5f3ff 100%);border:1px solid #c7d2fe;border-left:4px solid #667eea;border-radius:8px;padding:16px 20px;margin:15px 0;">
+			<p style="margin:0 0 10px;">
+				<strong style="color:#4338ca;font-size:14px;"><?php esc_html_e( 'Integration Suite for ChurchTools', 'oikode-ct-suite' ); ?></strong><br>
+				<span style="color:#475569;"><?php esc_html_e( 'Help improve the plugin by sharing anonymous usage info (site URL, WP/PHP/plugin version, locale). No content, user or ChurchTools data is sent.', 'oikode-ct-suite' ); ?></span>
 			</p>
-			<p>
-				<a class="button button-primary" href="<?php echo esc_url( wp_nonce_url( add_query_arg( [ 'action' => 'okcts_telemetry_choice', 'choice' => 'yes' ], $url ), 'okcts_telemetry_choice' ) ); ?>">
+			<p style="margin:0;">
+				<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( [ 'action' => 'okcts_telemetry_choice', 'choice' => 'yes' ], $url ), 'okcts_telemetry_choice' ) ); ?>" style="display:inline-block;background:#667eea;color:#fff;font-weight:600;padding:6px 20px;border-radius:6px;text-decoration:none;margin-right:8px;">
 					<?php esc_html_e( 'Allow', 'oikode-ct-suite' ); ?>
 				</a>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( add_query_arg( [ 'action' => 'okcts_telemetry_choice', 'choice' => 'no' ], $url ), 'okcts_telemetry_choice' ) ); ?>">
+				<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( [ 'action' => 'okcts_telemetry_choice', 'choice' => 'no' ], $url ), 'okcts_telemetry_choice' ) ); ?>" style="display:inline-block;background:#fff;color:#4338ca;font-weight:600;padding:6px 20px;border-radius:6px;border:1px solid #c7d2fe;text-decoration:none;">
 					<?php esc_html_e( 'No thanks', 'oikode-ct-suite' ); ?>
 				</a>
 			</p>
