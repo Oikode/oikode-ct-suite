@@ -204,7 +204,7 @@ class PostSync {
 				}
 				$ids[]   = $att_id;
 				$caption = trim( (string) ( $meta[ $i ]['annotation'] ?? '' ) );
-				$inner  .= '<!-- wp:image {"id":' . $att_id . ',"sizeSlug":"large"} --><figure class="wp-block-image size-large"><img src="' . esc_url( wp_get_attachment_url( $att_id ) ) . '" alt=""/>';
+				$inner  .= '<!-- wp:image {"id":' . $att_id . ',"sizeSlug":"large"} --><figure class="wp-block-image size-large"><img src="' . esc_url( (string) wp_get_attachment_image_url( $att_id, 'large' ) ) . '" alt=""/>';
 				if ( '' !== $caption ) {
 					$inner .= '<figcaption class="wp-element-caption">' . esc_html( $caption ) . '</figcaption>';
 				}

@@ -24,13 +24,15 @@ final class ImageHelper {
 	 *
 	 * @param object|array $event    Event-Row (okct_events) oder Array
 	 * @param object|array $calendar Kalender-Row (okct_calendars) oder Array
+	 * @param string       $size     WP-Bildgröße für Media-Attachments
+	 *                               (z. B. 'medium', 'medium_large', 'large')
 	 */
-	public static function get_image_url( $event, $calendar = null ): string {
+	public static function get_image_url( $event, $calendar = null, string $size = 'large' ): string {
 		$event_data = is_array( $event ) ? $event : (array) $event;
 
 		// 1. Event-Bild: erst Media-Attachment, dann externe URL.
 		if ( ! empty( $event_data['image_attachment_id'] ) ) {
-			$url = wp_get_attachment_url( (int) $event_data['image_attachment_id'] );
+			$url = wp_get_attachment_image_url( (int) $event_data['image_attachment_id'], $size );
 			if ( $url ) {
 				return self::normalize_scheme( (string) $url );
 			}
@@ -43,7 +45,7 @@ final class ImageHelper {
 		if ( ! empty( $calendar ) ) {
 			$calendar_data = is_array( $calendar ) ? $calendar : (array) $calendar;
 			if ( ! empty( $calendar_data['calendar_image_id'] ) ) {
-				$url = wp_get_attachment_url( (int) $calendar_data['calendar_image_id'] );
+				$url = wp_get_attachment_image_url( (int) $calendar_data['calendar_image_id'], $size );
 				if ( $url ) {
 					return self::normalize_scheme( (string) $url );
 				}

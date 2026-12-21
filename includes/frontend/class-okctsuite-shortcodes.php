@@ -322,7 +322,7 @@ final class Shortcodes {
 
 			// Optionales Bild (Event → Kalender, ohne Dummy).
 			if ( '1' === (string) $atts['show_image'] ) {
-				$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null );
+				$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null, 'medium' );
 				if ( '' !== $img_url && $img_url !== $dummy_url ) {
 					$out .= '<div class="okcts-event-image">';
 					$out .= '<img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy">';
@@ -637,7 +637,7 @@ final class Shortcodes {
 		// Mediathek: Bild oder farbiger Platzhalter mit Datum.
 		$img_url = '';
 		if ( $show_image ) {
-			$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ $cal_id ] ?? null );
+			$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ $cal_id ] ?? null, 'medium_large' );
 			if ( $img_url === $dummy_url ) {
 				$img_url = '';
 			}
@@ -845,7 +845,7 @@ final class Shortcodes {
 		$target_iso = gmdate( 'c', strtotime( (string) $event->start_datetime ) );
 
 		$img_url = '1' === (string) $atts['show_image']
-			? ImageHelper::get_image_url( $event, $cal_row )
+			? ImageHelper::get_image_url( $event, $cal_row, 'large' )
 			: '';
 		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
 
@@ -1330,7 +1330,7 @@ final class Shortcodes {
 		$style     = in_array( (string) $atts['style'], [ 'card', 'split', 'minimal' ], true ) ? (string) $atts['style'] : 'card';
 		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
 		$img_url   = '1' === (string) $atts['show_image'] && 'minimal' !== $style
-			? ImageHelper::get_image_url( $event, $cal_row )
+			? ImageHelper::get_image_url( $event, $cal_row, 'large' )
 			: '';
 		if ( $img_url === $dummy_url ) {
 			$img_url = '';
@@ -1943,7 +1943,7 @@ final class Shortcodes {
 	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url, string $info_source = 'appointment', bool $show_map = true ): string {
 		$html = '<div class="okcts-event-detail" hidden>';
 
-		$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null );
+		$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null, 'large' );
 		if ( '' !== $img_url && $img_url !== $dummy_url ) {
 			$html .= '<div class="okcts-detail-image"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( (string) $event->title ) . '" loading="lazy"></div>';
 		}
