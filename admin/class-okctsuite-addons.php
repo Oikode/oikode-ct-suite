@@ -14,23 +14,65 @@ defined( 'ABSPATH' ) || exit;
 
 final class Addons {
 
-	/** Bekannte Addons: Erkennung → Plugin-Datei + Release-ZIP. */
+	/**
+	 * Bekannte Addons: Erkennung → Plugin-Datei + Release-ZIP.
+	 *
+	 * 'detect' ist eine Liste von Kandidaten – einer muss reichen:
+	 *  - 'plugin-dir/file.php'  → Plugin-Datei existiert (aktiv oder inaktiv)
+	 *  - 'theme:slug'           → Theme mit diesem Slug ist installiert
+	 */
 	public const ADDONS = [
-		'elementor' => [
-			'detect'  => 'elementor/elementor.php',
+		'elementor'      => [
+			'detect'  => [ 'elementor/elementor.php' ],
 			'file'    => 'oikode-ct-elementor/oikode-ct-elementor.php',
 			'name'    => 'oikode-ct-elementor',
 			'zip'     => 'https://github.com/Oikode/oikode-ct-elementor/releases/latest/download/oikode-ct-elementor.zip',
 			'label'   => 'Elementor',
 			'dismiss' => 'okcts_addon_el_dismissed',
 		],
+		'wpbakery'       => [
+			'detect'  => [ 'js_composer/js_composer.php' ],
+			'file'    => 'oikode-ct-wpbakery/oikode-ct-wpbakery.php',
+			'name'    => 'oikode-ct-wpbakery',
+			'zip'     => 'https://github.com/Oikode/oikode-ct-wpbakery/releases/latest/download/oikode-ct-wpbakery.zip',
+			'label'   => 'WPBakery Page Builder',
+			'dismiss' => 'okcts_addon_wb_dismissed',
+		],
+		'divi'           => [
+			'detect'  => [ 'theme:Divi', 'divi-builder/divi-builder.php' ],
+			'file'    => 'oikode-ct-divi/oikode-ct-divi.php',
+			'name'    => 'oikode-ct-divi',
+			'zip'     => 'https://github.com/Oikode/oikode-ct-divi/releases/latest/download/oikode-ct-divi.zip',
+			'label'   => 'Divi 5',
+			'dismiss' => 'okcts_addon_dv_dismissed',
+		],
+		'beaver-builder' => [
+			'detect'  => [ 'beaver-builder-lite-version/fl-builder.php', 'bb-plugin/fl-builder.php' ],
+			'file'    => 'oikode-ct-beaver-builder/oikode-ct-beaver-builder.php',
+			'name'    => 'oikode-ct-beaver-builder',
+			'zip'     => 'https://github.com/Oikode/oikode-ct-beaver-builder/releases/latest/download/oikode-ct-beaver-builder.zip',
+			'label'   => 'Beaver Builder',
+			'dismiss' => 'okcts_addon_bb_dismissed',
+		],
+		'bricks'         => [
+			'detect'  => [ 'theme:bricks' ],
+			'file'    => 'oikode-ct-bricks/oikode-ct-bricks.php',
+			'name'    => 'oikode-ct-bricks',
+			'zip'     => 'https://github.com/Oikode/oikode-ct-bricks/releases/latest/download/oikode-ct-bricks.zip',
+			'label'   => 'Bricks',
+			'dismiss' => 'okcts_addon_br_dismissed',
+		],
 	];
 
 	/** Übersetzte Addon-Beschreibung — Konstanten dürfen kein __() aufrufen. */
 	public static function description( string $key ): string {
 		return match ( $key ) {
-			'elementor' => __( 'Widgets for events, grid, calendar, single event, carousel, countdown, agenda and groups – same output as the blocks, directly in Elementor.', 'oikode-ct-suite' ),
-			default     => '',
+			'elementor'      => __( 'Widgets for events, grid, calendar, single event, carousel, countdown, agenda and groups – same output as the blocks, directly in Elementor.', 'oikode-ct-suite' ),
+			'wpbakery'       => __( 'Elements for events, calendar, countdown and groups – rendered via the suite’s shortcodes, configured in the WPBakery editor.', 'oikode-ct-suite' ),
+			'divi'           => __( 'Native Divi 5 modules for events, calendar, countdown and groups – same output as the blocks, no backward-compatibility mode. Requires Divi 5.', 'oikode-ct-suite' ),
+			'beaver-builder' => __( 'Beaver Builder modules for events, calendar, countdown and groups – same output as the blocks and shortcodes.', 'oikode-ct-suite' ),
+			'bricks'         => __( 'Bricks elements for events, calendar, countdown and groups – same output as the blocks and shortcodes.', 'oikode-ct-suite' ),
+			default          => '',
 		};
 	}
 
@@ -185,7 +227,19 @@ final class Addons {
 	/** Builder des Addons auf dieser Installation erkannt? */
 	public function detected( string $key ): bool {
 		$a = self::ADDONS[ $key ] ?? null;
-		return $a && $this->plugin_installed( $a['detect'] );
+		if ( ! $a ) {
+			return false;
+		}
+		foreach ( (array) $a['detect'] as $candidate ) {
+			if ( str_starts_with( $candidate, 'theme:' ) ) {
+				if ( wp_get_theme( substr( $candidate, 6 ) )->exists() ) {
+					return true;
+				}
+			} elseif ( $this->plugin_installed( $candidate ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private function plugin_installed( string $file ): bool {

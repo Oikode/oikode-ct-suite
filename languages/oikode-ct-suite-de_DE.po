@@ -2683,17 +2683,14 @@ msgid "✓ migrated on %s"
 msgstr "✓ migriert am %s"
 
 
-msgid "Integration Suite for ChurchTools"
-msgstr "Integration Suite für ChurchTools"
+msgid "Beaver Builder modules for events, calendar, countdown and groups – same output as the blocks and shortcodes."
+msgstr "Beaver-Builder-Module für Termine, Kalender, Countdown und Gruppen – dieselbe Ausgabe wie Blöcke und Shortcodes."
 
-msgid "Help improve the plugin by sharing anonymous usage info (site URL, WP/PHP/plugin version, locale). No content, user or ChurchTools data is sent."
-msgstr "Hilf mit, das Plugin zu verbessern, indem du anonyme Nutzungsinfos teilst (Site-URL, WP-/PHP-/Plugin-Version, Sprache). Es werden keine Inhalte, Nutzer- oder ChurchTools-Daten gesendet."
+msgid "Bricks elements for events, calendar, countdown and groups – same output as the blocks and shortcodes."
+msgstr "Bricks-Elemente für Termine, Kalender, Countdown und Gruppen – dieselbe Ausgabe wie Blöcke und Shortcodes."
 
-msgid "Allow"
-msgstr "Erlauben"
+msgid "Elements for events, calendar, countdown and groups – rendered via the suite’s shortcodes, configured in the WPBakery editor."
+msgstr "Elemente für Termine, Kalender, Countdown und Gruppen – gerendert über die Shortcodes der Suite, konfiguriert im WPBakery-Editor."
 
-msgid "No thanks"
-msgstr "Nein danke"
-
-msgid "Access denied"
-msgstr "Zugriff verweigert"
+msgid "Native Divi 5 modules for events, calendar, countdown and groups – same output as the blocks, no backward-compatibility mode. Requires Divi 5."
+msgstr "Native Divi-5-Module für Termine, Kalender, Countdown und Gruppen – dieselbe Ausgabe wie die Blöcke, kein Kompatibilitätsmodus. Erfordert Divi 5."
