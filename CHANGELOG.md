@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.3
+
+### Added
+- `show_tags` jetzt mit Pendant: Shortcode-Attribut + Block-Attribut + Elementor-Control (Addon) — Event-Tags als Badges in Grid- und Karussell-Karten
+- Elementor-Migration: Alt-Widgets werden zu echten `okcts_events`-Widgets (statt Core-Shortcode-Widgets), wenn oikode-ct-elementor aktiv ist — komplettes Settings-Mapping
+
+### Fixed
+- Migration-Fertig-Flag zu frueh gesetzt: teilmigrierte Posts wurden als erledigt markiert, Elementor-Reste blieben liegen
+- Bilder als WP-Groessen passend zum Zweck (medium/medium_large/large) statt Original
+
+
 ## 0.13.2
 
 ### Changed
