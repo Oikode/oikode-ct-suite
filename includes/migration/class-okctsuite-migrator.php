@@ -1026,14 +1026,62 @@ final class Migrator {
 			}
 
 			if ( $changed ) {
-				update_post_meta( $pid, self::DONE_META, current_time( 'mysql' ) );
 				$stats['updated']++;
 			} else {
 				$stats['skipped']++;
 			}
+
+			// „Fertig" erst, wenn der Post komplett frei von Alt-Resten ist –
+			// sonst bleibt die Checkbox in der anderen Scope-Tabelle an.
+			if ( self::post_has_legacy( $pid ) ) {
+				delete_post_meta( $pid, self::DONE_META );
+			} else {
+				update_post_meta( $pid, self::DONE_META, current_time( 'mysql' ) );
+			}
 		}
 
 		return $stats;
+	}
+
+	/**
+	 * Hat ein Beitrag noch Alt-Reste (Shortcodes, Block, Elementor-Daten,
+	 * andere Metas)? Steuert das „fertig migriert"-Flag.
+	 */
+	private static function post_has_legacy( int $pid ): bool {
+		global $wpdb;
+
+		$post = get_post( $pid );
+		if ( ! $post ) {
+			return false;
+		}
+		$content = (string) $post->post_content;
+		if ( self::find_shortcodes( $content ) || self::find_blocks( $content ) ) {
+			return true;
+		}
+		$data = json_decode( (string) get_post_meta( $pid, self::EL_DATA_META, true ), true );
+		if ( is_array( $data ) ) {
+			$items = [];
+			self::walk_elementor( $data, $items );
+			if ( $items ) {
+				return true;
+			}
+		}
+		$likes = [ '%' . $wpdb->esc_like( self::EL_LEGACY_WIDGET ) . '%' ];
+		foreach ( self::LEGACY_SHORTCODES as $sc ) {
+			$likes[] = '%' . $wpdb->esc_like( '[' . $sc ) . '%';
+		}
+		$where = implode( ' OR ', array_map( fn( $l ) => "meta_value LIKE '{$l}'", $likes ) );
+		$skip  = implode( "','", array_map( 'esc_sql', self::META_SKIP ) );
+
+		return null !== $wpdb->get_var( $wpdb->prepare(
+			"SELECT meta_id FROM {$wpdb->postmeta}
+			 WHERE post_id = %d
+			   AND meta_key NOT IN ('{$skip}')
+			   AND meta_key NOT LIKE '\\_okcts\\_%'
+			   AND ( {$where} )
+			 LIMIT 1",
+			$pid
+		) );
 	}
 
 	/**
