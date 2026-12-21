@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.4
+
+### Added
+- `date_from`/`date_to` für `okcts_events` (Shortcode + Block-Attribute): expliziter Zeitraum übersteuert date_mode/archive, Site-Tage → UTC (Bis inkl. Tagesende), mehrtägige Termine ins Fenster ragend werden mitgezogen
+- Migration: Alt-Attribute `date_from`/`date_to`/`from`/`to` werden jetzt übernommen (normalisiert auf Y-m-d) statt verworfen
+- Migration: `show_tags` wird jetzt auch in Elementor-Widget-Settings durchgereicht (Addon ≥ 0.3.8 hat das Control)
+
 ## 0.13.3
 
 ### Added
