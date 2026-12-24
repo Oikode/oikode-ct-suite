@@ -18,7 +18,7 @@ final class EventsRepository {
 		'event_id', 'calendar_id', 'appointment_id', 'title',
 		'event_description', 'appointment_description',
 		'start_datetime', 'end_datetime', 'is_all_day',
-		'location_name', 'address_name', 'address_street', 'address_zip', 'address_city',
+		'location_name', 'location_id', 'address_name', 'address_street', 'address_zip', 'address_city',
 		'address_latitude', 'address_longitude', 'tags',
 		'image_attachment_id', 'image_url', 'status',
 		'last_modified', 'appointment_modified', 'raw_payload',

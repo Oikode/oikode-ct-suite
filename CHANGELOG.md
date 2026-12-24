@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0
+
+### Added
+- **Orte-Modul** (`okct_locations`): kuratierte Adress-Entitäten – Termine werden beim Sync automatisch per CT-Resource oder Name(+Aliasen) verknüpft; die gepflegte Adresse wird in alle verknüpften Termine propagiert
+- Neuer Admin-Bereich **„Locations"**: Liste, Edit-Formular (Name, Namensvarianten/Aliase, Parent-Ort für Räume→Gebäude, Adresse, Koordinaten, „manuell gepflegt"-Schutz), Geocoding-Button (OpenStreetMap Nominatim), „Events neu verknüpfen"
+- **Kalender-Filterleiste** `show_filter="1"` auf `[okcts_calendar]` + Block: aufklappbare Kategorie-Chips pro Kalender (Farbpunkte), Live-Nachladen via REST, Zähler bei aktivem Filter
+- **Addons-Seite**: WPBakery, Divi 5, Beaver Builder und Bricks als Addons registriert (inkl. Theme-Erkennung)
+- Migrations-Step `0.14.0`: Backfill – bestehende Termine werden mit den neuen Orten verknüpft
+
+### Fixed
+- Orts-Block las Geo-Felder unter falschem Namen (`latitude` statt `address_latitude`) – OSM-Embed-Karte und Koordinaten-Links liefen bisher nie
+- Maps-/Route-Links werden nur noch bei echter Adresse (Straße+Ort oder Koordinaten) gerendert; reine Raumnamen zeigen nur Text
+
 ## 0.13.5
 
 ### Added

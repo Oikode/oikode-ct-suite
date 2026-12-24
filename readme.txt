@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.13.5
+Stable tag: 0.14.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -86,6 +86,11 @@ Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine an
 == Changelog ==
 
 Das vollständige Changelog steht in [CHANGELOG.md](CHANGELOG.md) bzw. in den [GitHub-Releases](https://github.com/Oikode/oikode-ct-suite/releases).
+
+= 0.14.0 =
+* Orte-Modul: kuratierte Adress-Entitaeten (eigene Tabelle), Termine automatisch verknuepft, Parent-Erbe fuer Raeume, Geocoding via OpenStreetMap, Maps-Links nur bei echter Adresse
+* Kalender: Besucher-Filterleiste nach Kalender (show_filter)
+* Addons-Seite: WPBakery, Divi 5, Beaver Builder, Bricks registriert
 
 = 0.13.2 =
 * Opt-in-Notice im Brand-Look

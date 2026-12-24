@@ -41,6 +41,7 @@ final class Migrations {
 	 */
 	private const STEPS = [
 		'0.13.5' => [ self::class, 'm_0_13_5' ],
+		'0.14.0' => [ self::class, 'm_0_14_0' ],
 	];
 
 	/**
@@ -103,5 +104,18 @@ final class Migrations {
 		delete_site_transient( 'okctsuite_latest_release' );
 		delete_site_transient( 'okcte_latest_release' );
 		delete_site_transient( 'update_plugins' );
+	}
+
+	/**
+	 * 0.14.0: Orte-Entität eingeführt – bestehende Events mit den
+	 * Orten verknüpfen (Backfill). Läuft über dieselbe Resolve-Logik
+	 * wie der Sync; idempotent, da nur Events ohne location_id
+	 * angefasst werden.
+	 */
+	private static function m_0_14_0(): void {
+		if ( ! class_exists( \Oikode\CtSuite\Sync\LocationsRepository::class ) ) {
+			return;
+		}
+		( new \Oikode\CtSuite\Sync\LocationsRepository() )->relink_events();
 	}
 }

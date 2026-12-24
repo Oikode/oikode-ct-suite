@@ -208,6 +208,7 @@ final class EventSync {
 		$lat           = null;
 		$lng           = null;
 		$location      = '';
+		$resource_id   = null;
 
 		if ( is_array( $address ) ) {
 			$address_name   = $address['name'] ?? $address['meetingAt'] ?? null;
@@ -226,6 +227,7 @@ final class EventSync {
 			$first    = $appointment_data['bookings'][0];
 			$resource = ( $first['base'] ?? $first )['resource'] ?? [];
 			$ra       = $resource['address'] ?? [];
+			$resource_id = isset( $resource['id'] ) ? (string) $resource['id'] : null;
 			if ( empty( $address_name ) && ! empty( $resource['name'] ) ) {
 				$address_name = (string) $resource['name'];
 				if ( '' === $location ) {
@@ -240,6 +242,17 @@ final class EventSync {
 				$lng            = $lng ?: ( isset( $ra['longitude'] ) ? (float) $ra['longitude'] : ( isset( $ra['geoLng'] ) ? (float) $ra['geoLng'] : null ) );
 			}
 		}
+
+		// Orts-Entität auflösen (Resource-ID → Namens-Match → neu anlegen).
+		// Kuratierte Ortsfelder (inkl. Parent-Erbe) vervollständigen bzw.
+		// überschreiben die Event-Adressfelder.
+		$location_row = ( new LocationsRepository() )->resolve_for_event(
+			$location, $address_name, $address_street, $address_zip, $address_city, $lat, $lng, $resource_id
+		);
+		[ $address_name, $address_street, $address_zip, $address_city, $lat, $lng ] =
+			( new LocationsRepository() )->apply_to_event_fields( $location_row, [
+				$address_name, $address_street, $address_zip, $address_city, $lat, $lng,
+			] );
 
 		$start_raw = (string) ( $calc['startDate'] ?? $base['startDate'] ?? '' );
 		$end_raw   = (string) ( $calc['endDate'] ?? $base['endDate'] ?? '' );
@@ -307,6 +320,7 @@ final class EventSync {
 			'end_datetime'              => $end !== '' ? $end : null,
 			'is_all_day'                => ! empty( $base['allDay'] ?? $calc['allDay'] ?? false ) ? 1 : 0,
 			'location_name'             => $location !== '' ? $location : null,
+			'location_id'               => $location_row ? (int) $location_row->id : null,
 			'address_name'              => $address_name,
 			'address_street'            => $address_street,
 			'address_zip'               => $address_zip,

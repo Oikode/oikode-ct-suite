@@ -2703,3 +2703,117 @@ msgstr "Kategorie-Filter"
 
 msgid "Collapsible bar so visitors can filter by calendar"
 msgstr "Aufklappbare Leiste, mit der Besucher nach Kalender filtern können"
+
+msgid "Locations"
+msgstr "Orte"
+
+msgid "Curated addresses for event locations. Events are matched automatically by ChurchTools resource or name; the maintained address is propagated to all linked events. Map links are only rendered for locations with a real address or coordinates."
+msgstr "Kuratierte Adressen für Termin-Orte. Termine werden automatisch per ChurchTools-Ressource oder Name zugeordnet; die gepflegte Adresse wird auf alle verknüpften Termine übertragen. Karten-Links erscheinen nur bei Orten mit echter Adresse oder Koordinaten."
+
+msgid "Coordinates determined via OpenStreetMap and applied to the linked events."
+msgstr "Koordinaten per OpenStreetMap ermittelt und auf die verknüpften Termine übertragen."
+
+msgid "Location deleted – linked events keep their data but no longer reference it."
+msgstr "Ort gelöscht – verknüpfte Termine behalten ihre Daten, verweisen aber nicht mehr darauf."
+
+msgid "Geocoding found no result – check street/zip/city or enter coordinates manually."
+msgstr "Geocoding fand keinen Treffer – Straße/PLZ/Ort prüfen oder Koordinaten manuell eintragen."
+
+msgid "Name is required."
+msgstr "Name ist erforderlich."
+
+msgid "Saved – address applied to %d linked events."
+msgstr "Gespeichert – Adresse auf %d verknüpfte Termine übertragen."
+
+msgid "%d events newly linked to locations."
+msgstr "%d Termine neu mit Orten verknüpft."
+
+msgid "Edit location"
+msgstr "Ort bearbeiten"
+
+msgid "New location"
+msgstr "Neuer Ort"
+
+msgid "Name variants"
+msgstr "Namensvarianten"
+
+msgid "One per line – alternative ChurchTools location names that should match this location."
+msgstr "Eine pro Zeile – alternative ChurchTools-Ortsnamen, die diesem Ort zugeordnet werden sollen."
+
+msgid "Parent location"
+msgstr "Übergeordneter Ort"
+
+msgid "— none —"
+msgstr "— keiner —"
+
+msgid "E.g. a room inherits the address of the building – empty fields fall back to the parent."
+msgstr "Z. B. erbt ein Raum die Adresse des Gebäudes – leere Felder fallen auf den übergeordneten Ort zurück."
+
+msgid "Coordinates"
+msgstr "Koordinaten"
+
+msgid "Geocode via OpenStreetMap"
+msgstr "Per OpenStreetMap geocodieren"
+
+msgid "Required for the embedded map. Can be filled automatically via geocoding."
+msgstr "Nötig für die eingebettete Karte. Kann per Geocoding automatisch gefüllt werden."
+
+msgid "Curated"
+msgstr "Kuratiert"
+
+msgid "Maintained manually – sync must not overwrite this address"
+msgstr "Manuell gepflegt – Sync darf diese Adresse nicht überschreiben"
+
+msgid "Really delete this location? Linked events keep their current values but lose the reference."
+msgstr "Ort wirklich löschen? Verknüpfte Termine behalten ihre Werte, verlieren aber die Referenz."
+
+msgid "Re-link events"
+msgstr "Termine neu verknüpfen"
+
+msgid "No locations yet – they are created automatically during sync when events carry a location name."
+msgstr "Noch keine Orte – sie entstehen beim Sync automatisch, sobald Termine einen Ortsnamen tragen."
+
+msgid "inherits from #%d"
+msgstr "erbt von #%d"
+
+msgid "Manually maintained – sync does not overwrite"
+msgstr "Manuell gepflegt – Sync überschreibt nicht"
+
+msgid "curated"
+msgstr "kuratiert"
+
+msgid "incomplete"
+msgstr "unvollständig"
+
+msgid "Geo %s, %s"
+msgstr "Geo %s, %s"
+
+msgid "Address only"
+msgstr "Nur Adresse"
+
+msgid "No map"
+msgstr "Keine Karte"
+
+msgid "Geocode"
+msgstr "Geocodieren"
+
+msgid "Latitude"
+msgstr "Breitengrad"
+
+msgid "Longitude"
+msgstr "Längengrad"
+
+msgid "Street"
+msgstr "Straße"
+
+msgid "Zip / City"
+msgstr "PLZ / Ort"
+
+msgid "Country"
+msgstr "Land"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Map"
+msgstr "Karte"

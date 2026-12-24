@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Activator {
 
-	public const DB_VERSION = '1.5.2';
+	public const DB_VERSION = '1.6.0';
 
 	public static function activate(): void {
 		global $wpdb;
@@ -27,6 +27,29 @@ final class Activator {
 
 		$calendars_table = $wpdb->prefix . 'okct_calendars';
 		$events_table    = $wpdb->prefix . 'okct_events';
+		$locations_table = $wpdb->prefix . 'okct_locations';
+
+		dbDelta( "CREATE TABLE {$locations_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			name varchar(255) NOT NULL DEFAULT '',
+			aliases longtext DEFAULT NULL,
+			parent_id bigint(20) unsigned DEFAULT NULL,
+			ct_resource_id varchar(64) DEFAULT NULL,
+			street varchar(255) DEFAULT NULL,
+			zip varchar(32) DEFAULT NULL,
+			city varchar(255) DEFAULT NULL,
+			country varchar(255) DEFAULT NULL,
+			latitude decimal(10,7) DEFAULT NULL,
+			longitude decimal(10,7) DEFAULT NULL,
+			is_manual tinyint(1) NOT NULL DEFAULT 0,
+			geocoded_at datetime DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			updated_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			KEY ct_resource_id (ct_resource_id),
+			KEY parent_id (parent_id),
+			KEY name (name)
+		) {$charset};" );
 
 		dbDelta( "CREATE TABLE {$calendars_table} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -58,6 +81,7 @@ final class Activator {
 			end_datetime datetime DEFAULT NULL,
 			is_all_day tinyint(1) NOT NULL DEFAULT 0,
 			location_name varchar(255) DEFAULT NULL,
+			location_id bigint(20) unsigned DEFAULT NULL,
 			address_name varchar(255) DEFAULT NULL,
 			address_street varchar(255) DEFAULT NULL,
 			address_zip varchar(32) DEFAULT NULL,
@@ -77,7 +101,8 @@ final class Activator {
 			UNIQUE KEY appointment_start (appointment_id, start_datetime),
 			KEY calendar_id (calendar_id),
 			KEY start_datetime (start_datetime),
-			KEY event_id (event_id)
+			KEY event_id (event_id),
+			KEY location_id (location_id)
 		) {$charset};" );
 
 		$service_groups_table = $wpdb->prefix . 'okct_service_groups';

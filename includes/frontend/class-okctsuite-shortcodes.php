@@ -2077,18 +2077,25 @@ final class Shortcodes {
 		$name   = trim( (string) ( $event->location_name ?: ( $event->address_name ?? '' ) ) );
 		$street = trim( (string) ( $event->address_street ?? '' ) );
 		$city   = trim( trim( (string) ( $event->address_zip ?? '' ) ) . ' ' . trim( (string) ( $event->address_city ?? '' ) ) );
-		$lat    = isset( $event->latitude ) && '' !== (string) $event->latitude ? (float) $event->latitude : null;
-		$lng    = isset( $event->longitude ) && '' !== (string) $event->longitude ? (float) $event->longitude : null;
+		$lat    = isset( $event->address_latitude ) && '' !== (string) $event->address_latitude ? (float) $event->address_latitude : null;
+		$lng    = isset( $event->address_longitude ) && '' !== (string) $event->address_longitude ? (float) $event->address_longitude : null;
 
 		$addr = implode( ', ', array_filter( [ $name, $street, $city ] ) );
 		if ( '' === $addr && null === $lat ) {
 			return '';
 		}
 
-		$map_query = null !== $lat ? $lat . ',' . $lng : $addr;
+		// Kartenlinks nur bei echter Adresse: lat/lng ODER Straße+Ort.
+		// Reine Raum-/Ortsnamen bekommen nur die Textzeile.
+		$has_real_address = null !== $lat || ( '' !== $street && '' !== $city );
 
 		$html  = '<div class="okcts-detail-place">';
 		$html .= '<div class="okcts-place-address">' . esc_html( $addr ) . '</div>';
+
+		if ( ! $has_real_address ) {
+			return $html . '</div>';
+		}
+
 		$html .= '<div class="okcts-place-links">';
 
 		if ( null !== $lat ) {
