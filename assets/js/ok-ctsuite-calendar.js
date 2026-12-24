@@ -140,6 +140,38 @@
 			}
 		} );
 
+		// Kategorie-Filter: Panel auf-/zuklappen.
+		var filterToggle = cal.querySelector( '.okcts-cal-filter-toggle' );
+		if ( filterToggle ) {
+			filterToggle.addEventListener( 'click', function () {
+				var panel   = cal.querySelector( '.okcts-cal-filter-panel' );
+				var open    = filterToggle.getAttribute( 'aria-expanded' ) !== 'true';
+				filterToggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+				if ( panel ) {
+					panel.hidden = ! open;
+				}
+			} );
+		}
+
+		// Kategorie-Filter: Chip toggeln → Kalender neu laden.
+		cal.addEventListener( 'click', function ( e ) {
+			var chip = e.target.closest( '.okcts-cal-filter-chip' );
+			if ( ! chip || ! cal.contains( chip ) ) {
+				return;
+			}
+			chip.classList.toggle( 'active' );
+			chip.setAttribute( 'aria-pressed', chip.classList.contains( 'active' ) ? 'true' : 'false' );
+			var chips = cal.querySelectorAll( '.okcts-cal-filter-chip' );
+			var on    = cal.querySelectorAll( '.okcts-cal-filter-chip.active' ).length;
+			var count = cal.querySelector( '.okcts-cal-filter-count' );
+			if ( count ) {
+				var off = chips.length - on;
+				count.hidden = ! off;
+				count.textContent = off ? '(' + on + '/' + chips.length + ')' : '';
+			}
+			load( cal, body, title, currentDate( body ), currentView( body ) );
+		} );
+
 		// View-Umschalter
 		cal.querySelectorAll( '.okcts-calendar-view-btn' ).forEach( function ( btn ) {
 			btn.addEventListener( 'click', function () {
@@ -212,12 +244,29 @@
 		load( cal, body, title, next, view );
 	}
 
+	// Effektive Kalenderauswahl: Filter-Chips (falls vorhanden) schlagen den
+	// Shortcode-Scope. Kein aktiver Chip → '-1' (liefert garantiert 0 Termine,
+	// da leerer Parameter „alle" bedeuten würde).
+	function effectiveCalendarIds( cal ) {
+		var chips = cal.querySelectorAll( '.okcts-cal-filter-chip' );
+		if ( ! chips.length ) {
+			return cal.getAttribute( 'data-okcts-calendar-ids' ) || '';
+		}
+		var on = [];
+		chips.forEach( function ( c ) {
+			if ( c.classList.contains( 'active' ) ) {
+				on.push( c.getAttribute( 'data-okcts-cal-id' ) );
+			}
+		} );
+		return on.length ? on.join( ',' ) : '-1';
+	}
+
 	function load( cal, body, title, date, view ) {
 		body.style.opacity = '0.5';
 		var params = new URLSearchParams( {
 			view:               view,
 			date:               date,
-			calendar:           cal.getAttribute( 'data-okcts-calendar-ids' ) || '',
+			calendar:           effectiveCalendarIds( cal ),
 			show_time:          cal.getAttribute( 'data-okcts-show-time' ) || '1',
 			show_location:      cal.getAttribute( 'data-okcts-show-location' ) || '1',
 			show_map:           cal.getAttribute( 'data-okcts-show-map' ) || '1',

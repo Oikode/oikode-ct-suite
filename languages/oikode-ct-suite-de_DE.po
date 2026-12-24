@@ -2694,3 +2694,12 @@ msgstr "Elemente für Termine, Kalender, Countdown und Gruppen – gerendert üb
 
 msgid "Native Divi 5 modules for events, calendar, countdown and groups – same output as the blocks, no backward-compatibility mode. Requires Divi 5."
 msgstr "Native Divi-5-Module für Termine, Kalender, Countdown und Gruppen – dieselbe Ausgabe wie die Blöcke, kein Kompatibilitätsmodus. Erfordert Divi 5."
+
+msgid "Filter by category"
+msgstr "Nach Kategorien filtern"
+
+msgid "Category filter"
+msgstr "Kategorie-Filter"
+
+msgid "Collapsible bar so visitors can filter by calendar"
+msgstr "Aufklappbare Leiste, mit der Besucher nach Kalender filtern können"

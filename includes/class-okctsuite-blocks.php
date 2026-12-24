@@ -274,6 +274,7 @@ final class Blocks {
 				'info_icon'     => [ 'type' => 'boolean', 'default' => true ], // veraltet → event_info
 				'event_info'    => [ 'type' => 'string', 'default' => '' ], // tooltip | click | icon | none
 				'tags'          => [ 'type' => 'string', 'default' => '' ],
+				'show_filter'   => [ 'type' => 'boolean', 'default' => false ],
 				'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
 				'time_range'    => [ 'type' => 'boolean', 'default' => false ],
 				'show_services' => [ 'type' => 'boolean', 'default' => true ],
@@ -810,6 +811,7 @@ final class Blocks {
 				'event_info'    => in_array( strtolower( (string) ( $attributes['event_info'] ?? '' ) ), [ 'direct', 'tooltip', 'click', 'icon', 'none' ], true )
 					? strtolower( (string) ( $attributes['event_info'] ?? '' ) ) : '',
 				'tags'          => sanitize_text_field( (string) ( $attributes['tags'] ?? '' ) ),
+				'show_filter'   => ! empty( $attributes['show_filter'] ) ? '1' : '0',
 				'show_calendar' => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
 				'time_range'    => ! empty( $attributes['time_range'] ) ? '1' : '0',
 				'show_services' => ! empty( $attributes['show_services'] ) ? '1' : '0',
@@ -828,7 +830,7 @@ final class Blocks {
 			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
 
 			$html = do_shortcode( sprintf(
-				'[okcts_calendar calendar="%s" view="%s" show_location="%s" show_map="%s" show_time="%s" info_icon="%s" event_info="%s" tags="%s" show_calendar="%s" time_range="%s" show_services="%s" color_mode="%s" use_calendar_colors="%s" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" class="%s"]',
+				'[okcts_calendar calendar="%s" view="%s" show_location="%s" show_map="%s" show_time="%s" info_icon="%s" event_info="%s" tags="%s" show_filter="%s" show_calendar="%s" time_range="%s" show_services="%s" color_mode="%s" use_calendar_colors="%s" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" class="%s"]',
 				esc_attr( $atts['calendar'] ),
 				esc_attr( $atts['view'] ),
 				$atts['show_location'],
@@ -837,6 +839,7 @@ final class Blocks {
 				$atts['info_icon'],
 				esc_attr( $atts['event_info'] ),
 				esc_attr( $atts['tags'] ),
+				esc_attr( $atts['show_filter'] ),
 				$atts['show_calendar'],
 				$atts['time_range'],
 				$atts['show_services'],

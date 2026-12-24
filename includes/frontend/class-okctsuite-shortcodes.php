@@ -1011,6 +1011,7 @@ final class Shortcodes {
 			'info_icon'     => '1', // veraltet → event_info
 			'event_info'    => '', // tooltip | click | icon | none – eine Info-Art pro Termin
 			'tags'           => '', // kommagetrennt, ODER-Filter (wie okcts_events)
+			'show_filter'    => '0', // '1' = Besucher-Filterleiste (Kategorie-Chips pro Kalender)
 			'show_calendar'  => '1', // Kalendername in Tagesansicht/Tooltip
 			'time_range'     => '0', // '1' = Endzeit in Badge/Tooltip („von – bis")
 			'show_services'  => '1', // Dienste im Detail-Modal
@@ -1146,6 +1147,7 @@ final class Shortcodes {
 		$out .= '</button>';
 		$out .= '</div>';
 		$out .= '</div>';
+		$out .= self::calendar_filter_html( $atts, $calendar_rows );
 		$out .= '<div class="okcts-calendar-body" data-okcts-view="' . esc_attr( $view ) . '" data-okcts-date="' . esc_attr( $anchor ) . '">';
 
 		if ( 'week' === $view ) {
@@ -1186,6 +1188,45 @@ final class Shortcodes {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Besucher-Filterleiste: aufklappbare Kategorie-Chips (ein Chip pro
+	 * Kalender im Scope, Farbpunkt = Kalenderfarbe). Alle Chips starten
+	 * aktiv; das JS toggelt und lädt den Kalender per REST nach.
+	 *
+	 * @param array $atts          Shortcode-Attribute (bereits gemerged).
+	 * @param array $calendar_rows Rows aus calendar_maps() (Objekte mit
+	 *                             calendar_id, name, name_translated, color).
+	 */
+	private static function calendar_filter_html( array $atts, array $calendar_rows ): string {
+		if ( '1' !== (string) ( $atts['show_filter'] ?? '0' ) || empty( $calendar_rows ) ) {
+			return '';
+		}
+		$scope = array_filter( array_map( 'trim', explode( ',', (string) $atts['calendar'] ) ) );
+		$out   = '<div class="okcts-cal-filter">';
+		$out  .= '<button type="button" class="okcts-cal-filter-toggle" aria-expanded="true">';
+		$out  .= '<span class="okcts-cal-filter-title">' . esc_html__( 'Filter by category', 'oikode-ct-suite' ) . '</span>';
+		$out  .= '<span class="okcts-cal-filter-count" hidden></span>';
+		$out  .= '<svg class="okcts-cal-filter-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+		$out  .= '</button>';
+		$out  .= '<div class="okcts-cal-filter-panel">';
+		$n = 0;
+		foreach ( $calendar_rows as $row ) {
+			$cid = (string) ( $row->calendar_id ?? '' );
+			if ( '' === $cid || ( $scope && ! in_array( $cid, $scope, true ) ) ) {
+				continue;
+			}
+			$label = (string) ( $row->name_translated ?: ( $row->name ?? $cid ) );
+			$dot   = sanitize_hex_color( (string) ( $row->color ?? '' ) ) ?: 'var(--okcts-accent,#3b82f6)';
+			$out  .= '<button type="button" class="okcts-cal-filter-chip active" data-okcts-cal-id="' . esc_attr( $cid ) . '" aria-pressed="true">'
+				. '<span class="okcts-cal-filter-dot" style="background:' . esc_attr( $dot ) . '"></span>'
+				. '<span class="okcts-cal-filter-label">' . esc_html( $label ) . '</span>'
+				. '</button>';
+			$n++;
+		}
+		$out .= '</div></div>';
+		return $n > 1 ? $out : '';
 	}
 
 	/**

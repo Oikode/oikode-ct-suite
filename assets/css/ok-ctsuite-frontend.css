@@ -2383,3 +2383,90 @@ body.okcts-modal-open {
 	border-radius: 50%;
 	object-fit: cover;
 }
+
+/* ---------------------------------------------------------
+ * Kategorie-Filter (Besucher-Filterleiste, show_filter="1")
+ * --------------------------------------------------------- */
+
+.okcts-cal-filter {
+	margin: 0 0 10px;
+	border: 1px solid var(--okcts-border, #e5e7eb);
+	border-radius: var(--okcts-radius, 8px);
+	background: var(--okcts-bg, #fff);
+}
+
+.okcts-cal-filter-toggle {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 10px 14px;
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+}
+
+.okcts-cal-filter-toggle .okcts-cal-filter-title {
+	flex: 1;
+	font-weight: 600;
+	font-size: 0.95em;
+}
+
+.okcts-cal-filter-count {
+	color: #6b7280;
+	font-size: 0.85em;
+}
+
+.okcts-cal-filter-chevron {
+	width: 16px;
+	height: 16px;
+	transition: transform 0.15s ease;
+}
+
+.okcts-cal-filter-toggle[aria-expanded="false"] .okcts-cal-filter-chevron {
+	transform: rotate(-90deg);
+}
+
+.okcts-cal-filter-panel {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 0 14px 12px;
+}
+
+.okcts-cal-filter-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 5px 12px;
+	border: 1px solid var(--okcts-border, #e5e7eb);
+	border-radius: 999px;
+	background: var(--okcts-bg, #fff);
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.875em;
+	color: var(--okcts-text, #1f2937);
+	transition: opacity 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.okcts-cal-filter-chip:hover {
+	border-color: var(--okcts-accent, #3b82f6);
+}
+
+.okcts-cal-filter-chip .okcts-cal-filter-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	flex: none;
+}
+
+.okcts-cal-filter-chip:not(.active) {
+	opacity: 0.45;
+}
+
+.okcts-cal-filter-chip:not(.active) .okcts-cal-filter-dot {
+	opacity: 0.5;
+}

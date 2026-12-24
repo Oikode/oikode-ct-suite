@@ -43,6 +43,7 @@
 			info_icon: { type: 'boolean', default: true }, // veraltet → event_info
 			event_info: { type: 'string', default: '' }, // tooltip | click | icon | none
 			tags: { type: 'string', default: '' },
+			show_filter: { type: 'boolean', default: false },
 			show_calendar: { type: 'boolean', default: true },
 			time_range: { type: 'boolean', default: false },
 			show_services: { type: 'boolean', default: true },
@@ -104,6 +105,12 @@
 						label: __( 'Calendar', 'oikode-ct-suite' ),
 						checked: attributes.show_calendar !== false,
 						onChange: function ( v ) { setAttributes( { show_calendar: v } ); }
+					} ),
+					el( ToggleControl, {
+						label: __( 'Category filter', 'oikode-ct-suite' ),
+						checked: !! attributes.show_filter,
+						onChange: function ( v ) { setAttributes( { show_filter: v } ); },
+						help: __( 'Collapsible bar so visitors can filter by calendar', 'oikode-ct-suite' )
 					} ),
 					el( ToggleControl, {
 						label: __( 'Services', 'oikode-ct-suite' ),
