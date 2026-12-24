@@ -389,11 +389,11 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 	color: var(--ok-admin-text);
 }
 
-.ok-settings a:not(.ok-button):not(.ok-btn) {
+.ok-settings a:not(.ok-button):not(.ok-btn):not(.button) {
 	color: var(--ok-admin-link);
 	text-decoration: none;
 }
-.ok-settings a:not(.ok-button):not(.ok-btn):hover {
+.ok-settings a:not(.ok-button):not(.ok-btn):not(.button):hover {
 	color: var(--ok-admin-link-hover);
 	text-decoration: underline;
 }
