@@ -26,6 +26,7 @@ final class Addons {
 			'detect'  => [ 'elementor/elementor.php' ],
 			'file'    => 'oikode-ct-elementor/oikode-ct-elementor.php',
 			'name'    => 'oikode-ct-elementor',
+			'title'   => 'ChurchTools Suite – Elementor',
 			'zip'     => 'https://github.com/Oikode/oikode-ct-elementor/releases/latest/download/oikode-ct-elementor.zip',
 			'label'   => 'Elementor',
 			'dismiss' => 'okcts_addon_el_dismissed',
@@ -34,6 +35,7 @@ final class Addons {
 			'detect'  => [ 'js_composer/js_composer.php' ],
 			'file'    => 'oikode-ct-wpbakery/oikode-ct-wpbakery.php',
 			'name'    => 'oikode-ct-wpbakery',
+			'title'   => 'ChurchTools Suite – WPBakery',
 			'zip'     => 'https://github.com/Oikode/oikode-ct-wpbakery/releases/latest/download/oikode-ct-wpbakery.zip',
 			'label'   => 'WPBakery Page Builder',
 			'dismiss' => 'okcts_addon_wb_dismissed',
@@ -42,6 +44,7 @@ final class Addons {
 			'detect'  => [ 'theme:Divi', 'divi-builder/divi-builder.php' ],
 			'file'    => 'oikode-ct-divi/oikode-ct-divi.php',
 			'name'    => 'oikode-ct-divi',
+			'title'   => 'ChurchTools Suite – Divi',
 			'zip'     => 'https://github.com/Oikode/oikode-ct-divi/releases/latest/download/oikode-ct-divi.zip',
 			'label'   => 'Divi 5',
 			'dismiss' => 'okcts_addon_dv_dismissed',
@@ -50,6 +53,7 @@ final class Addons {
 			'detect'  => [ 'beaver-builder-lite-version/fl-builder.php', 'bb-plugin/fl-builder.php' ],
 			'file'    => 'oikode-ct-beaver-builder/oikode-ct-beaver-builder.php',
 			'name'    => 'oikode-ct-beaver-builder',
+			'title'   => 'ChurchTools Suite – Beaver Builder',
 			'zip'     => 'https://github.com/Oikode/oikode-ct-beaver-builder/releases/latest/download/oikode-ct-beaver-builder.zip',
 			'label'   => 'Beaver Builder',
 			'dismiss' => 'okcts_addon_bb_dismissed',
@@ -58,11 +62,47 @@ final class Addons {
 			'detect'  => [ 'theme:bricks' ],
 			'file'    => 'oikode-ct-bricks/oikode-ct-bricks.php',
 			'name'    => 'oikode-ct-bricks',
+			'title'   => 'ChurchTools Suite – Bricks',
 			'zip'     => 'https://github.com/Oikode/oikode-ct-bricks/releases/latest/download/oikode-ct-bricks.zip',
 			'label'   => 'Bricks',
 			'dismiss' => 'okcts_addon_br_dismissed',
 		],
 	];
+
+	/**
+	 * Anzeigename: bei installiertem Addon der echte Plugin-Header-Name,
+	 * sonst der hinterlegte Titel (Slug ist kein Anzeigename).
+	 */
+	public static function display_name( string $key ): string {
+		$a = self::ADDONS[ $key ] ?? null;
+		if ( ! $a ) {
+			return $key;
+		}
+		$path = WP_PLUGIN_DIR . '/' . $a['file'];
+		if ( file_exists( $path ) ) {
+			if ( ! function_exists( 'get_plugin_data' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+			$data = get_plugin_data( $path, false, false );
+			if ( ! empty( $data['Name'] ) ) {
+				return $data['Name'];
+			}
+		}
+		return $a['title'] ?? $a['name'];
+	}
+
+	/** Installierte Version oder leer. */
+	public static function installed_version( string $key ): string {
+		$a    = self::ADDONS[ $key ] ?? null;
+		$path = $a ? WP_PLUGIN_DIR . '/' . $a['file'] : '';
+		if ( $a && file_exists( $path ) ) {
+			if ( ! function_exists( 'get_plugin_data' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+			return (string) ( get_plugin_data( $path, false, false )['Version'] ?? '' );
+		}
+		return '';
+	}
 
 	/** Übersetzte Addon-Beschreibung — Konstanten dürfen kein __() aufrufen. */
 	public static function description( string $key ): string {

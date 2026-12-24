@@ -34,7 +34,7 @@ $ok_ad = Addons::instance();
 			?>
 			<tr class="<?php echo 'active' === $ok_status ? 'active' : 'inactive'; ?>">
 				<td class="plugin-title column-primary">
-					<strong><?php echo esc_html( $ok_a['name'] ); ?></strong>
+					<strong><?php echo esc_html( Addons::display_name( $ok_key ) ); ?></strong>
 					<div class="row-actions visible">
 						<?php if ( 'missing' === $ok_status ) : ?>
 							<span class="activate">
@@ -50,7 +50,7 @@ $ok_ad = Addons::instance();
 							</span> |
 							<span class="delete">
 								<a href="<?php echo esc_url( $ok_ad->action_url( $ok_key, 'delete' ) ); ?>" class="delete"
-									onclick="return confirm('<?php echo esc_js( sprintf( __( 'Really delete %s? The plugin directory will be removed from the installation.', 'oikode-ct-suite' ), $ok_a['name'] ) ); ?>');">
+									onclick="return confirm('<?php echo esc_js( sprintf( __( 'Really delete %s? The plugin directory will be removed from the installation.', 'oikode-ct-suite' ), Addons::display_name( $ok_key ) ) ); ?>');">
 									<?php esc_html_e( 'Delete', 'oikode-ct-suite' ); ?>
 								</a>
 							</span>
@@ -78,6 +78,10 @@ $ok_ad = Addons::instance();
 								: '<span class="ok-status-inactive">' . esc_html__( 'not installed', 'oikode-ct-suite' ) . '</span>'; ?>
 							·
 							<?php
+							$ok_ver = Addons::installed_version( $ok_key );
+							if ( '' !== $ok_ver ) {
+								echo esc_html( 'v' . $ok_ver ) . ' · ';
+							}
 							if ( 'active' === $ok_status ) {
 								echo '<span class="ok-status-success">' . esc_html__( 'Active', 'oikode-ct-suite' ) . '</span>';
 							} elseif ( 'inactive' === $ok_status ) {
