@@ -13,6 +13,7 @@ namespace Oikode\CtSuite;
 
 use Oikode\CtSuite\Sync\CalendarsRepository;
 use Oikode\CtSuite\Sync\EventsRepository;
+use Oikode\CtSuite\Api\Connection;
 use Oikode\CtSuite\Api\Logger;
 use Oikode\CtSuite\Frontend\Shortcodes;
 
@@ -106,6 +107,12 @@ final class Blocks {
 				'tags'      => $this->tag_options(),
 				'presets'   => Presets::for_editor(),
 				'events'    => $this->event_options(),
+				// Deaktivierte Module: Block bleibt registriert (kein
+				// Invalid-Block-Fehler), ist aber nicht einfügbar.
+				'modules'   => [
+					'agenda' => (bool) Connection::instance()->get( 'agenda_enabled', false ),
+					'groups' => (bool) Connection::instance()->get( 'groups_enabled', false ),
+				],
 			] );
 		}
 

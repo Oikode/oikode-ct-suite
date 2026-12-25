@@ -336,6 +336,7 @@
 			title: __( 'ChurchTools: Agenda', 'oikode-ct-suite' ),
 			icon: 'list-view',
 			category: 'oikode-ct-suite',
+			supports: { inserter: ! blocks.modules || blocks.modules.agenda !== false },
 			attributes: {
 				event: { type: 'number', default: 0 },
 				calendar: { type: 'string', default: '' },
@@ -511,6 +512,7 @@
 			title: __( 'ChurchTools: Groups', 'oikode-ct-suite' ),
 			icon: 'groups',
 			category: 'oikode-ct-suite',
+			supports: { inserter: ! blocks.modules || blocks.modules.groups !== false },
 			attributes: {
 				ids: { type: 'string', default: '' },
 				layout: { type: 'string', default: 'grid' },
