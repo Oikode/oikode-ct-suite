@@ -9,6 +9,7 @@
  * @package Oikode\CtSuite
  */
 
+use Oikode\CtSuite\Admin\Menu;
 use Oikode\CtSuite\Api\Connection as ApiConnection;
 use Oikode\CtSuite\Sync\GroupsRepository;
 use Oikode\CtSuite\Sync\GroupPersonsRepository;
@@ -67,16 +68,18 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 			<input type="hidden" name="okcts_do" value="save_config" />
 			<input type="hidden" name="okcts_section" value="konfiguration" />
 			<?php wp_nonce_field( 'okcts_gruppen' ); ?>
+			<?php if ( ! $ok_enabled ) : ?>
+				<p class="ok-form-description" style="margin-bottom:12px;">
+					<?php
+					printf(
+						/* translators: %s: Link zu Einstellungen → Module */
+						esc_html__( 'The groups module is disabled. Enable it under %s.', 'oikode-ct-suite' ),
+						'<a href="' . esc_url( add_query_arg( [ 'page' => Menu::SLUG_SETTINGS, 'section' => 'module' ], admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Settings → Modules', 'oikode-ct-suite' ) . '</a>'
+					);
+					?>
+				</p>
+			<?php endif; ?>
 			<table class="ok-form-table">
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Base data', 'oikode-ct-suite' ); ?></th>
-					<td>
-						<label>
-							<input type="checkbox" name="groups_enabled" value="1" <?php checked( $ok_enabled ); ?> />
-							<?php esc_html_e( 'Sync group base data (name, description, meeting time, image)', 'oikode-ct-suite' ); ?>
-						</label>
-					</td>
-				</tr>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Leaders/people', 'oikode-ct-suite' ); ?></th>
 					<td>

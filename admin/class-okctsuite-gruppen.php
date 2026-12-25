@@ -75,16 +75,12 @@ final class Gruppen {
 	}
 
 	private function save_config(): void {
-		$was_enabled = ! empty( Connection::instance()->settings()['groups_enabled'] );
-
 		$selected = isset( $_POST['group_ids'] ) && is_array( $_POST['group_ids'] )
 			? array_map( 'absint', wp_unslash( $_POST['group_ids'] ) )
 			: [];
 
-		$new_enabled = ! empty( $_POST['groups_enabled'] );
-
+		// groups_enabled wird zentral unter Einstellungen → Module geschaltet.
 		Connection::instance()->update( [
-			'groups_enabled'         => $new_enabled,
 			'groups_persons_enabled' => ! empty( $_POST['groups_persons_enabled'] ),
 		] );
 
@@ -93,13 +89,6 @@ final class Gruppen {
 			$repo->set_selected( (int) $group->group_id, in_array( (int) $group->group_id, $selected, true ) );
 		}
 
-		$args = [ 'okcts_notice' => 'settings_saved' ];
-
-		// Bei Deaktivierung mit Bestandsdaten: Rückfrage „löschen oder behalten?".
-		if ( $was_enabled && ! $new_enabled && $repo->count() > 0 ) {
-			$args['cleanup_ask'] = '1';
-		}
-
-		$this->back( $args );
+		$this->back( [ 'okcts_notice' => 'settings_saved' ] );
 	}
 }

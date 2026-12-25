@@ -70,17 +70,18 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 			<input type="hidden" name="okcts_do" value="save_config" />
 			<input type="hidden" name="okcts_section" value="konfiguration" />
 			<?php wp_nonce_field( 'okcts_beitraege' ); ?>
+			<?php if ( ! $ok_enabled ) : ?>
+				<p class="ok-form-description" style="margin-bottom:12px;">
+					<?php
+					printf(
+						/* translators: %s: Link zu Einstellungen → Module */
+						esc_html__( 'The posts module is disabled. Enable it under %s.', 'oikode-ct-suite' ),
+						'<a href="' . esc_url( add_query_arg( [ 'page' => Menu::SLUG_SETTINGS, 'section' => 'module' ], admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Settings → Modules', 'oikode-ct-suite' ) . '</a>'
+					);
+					?>
+				</p>
+			<?php endif; ?>
 			<table class="ok-form-table">
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Sync', 'oikode-ct-suite' ); ?></th>
-					<td>
-						<label>
-							<input type="checkbox" name="posts_enabled" value="1" <?php checked( $ok_enabled ); ?> />
-							<?php esc_html_e( 'Sync posts', 'oikode-ct-suite' ); ?>
-						</label>
-						<p class="ok-form-description"><?php esc_html_e( 'When off, already imported posts remain but no further updates are fetched.', 'oikode-ct-suite' ); ?></p>
-					</td>
-				</tr>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Create posts as', 'oikode-ct-suite' ); ?></th>
 					<td>

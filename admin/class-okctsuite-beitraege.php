@@ -81,8 +81,6 @@ final class Beitraege {
 	}
 
 	private function save_config(): void {
-		$was_enabled = ! empty( Connection::instance()->settings()['posts_enabled'] );
-
 		$group_ids = isset( $_POST['posts_group_ids'] ) && is_array( $_POST['posts_group_ids'] )
 			? array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['posts_group_ids'] ) ) ) )
 			: [];
@@ -92,26 +90,17 @@ final class Beitraege {
 			$target = 'cpt';
 		}
 
-		$new_enabled = ! empty( $_POST['posts_enabled'] );
-
 		$cat_ids = isset( $_POST['posts_category_ids'] ) && is_array( $_POST['posts_category_ids'] )
 			? array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['posts_category_ids'] ) ) ) )
 			: [];
 
+		// posts_enabled wird zentral unter Einstellungen → Module geschaltet.
 		Connection::instance()->update( [
-			'posts_enabled'     => $new_enabled,
 			'posts_target_type' => $target,
 			'posts_group_ids'   => $group_ids,
 			'posts_category_ids' => $cat_ids,
 		] );
 
-		$args = [ 'okcts_notice' => 'settings_saved' ];
-
-		// Bei Deaktivierung mit Bestandsdaten: Rückfrage „löschen oder behalten?".
-		if ( $was_enabled && ! $new_enabled && ( new \Oikode\CtSuite\Sync\CtPostsRepository() )->count_total() > 0 ) {
-			$args['cleanup_ask'] = '1';
-		}
-
-		$this->back( $args );
+		$this->back( [ 'okcts_notice' => 'settings_saved' ] );
 	}
 }

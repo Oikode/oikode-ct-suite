@@ -10,6 +10,7 @@
  * @package Oikode\CtSuite
  */
 
+use Oikode\CtSuite\Admin\Menu;
 use Oikode\CtSuite\Api\Connection as ApiConnection;
 use Oikode\CtSuite\Sync\AgendasRepository;
 use Oikode\CtSuite\Sync\CalendarsRepository;
@@ -55,10 +56,19 @@ if ( $ok_aenabled ) {
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Agenda sync', 'oikode-ct-suite' ); ?></th>
 					<td>
-						<label>
-							<input type="checkbox" name="agenda_enabled" value="1" <?php checked( $ok_aenabled ); ?> />
-							<?php esc_html_e( 'Sync agendas and songs', 'oikode-ct-suite' ); ?>
-						</label>
+						<?php if ( $ok_aenabled ) : ?>
+							<span class="ok-form-description"><?php esc_html_e( 'Module enabled (Settings → Modules).', 'oikode-ct-suite' ); ?></span>
+						<?php else : ?>
+							<span class="ok-form-description">
+								<?php
+								printf(
+									/* translators: %s: Link zu Einstellungen → Module */
+									esc_html__( 'The agenda module is disabled. Enable it under %s.', 'oikode-ct-suite' ),
+									'<a href="' . esc_url( add_query_arg( [ 'page' => Menu::SLUG_SETTINGS, 'section' => 'module' ], admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Settings → Modules', 'oikode-ct-suite' ) . '</a>'
+								);
+								?>
+							</span>
+						<?php endif; ?>
 						<?php if ( null !== $ok_astats ) : ?>
 							<p class="ok-form-description" style="margin-top:6px;">
 								<?php

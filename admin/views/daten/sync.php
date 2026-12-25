@@ -113,7 +113,9 @@ $ok_sync_actions = [
 		'label'       => __( 'Sync group directory', 'oikode-ct-suite' ),
 		'description' => __( 'Load group base data (name, description, meeting time, image) for website display.', 'oikode-ct-suite' ),
 		'page'        => 'gruppen',
-		'prereq'      => $ok_conn->is_configured() ? null : __( 'ChurchTools connection missing', 'oikode-ct-suite' ),
+		'prereq'      => ! $ok_conn->is_configured()
+			? __( 'ChurchTools connection missing', 'oikode-ct-suite' )
+			: ( empty( $ok_conn->settings()['groups_enabled'] ) ? __( 'Groups module is disabled (Settings → Modules)', 'oikode-ct-suite' ) : null ),
 	],
 	'sync_posts' => [
 		'label'       => __( 'Sync posts', 'oikode-ct-suite' ),
@@ -121,7 +123,7 @@ $ok_sync_actions = [
 		'page'        => 'beitraege',
 		'prereq'      => ! $ok_conn->is_configured()
 			? __( 'ChurchTools connection missing', 'oikode-ct-suite' )
-			: ( empty( $ok_conn->settings()['posts_enabled'] ) ? __( 'Post sync is disabled (menu “Posts”)', 'oikode-ct-suite' ) : null ),
+			: ( empty( $ok_conn->settings()['posts_enabled'] ) ? __( 'Post sync is disabled (Settings → Modules)', 'oikode-ct-suite' ) : null ),
 	],
 ];
 ?>

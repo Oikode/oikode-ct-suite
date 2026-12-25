@@ -21,6 +21,7 @@ $ok_groups = [
 
 // Sektionen: label, group ('' = ohne Gruppe, direkte Ebene).
 $ok_sections = [
+	'module'    => [ 'label' => __( 'Modules', 'oikode-ct-suite' ),                   'group' => 'allgemein' ],
 	'zeiten'    => [ 'label' => __( 'Times', 'oikode-ct-suite' ),                    'group' => 'allgemein' ],
 	'logging'   => [ 'label' => __( 'Logging', 'oikode-ct-suite' ),                  'group' => 'allgemein' ],
 	'presets'   => [ 'label' => __( 'Shortcode presets', 'oikode-ct-suite' ),         'group' => 'allgemein' ],
@@ -169,6 +170,69 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 								?>
 							</p>
 						<?php endif; ?>
+					</div>
+					<div class="ok-submit">
+						<button type="submit" class="ok-button ok-button-primary">
+							<svg class="ok-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+							<?php esc_html_e( 'Save', 'oikode-ct-suite' ); ?>
+						</button>
+					</div>
+				</div>
+			</form>
+			<?php
+		} elseif ( 'module' === $ok_section ) {
+			$ok_ms      = ApiConnection::instance()->settings();
+			$ok_gnotice = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			?>
+			<?php if ( 'general_saved' === $ok_gnotice ) : ?>
+				<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Module settings saved.', 'oikode-ct-suite' ); ?></p></div>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="okcts_settings" />
+				<input type="hidden" name="okcts_section" value="module" />
+				<?php wp_nonce_field( 'okcts_settings' ); ?>
+
+				<div class="ok-card">
+					<div class="ok-card-header">
+						<span class="ok-card-icon"><svg class="ok-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+						<h3><?php esc_html_e( 'Modules', 'oikode-ct-suite' ); ?></h3>
+					</div>
+					<div class="ok-card-body">
+						<p class="ok-form-description">
+							<?php esc_html_e( 'Optional data sources – off by default. Details are configured in the respective module area; disabling a module with existing data asks whether to keep it.', 'oikode-ct-suite' ); ?>
+						</p>
+						<table class="ok-form-table">
+							<tr>
+								<th scope="row"><label for="groups_enabled"><?php esc_html_e( 'Groups', 'oikode-ct-suite' ); ?></label></th>
+								<td>
+									<label style="display:inline-flex;align-items:center;gap:8px;">
+										<input type="checkbox" id="groups_enabled" name="groups_enabled" value="1" <?php checked( ! empty( $ok_ms['groups_enabled'] ) ); ?>>
+										<?php esc_html_e( 'Sync group base data (name, description, meeting time, image)', 'oikode-ct-suite' ); ?>
+									</label>
+									<span class="ok-form-description"><?php esc_html_e( 'Details under “Groups”.', 'oikode-ct-suite' ); ?></span>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="agenda_enabled"><?php esc_html_e( 'Agenda', 'oikode-ct-suite' ); ?></label></th>
+								<td>
+									<label style="display:inline-flex;align-items:center;gap:8px;">
+										<input type="checkbox" id="agenda_enabled" name="agenda_enabled" value="1" <?php checked( ! empty( $ok_ms['agenda_enabled'] ) ); ?>>
+										<?php esc_html_e( 'Sync agendas and songs', 'oikode-ct-suite' ); ?>
+									</label>
+									<span class="ok-form-description"><?php esc_html_e( 'Details under “Data → Agenda”.', 'oikode-ct-suite' ); ?></span>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="posts_enabled"><?php esc_html_e( 'Posts', 'oikode-ct-suite' ); ?></label></th>
+								<td>
+									<label style="display:inline-flex;align-items:center;gap:8px;">
+										<input type="checkbox" id="posts_enabled" name="posts_enabled" value="1" <?php checked( ! empty( $ok_ms['posts_enabled'] ) ); ?>>
+										<?php esc_html_e( 'Sync posts', 'oikode-ct-suite' ); ?>
+									</label>
+									<span class="ok-form-description"><?php esc_html_e( 'Details under “Posts”.', 'oikode-ct-suite' ); ?></span>
+								</td>
+							</tr>
+						</table>
 					</div>
 					<div class="ok-submit">
 						<button type="submit" class="ok-button ok-button-primary">

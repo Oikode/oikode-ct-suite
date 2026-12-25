@@ -2856,3 +2856,51 @@ msgstr "Anonyme Nutzungsinfos mit oikode.de teilen"
 
 msgid "Off by default. When enabled, the plugin sends site URL, WordPress/PHP/plugin versions, locale and multisite flag to oikode.de on activation and version updates. No content, no user or ChurchTools data."
 msgstr "Standardmäßig aus. Wenn aktiv, sendet das Plugin bei Aktivierung und Versions-Updates Site-URL, WordPress-/PHP-/Plugin-Versionen, Sprache und Multisite-Flag an oikode.de. Keine Inhalte, keine Nutzer- oder ChurchTools-Daten."
+
+msgid "https://github.com/Oikode/oikode-ct-suite"
+msgstr "https://github.com/Oikode/oikode-ct-suite"
+
+msgid "Kai Naumann / Oikode"
+msgstr "Kai Naumann / Oikode"
+
+msgid "https://oikode.de"
+msgstr "https://oikode.de"
+
+msgid "Modules"
+msgstr "Module"
+
+msgid "Module settings saved."
+msgstr "Modul-Einstellungen gespeichert."
+
+msgid "Optional data sources – off by default. Details are configured in the respective module area; disabling a module with existing data asks whether to keep it."
+msgstr "Optionale Datenquellen – standardmäßig aus. Details werden im jeweiligen Modul-Bereich konfiguriert; beim Deaktivieren eines Moduls mit Bestandsdaten wird gefragt, ob sie behalten werden sollen."
+
+msgid "Details under “Groups”."
+msgstr "Details unter „Gruppen“."
+
+msgid "Details under “Data → Agenda”."
+msgstr "Details unter „Daten → Agenda“."
+
+msgid "Details under “Posts”."
+msgstr "Details unter „Beiträge“."
+
+msgid "Settings → Modules"
+msgstr "Einstellungen → Module"
+
+msgid "Module enabled (Settings → Modules)."
+msgstr "Modul aktiviert (Einstellungen → Module)."
+
+msgid "The groups module is disabled. Enable it under %s."
+msgstr "Das Gruppen-Modul ist deaktiviert. Aktivierung unter %s."
+
+msgid "The agenda module is disabled. Enable it under %s."
+msgstr "Das Agenda-Modul ist deaktiviert. Aktivierung unter %s."
+
+msgid "The posts module is disabled. Enable it under %s."
+msgstr "Das Beiträge-Modul ist deaktiviert. Aktivierung unter %s."
+
+msgid "Groups module is disabled (Settings → Modules)"
+msgstr "Gruppen-Modul ist deaktiviert (Einstellungen → Module)"
+
+msgid "Post sync is disabled (Settings → Modules)"
+msgstr "Beitrags-Sync ist deaktiviert (Einstellungen → Module)"

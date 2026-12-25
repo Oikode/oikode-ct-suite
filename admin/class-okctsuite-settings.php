@@ -45,6 +45,11 @@ final class Settings {
 
 		$section = isset( $_POST['okcts_section'] ) ? sanitize_key( wp_unslash( $_POST['okcts_section'] ) ) : 'logging';
 
+		if ( 'module' === $section ) {
+			$this->save_module();
+			return;
+		}
+
 		if ( 'zeiten' === $section ) {
 			$this->save_zeiten();
 			return;
@@ -187,6 +192,44 @@ final class Settings {
 			$atts
 		);
 		$back( false !== $result ? 'preset_saved' : 'preset_error' );
+	}
+
+	/** Zentrale Modul-Schalter (Gruppen/Agenda/Beiträge — Default: aus). */
+	private function save_module(): void {
+		$conn = ApiConnection::instance();
+		$old  = $conn->settings();
+
+		$conn->update( [
+			'groups_enabled' => ! empty( $_POST['groups_enabled'] ),
+			'agenda_enabled' => ! empty( $_POST['agenda_enabled'] ),
+			'posts_enabled'  => ! empty( $_POST['posts_enabled'] ),
+		] );
+
+		// Bei Deaktivierung mit Bestandsdaten: Rückfrage „löschen oder behalten?"
+		// auf der Modul-Seite (dort rendert der cleanup_ask-Dialog).
+		if ( ! empty( $old['groups_enabled'] ) && empty( $_POST['groups_enabled'] )
+			&& ( new \Oikode\CtSuite\Sync\GroupsRepository() )->count() > 0 ) {
+			wp_safe_redirect( add_query_arg( [
+				'page'        => Menu::SLUG_GRUPPEN,
+				'cleanup_ask' => '1',
+			], admin_url( 'admin.php' ) ) );
+			exit;
+		}
+		if ( ! empty( $old['posts_enabled'] ) && empty( $_POST['posts_enabled'] )
+			&& ( new \Oikode\CtSuite\Sync\CtPostsRepository() )->count_total() > 0 ) {
+			wp_safe_redirect( add_query_arg( [
+				'page'        => Menu::SLUG_BEITRAEGE,
+				'cleanup_ask' => '1',
+			], admin_url( 'admin.php' ) ) );
+			exit;
+		}
+
+		wp_safe_redirect( add_query_arg( [
+			'page'         => Menu::SLUG_SETTINGS,
+			'section'      => 'module',
+			'okcts_notice' => 'general_saved',
+		], admin_url( 'admin.php' ) ) );
+		exit;
 	}
 
 	private function save_zeiten(): void {

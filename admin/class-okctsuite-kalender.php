@@ -65,8 +65,8 @@ final class Kalender {
 			? array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['agenda_calendars'] ) ) ) )
 			: [];
 
+		// agenda_enabled wird zentral unter Einstellungen → Module geschaltet.
 		\Oikode\CtSuite\Api\Connection::instance()->update( [
-			'agenda_enabled'   => ! empty( $_POST['agenda_enabled'] ),
 			'agenda_calendars' => $calendars,
 			'agenda_include'   => isset( $_POST['agenda_include'] ) ? sanitize_text_field( wp_unslash( $_POST['agenda_include'] ) ) : '',
 		] );
