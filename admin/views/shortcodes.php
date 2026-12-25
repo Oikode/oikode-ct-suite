@@ -19,6 +19,7 @@ $ok_groups = [
 	'einzel'     => __( 'Single event views', 'oikode-ct-suite' ),
 	'ablauf'     => __( 'Agenda views', 'oikode-ct-suite' ),
 	'gruppen'    => __( 'Group views', 'oikode-ct-suite' ),
+	'bloecke'    => __( 'Gutenberg blocks', 'oikode-ct-suite' ),
 	'presets'    => __( 'Presets', 'oikode-ct-suite' ),
 ];
 
@@ -251,7 +252,11 @@ $ok_shortcodes = [
 		],
 		'preview'     => '[okcts_groups layout="grid" columns="3" show_meeting="1"]',
 	],
-	// Pseudo-Eintrag: rendert den Preset-Manager statt einer Shortcode-Doku.
+	// Pseudo-Einträge: eigene Inhalte statt Shortcode-Doku.
+	'blocks'  => [
+		'group'     => 'bloecke',
+		'nav_label' => __( 'Overview', 'oikode-ct-suite' ),
+	],
 	'presets' => [
 		'group'     => 'presets',
 		'nav_label' => __( 'Shortcode presets', 'oikode-ct-suite' ),
@@ -281,68 +286,6 @@ $ok_sec_url = static function ( string $sec ) {
 <div class="ok-notice ok-notice-info"><p>
 	<?php esc_html_e( 'Note: the old shortcodes (churchtools_events, cts_*) are not carried over – the new ones use the okcts_ prefix.', 'oikode-ct-suite' ); ?>
 </p></div>
-
-<div class="ok-card ok-card-wide" style="margin-bottom:16px;">
-	<div class="ok-card-header">
-		<h3><?php esc_html_e( 'Gutenberg blocks', 'oikode-ct-suite' ); ?></h3>
-	</div>
-	<div class="ok-card-body">
-		<p class="ok-form-description" style="margin-bottom:8px;">
-			<?php esc_html_e( 'All blocks live in the “Oikode ChurchTools” editor category and offer visual configuration in two tabs (Settings, Design) with live preview.', 'oikode-ct-suite' ); ?>
-		</p>
-		<table class="ok-table">
-			<thead>
-				<tr>
-					<th><?php esc_html_e( 'Block', 'oikode-ct-suite' ); ?></th>
-					<th><?php esc_html_e( 'Shortcode', 'oikode-ct-suite' ); ?></th>
-					<th><?php esc_html_e( 'Description', 'oikode-ct-suite' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr>
-					<td><strong><?php esc_html_e( 'ChurchTools: List', 'oikode-ct-suite' ); ?></strong></td>
-					<td><code>okcts_events</code> (layout="list")</td>
-					<td><?php esc_html_e( 'Event list with 3 styles (modern, compact, minimal), month separators, tag filter.', 'oikode-ct-suite' ); ?></td>
-				</tr>
-				<tr>
-					<td><strong><?php esc_html_e( 'ChurchTools: Grid', 'oikode-ct-suite' ); ?></strong></td>
-					<td><code>okcts_grid</code></td>
-					<td><?php esc_html_e( 'Card grid with 1–4 columns and dedicated grid styles (modern, compact, minimal).', 'oikode-ct-suite' ); ?></td>
-				</tr>
-				<tr>
-					<td><strong><?php esc_html_e( 'ChurchTools: Calendar', 'oikode-ct-suite' ); ?></strong></td>
-					<td><code>okcts_calendar</code></td>
-					<td><?php esc_html_e( 'Month, week and day views with AJAX navigation, info modes (icon, tooltip, click, direct) and detail modal.', 'oikode-ct-suite' ); ?></td>
-				</tr>
-				<tr>
-					<td><strong><?php esc_html_e( 'ChurchTools: Event', 'oikode-ct-suite' ); ?></strong></td>
-					<td><code>okcts_event</code></td>
-					<td><?php esc_html_e( 'Single event as a card (card, split, minimal) – automatically the next match or via event selection.', 'oikode-ct-suite' ); ?></td>
-				</tr>
-				<tr>
-					<td><strong><?php esc_html_e( 'ChurchTools: Carousel', 'oikode-ct-suite' ); ?></strong></td>
-					<td><code>okcts_events</code> (layout="carousel")</td>
-					<td><?php esc_html_e( 'Card slider with arrows/dots, 1–4 slides per view, optional autoplay, variants (cards, full, peek, minimal).', 'oikode-ct-suite' ); ?></td>
-				</tr>
-				<tr>
-					<td><strong><?php esc_html_e( 'ChurchTools: Countdown', 'oikode-ct-suite' ); ?></strong></td>
-					<td><code>okcts_countdown</code></td>
-					<td><?php esc_html_e( 'Countdown timer until the event – six variants (hero, card, ring, split, banner, minimal).', 'oikode-ct-suite' ); ?></td>
-				</tr>
-				<tr>
-					<td><strong><?php esc_html_e( 'ChurchTools: Agenda', 'oikode-ct-suite' ); ?></strong></td>
-					<td><code>okcts_agenda</code></td>
-					<td><?php esc_html_e( 'Agenda for the event – program items, songs and times, filterable via only/exclude/types.', 'oikode-ct-suite' ); ?></td>
-				</tr>
-				<tr>
-					<td><strong><?php esc_html_e( 'ChurchTools: Groups', 'oikode-ct-suite' ); ?></strong></td>
-					<td><code>okcts_groups</code></td>
-					<td><?php esc_html_e( 'Group directory with image, meeting time and optional leadership – grid or list.', 'oikode-ct-suite' ); ?></td>
-				</tr>
-			</tbody>
-		</table>
-	</div>
-</div>
 
 <div class="ok-settings-layout">
 
@@ -460,6 +403,69 @@ $ok_sec_url = static function ( string $sec ) {
 					</div>
 				</div>
 			</form>
+		<?php elseif ( 'blocks' === $ok_section ) : ?>
+<div class="ok-card ok-card-wide" style="margin-bottom:16px;">
+	<div class="ok-card-header">
+		<h3><?php esc_html_e( 'Gutenberg blocks', 'oikode-ct-suite' ); ?></h3>
+	</div>
+	<div class="ok-card-body">
+		<p class="ok-form-description" style="margin-bottom:8px;">
+			<?php esc_html_e( 'All blocks live in the “Oikode ChurchTools” editor category and offer visual configuration in two tabs (Settings, Design) with live preview.', 'oikode-ct-suite' ); ?>
+		</p>
+		<table class="ok-table">
+			<thead>
+				<tr>
+					<th><?php esc_html_e( 'Block', 'oikode-ct-suite' ); ?></th>
+					<th><?php esc_html_e( 'Shortcode', 'oikode-ct-suite' ); ?></th>
+					<th><?php esc_html_e( 'Description', 'oikode-ct-suite' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: List', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_events</code> (layout="list")</td>
+					<td><?php esc_html_e( 'Event list with 3 styles (modern, compact, minimal), month separators, tag filter.', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Grid', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_grid</code></td>
+					<td><?php esc_html_e( 'Card grid with 1–4 columns and dedicated grid styles (modern, compact, minimal).', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Calendar', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_calendar</code></td>
+					<td><?php esc_html_e( 'Month, week and day views with AJAX navigation, info modes (icon, tooltip, click, direct) and detail modal.', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Event', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_event</code></td>
+					<td><?php esc_html_e( 'Single event as a card (card, split, minimal) – automatically the next match or via event selection.', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Carousel', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_events</code> (layout="carousel")</td>
+					<td><?php esc_html_e( 'Card slider with arrows/dots, 1–4 slides per view, optional autoplay, variants (cards, full, peek, minimal).', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Countdown', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_countdown</code></td>
+					<td><?php esc_html_e( 'Countdown timer until the event – six variants (hero, card, ring, split, banner, minimal).', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Agenda', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_agenda</code></td>
+					<td><?php esc_html_e( 'Agenda for the event – program items, songs and times, filterable via only/exclude/types.', 'oikode-ct-suite' ); ?></td>
+				</tr>
+				<tr>
+					<td><strong><?php esc_html_e( 'ChurchTools: Groups', 'oikode-ct-suite' ); ?></strong></td>
+					<td><code>okcts_groups</code></td>
+					<td><?php esc_html_e( 'Group directory with image, meeting time and optional leadership – grid or list.', 'oikode-ct-suite' ); ?></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
 		<?php else : ?>
 		<div class="ok-card ok-card-wide">
 			<div class="ok-card-header">
