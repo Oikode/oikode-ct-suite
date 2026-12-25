@@ -199,8 +199,7 @@
 					[ 'click', 'icon' ].indexOf( attributes.event_info || ( attributes.event_action === 'modal' ? 'click' : 'direct' ) ) !== -1 && el( ToggleControl, {
 						label: __( 'Map (OpenStreetMap)', 'oikode-ct-suite' ),
 						checked: attributes.show_map,
-						onChange: function ( v ) { setAttributes( { show_map: v } ); },
-						help: __( 'In the detail modal, when coordinates exist.', 'oikode-ct-suite' )
+						onChange: function ( v ) { setAttributes( { show_map: v } ); }
 					} ),
 					el( ToggleControl, {
 						label: __( 'Calendar', 'oikode-ct-suite' ),
