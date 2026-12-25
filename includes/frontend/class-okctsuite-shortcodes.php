@@ -295,8 +295,7 @@ final class Shortcodes {
 				}
 			}
 			// Datum in Tag + 3-Buchstaben-Monat für Date-Box.
-			$ok_dt_day   = Time::day_num( (string) $event->start_datetime );
-			$ok_dt_month = Time::month_abbr( (string) $event->start_datetime ); // „Nov"
+			[ $ok_dt_day, $ok_dt_month ] = self::event_date_box( $event ); // „Nov"
 
 			// Kalenderfarbe aus ChurchTools (Badge-Punkt + optional Datumsbox).
 			$cal_id    = (string) $event->calendar_id;
@@ -322,10 +321,7 @@ final class Shortcodes {
 			if ( 'tooltip' === $ei ) {
 				$tip_parts = [ (string) $event->title ];
 				if ( '1' === (string) $atts['show_time'] ) {
-					$tt = Time::format( (string) $event->start_datetime, 'time' );
-					if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-						$tt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-					}
+					$tt = self::event_time_text( $event, '1' === (string) $atts['time_range'] );
 					if ( '' !== $tt ) {
 						$tip_parts[] = $tt;
 					}
@@ -374,11 +370,7 @@ final class Shortcodes {
 			if ( '1' === (string) $atts['show_time'] ) {
 				$out .= '<span class="okcts-event-meta-item">';
 				$out .= '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 16 14"/></svg>';
-				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-					$out .= '<span class="okcts-event-time">' . esc_html( Time::format( (string) $event->start_datetime, 'time' ) ) . ' – ' . esc_html( Time::format( (string) $event->end_datetime, 'time' ) ) . '</span>';
-				} else {
-					$out .= '<span class="okcts-event-time">' . esc_html( Time::format( (string) $event->start_datetime, 'time' ) ) . '</span>';
-				}
+				$out .= '<span class="okcts-event-time">' . esc_html( self::event_time_text( $event, '1' === (string) $atts['time_range'] ) ) . '</span>';
 				$out .= '</span>';
 			}
 			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
@@ -636,10 +628,7 @@ final class Shortcodes {
 		if ( 'tooltip' === $ei_grid ) {
 			$tip_parts = [ (string) $event->title ];
 			if ( '1' === (string) $atts['show_time'] ) {
-				$tt = Time::format( (string) $event->start_datetime, 'time' );
-				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-					$tt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-				}
+				$tt = self::event_time_text( $event, '1' === (string) $atts['time_range'] );
 				if ( '' !== $tt ) {
 					$tip_parts[] = $tt;
 				}
@@ -666,8 +655,7 @@ final class Shortcodes {
 				$img_url = '';
 			}
 		}
-		$ok_dt_day   = Time::day_num( (string) $event->start_datetime );
-		$ok_dt_month = Time::month_abbr( (string) $event->start_datetime );
+		[ $ok_dt_day, $ok_dt_month ] = self::event_date_box( $event );
 
 		if ( '' !== $img_url ) {
 			$out .= '<div class="okcts-grid-media">';
@@ -686,10 +674,7 @@ final class Shortcodes {
 
 		$out .= '<div class="okcts-grid-meta">';
 		if ( '1' === (string) $atts['show_time'] ) {
-			$time_txt = Time::format( (string) $event->start_datetime, 'time' );
-			if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-				$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-			}
+			$time_txt = self::event_time_text( $event, '1' === (string) $atts['time_range'] );
 			if ( '' !== $time_txt ) {
 				$out .= '<span class="okcts-grid-meta-item">' . esc_html( $time_txt ) . '</span>';
 			}
@@ -873,8 +858,7 @@ final class Shortcodes {
 			: '';
 		$dummy_url = OKCTS_URL . 'assets/images/fallback-event-image.jpg';
 
-		$ok_dt_day   = Time::day_num( (string) $event->start_datetime );
-		$ok_dt_month = Time::month_abbr( (string) $event->start_datetime );
+		[ $ok_dt_day, $ok_dt_month ] = self::event_date_box( $event );
 
 		$out = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . ' data-okcts-target="' . esc_attr( $target_iso ) . '">';
 
@@ -890,10 +874,7 @@ final class Shortcodes {
 			$out .= '<div class="okcts-countdown-content">';
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
-				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
-				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-				}
+				$time_txt = self::event_time_text( $event, '1' === (string) $atts['time_range'] );
 				$out .= '<p class="okcts-countdown-time">' . esc_html( $time_txt ) . '</p>';
 			}
 			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
@@ -910,10 +891,7 @@ final class Shortcodes {
 			$out .= '<div class="okcts-countdown-ring-info">';
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
-				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
-				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-				}
+				$time_txt = self::event_time_text( $event, '1' === (string) $atts['time_range'] );
 				$out .= '<p class="okcts-countdown-time">' . esc_html( $time_txt ) . '</p>';
 			}
 			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
@@ -928,7 +906,7 @@ final class Shortcodes {
 			$out .= '<span class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</span>';
 			$meta_bits = [];
 			if ( '1' === (string) $atts['show_time'] ) {
-				$meta_bits[] = Time::format( (string) $event->start_datetime, 'time' );
+				$meta_bits[] = self::event_time_text( $event, '1' === (string) $atts['time_range'] );
 			}
 			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
 				$meta_bits[] = (string) $event->location_name;
@@ -951,10 +929,7 @@ final class Shortcodes {
 			$out .= '<div class="okcts-countdown-split-body">';
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
-				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
-				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-				}
+				$time_txt = self::event_time_text( $event, '1' === (string) $atts['time_range'] );
 				$out .= '<p class="okcts-countdown-time">' . esc_html( $time_txt ) . '</p>';
 			}
 			if ( '1' === (string) $atts['show_location'] && ! empty( $event->location_name ) ) {
@@ -972,10 +947,7 @@ final class Shortcodes {
 			$out .= $this->countdown_timer_html( [ __( 'D', 'oikode-ct-suite' ), __( 'H', 'oikode-ct-suite' ), __( 'M', 'oikode-ct-suite' ), __( 'S', 'oikode-ct-suite' ) ] );
 			$out .= '<h3 class="okcts-countdown-title">' . esc_html( (string) $event->title ) . '</h3>';
 			if ( '1' === (string) $atts['show_time'] ) {
-				$time_txt = Time::format( (string) $event->start_datetime, 'time' );
-				if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-					$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-				}
+				$time_txt = self::event_time_text( $event, '1' === (string) $atts['time_range'] );
 				$out .= '<p class="okcts-countdown-time">' . esc_html( $time_txt ) . '</p>';
 			}
 			if ( '1' === (string) $atts['show_calendar'] && ! empty( $calendar_names[ $cal_id ] ) ) {
@@ -1335,9 +1307,9 @@ final class Shortcodes {
 		$sort         = 'desc' === strtolower( (string) ( $atts['sort'] ?? 'asc' ) ) ? 'start_desc' : 'start_asc';
 		$fetch_limit  = ! empty( $tag_filter ) ? 100 : max( 1, min( 100, $limit ) );
 
-		// day-Modus/freier Zeitraum: mehrtägige Termine, die ins Fenster
-		// hineinragen, mit einbeziehen.
-		$events = $this->fetch_range_events( $from, $to, $atts, $sort, $fetch_limit, $has_range || 'day' === $date_mode );
+		// Mehrtägige Termine, die ins Fenster hineinragen bzw. bereits
+		// laufen, mit einbeziehen.
+		$events = $this->fetch_range_events( $from, $to, $atts, $sort, $fetch_limit, true );
 
 		if ( ! empty( $tag_filter ) ) {
 			$events = array_slice( $events, 0, $limit );
@@ -1518,14 +1490,13 @@ final class Shortcodes {
 		$cal_id    = (string) $event->calendar_id;
 		$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
 
-		$day   = Time::day_num( (string) $event->start_datetime );
-		$month = Time::month_abbr( (string) $event->start_datetime );
+		[ $day, $month ] = self::event_date_box( $event );
 		$year  = Time::format( (string) $event->start_datetime, 'date' );
-
-		$time_txt = Time::format( (string) $event->start_datetime, 'time' );
-		if ( '1' === (string) $atts['time_range'] && ! empty( $event->end_datetime ) ) {
-			$time_txt .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+		if ( self::is_multi_day( $event ) ) {
+			$year .= ' – ' . self::local_date_format( self::local_event_end_date( $event ) );
 		}
+
+		$time_txt = self::event_time_text( $event, '1' === (string) $atts['time_range'] );
 
 		$meta = [];
 		if ( '1' === (string) $atts['show_time'] && '' !== $time_txt ) {
@@ -1735,6 +1706,80 @@ final class Shortcodes {
 	}
 
 	/**
+	 * Kalendertag des Event-Endes in Site-Zeitzone. Ein Ende exakt um
+	 * 00:00 Uhr (lokal) zählt zum Vortag (CT-Konvention).
+	 */
+	private static function local_event_end_date( object $event ): string {
+		$end_ts = strtotime( (string) ( $event->end_datetime ?: $event->start_datetime ) );
+		return wp_date( 'Y-m-d', '00:00:00' === wp_date( 'H:i:s', $end_ts ) ? $end_ts - 60 : $end_ts );
+	}
+
+	/** Läuft ein Event über mehrere Kalendertage (Site-Zeitzone)? */
+	private static function is_multi_day( object $event ): bool {
+		return ! empty( $event->end_datetime ) && self::local_event_end_date( $event ) > self::local_event_date( $event );
+	}
+
+	/**
+	 * Datumskasten-Werte [Tageslabel, Monatslabel] für Badges/Listen.
+	 * Mehrtägige Termine: „12–14" + „Dez", monatsübergreifend
+	 * „30.–2." + „Dez–Jan", jahresübergreifend „30.12.–2.1." + „".
+	 *
+	 * @return string[]
+	 */
+	private static function event_date_box( object $event ): array {
+		$day   = Time::day_num( (string) $event->start_datetime );
+		$month = Time::month_abbr( (string) $event->start_datetime );
+		if ( ! self::is_multi_day( $event ) ) {
+			return [ $day, $month ];
+		}
+		$start_d = self::local_event_date( $event );
+		$end_d   = self::local_event_end_date( $event );
+		$end_day = (string) (int) substr( $end_d, 8, 2 );
+		if ( substr( $start_d, 0, 7 ) === substr( $end_d, 0, 7 ) ) {
+			return [ $day . '–' . $end_day, $month ];
+		}
+		if ( substr( $start_d, 0, 4 ) === substr( $end_d, 0, 4 ) ) {
+			return [ $day . '.–' . $end_day . '.', $month . '–' . self::month_abbr_local( $end_d ) ];
+		}
+		return [
+			(int) substr( $start_d, 8, 2 ) . '.' . (int) substr( $start_d, 5, 2 ) . '.–'
+				. (int) substr( $end_d, 8, 2 ) . '.' . (int) substr( $end_d, 5, 2 ) . '.',
+			'',
+		];
+	}
+
+	/** Datumsbereich mehrtägiger Termine, kompakt („12.12. – 14.12."). */
+	private static function event_date_range_text( object $event ): string {
+		$start_d = self::local_event_date( $event );
+		$end_d   = self::local_event_end_date( $event );
+		$range   = (int) substr( $start_d, 8, 2 ) . '.' . (int) substr( $start_d, 5, 2 ) . '.';
+		if ( substr( $start_d, 0, 4 ) !== substr( $end_d, 0, 4 ) ) {
+			$range .= substr( $start_d, 0, 4 );
+		}
+		$range .= ' – ' . (int) substr( $end_d, 8, 2 ) . '.' . (int) substr( $end_d, 5, 2 ) . '.';
+		if ( substr( $start_d, 0, 4 ) !== substr( $end_d, 0, 4 ) ) {
+			$range .= substr( $end_d, 0, 4 );
+		}
+		return $range;
+	}
+
+	/** Monatskürzel zu einem lokalen Y-m-d-Datum. */
+	private static function month_abbr_local( string $ymd ): string {
+		$names = [ '', 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez' ];
+		return $names[ (int) substr( $ymd, 5, 2 ) ] ?? '';
+	}
+
+	/** Wochentag-Kurzform zu einem lokalen Y-m-d-Datum („Mo", „So" …). */
+	private static function weekday_abbr_local( string $ymd ): string {
+		return wp_date( 'D', strtotime( $ymd . ' 12:00:00' ) );
+	}
+
+	/** Datum im Site-Format zu einem lokalen Y-m-d-Datum. */
+	private static function local_date_format( string $ymd ): string {
+		return wp_date( (string) get_option( 'date_format', 'd.m.Y' ), strtotime( $ymd . ' 12:00:00' ) );
+	}
+
+	/**
 	 * Belegt ein Event den Kalendertag $date (Site-Zeitzone)?
 	 * Mehrtägige Termine erscheinen an jedem betroffenen Tag. Ein Ende
 	 * exakt um 00:00 Uhr zählt zum Vortag (CT-Konvention).
@@ -1744,10 +1789,7 @@ final class Shortcodes {
 		if ( $date < $start ) {
 			return false;
 		}
-		$end_ts   = strtotime( (string) ( $event->end_datetime ?: $event->start_datetime ) );
-		// Ende um exakt 00:00 Uhr (lokal) → letzter sichtbarer Tag ist der Vortag.
-		$end_date = wp_date( 'Y-m-d', '00:00:00' === wp_date( 'H:i:s', $end_ts ) ? $end_ts - 60 : $end_ts );
-		return $date <= $end_date;
+		return $date <= self::local_event_end_date( $event );
 	}
 
 	/**
@@ -1862,10 +1904,7 @@ final class Shortcodes {
 
 		if ( 'day' === $context ) {
 			// Tagesansicht: größere Karte mit allen Infos.
-			$time_range = $time_txt;
-			if ( ! empty( $event->end_datetime ) ) {
-				$time_range .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
-			}
+			$time_range = self::event_time_text( $event, true );
 			$out  = '<div class="okcts-day-event' . $clickable . '"' . ( 'modal' === $event_action ? ' role="button" tabindex="0"' : '' ) . '>';
 			$out .= '<div class="okcts-day-event-time">' . esc_html( $time_range ) . '</div>';
 			$out .= '<div class="okcts-day-event-body">';
@@ -1902,9 +1941,18 @@ final class Shortcodes {
 
 	/**
 	 * Uhrzeit-Text eines Events, optional mit Endzeit („18:00 – 21:30 Uhr").
+	 * Mehrtägige Termine zeigen den Datumsbereich („12.12. – 14.12."),
+	 * optional mit Uhrzeiten angehängt.
 	 */
 	private static function event_time_text( object $event, bool $with_end ): string {
 		$t = Time::format( (string) $event->start_datetime, 'time' );
+		if ( self::is_multi_day( $event ) ) {
+			$range = self::event_date_range_text( $event );
+			if ( $with_end ) {
+				$range .= ' · ' . $t . ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+			}
+			return $range;
+		}
 		if ( $with_end && ! empty( $event->end_datetime ) ) {
 			$t .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
 		}
@@ -2055,6 +2103,10 @@ final class Shortcodes {
 		$html .= '<div class="okcts-detail-meta">';
 		$weekday = Time::weekday( (string) $event->start_datetime );
 		$date    = Time::format( (string) $event->start_datetime, 'date' );
+		if ( self::is_multi_day( $event ) ) {
+			$end_d = self::local_event_end_date( $event );
+			$date .= ' – ' . self::weekday_abbr_local( $end_d ) . ', ' . self::local_date_format( $end_d );
+		}
 		if ( '' !== $weekday ) {
 			$html .= '<span class="okcts-detail-date">' . esc_html( $weekday . ', ' . $date ) . '</span>';
 		} else {
@@ -2062,7 +2114,9 @@ final class Shortcodes {
 		}
 		$time = Time::format( (string) $event->start_datetime, 'time' );
 		if ( ! empty( $event->end_datetime ) ) {
-			$time .= ' – ' . Time::format( (string) $event->end_datetime, 'time' );
+			$time .= ' – ' . ( self::is_multi_day( $event )
+				? self::weekday_abbr_local( self::local_event_end_date( $event ) ) . ' ' . Time::format( (string) $event->end_datetime, 'time' )
+				: Time::format( (string) $event->end_datetime, 'time' ) );
 		}
 		if ( '' !== $time ) {
 			$html .= '<span class="okcts-detail-time">' . esc_html( $time ) . '</span>';
