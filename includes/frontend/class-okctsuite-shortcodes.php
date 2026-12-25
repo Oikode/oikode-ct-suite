@@ -2261,6 +2261,12 @@ final class Shortcodes {
 			'class'         => '',
 		], $atts, 'okcts_agenda' );
 
+		// Modul aus (Einstellungen → Module): keine Ausgabe – gilt auch für
+		// Block und Builder-Widgets (die rendern über diesen Shortcode).
+		if ( empty( \Oikode\CtSuite\Api\Connection::instance()->settings()['agenda_enabled'] ) ) {
+			return '';
+		}
+
 		$repo     = new AgendasRepository();
 		$event_id = (int) $atts['event'];
 
@@ -2443,6 +2449,12 @@ final class Shortcodes {
 			'show_leaders' => '0',  // Leiter/Kontaktpersonen (erfordert Personen-Sync in den Gruppen-Einstellungen)
 			'class'        => '',
 		], $atts, 'okcts_groups' );
+
+		// Modul aus (Einstellungen → Module): keine Ausgabe – gilt auch für
+		// Block und Builder-Widgets (die rendern über diesen Shortcode).
+		if ( empty( \Oikode\CtSuite\Api\Connection::instance()->settings()['groups_enabled'] ) ) {
+			return '';
+		}
 
 		$repo   = new GroupsRepository();
 		$groups = $repo->selected();
