@@ -260,13 +260,13 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 								</td>
 							</tr>
 							<tr>
-								<th scope="row"><label for="groups_persons_enabled"><?php esc_html_e( 'Group leaders', 'oikode-ct-suite' ); ?></label></th>
+								<th scope="row"><label for="persons_enabled"><?php esc_html_e( 'Persons', 'oikode-ct-suite' ); ?></label></th>
 								<td>
 									<label style="display:inline-flex;align-items:center;gap:8px;">
-										<input type="checkbox" id="groups_persons_enabled" name="groups_persons_enabled" value="1" <?php checked( ! empty( $ok_ms['groups_persons_enabled'] ) ); ?>>
-										<?php esc_html_e( 'Sync leaders and contact persons (name, role, photo)', 'oikode-ct-suite' ); ?>
+										<input type="checkbox" id="persons_enabled" name="persons_enabled" value="1" <?php checked( ! empty( $ok_ms['groups_persons_enabled'] ) || ! empty( $ok_ms['services_persons_enabled'] ) ); ?>>
+										<?php esc_html_e( 'Sync person data (leaders/contact persons and service persons: name, role/service, photo)', 'oikode-ct-suite' ); ?>
 									</label>
-									<span class="ok-form-description"><?php esc_html_e( 'Only applies when the groups module is enabled. Turning this off removes stored person data at the next sync.', 'oikode-ct-suite' ); ?></span>
+									<span class="ok-form-description"><?php esc_html_e( 'Used by group leaders (requires the groups module) and service person details. Turning this off removes stored person data at the next sync.', 'oikode-ct-suite' ); ?></span>
 								</td>
 							</tr>
 							<tr>
@@ -285,16 +285,6 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 										<input type="checkbox" id="posts_enabled" name="posts_enabled" value="1" <?php checked( ! empty( $ok_ms['posts_enabled'] ) ); ?>>
 										<?php esc_html_e( 'Sync posts', 'oikode-ct-suite' ); ?>
 									</label>
-								</td>
-							</tr>
-							<tr>
-								<th scope="row"><label for="services_persons_enabled"><?php esc_html_e( 'Service persons', 'oikode-ct-suite' ); ?></label></th>
-								<td>
-									<label style="display:inline-flex;align-items:center;gap:8px;">
-										<input type="checkbox" id="services_persons_enabled" name="services_persons_enabled" value="1" <?php checked( ! empty( $ok_ms['services_persons_enabled'] ) ); ?>>
-										<?php esc_html_e( 'Show person details for services', 'oikode-ct-suite' ); ?>
-									</label>
-									<span class="ok-form-description"><?php esc_html_e( 'Stores the person ID and the ChurchTools photo of the assigned person; disabled = only the name.', 'oikode-ct-suite' ); ?></span>
 								</td>
 							</tr>
 						</table>

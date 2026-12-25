@@ -2949,3 +2949,12 @@ msgstr "Aktivierung"
 
 msgid "Presets"
 msgstr "Presets"
+
+msgid "Persons"
+msgstr "Personen"
+
+msgid "Sync person data (leaders/contact persons and service persons: name, role/service, photo)"
+msgstr "Personendaten synchronisieren (Leiter/Kontaktpersonen und Dienst-Personen: Name, Rolle/Dienst, Foto)"
+
+msgid "Used by group leaders (requires the groups module) and service person details. Turning this off removes stored person data at the next sync."
+msgstr "Wird von Gruppen-Leitern (benötigt das Gruppen-Modul) und Personendetails bei Diensten genutzt. Abschalten entfernt gespeicherte Personendaten beim nächsten Sync."

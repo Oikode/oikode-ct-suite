@@ -203,12 +203,16 @@ final class Settings {
 		$conn = ApiConnection::instance();
 		$old  = $conn->settings();
 
+		// „Personen" ist ein eigenes Modul unabhängig von der Nutzung –
+		// schaltet intern beide Personen-Flags (Leiter + Dienst-Personen).
+		$persons = ! empty( $_POST['persons_enabled'] );
+
 		$conn->update( [
 			'groups_enabled'           => ! empty( $_POST['groups_enabled'] ),
-			'groups_persons_enabled'   => ! empty( $_POST['groups_persons_enabled'] ),
+			'groups_persons_enabled'   => $persons,
 			'agenda_enabled'           => ! empty( $_POST['agenda_enabled'] ),
 			'posts_enabled'            => ! empty( $_POST['posts_enabled'] ),
-			'services_persons_enabled' => ! empty( $_POST['services_persons_enabled'] ),
+			'services_persons_enabled' => $persons,
 		] );
 
 		// Bei Deaktivierung mit Bestandsdaten: Rückfrage „löschen oder behalten?"
