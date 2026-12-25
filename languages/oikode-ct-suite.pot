@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Oikode ChurchTools Suite 0.15.0\n"
+"Project-Id-Version: Oikode ChurchTools Suite 0.15.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/oikode-ct-suite\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T15:54:04+00:00\n"
+"POT-Creation-Date: 2026-12-25T17:44:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: oikode-ct-suite\n"
@@ -40,63 +40,75 @@ msgstr ""
 msgid "https://oikode.de"
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:116
+#: admin/class-okctsuite-addons.php:121
+msgid "Embed YouTube channels/playlists: videos, livestream status, Gutenberg block."
+msgstr ""
+
+#: admin/class-okctsuite-addons.php:122
+msgid "Form builder: multi-page forms, conditional logic, mail delivery, entries."
+msgstr ""
+
+#: admin/class-okctsuite-addons.php:123
+msgid "Elementor widgets for oikode-forms (form + submission feedback)."
+msgstr ""
+
+#: admin/class-okctsuite-addons.php:166
 msgid "Widgets for events, grid, calendar, single event, carousel, countdown, agenda and groups – same output as the blocks, directly in Elementor."
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:117
+#: admin/class-okctsuite-addons.php:167
 msgid "Elements for events, calendar, countdown and groups – rendered via the suite’s shortcodes, configured in the WPBakery editor."
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:118
+#: admin/class-okctsuite-addons.php:168
 msgid "Native Divi 5 modules for events, calendar, countdown and groups – same output as the blocks, no backward-compatibility mode. Requires Divi 5."
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:119
+#: admin/class-okctsuite-addons.php:169
 msgid "Beaver Builder modules for events, calendar, countdown and groups – same output as the blocks and shortcodes."
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:120
+#: admin/class-okctsuite-addons.php:170
 msgid "Bricks elements for events, calendar, countdown and groups – same output as the blocks and shortcodes."
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:151
-#: admin/class-okctsuite-addons.php:167
+#: admin/class-okctsuite-addons.php:201
+#: admin/class-okctsuite-addons.php:217
 #: admin/class-okctsuite-connection.php:59
 #: admin/class-okctsuite-migration.php:80
 msgid "oikode-ct-suite:"
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:152
+#: admin/class-okctsuite-addons.php:202
 msgid "Addon installation failed – please upload the release ZIP manually via Plugins → Add New → “Upload Plugin”."
 msgstr ""
 
 #. translators: 1: builder name, 2: addon name
-#: admin/class-okctsuite-addons.php:170
+#: admin/class-okctsuite-addons.php:220
 #, php-format
 msgid "%1$s was detected – there is an addon for it: %2$s"
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:176
+#: admin/class-okctsuite-addons.php:226
 msgid "Activate now"
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:176
+#: admin/class-okctsuite-addons.php:226
 msgid "Install &amp; activate now"
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:178
+#: admin/class-okctsuite-addons.php:228
 #: admin/class-okctsuite-connection.php:64
 #: admin/class-okctsuite-migration.php:85
 msgid "Dismiss notice"
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:198
+#: admin/class-okctsuite-addons.php:248
 #: admin/class-okctsuite-locations.php:95
 msgid "Invalid request."
 msgstr ""
 
-#: admin/class-okctsuite-addons.php:201
+#: admin/class-okctsuite-addons.php:251
 #: admin/class-okctsuite-beitraege.php:45
 #: admin/class-okctsuite-connection.php:70
 #: admin/class-okctsuite-connection.php:90
@@ -126,7 +138,6 @@ msgid "Log cleared via admin area."
 msgstr ""
 
 #: admin/class-okctsuite-menu.php:61
-#: includes/class-okctsuite-blocks.php:511
 msgid "Oikode ChurchTools"
 msgstr ""
 
@@ -299,6 +310,7 @@ msgid "Addon"
 msgstr ""
 
 #: admin/views/addons.php:26
+#: admin/views/addons.php:111
 #: admin/views/gruppen/liste.php:55
 #: admin/views/shortcodes.php:420
 #: admin/views/shortcodes.php:494
@@ -310,29 +322,35 @@ msgid "Description"
 msgstr ""
 
 #: admin/views/addons.php:45
+#: admin/views/addons.php:127
 msgid "Install &amp; activate"
 msgstr ""
 
 #: admin/views/addons.php:51
+#: admin/views/addons.php:129
 msgid "Activate"
 msgstr ""
 
 #: admin/views/addons.php:56
+#: admin/views/addons.php:130
 #, php-format
 msgid "Really delete %s? The plugin directory will be removed from the installation."
 msgstr ""
 
 #: admin/views/addons.php:57
+#: admin/views/addons.php:130
 #: admin/views/orte.php:128
 #: admin/views/shortcodes.php:358
 msgid "Delete"
 msgstr ""
 
 #: admin/views/addons.php:63
+#: admin/views/addons.php:132
 msgid "Deactivate"
 msgstr ""
 
 #: admin/views/addons.php:69
+#: admin/views/addons.php:134
 msgid "GitHub"
 msgstr ""
 
@@ -350,15 +368,31 @@ msgid "not installed"
 msgstr ""
 
 #: admin/views/addons.php:89
+#: admin/views/addons.php:146
 msgid "Active"
 msgstr ""
 
 #: admin/views/addons.php:91
+#: admin/views/addons.php:148
 msgid "Installed, inactive"
 msgstr ""
 
 #: admin/views/addons.php:93
+#: admin/views/addons.php:150
 msgid "Not installed"
+msgstr ""
+
+#: admin/views/addons.php:104
+msgid "More Oikode plugins"
+msgstr ""
+
+#: admin/views/addons.php:105
+msgid "Other plugins by Oikode – installable directly from GitHub releases."
+msgstr ""
+
+#: admin/views/addons.php:110
+#: admin/views/migration.php:488
+msgid "Plugin"
 msgstr ""
 
 #: admin/views/beitraege.php:19
@@ -1989,10 +2023,6 @@ msgstr ""
 
 #: admin/views/migration.php:479
 msgid "All detected legacy plugins are already deactivated."
-msgstr ""
-
-#: admin/views/migration.php:488
-msgid "Plugin"
 msgstr ""
 
 #: admin/views/migration.php:496

@@ -1,0 +1,2947 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: oikode-ct-suite\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_US\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Oikode ChurchTools Suite"
+msgstr "Oikode ChurchTools Suite"
+
+msgid "https://github.com/Oikode/oikode-ct-suite"
+msgstr "https://github.com/Oikode/oikode-ct-suite"
+
+msgid "Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr."
+msgstr "Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr."
+
+msgid "Kai Naumann / Oikode"
+msgstr "Kai Naumann / Oikode"
+
+msgid "https://oikode.de"
+msgstr "https://oikode.de"
+
+msgid "Embed YouTube channels/playlists: videos, livestream status, Gutenberg block."
+msgstr "Embed YouTube channels/playlists: videos, livestream status, Gutenberg block."
+
+msgid "Form builder: multi-page forms, conditional logic, mail delivery, entries."
+msgstr "Form builder: multi-page forms, conditional logic, mail delivery, entries."
+
+msgid "Elementor widgets for oikode-forms (form + submission feedback)."
+msgstr "Elementor widgets for oikode-forms (form + submission feedback)."
+
+msgid "Widgets for events, grid, calendar, single event, carousel, countdown, agenda and groups – same output as the blocks, directly in Elementor."
+msgstr "Widgets for events, grid, calendar, single event, carousel, countdown, agenda and groups – same output as the blocks, directly in Elementor."
+
+msgid "Elements for events, calendar, countdown and groups – rendered via the suite’s shortcodes, configured in the WPBakery editor."
+msgstr "Elements for events, calendar, countdown and groups – rendered via the suite’s shortcodes, configured in the WPBakery editor."
+
+msgid "Native Divi 5 modules for events, calendar, countdown and groups – same output as the blocks, no backward-compatibility mode. Requires Divi 5."
+msgstr "Native Divi 5 modules for events, calendar, countdown and groups – same output as the blocks, no backward-compatibility mode. Requires Divi 5."
+
+msgid "Beaver Builder modules for events, calendar, countdown and groups – same output as the blocks and shortcodes."
+msgstr "Beaver Builder modules for events, calendar, countdown and groups – same output as the blocks and shortcodes."
+
+msgid "Bricks elements for events, calendar, countdown and groups – same output as the blocks and shortcodes."
+msgstr "Bricks elements for events, calendar, countdown and groups – same output as the blocks and shortcodes."
+
+msgid "oikode-ct-suite:"
+msgstr "oikode-ct-suite:"
+
+msgid "Addon installation failed – please upload the release ZIP manually via Plugins → Add New → “Upload Plugin”."
+msgstr "Addon installation failed – please upload the release ZIP manually via Plugins → Add New → “Upload Plugin”."
+
+msgid "%1$s was detected – there is an addon for it: %2$s"
+msgstr "%1$s was detected – there is an addon for it: %2$s"
+
+msgid "Activate now"
+msgstr "Activate now"
+
+msgid "Install &amp; activate now"
+msgstr "Install &amp; activate now"
+
+msgid "Dismiss notice"
+msgstr "Dismiss notice"
+
+msgid "Invalid request."
+msgstr "Invalid request."
+
+msgid "No permission."
+msgstr "No permission."
+
+msgid "The ChurchTools connection is not configured yet."
+msgstr "The ChurchTools connection is not configured yet."
+
+msgid "Enter ChurchTools URL and credentials"
+msgstr "Enter ChurchTools URL and credentials"
+
+msgid "Log cleared via admin area."
+msgstr "Log cleared via admin area."
+
+msgid "Oikode ChurchTools"
+msgstr "Oikode ChurchTools"
+
+msgid "Overview"
+msgstr "Overview"
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "Calendars & events"
+msgstr "Calendars & events"
+
+msgid "Locations"
+msgstr "Locations"
+
+msgid "Groups"
+msgstr "Groups"
+
+msgid "Posts"
+msgstr "Posts"
+
+msgid "Shortcodes"
+msgstr "Shortcodes"
+
+msgid "Addons"
+msgstr "Addons"
+
+msgid "Migration"
+msgstr "Migration"
+
+msgid "Debug"
+msgstr "Debug"
+
+msgid "churchtools-suite was detected on this installation."
+msgstr "churchtools-suite was detected on this installation."
+
+msgid "Open migration wizard"
+msgstr "Open migration wizard"
+
+msgid ""
+"Content migration from %s (scopes: %s)\n"
+"%d posts updated, %d shortcodes/blocks rewritten, %d skipped.\n"
+""
+msgstr ""
+"Content migration from %s (scopes: %s)\n"
+"%d posts updated, %d shortcodes/blocks rewritten, %d skipped.\n"
+""
+
+msgid ""
+"Posts sync migration from %s\n"
+"%d posts applied (okct_ctposts + _okcts_post_guid), %d skipped.\n"
+""
+msgstr ""
+"Posts sync migration from %s\n"
+"%d posts applied (okct_ctposts + _okcts_post_guid), %d skipped.\n"
+""
+
+msgid "oikode-ct-suite – Migration report"
+msgstr "oikode-ct-suite – Migration report"
+
+msgid "(no report available)"
+msgstr "(no report available)"
+
+msgid "A sync is already running – please wait a moment."
+msgstr "A sync is already running – please wait a moment."
+
+msgid "Unknown sync type."
+msgstr "Unknown sync type."
+
+msgid "%1$d events checked, %2$d agendas synced (%3$d items, %4$d songs%5$s)"
+msgstr "%1$d events checked, %2$d agendas synced (%3$d items, %4$d songs%5$s)"
+
+msgid "%d errors"
+msgstr "%d errors"
+
+msgid "%1$d service groups synced (%2$d new, %3$d updated%4$s)"
+msgstr "%1$d service groups synced (%2$d new, %3$d updated%4$s)"
+
+msgid "%1$d services synced (%2$d new, %3$d updated, %4$d skipped%5$s)"
+msgstr "%1$d services synced (%2$d new, %3$d updated, %4$d skipped%5$s)"
+
+msgid "%1$d calendars synced (%2$d new, %3$d updated%4$s)"
+msgstr "%1$d calendars synced (%2$d new, %3$d updated%4$s)"
+
+msgid "%1$d calendars processed, %2$d events found (%3$d new, %4$d updated, %5$d skipped%6$s, %7$d services)"
+msgstr "%1$d calendars processed, %2$d events found (%3$d new, %4$d updated, %5$d skipped%6$s, %7$d services)"
+
+msgid "%d services"
+msgstr "%d services"
+
+msgid "Optional extensions of the suite – e.g. native widgets for page builders. They use the same data and renderings as the blocks and shortcodes and can be installed individually."
+msgstr "Optional extensions of the suite – e.g. native widgets for page builders. They use the same data and renderings as the blocks and shortcodes and can be installed individually."
+
+msgid "Addon"
+msgstr "Addon"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Install &amp; activate"
+msgstr "Install &amp; activate"
+
+msgid "Activate"
+msgstr "Activate"
+
+msgid "Really delete %s? The plugin directory will be removed from the installation."
+msgstr "Really delete %s? The plugin directory will be removed from the installation."
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Deactivate"
+msgstr "Deactivate"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "Requirement: %s"
+msgstr "Requirement: %s"
+
+msgid "detected"
+msgstr "detected"
+
+msgid "not installed"
+msgstr "not installed"
+
+msgid "Active"
+msgstr "Active"
+
+msgid "Installed, inactive"
+msgstr "Installed, inactive"
+
+msgid "Not installed"
+msgstr "Not installed"
+
+msgid "More Oikode plugins"
+msgstr "More Oikode plugins"
+
+msgid "Other plugins by Oikode – installable directly from GitHub releases."
+msgstr "Other plugins by Oikode – installable directly from GitHub releases."
+
+msgid "Plugin"
+msgstr "Plugin"
+
+msgid "Configuration"
+msgstr "Configuration"
+
+msgid "Imported posts"
+msgstr "Imported posts"
+
+msgid "ChurchTools group posts as native WordPress posts: images, title and content become Gutenberg blocks."
+msgstr "ChurchTools group posts as native WordPress posts: images, title and content become Gutenberg blocks."
+
+msgid "The posts table is missing. Please deactivate and reactivate the plugin once."
+msgstr "The posts table is missing. Please deactivate and reactivate the plugin once."
+
+msgid "ChurchTools connection is not configured. Please provide %s first."
+msgstr "ChurchTools connection is not configured. Please provide %s first."
+
+msgid "Tenant and access"
+msgstr "Tenant and access"
+
+msgid "Post settings saved."
+msgstr "Post settings saved."
+
+msgid "Imported posts were permanently deleted (images remain in the media library)."
+msgstr "Imported posts were permanently deleted (images remain in the media library)."
+
+msgid "Post data is kept."
+msgstr "Post data is kept."
+
+msgid "Invalid action."
+msgstr "Invalid action."
+
+msgid "Post sections"
+msgstr "Post sections"
+
+msgid "Sync disabled – what about the data?"
+msgstr "Sync disabled – what about the data?"
+
+msgid "There are still %d imported posts. Deleting permanently removes the WordPress posts (images remain in the media library); a new sync can restore everything. Keeping leaves everything unchanged."
+msgstr "There are still %d imported posts. Deleting permanently removes the WordPress posts (images remain in the media library); a new sync can restore everything. Keeping leaves everything unchanged."
+
+msgid "Permanently delete posts"
+msgstr "Permanently delete posts"
+
+msgid "Keep data"
+msgstr "Keep data"
+
+msgid "Post sync"
+msgstr "Post sync"
+
+msgid "Posts from the selected ChurchTools groups are created as native WordPress posts: first image as featured image, further images as gallery, text as paragraphs (Gutenberg blocks). The selection of source groups is the publishing decision – the author is not carried over."
+msgstr "Posts from the selected ChurchTools groups are created as native WordPress posts: first image as featured image, further images as gallery, text as paragraphs (Gutenberg blocks). The selection of source groups is the publishing decision – the author is not carried over."
+
+msgid "The posts module is disabled. Enable it under %s."
+msgstr "The posts module is disabled. Enable it under %s."
+
+msgid "Settings → Modules"
+msgstr "Settings → Modules"
+
+msgid "Create posts as"
+msgstr "Create posts as"
+
+msgid "CT post (own content type “ct_beitrag”, archive at /aktuelles/)"
+msgstr "CT post (own content type “ct_beitrag”, archive at /aktuelles/)"
+
+msgid "Post (native WordPress blog)"
+msgstr "Post (native WordPress blog)"
+
+msgid "Page"
+msgstr "Page"
+
+msgid "Recommendation: dedicated content type – cleanly separated from the blog. Switching does not automatically move existing posts."
+msgstr "Recommendation: dedicated content type – cleanly separated from the blog. Switching does not automatically move existing posts."
+
+msgid "Categories"
+msgstr "Categories"
+
+msgid "Imported posts get assigned the checked WordPress categories (only applies to target type “post”)."
+msgstr "Imported posts get assigned the checked WordPress categories (only applies to target type “post”)."
+
+msgid "No categories available."
+msgstr "No categories available."
+
+msgid "Source groups"
+msgstr "Source groups"
+
+msgid "hidden in CT"
+msgstr "hidden in CT"
+
+msgid "Only posts from the checked groups are imported. Tip: in ChurchTools a dedicated group (e.g. “Homepage”) works well as an editorial collection point for website posts."
+msgstr "Only posts from the checked groups are imported. Tip: in ChurchTools a dedicated group (e.g. “Homepage”) works well as an editorial collection point for website posts."
+
+msgid "No groups synced yet – please load the group directory under %s first."
+msgstr "No groups synced yet – please load the group directory under %s first."
+
+msgid "Sync"
+msgstr "Sync"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Last sync: %1$s – %2$d posts in the database."
+msgstr "Last sync: %1$s – %2$d posts in the database."
+
+msgid "new"
+msgstr "new"
+
+msgid "updated"
+msgstr "updated"
+
+msgid "unchanged"
+msgstr "unchanged"
+
+msgid "withdrawn"
+msgstr "withdrawn"
+
+msgid "removed"
+msgstr "removed"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Never synced."
+msgstr "Never synced."
+
+msgid "Sync posts now"
+msgstr "Sync posts now"
+
+msgid "To sync, please enable sync above and choose at least one source group."
+msgstr "To sync, please enable sync above and choose at least one source group."
+
+msgid "No posts imported yet."
+msgstr "No posts imported yet."
+
+msgid "Post"
+msgstr "Post"
+
+msgid "CT group"
+msgstr "CT group"
+
+msgid "Published"
+msgstr "Published"
+
+msgid "Agenda"
+msgstr "Agenda"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "published"
+msgstr "published"
+
+msgid "Trash"
+msgstr "Trash"
+
+msgid "WP post missing"
+msgstr "WP post missing"
+
+msgid "(no title)"
+msgstr "(no title)"
+
+msgid "(expired)"
+msgstr "(expired)"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "View"
+msgstr "View"
+
+msgid "Note: posts are overwritten on sync as long as they are changed in ChurchTools. Manual edits in WordPress are lost on the next update of the CT post."
+msgstr "Note: posts are overwritten on sync as long as they are changed in ChurchTools. Manual edits in WordPress are lost on the next update of the CT post."
+
+msgid "Status and entry points of the Integration Suite."
+msgstr "Status and entry points of the Integration Suite."
+
+msgid "ChurchTools connection"
+msgstr "ChurchTools connection"
+
+msgid "API credentials and connection status."
+msgstr "API credentials and connection status."
+
+msgid "Connected as %s"
+msgstr "Connected as %s"
+
+msgid "Credentials stored"
+msgstr "Credentials stored"
+
+msgid "Not configured yet"
+msgstr "Not configured yet"
+
+msgid "Configure"
+msgstr "Configure"
+
+msgid "%1$d calendars, %2$d events synced."
+msgstr "%1$d calendars, %2$d events synced."
+
+msgid "Synced"
+msgstr "Synced"
+
+msgid "Not synced yet"
+msgstr "Not synced yet"
+
+msgid "Open"
+msgstr "Open"
+
+msgid "Automatic sync"
+msgstr "Automatic sync"
+
+msgid "Every 15 minutes"
+msgstr "Every 15 minutes"
+
+msgid "Every 30 minutes"
+msgstr "Every 30 minutes"
+
+msgid "Hourly"
+msgstr "Hourly"
+
+msgid "Twice daily"
+msgstr "Twice daily"
+
+msgid "Daily"
+msgstr "Daily"
+
+msgid "Active – next run %s"
+msgstr "Active – next run %s"
+
+msgid "Active – schedule is being built"
+msgstr "Active – schedule is being built"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "Calendar"
+msgstr "Calendar"
+
+msgid "Events"
+msgstr "Events"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Calendar & selection"
+msgstr "Calendar & selection"
+
+msgid "Selection"
+msgstr "Selection"
+
+msgid "Imported"
+msgstr "Imported"
+
+msgid "Synced ChurchTools data: calendars, events and services."
+msgstr "Synced ChurchTools data: calendars, events and services."
+
+msgid "Plugin tables are missing. Please deactivate and reactivate the plugin once."
+msgstr "Plugin tables are missing. Please deactivate and reactivate the plugin once."
+
+msgid "Selection saved."
+msgstr "Selection saved."
+
+msgid "Settings saved."
+msgstr "Settings saved."
+
+msgid "Calendar & event sections"
+msgstr "Calendar & event sections"
+
+msgid "Agenda settings saved."
+msgstr "Agenda settings saved."
+
+msgid "Service agendas and songs are fetched from ChurchTools per event (two API requests per event). They are output via the [okcts_agenda] shortcode or the “ChurchTools: Agenda” block – you control excerpts like “sermon text only” via the types/only/exclude attributes."
+msgstr "Service agendas and songs are fetched from ChurchTools per event (two API requests per event). They are output via the [okcts_agenda] shortcode or the “ChurchTools: Agenda” block – you control excerpts like “sermon text only” via the types/only/exclude attributes."
+
+msgid "Agenda sync"
+msgstr "Agenda sync"
+
+msgid "Module enabled (Settings → Modules)."
+msgstr "Module enabled (Settings → Modules)."
+
+msgid "The agenda module is disabled. Enable it under %s."
+msgstr "The agenda module is disabled. Enable it under %s."
+
+msgid "Sync state: %1$d agendas with %2$d items, %3$d songs in the database."
+msgstr "Sync state: %1$d agendas with %2$d items, %3$d songs in the database."
+
+msgid "Fetch agendas only for events of these calendars. No selection = all synced calendars."
+msgstr "Fetch agendas only for events of these calendars. No selection = all synced calendars."
+
+msgid "Only show"
+msgstr "Only show"
+
+msgid "e.g. welcome, sermon, reading, prayer"
+msgstr "e.g. welcome, sermon, reading, prayer"
+
+msgid "Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter=\"0\"."
+msgstr "Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter=\"0\"."
+
+msgid "Titles in the synced agendas (%d) – click to adopt"
+msgstr "Titles in the synced agendas (%d) – click to adopt"
+
+msgid "Service groups & services"
+msgstr "Service groups & services"
+
+msgid "No services yet. Load groups and services from ChurchTools under “Sync”."
+msgstr "No services yet. Load groups and services from ChurchTools under “Sync”."
+
+msgid "Service groups"
+msgstr "Service groups"
+
+msgid "Selected groups control which services are imported at all."
+msgstr "Selected groups control which services are imported at all."
+
+msgid "Group"
+msgstr "Group"
+
+msgid "CT ID"
+msgstr "CT ID"
+
+msgid "All visible"
+msgstr "All visible"
+
+msgid "Yes"
+msgstr "Yes"
+
+msgid "No"
+msgstr "No"
+
+msgid "Only selected services are assigned to events."
+msgstr "Only selected services are assigned to events."
+
+msgid "Service"
+msgstr "Service"
+
+msgid "Person details for services (name, photo) are toggled centrally under Settings → Modules."
+msgstr "Person details for services (name, photo) are toggled centrally under Settings → Modules."
+
+msgid "Save selection"
+msgstr "Save selection"
+
+msgid "To sync"
+msgstr "To sync"
+
+msgid "Imported service assignments"
+msgstr "Imported service assignments"
+
+msgid "No assignments yet. Select services under “Selection” and sync the events."
+msgstr "No assignments yet. Select services under “Selection” and sync the events."
+
+msgid "%1$d assignments on %2$d events"
+msgstr "%1$d assignments on %2$d events"
+
+msgid "Event"
+msgstr "Event"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Person"
+msgstr "Person"
+
+msgid "No calendars yet. Load the calendars from ChurchTools under “Sync”."
+msgstr "No calendars yet. Load the calendars from ChurchTools under “Sync”."
+
+msgid "Only calendars that are synced are shown. %d more calendars are hidden."
+msgstr "Only calendars that are synced are shown. %d more calendars are hidden."
+
+msgid "Show all"
+msgstr "Show all"
+
+msgid "All calendars from ChurchTools."
+msgstr "All calendars from ChurchTools."
+
+msgid "Show synced only"
+msgstr "Show synced only"
+
+msgid "Calendars that are synced: selected calendars and all with already synced events."
+msgstr "Calendars that are synced: selected calendars and all with already synced events."
+
+msgid "No image"
+msgstr "No image"
+
+msgid "Choose default image"
+msgstr "Choose default image"
+
+msgid "Choose"
+msgstr "Choose"
+
+msgid "Remove"
+msgstr "Remove"
+
+msgid "Default image – fallback for events and calendars without their own image."
+msgstr "Default image – fallback for events and calendars without their own image."
+
+msgid "Color"
+msgstr "Color"
+
+msgid "Visible"
+msgstr "Visible"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Template"
+msgstr "Template"
+
+msgid "%d event"
+msgid_plural "%d events"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/daten/kalender-auswahl.php:169
+msgid "Choose calendar image"
+msgstr "%d event"
+msgid_plural "%d events"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/daten/kalender-auswahl.php:169
+msgid "Choose calendar image"
+
+msgid "Custom selection"
+msgstr "Custom selection"
+
+msgid "found"
+msgstr "found"
+
+msgid "skipped"
+msgstr "skipped"
+
+msgid "Events found"
+msgstr "Events found"
+
+msgid "Services assigned"
+msgstr "Services assigned"
+
+msgid "Events checked"
+msgstr "Events checked"
+
+msgid "Agendas"
+msgstr "Agendas"
+
+msgid "Items"
+msgstr "Items"
+
+msgid "Songs"
+msgstr "Songs"
+
+msgid "without agenda"
+msgstr "without agenda"
+
+msgid "Sync groups"
+msgstr "Sync groups"
+
+msgid "Load service groups from ChurchTools."
+msgstr "Load service groups from ChurchTools."
+
+msgid "ChurchTools connection missing"
+msgstr "ChurchTools connection missing"
+
+msgid "Sync services"
+msgstr "Sync services"
+
+msgid "Load services from the selected groups."
+msgstr "Load services from the selected groups."
+
+msgid "Select service groups first"
+msgstr "Select service groups first"
+
+msgid "Sync calendars"
+msgstr "Sync calendars"
+
+msgid "Load calendar list from ChurchTools."
+msgstr "Load calendar list from ChurchTools."
+
+msgid "Sync events"
+msgstr "Sync events"
+
+msgid "Load events of the selected calendars and assign services."
+msgstr "Load events of the selected calendars and assign services."
+
+msgid "Select calendars first"
+msgstr "Select calendars first"
+
+msgid "Sync agendas"
+msgstr "Sync agendas"
+
+msgid "Load service agendas and songs for the events."
+msgstr "Load service agendas and songs for the events."
+
+msgid "Select calendars and sync events first"
+msgstr "Select calendars and sync events first"
+
+msgid "Sync group directory"
+msgstr "Sync group directory"
+
+msgid "Load group base data (name, description, meeting time, image) for website display."
+msgstr "Load group base data (name, description, meeting time, image) for website display."
+
+msgid "Groups module is disabled (Settings → Modules)"
+msgstr "Groups module is disabled (Settings → Modules)"
+
+msgid "Sync posts"
+msgstr "Sync posts"
+
+msgid "Import group posts as WordPress posts (configuration in the “Posts” menu)."
+msgstr "Import group posts as WordPress posts (configuration in the “Posts” menu)."
+
+msgid "Post sync is disabled (Settings → Modules)"
+msgstr "Post sync is disabled (Settings → Modules)"
+
+msgid "Last sync"
+msgstr "Last sync"
+
+msgid "Never synced"
+msgstr "Never synced"
+
+msgid "Sync now"
+msgstr "Sync now"
+
+msgid "Please configure the ChurchTools connection in the %s first."
+msgstr "Please configure the ChurchTools connection in the %s first."
+
+msgid "Recommended order: first load service groups and services, then select calendars and sync the events – the selected services are assigned to the events."
+msgstr "Recommended order: first load service groups and services, then select calendars and sync the events – the selected services are assigned to the events."
+
+msgid "Sync history"
+msgstr "Sync history"
+
+msgid "Connection"
+msgstr "Connection"
+
+msgid "No sync recorded yet."
+msgstr "No sync recorded yet."
+
+msgid "Point in time"
+msgstr "Point in time"
+
+msgid "Section"
+msgstr "Section"
+
+msgid "Trigger"
+msgstr "Trigger"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Automatic"
+msgstr "Automatic"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "Partial success"
+msgstr "Partial success"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Filter %s"
+msgstr "Filter %s"
+
+msgid "No calendars available."
+msgstr "No calendars available."
+
+msgid "No selection = all calendars."
+msgstr "No selection = all calendars."
+
+msgid "Contains …"
+msgstr "Contains …"
+
+msgid "Apply"
+msgstr "Apply"
+
+msgid "Clear"
+msgstr "Clear"
+
+msgid "Event preview"
+msgstr "Event preview"
+
+msgid "%1$d of %2$d events in the sync period (%3$s – %4$s, filtered)."
+msgstr "%1$d of %2$d events in the sync period (%3$s – %4$s, filtered)."
+
+msgid "%1$d of %2$d events in the sync period (%3$s – %4$s). The newest %5$d are shown."
+msgstr "%1$d of %2$d events in the sync period (%3$s – %4$s). The newest %5$d are shown."
+
+msgid "Reset filters"
+msgstr "Reset filters"
+
+msgid "Close"
+msgstr "Close"
+
+msgid "No events for the selected filters."
+msgstr "No events for the selected filters."
+
+msgid "No events in this period – sync first under “Calendars → Sync”."
+msgstr "No events in this period – sync first under “Calendars → Sync”."
+
+msgid "Start"
+msgstr "Start"
+
+msgid "End"
+msgstr "End"
+
+msgid "Title"
+msgstr "Title"
+
+msgid "Location"
+msgstr "Location"
+
+msgid "Show agenda"
+msgstr "Show agenda"
+
+msgid "To the calendar selection"
+msgstr "To the calendar selection"
+
+msgid "Debug & logs"
+msgstr "Debug & logs"
+
+msgid "The Integration Suite’s own log – API calls, warnings and errors."
+msgstr "The Integration Suite’s own log – API calls, warnings and errors."
+
+msgid "Log was cleared."
+msgstr "Log was cleared."
+
+msgid "Installation info"
+msgstr "Installation info"
+
+msgid "No installation info recorded yet."
+msgstr "No installation info recorded yet."
+
+msgid "Site"
+msgstr "Site"
+
+msgid "Plugin version"
+msgstr "Plugin version"
+
+msgid "WordPress"
+msgstr "WordPress"
+
+msgid "PHP"
+msgstr "PHP"
+
+msgid "First seen"
+msgstr "First seen"
+
+msgid "Last reported"
+msgstr "Last reported"
+
+msgid "On activation and updates, anonymous installation info (site URL, WP/PHP/plugin version, locale) is sent to oikode.de so adoption can be tracked."
+msgstr "On activation and updates, anonymous installation info (site URL, WP/PHP/plugin version, locale) is sent to oikode.de so adoption can be tracked."
+
+msgid "Plugin log"
+msgstr "Plugin log"
+
+msgid "Reload"
+msgstr "Reload"
+
+msgid "Export (CSV)"
+msgstr "Export (CSV)"
+
+msgid "Irreversibly delete all plugin logs?"
+msgstr "Irreversibly delete all plugin logs?"
+
+msgid "Delete logs"
+msgstr "Delete logs"
+
+msgid "No logs yet. API calls and errors are logged here."
+msgstr "No logs yet. API calls and errors are logged here."
+
+msgid "Items: %s"
+msgstr "Items: %s"
+
+msgid "File size: %s KB"
+msgstr "File size: %s KB"
+
+msgid "Log file: %s"
+msgstr "Log file: %s"
+
+msgid "Settings & selection"
+msgstr "Settings & selection"
+
+msgid "Synced groups"
+msgstr "Synced groups"
+
+msgid "ChurchTools groups on the website: directory with description, meeting times and optional leader contacts."
+msgstr "ChurchTools groups on the website: directory with description, meeting times and optional leader contacts."
+
+msgid "The groups table is missing. Please deactivate and reactivate the plugin once."
+msgstr "The groups table is missing. Please deactivate and reactivate the plugin once."
+
+msgid "Group settings saved."
+msgstr "Group settings saved."
+
+msgid "Group data was removed (photos remain in the media library)."
+msgstr "Group data was removed (photos remain in the media library)."
+
+msgid "Group data is kept."
+msgstr "Group data is kept."
+
+msgid "Group sections"
+msgstr "Group sections"
+
+msgid "There are still %1$d groups and %2$d leaders/contact persons stored. Deleting removes all group data including the selection (photos remain in the media library); a new sync restores the base data. Keeping leaves everything unchanged."
+msgstr "There are still %1$d groups and %2$d leaders/contact persons stored. Deleting removes all group data including the selection (photos remain in the media library); a new sync restores the base data. Keeping leaves everything unchanged."
+
+msgid "Permanently delete group data"
+msgstr "Permanently delete group data"
+
+msgid "Group sync"
+msgstr "Group sync"
+
+msgid "The groups module is disabled. Enable it under %s."
+msgstr "The groups module is disabled. Enable it under %s."
+
+msgid "Leaders/people"
+msgstr "Leaders/people"
+
+msgid "Leader sync is enabled (Settings → Modules). Currently stored: %d leaders."
+msgstr "Leader sync is enabled (Settings → Modules). Currently stored: %d leaders."
+
+msgid "Show on the website"
+msgstr "Show on the website"
+
+msgid "public registration enabled in CT"
+msgstr "public registration enabled in CT"
+
+msgid "The selection is the publishing decision: whatever is checked here may appear in the directory – and leaders are only synced from these groups."
+msgstr "The selection is the publishing decision: whatever is checked here may appear in the directory – and leaders are only synced from these groups."
+
+msgid "No groups synced yet – sync once below."
+msgstr "No groups synced yet – sync once below."
+
+msgid "Last sync: %1$s – %2$d groups in the database."
+msgstr "Last sync: %1$s – %2$d groups in the database."
+
+msgid "Leader"
+msgstr "Leader"
+
+msgid "Sync groups now"
+msgstr "Sync groups now"
+
+msgid "Sun"
+msgstr "Sun"
+
+msgid "Mon"
+msgstr "Mon"
+
+msgid "Tue"
+msgstr "Tue"
+
+msgid "Wed"
+msgstr "Wed"
+
+msgid "Thu"
+msgstr "Thu"
+
+msgid "Fri"
+msgstr "Fri"
+
+msgid "Sat"
+msgstr "Sat"
+
+msgid "No groups synced yet."
+msgstr "No groups synced yet."
+
+msgid "Meeting time"
+msgstr "Meeting time"
+
+msgid "Flags"
+msgstr "Flags"
+
+msgid "Website"
+msgstr "Website"
+
+msgid "hidden"
+msgstr "hidden"
+
+msgid "public"
+msgstr "public"
+
+msgid "selected"
+msgstr "selected"
+
+msgid "✓ migrated on %s"
+msgstr "✓ migrated on %s"
+
+msgid "Migration from churchtools-suite"
+msgstr "Migration from churchtools-suite"
+
+msgid "Differences between the old and new plugin and instructions for switching."
+msgstr "Differences between the old and new plugin and instructions for switching."
+
+msgid "Content migrated: %1$d posts updated, %2$d shortcodes rewritten, %3$d skipped. Originals are backed up in post meta."
+msgstr "Content migrated: %1$d posts updated, %2$d shortcodes rewritten, %3$d skipped. Originals are backed up in post meta."
+
+msgid "%d settings adopted."
+msgstr "%d settings adopted."
+
+msgid "Selection: %d items applied immediately."
+msgstr "Selection: %d items applied immediately."
+
+msgid "Selection: %d items queued – applied on first sync."
+msgstr "Selection: %d items queued – applied on first sync."
+
+msgid "Posts sync applied: %1$d posts linked (okct_ctposts), %2$d skipped. Legacy meta remains untouched – the next sync updates the posts in the new format."
+msgstr "Posts sync applied: %1$d posts linked (okct_ctposts), %2$d skipped. Legacy meta remains untouched – the next sync updates the posts in the new format."
+
+msgid "%d legacy plugin(s) deactivated. Data remains untouched."
+msgstr "%d legacy plugin(s) deactivated. Data remains untouched."
+
+msgid "Post restored from backup."
+msgstr "Post restored from backup."
+
+msgid "No posts selected."
+msgstr "No posts selected."
+
+msgid "Sections"
+msgstr "Sections"
+
+msgid "Assistant"
+msgstr "Assistant"
+
+msgid "New features"
+msgstr "New features"
+
+msgid "Attribute mapping"
+msgstr "Attribute mapping"
+
+msgid "Migration steps"
+msgstr "Migration steps"
+
+msgid "Migration wizard"
+msgstr "Migration wizard"
+
+msgid "No legacy plugin found."
+msgstr "No legacy plugin found."
+
+msgid "Neither churchtools-suite options nor an installation of the legacy plugin were detected. The wizard is not needed."
+msgstr "Neither churchtools-suite options nor an installation of the legacy plugin were detected. The wizard is not needed."
+
+msgid "Detection"
+msgstr "Detection"
+
+msgid "churchtools-suite is active – deactivate after migration (do not delete)"
+msgstr "churchtools-suite is active – deactivate after migration (do not delete)"
+
+msgid "churchtools-suite detected (not active)"
+msgstr "churchtools-suite detected (not active)"
+
+msgid "%d posts with legacy shortcodes/blocks found"
+msgstr "%d posts with legacy shortcodes/blocks found"
+
+msgid "of which %d Elementor widgets (churchtools-suite-elementor)"
+msgstr "of which %d Elementor widgets (churchtools-suite-elementor)"
+
+msgid "%d selected calendars/services in the legacy data"
+msgstr "%d selected calendars/services in the legacy data"
+
+msgid "Guided migration in nine steps – you choose what gets carried over. Original content is backed up to post meta, every step is reversible."
+msgstr "Guided migration in nine steps – you choose what gets carried over. Original content is backed up to post meta, every step is reversible."
+
+msgid "Start wizard"
+msgstr "Start wizard"
+
+msgid "Events/calendars are deliberately not copied – they come fresh from ChurchTools via sync."
+msgstr "Events/calendars are deliberately not copied – they come fresh from ChurchTools via sync."
+
+msgid "Blocks"
+msgstr "Blocks"
+
+msgid "Elementor"
+msgstr "Elementor"
+
+msgid "Plugins"
+msgstr "Plugins"
+
+msgid "Finish"
+msgstr "Finish"
+
+msgid "What should be migrated?"
+msgstr "What should be migrated?"
+
+msgid "Choose the scopes. Each scope is shown to you for confirmation before it runs – nothing happens automatically."
+msgstr "Choose the scopes. Each scope is shown to you for confirmation before it runs – nothing happens automatically."
+
+msgid "Connection & sync"
+msgstr "Connection & sync"
+
+msgid "CT URL, auth, username, password/token (re-encrypted), sync window, cron"
+msgstr "CT URL, auth, username, password/token (re-encrypted), sync window, cron"
+
+msgid "Calendar selection"
+msgstr "Calendar selection"
+
+msgid "Selection, public flag, translations, calendar images, sorting (%d selected in legacy data)"
+msgstr "Selection, public flag, translations, calendar images, sorting (%d selected in legacy data)"
+
+msgid "Service selection"
+msgstr "Service selection"
+
+msgid "Services + service groups: selection, “show all” flag, translations, sorting (%d selected in legacy data)"
+msgstr "Services + service groups: selection, “show all” flag, translations, sorting (%d selected in legacy data)"
+
+msgid "Blocks & shortcodes"
+msgstr "Blocks & shortcodes"
+
+msgid "%1$d occurrences in %2$d posts — legacy shortcodes (cts_*) and the legacy block (churchtools-suite/events) are rewritten to the new shortcodes/blocks. Original is backed up, rollback per post"
+msgstr "%1$d occurrences in %2$d posts — legacy shortcodes (cts_*) and the legacy block (churchtools-suite/events) are rewritten to the new shortcodes/blocks. Original is backed up, rollback per post"
+
+msgid "%1$d occurrences — legacy widget → shortcode widget + legacy shortcodes (cts_*) in widget/meta settings"
+msgstr "%1$d occurrences — legacy widget → shortcode widget + legacy shortcodes (cts_*) in widget/meta settings"
+
+msgid "Posts sync (posts)"
+msgstr "Posts sync (posts)"
+
+msgid "%d posts from the legacy posts-sync addon – the mapping (GUID → WP post) is carried over to the new posts module so sync updates them instead of creating duplicates"
+msgstr "%d posts from the legacy posts-sync addon – the mapping (GUID → WP post) is carried over to the new posts module so sync updates them instead of creating duplicates"
+
+msgid "Scan:"
+msgstr "Scan:"
+
+msgid "No migratable legacy content found – only configuration is offered."
+msgstr "No migratable legacy content found – only configuration is offered."
+
+msgid "Note:"
+msgstr "Note:"
+
+msgid "Events/calendars are deliberately not copied – they come fresh from ChurchTools via sync. Legacy tables remain untouched."
+msgstr "Events/calendars are deliberately not copied – they come fresh from ChurchTools via sync. Legacy tables remain untouched."
+
+msgid "Old"
+msgstr "Old"
+
+msgid "New"
+msgstr "New"
+
+msgid "Notices"
+msgstr "Notices"
+
+msgid "already migrated"
+msgstr "already migrated"
+
+msgid "Reset"
+msgstr "Reset"
+
+msgid "Original is backed up to post meta – every post is reversible via “Reset”."
+msgstr "Original is backed up to post meta – every post is reversible via “Reset”."
+
+msgid "Step 5: Blocks & shortcodes"
+msgstr "Step 5: Blocks & shortcodes"
+
+msgid "%1$d posts with %2$d occurrences (legacy shortcodes + legacy blocks) found in post_content. Check the box and run."
+msgstr "%1$d posts with %2$d occurrences (legacy shortcodes + legacy blocks) found in post_content. Check the box and run."
+
+msgid "Rewrite selected"
+msgstr "Rewrite selected"
+
+msgid "No legacy shortcodes/blocks found in posts."
+msgstr "No legacy shortcodes/blocks found in posts."
+
+msgid "Step 6: Elementor"
+msgstr "Step 6: Elementor"
+
+msgid "%1$d posts with %2$d occurrences found in Elementor/meta data. Legacy widgets become okcts_events widgets (or shortcode widgets when the Elementor addon is inactive); shortcodes in widget settings and meta fields are replaced."
+msgstr "%1$d posts with %2$d occurrences found in Elementor/meta data. Legacy widgets become okcts_events widgets (or shortcode widgets when the Elementor addon is inactive); shortcodes in widget settings and meta fields are replaced."
+
+msgid "Convert selected"
+msgstr "Convert selected"
+
+msgid "No Elementor/meta data with legacy shortcodes found."
+msgstr "No Elementor/meta data with legacy shortcodes found."
+
+msgid "Step 2: Apply connection & sync"
+msgstr "Step 2: Apply connection & sync"
+
+msgid "Setting"
+msgstr "Setting"
+
+msgid "Value (old)"
+msgstr "Value (old)"
+
+msgid "(not set)"
+msgstr "(not set)"
+
+msgid "Apply selected"
+msgstr "Apply selected"
+
+msgid "Password/token are re-encrypted with current salts."
+msgstr "Password/token are re-encrypted with current salts."
+
+msgid "Step %1$d: %2$s"
+msgstr "Step %1$d: %2$s"
+
+msgid "Legacy selection applied: %1$d calendars, %2$d services, %3$d service groups."
+msgstr "Legacy selection applied: %1$d calendars, %2$d services, %3$d service groups."
+
+msgid "Queued – will be applied automatically on first sync."
+msgstr "Queued – will be applied automatically on first sync."
+
+msgid "No selection found in legacy data."
+msgstr "No selection found in legacy data."
+
+msgid "Legacy data"
+msgstr "Legacy data"
+
+msgid "%d items selected – including configuration (see description above)"
+msgstr "%d items selected – including configuration (see description above)"
+
+msgid "Apply selection"
+msgstr "Apply selection"
+
+msgid "With empty tables, the selection is queued until the first sync."
+msgstr "With empty tables, the selection is queued until the first sync."
+
+msgid "The configured calendar selection from legacy data: is_selected, public flag, translated names, calendar images, sorting. The calendars themselves come fresh from ChurchTools via sync."
+msgstr "The configured calendar selection from legacy data: is_selected, public flag, translated names, calendar images, sorting. The calendars themselves come fresh from ChurchTools via sync."
+
+msgid "The configured selection of services and service groups: is_selected, view_all, translated names, sorting."
+msgstr "The configured selection of services and service groups: is_selected, view_all, translated names, sorting."
+
+msgid "Step 7: Posts (posts sync)"
+msgstr "Step 7: Posts (posts sync)"
+
+msgid "Posts created by the legacy posts-sync addon from ChurchTools. The GUID → WP post mapping is carried over to the new posts module (okct_ctposts) – the next sync updates these posts instead of creating duplicates. Legacy meta remains untouched."
+msgstr "Posts created by the legacy posts-sync addon from ChurchTools. The GUID → WP post mapping is carried over to the new posts module (okct_ctposts) – the next sync updates these posts instead of creating duplicates. Legacy meta remains untouched."
+
+msgid "CT GUID"
+msgstr "CT GUID"
+
+msgid "already applied"
+msgstr "already applied"
+
+msgid "The first sync rewrites the content once in the new format."
+msgstr "The first sync rewrites the content once in the new format."
+
+msgid "No posts from the legacy posts-sync addon found."
+msgstr "No posts from the legacy posts-sync addon found."
+
+msgid "Step 8: Deactivate legacy plugins"
+msgstr "Step 8: Deactivate legacy plugins"
+
+msgid "Optional: deactivate old churchtools-suite plugins. Nothing is deleted – all legacy data remains untouched and can be reactivated anytime. Only run this once sync and content are migrated!"
+msgstr "Optional: deactivate old churchtools-suite plugins. Nothing is deleted – all legacy data remains untouched and can be reactivated anytime. Only run this once sync and content are migrated!"
+
+msgid "All detected legacy plugins are already deactivated."
+msgstr "All detected legacy plugins are already deactivated."
+
+msgid "active"
+msgstr "active"
+
+msgid "inactive"
+msgstr "inactive"
+
+msgid "Deactivate selected"
+msgstr "Deactivate selected"
+
+msgid "Or “Next” to skip – the plugins will then remain active."
+msgstr "Or “Next” to skip – the plugins will then remain active."
+
+msgid "No legacy plugins installed."
+msgstr "No legacy plugins installed."
+
+msgid "Step 9: Finish"
+msgstr "Step 9: Finish"
+
+msgid "Run a new sync (Sync → “Sync everything”) – events come fresh from ChurchTools."
+msgstr "Run a new sync (Sync → “Sync everything”) – events come fresh from ChurchTools."
+
+msgid "Legacy plugins are deactivated or can be deactivated in step 8 – do not delete (data remains untouched)."
+msgstr "Legacy plugins are deactivated or can be deactivated in step 8 – do not delete (data remains untouched)."
+
+msgid "Check Elementor pages in the editor – legacy widgets were converted to Elementor shortcode widgets using the new suite shortcodes."
+msgstr "Check Elementor pages in the editor – legacy widgets were converted to Elementor shortcode widgets using the new suite shortcodes."
+
+msgid "Latest report:"
+msgstr "Latest report:"
+
+msgid "Download report"
+msgstr "Download report"
+
+msgid "Back"
+msgstr "Back"
+
+msgid "Originals are backed up – every step is reversible."
+msgstr "Originals are backed up – every step is reversible."
+
+msgid "Next"
+msgstr "Next"
+
+msgid "The new plugin oikode-ct-suite fully replaces churchtools-suite. It keeps the core functionality (syncing calendars and events) but simplifies the structure and integrates better with Gutenberg."
+msgstr "The new plugin oikode-ct-suite fully replaces churchtools-suite. It keeps the core functionality (syncing calendars and events) but simplifies the structure and integrates better with Gutenberg."
+
+msgid "Legacy plugin"
+msgstr "Legacy plugin"
+
+msgid "7 shortcodes (cts_list, cts_grid, cts_calendar, cts_countdown, cts_carousel, cts_event, churchtools_events)"
+msgstr "7 shortcodes (cts_list, cts_grid, cts_calendar, cts_countdown, cts_carousel, cts_event, churchtools_events)"
+
+msgid "5+ list views per shortcode"
+msgstr "5+ list views per shortcode"
+
+msgid "Shortcodes + 1 combo block (churchtools-suite/events)"
+msgstr "Shortcodes + 1 combo block (churchtools-suite/events)"
+
+msgid "Lots of configuration per view"
+msgstr "Lots of configuration per view"
+
+msgid "New plugin"
+msgstr "New plugin"
+
+msgid "7 shortcodes: okcts_events (list), okcts_grid (grid), okcts_calendar (month/week/day), okcts_event (single event), okcts_countdown, okcts_agenda (agenda), okcts_groups (groups)"
+msgstr "7 shortcodes: okcts_events (list), okcts_grid (grid), okcts_calendar (month/week/day), okcts_event (single event), okcts_countdown, okcts_agenda (agenda), okcts_groups (groups)"
+
+msgid "3 styles (modern, compact, minimal)"
+msgstr "3 styles (modern, compact, minimal)"
+
+msgid "8 Gutenberg blocks: ChurchTools: List, Grid, Calendar, Event, Carousel, Countdown, Agenda, Groups"
+msgstr "8 Gutenberg blocks: ChurchTools: List, Grid, Calendar, Event, Carousel, Countdown, Agenda, Groups"
+
+msgid "Design tab (colors, custom CSS)"
+msgstr "Design tab (colors, custom CSS)"
+
+msgid "Shortcode mapping"
+msgstr "Shortcode mapping"
+
+msgid "Ported"
+msgstr "Ported"
+
+msgid "Ported (3 grid styles, 1–4 columns)"
+msgstr "Ported (3 grid styles, 1–4 columns)"
+
+msgid "Ported (month/week/day, AJAX nav, modal)"
+msgstr "Ported (month/week/day, AJAX nav, modal)"
+
+msgid "Ported (6 variants: hero/card/ring/split/banner/minimal)"
+msgstr "Ported (6 variants: hero/card/ring/split/banner/minimal)"
+
+msgid "Ported (card slider, 1–4 slides per view)"
+msgstr "Ported (card slider, 1–4 slides per view)"
+
+msgid "Ported (card/row, id or automatic)"
+msgstr "Ported (card/row, id or automatic)"
+
+msgid "Alias"
+msgstr "Alias"
+
+msgid "7 shortcodes: okcts_events (list), okcts_grid (grid), okcts_calendar (month/week/day), okcts_event (single event), okcts_countdown, okcts_agenda (agenda), okcts_groups (groups). Plus 8 Gutenberg blocks in the “Oikode ChurchTools” category: ChurchTools: List, Grid, Calendar, Event, Carousel, Countdown, Agenda, Groups – all with live preview and design tab."
+msgstr "7 shortcodes: okcts_events (list), okcts_grid (grid), okcts_calendar (month/week/day), okcts_event (single event), okcts_countdown, okcts_agenda (agenda), okcts_groups (groups). Plus 8 Gutenberg blocks in the “Oikode ChurchTools” category: ChurchTools: List, Grid, Calendar, Event, Carousel, Countdown, Agenda, Groups – all with live preview and design tab."
+
+msgid "Gutenberg blocks"
+msgstr "Gutenberg blocks"
+
+msgid "Eight blocks named ChurchTools: List, Grid, Calendar, Event, Carousel, Countdown, Agenda, Groups – visual configuration, no shortcode parameters needed."
+msgstr "Eight blocks named ChurchTools: List, Grid, Calendar, Event, Carousel, Countdown, Agenda, Groups – visual configuration, no shortcode parameters needed."
+
+msgid "Design tab"
+msgstr "Design tab"
+
+msgid "Calendar colors, theme colors or custom colors via picker. Custom CSS per block."
+msgstr "Calendar colors, theme colors or custom colors via picker. Custom CSS per block."
+
+msgid "Event info modes"
+msgstr "Event info modes"
+
+msgid "event_info controls the info display per event: direct (inline), icon (ℹ opens modal), tooltip, click (modal) or none – for list, grid and calendar."
+msgstr "event_info controls the info display per event: direct (inline), icon (ℹ opens modal), tooltip, click (modal) or none – for list, grid and calendar."
+
+msgid "Grid layout"
+msgstr "Grid layout"
+
+msgid "Grid with cards (image on top, date badge) – responsive 1–4 columns, 3 styles (modern/compact/minimal)."
+msgstr "Grid with cards (image on top, date badge) – responsive 1–4 columns, 3 styles (modern/compact/minimal)."
+
+msgid "Calendar (month/week/day)"
+msgstr "Calendar (month/week/day)"
+
+msgid "Standalone shortcode/block okcts_calendar: three switchable views, AJAX navigation without reload, own colors."
+msgstr "Standalone shortcode/block okcts_calendar: three switchable views, AJAX navigation without reload, own colors."
+
+msgid "Archive mode"
+msgstr "Archive mode"
+
+msgid "Show past events (archive=\"1\") – ideal for review pages."
+msgstr "Show past events (archive=\"1\") – ideal for review pages."
+
+msgid "Tag filter"
+msgstr "Tag filter"
+
+msgid "Filter events by tags (tags=\"Youth,Prayer\"). OR logic."
+msgstr "Filter events by tags (tags=\"Youth,Prayer\"). OR logic."
+
+msgid "Alt attribute"
+msgstr "Alt attribute"
+
+msgid "New attribute"
+msgstr "New attribute"
+
+msgid "Notice"
+msgstr "Notice"
+
+msgid "Renamed, values: modern, compact, minimal"
+msgstr "Renamed, values: modern, compact, minimal"
+
+msgid "Grid is its own shortcode/block; grid_style=\"modern|compact|minimal\", columns 1–4"
+msgstr "Grid is its own shortcode/block; grid_style=\"modern|compact|minimal\", columns 1–4"
+
+msgid "Keep (1–4)"
+msgstr "Keep (1–4)"
+
+msgid "Grid has its own styles, separate from the list style"
+msgstr "Grid has its own styles, separate from the list style"
+
+msgid "Simplified: archive mode + “from today 0:00”"
+msgstr "Simplified: archive mode + “from today 0:00”"
+
+msgid "Simplified (no event/terminology split)"
+msgstr "Simplified (no event/terminology split)"
+
+msgid "color_mode: calendar | theme | custom"
+msgstr "color_mode: calendar | theme | custom"
+
+msgid "Design tab in the block, custom CSS per block"
+msgstr "Design tab in the block, custom CSS per block"
+
+msgid "Unified: direct | icon | tooltip | click | none (applies to list, grid and calendar)"
+msgstr "Unified: direct | icon | tooltip | click | none (applies to list, grid and calendar)"
+
+msgid "Create backup"
+msgstr "Create backup"
+
+msgid "Back up database and files before switching."
+msgstr "Back up database and files before switching."
+
+msgid "Deactivate legacy plugin"
+msgstr "Deactivate legacy plugin"
+
+msgid "In Plugins → deactivate churchtools-suite."
+msgstr "In Plugins → deactivate churchtools-suite."
+
+msgid "Install new plugin"
+msgstr "Install new plugin"
+
+msgid "Upload and activate oikode-ct-suite."
+msgstr "Upload and activate oikode-ct-suite."
+
+msgid "Configure connection"
+msgstr "Configure connection"
+
+msgid "Integration Suite → Settings → ChurchTools connection (tenant, API token)."
+msgstr "Integration Suite → Settings → ChurchTools connection (tenant, API token)."
+
+msgid "Run sync"
+msgstr "Run sync"
+
+msgid "Calendars & Events → trigger sync manually."
+msgstr "Calendars & Events → trigger sync manually."
+
+msgid "Adjust shortcodes"
+msgstr "Adjust shortcodes"
+
+msgid "In pages/posts: cts_list → okcts_events, cts_grid → okcts_grid, cts_calendar → okcts_calendar (or the same-named blocks “ChurchTools: List/Grid/Calendar”)."
+msgstr "In pages/posts: cts_list → okcts_events, cts_grid → okcts_grid, cts_calendar → okcts_calendar (or the same-named blocks “ChurchTools: List/Grid/Calendar”)."
+
+msgid "Customize design"
+msgstr "Customize design"
+
+msgid "In the block editor: use the design tab (color mode, colors, radius, gap, custom CSS) – on all eight blocks."
+msgstr "In the block editor: use the design tab (color mode, colors, radius, gap, custom CSS) – on all eight blocks."
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Check frontend – events, calendar colors, modal."
+msgstr "Check frontend – events, calendar colors, modal."
+
+msgid "Coordinates determined via OpenStreetMap and applied to the linked events."
+msgstr "Coordinates determined via OpenStreetMap and applied to the linked events."
+
+msgid "Location deleted – linked events keep their data but no longer reference it."
+msgstr "Location deleted – linked events keep their data but no longer reference it."
+
+msgid "Geocoding found no result – check street/zip/city or enter coordinates manually."
+msgstr "Geocoding found no result – check street/zip/city or enter coordinates manually."
+
+msgid "Name is required."
+msgstr "Name is required."
+
+msgid "Curated addresses for event locations. Events are matched automatically by ChurchTools resource or name; the maintained address is propagated to all linked events. Map links are only rendered for locations with a real address or coordinates."
+msgstr "Curated addresses for event locations. Events are matched automatically by ChurchTools resource or name; the maintained address is propagated to all linked events. Map links are only rendered for locations with a real address or coordinates."
+
+msgid "Saved – address applied to %d linked events."
+msgstr "Saved – address applied to %d linked events."
+
+msgid "%d events newly linked to locations."
+msgstr "%d events newly linked to locations."
+
+msgid "Edit location"
+msgstr "Edit location"
+
+msgid "New location"
+msgstr "New location"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Name variants"
+msgstr "Name variants"
+
+msgid "One per line – alternative ChurchTools location names that should match this location."
+msgstr "One per line – alternative ChurchTools location names that should match this location."
+
+msgid "Parent location"
+msgstr "Parent location"
+
+msgid "— none —"
+msgstr "— none —"
+
+msgid "E.g. a room inherits the address of the building – empty fields fall back to the parent."
+msgstr "E.g. a room inherits the address of the building – empty fields fall back to the parent."
+
+msgid "Street"
+msgstr "Street"
+
+msgid "Zip / City"
+msgstr "Zip / City"
+
+msgid "Zip"
+msgstr "Zip"
+
+msgid "City"
+msgstr "City"
+
+msgid "Country"
+msgstr "Country"
+
+msgid "Coordinates"
+msgstr "Coordinates"
+
+msgid "Latitude"
+msgstr "Latitude"
+
+msgid "Longitude"
+msgstr "Longitude"
+
+msgid "Geocode via OpenStreetMap"
+msgstr "Geocode via OpenStreetMap"
+
+msgid "Required for the embedded map. Can be filled automatically via geocoding."
+msgstr "Required for the embedded map. Can be filled automatically via geocoding."
+
+msgid "Curated"
+msgstr "Curated"
+
+msgid "Maintained manually – sync must not overwrite this address"
+msgstr "Maintained manually – sync must not overwrite this address"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Really delete this location? Linked events keep their current values but lose the reference."
+msgstr "Really delete this location? Linked events keep their current values but lose the reference."
+
+msgid "Re-link events"
+msgstr "Re-link events"
+
+msgid "Address"
+msgstr "Address"
+
+msgid "Map"
+msgstr "Map"
+
+msgid "No locations yet – they are created automatically during sync when events carry a location name."
+msgstr "No locations yet – they are created automatically during sync when events carry a location name."
+
+msgid "inherits from #%d"
+msgstr "inherits from #%d"
+
+msgid "Manually maintained – sync does not overwrite"
+msgstr "Manually maintained – sync does not overwrite"
+
+msgid "curated"
+msgstr "curated"
+
+msgid "incomplete"
+msgstr "incomplete"
+
+msgid "Geo %s, %s"
+msgstr "Geo %s, %s"
+
+msgid "Address only"
+msgstr "Address only"
+
+msgid "No map"
+msgstr "No map"
+
+msgid "Geocode"
+msgstr "Geocode"
+
+msgid "CT Integration Suite"
+msgstr "CT Integration Suite"
+
+msgid "Connection to ChurchTools – calendars, events, services and more."
+msgstr "Connection to ChurchTools – calendars, events, services and more."
+
+msgid "Modules"
+msgstr "Modules"
+
+msgid "General"
+msgstr "General"
+
+msgid "Activation"
+msgstr "Activation"
+
+msgid "Times"
+msgstr "Times"
+
+msgid "Logging"
+msgstr "Logging"
+
+msgid "Data & uninstallation"
+msgstr "Data & uninstallation"
+
+msgid "Tenant"
+msgstr "Tenant"
+
+msgid "Password / token"
+msgstr "Password / token"
+
+msgid "Demo"
+msgstr "Demo"
+
+msgid "Configuration of the ChurchTools connection and general options."
+msgstr "Configuration of the ChurchTools connection and general options."
+
+msgid "Settings sections"
+msgstr "Settings sections"
+
+msgid "Sync settings saved."
+msgstr "Sync settings saved."
+
+msgid "Enable cron sync"
+msgstr "Enable cron sync"
+
+msgid "Automatically sync calendars and events"
+msgstr "Automatically sync calendars and events"
+
+msgid "When enabled, sync runs in the background via WP-Cron – regardless of whether anyone opens the admin backend."
+msgstr "When enabled, sync runs in the background via WP-Cron – regardless of whether anyone opens the admin backend."
+
+msgid "Interval"
+msgstr "Interval"
+
+msgid "Days back"
+msgstr "Days back"
+
+msgid "How many days into the past to sync."
+msgstr "How many days into the past to sync."
+
+msgid "Days ahead"
+msgstr "Days ahead"
+
+msgid "How many days into the future to sync."
+msgstr "How many days into the future to sync."
+
+msgid "Next run: %s"
+msgstr "Next run: %s"
+
+msgid "Module settings saved."
+msgstr "Module settings saved."
+
+msgid "Module data permanently deleted."
+msgstr "Module data permanently deleted."
+
+msgid "Module data kept."
+msgstr "Module data kept."
+
+msgid "There are still %d group data records stored (groups and leaders/contact persons). Deleting removes all of them; a new sync restores the base data. Keeping leaves everything unchanged."
+msgstr "There are still %d group data records stored (groups and leaders/contact persons). Deleting removes all of them; a new sync restores the base data. Keeping leaves everything unchanged."
+
+msgid "There are still %d agendas stored (including items and songs). Deleting removes all of them; a new sync can restore everything. Keeping leaves everything unchanged."
+msgstr "There are still %d agendas stored (including items and songs). Deleting removes all of them; a new sync can restore everything. Keeping leaves everything unchanged."
+
+msgid "Permanently delete agenda data"
+msgstr "Permanently delete agenda data"
+
+msgid "Module disabled – what about the data?"
+msgstr "Module disabled – what about the data?"
+
+msgid "Optional data sources – off by default. Disabling removes the module’s menu entries and output; existing data is only deleted after confirmation."
+msgstr "Optional data sources – off by default. Disabling removes the module’s menu entries and output; existing data is only deleted after confirmation."
+
+msgid "Sync group base data (name, description, meeting time, image)"
+msgstr "Sync group base data (name, description, meeting time, image)"
+
+msgid "Persons"
+msgstr "Persons"
+
+msgid "Sync person data (leaders/contact persons and service persons: name, role/service, photo)"
+msgstr "Sync person data (leaders/contact persons and service persons: name, role/service, photo)"
+
+msgid "Used by group leaders (requires the groups module) and service person details. Turning this off removes stored person data at the next sync."
+msgstr "Used by group leaders (requires the groups module) and service person details. Turning this off removes stored person data at the next sync."
+
+msgid "Sync agendas and songs"
+msgstr "Sync agendas and songs"
+
+msgid "Data settings saved."
+msgstr "Data settings saved."
+
+msgid "Configuration imported. Credentials are not included – please check under “Connection” and re-enter if needed."
+msgstr "Configuration imported. Credentials are not included – please check under “Connection” and re-enter if needed."
+
+msgid "Import failed – the file is not a valid oikode-ct-suite export."
+msgstr "Import failed – the file is not a valid oikode-ct-suite export."
+
+msgid "Remove data on delete"
+msgstr "Remove data on delete"
+
+msgid "Delete all data on plugin uninstall"
+msgstr "Delete all data on plugin uninstall"
+
+msgid "Enabled (default): deleting the plugin removes tables, options, transients, cron hooks, the debug log file and imported media. Disabled: only plugin files are removed, synced data is kept."
+msgstr "Enabled (default): deleting the plugin removes tables, options, transients, cron hooks, the debug log file and imported media. Disabled: only plugin files are removed, synced data is kept."
+
+msgid "Export / import configuration"
+msgstr "Export / import configuration"
+
+msgid "Transfers plugin settings between installations (e.g. staging → production). Credentials (token/password) are not exported for security reasons – re-enter them at the target under “Connection”."
+msgstr "Transfers plugin settings between installations (e.g. staging → production). Credentials (token/password) are not exported for security reasons – re-enter them at the target under “Connection”."
+
+msgid "Export (JSON)"
+msgstr "Export (JSON)"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "General settings saved."
+msgstr "General settings saved."
+
+msgid "Verbose logging"
+msgstr "Verbose logging"
+
+msgid "Log debug and info entries"
+msgstr "Log debug and info entries"
+
+msgid "By default only warnings and errors are logged (or everything with WP_DEBUG). When enabled, every API call is recorded in the debug section."
+msgstr "By default only warnings and errors are logged (or everything with WP_DEBUG). When enabled, every API call is recorded in the debug section."
+
+msgid "Usage info"
+msgstr "Usage info"
+
+msgid "Share anonymous usage info with oikode.de"
+msgstr "Share anonymous usage info with oikode.de"
+
+msgid "Off by default. When enabled, the plugin sends site URL, WordPress/PHP/plugin versions, locale and multisite flag to oikode.de on activation and version updates. No content, no user or ChurchTools data."
+msgstr "Off by default. When enabled, the plugin sends site URL, WordPress/PHP/plugin versions, locale and multisite flag to oikode.de on activation and version updates. No content, no user or ChurchTools data."
+
+msgid "List views"
+msgstr "List views"
+
+msgid "Grid views"
+msgstr "Grid views"
+
+msgid "Calendar views"
+msgstr "Calendar views"
+
+msgid "Single event views"
+msgstr "Single event views"
+
+msgid "Agenda views"
+msgstr "Agenda views"
+
+msgid "Group views"
+msgstr "Group views"
+
+msgid "Presets"
+msgstr "Presets"
+
+msgid "Event list"
+msgstr "Event list"
+
+msgid "List of upcoming or past events from the synced ChurchTools data. Also available as the Gutenberg block “ChurchTools: List” in the “Oikode ChurchTools” category. Grid variant: okcts_grid / block “ChurchTools: Grid”."
+msgstr "List of upcoming or past events from the synced ChurchTools data. Also available as the Gutenberg block “ChurchTools: List” in the “Oikode ChurchTools” category. Grid variant: okcts_grid / block “ChurchTools: Grid”."
+
+msgid "Maximum number of items (1–100)."
+msgstr "Maximum number of items (1–100)."
+
+msgid "“list” = list, “carousel” = carousel (arrows, dots, optional autoplay). “grid” is deprecated → dedicated shortcode okcts_grid."
+msgstr "“list” = list, “carousel” = carousel (arrows, dots, optional autoplay). “grid” is deprecated → dedicated shortcode okcts_grid."
+
+msgid "Carousel variant: “cards” = N cards (columns), “full” = 1 large slide, “peek” = next card peeks in, “minimal” = compact without image (only layout=\"carousel\")."
+msgstr "Carousel variant: “cards” = N cards (columns), “full” = 1 large slide, “peek” = next card peeks in, “minimal” = compact without image (only layout=\"carousel\")."
+
+msgid "Autoplay interval in seconds (0–60, 0 = off) – only with layout=\"carousel\"; pauses on hover/focus."
+msgstr "Autoplay interval in seconds (0–60, 0 = off) – only with layout=\"carousel\"; pauses on hover/focus."
+
+msgid "Deprecated → okcts_grid (grid columns 1–4)."
+msgstr "Deprecated → okcts_grid (grid columns 1–4)."
+
+msgid "Deprecated → okcts_grid; “modern” = large images, “compact” = smaller images, “minimal” = no images."
+msgstr "Deprecated → okcts_grid; “modern” = large images, “compact” = smaller images, “minimal” = no images."
+
+msgid "“1” = past events only (archive, until today), “0” = upcoming events (from today)."
+msgstr "“1” = past events only (archive, until today), “0” = upcoming events (from today)."
+
+msgid "“now” = from/until now (exact time), “day” = from/until today 0:00."
+msgstr "“now” = from/until now (exact time), “day” = from/until today 0:00."
+
+msgid "Comma-separated ChurchTools calendar IDs; empty = all synced calendars."
+msgstr "Comma-separated ChurchTools calendar IDs; empty = all synced calendars."
+
+msgid "“asc” = ascending (next first), “desc” = descending."
+msgstr "“asc” = ascending (next first), “desc” = descending."
+
+msgid "“1” = show location, “0” = hide."
+msgstr "“1” = show location, “0” = hide."
+
+msgid "“1” = show time, “0” = hide."
+msgstr "“1” = show time, “0” = hide."
+
+msgid "“1” = show calendar name, “0” = hide."
+msgstr "“1” = show calendar name, “0” = hide."
+
+msgid "“1” = show assigned services + people in the right column."
+msgstr "“1” = show assigned services + people in the right column."
+
+msgid "“1” = show event/calendar image as thumbnail on the left (only when available)."
+msgstr "“1” = show event/calendar image as thumbnail on the left (only when available)."
+
+msgid "“1” = show end time (“10:30 – 12:00”), “0” = start time only."
+msgstr "“1” = show end time (“10:30 – 12:00”), “0” = start time only."
+
+msgid "“1” = month separators (“November 2026”) between groups, “0” = off."
+msgstr "“1” = month separators (“November 2026”) between groups, “0” = off."
+
+msgid "Comma-separated tags as OR filter; empty = all tags."
+msgstr "Comma-separated tags as OR filter; empty = all tags."
+
+msgid "“1” = show description/extra info, “0” = title + meta only."
+msgstr "“1” = show description/extra info, “0” = title + meta only."
+
+msgid "Max. characters of the description (e.g. “120”); 0 = default (20 words)."
+msgstr "Max. characters of the description (e.g. “120”); 0 = default (20 words)."
+
+msgid "Accent color as hex (e.g. “#2563eb”) for date box, dots and hover."
+msgstr "Accent color as hex (e.g. “#2563eb”) for date box, dots and hover."
+
+msgid "Text color as hex; empty = default."
+msgstr "Text color as hex; empty = default."
+
+msgid "Card background color as hex; empty = white."
+msgstr "Card background color as hex; empty = white."
+
+msgid "Corner radius in px (0–40); empty/0 = default."
+msgstr "Corner radius in px (0–40); empty/0 = default."
+
+msgid "Gap between events in px (0–80); empty/0 = default 16px."
+msgstr "Gap between events in px (0–80); empty/0 = default 16px."
+
+msgid "Custom CSS – automatically scoped to this block."
+msgstr "Custom CSS – automatically scoped to this block."
+
+msgid "Info type per event – exactly one: “direct” = info inline, “icon” = ℹ icon (opens modal), “tooltip” = mouseover tooltip, “click” = click opens detail modal, “none” = no info. Empty = automatic."
+msgstr "Info type per event – exactly one: “direct” = info inline, “icon” = ℹ icon (opens modal), “tooltip” = mouseover tooltip, “click” = click opens detail modal, “none” = no info. Empty = automatic."
+
+msgid "Deprecated → event_info; “modal” equals event_info=\"click\"."
+msgstr "Deprecated → event_info; “modal” equals event_info=\"click\"."
+
+msgid "Color mode: “calendar” = calendar colors from CT, “theme” = default design, “custom” = own colors (color_*)."
+msgstr "Color mode: “calendar” = calendar colors from CT, “theme” = default design, “custom” = own colors (color_*)."
+
+msgid "Deprecated → color_mode; “1” = calendar colors, “0” = theme color."
+msgstr "Deprecated → color_mode; “1” = calendar colors, “0” = theme color."
+
+msgid "“modern” = large cards, “compact” = space-saving, “minimal” = plain list without cards (only layout=\"list\")."
+msgstr "“modern” = large cards, “compact” = space-saving, “minimal” = plain list without cards (only layout=\"list\")."
+
+msgid "Additional CSS class for the wrapper."
+msgstr "Additional CSS class for the wrapper."
+
+msgid "Grid"
+msgstr "Grid"
+
+msgid "Grid view of upcoming or past events as cards (image on top, date badge). Supports the same filters and design options as okcts_events, plus dedicated grid styles and column count. Also available as the Gutenberg block “ChurchTools: Grid”."
+msgstr "Grid view of upcoming or past events as cards (image on top, date badge). Supports the same filters and design options as okcts_events, plus dedicated grid styles and column count. Also available as the Gutenberg block “ChurchTools: Grid”."
+
+msgid "Number of columns (1–4); automatically reduced on mobile devices."
+msgstr "Number of columns (1–4); automatically reduced on mobile devices."
+
+msgid "“modern” = large images, “compact” = smaller images/spacing, “minimal” = no images, plain cards without border."
+msgstr "“modern” = large images, “compact” = smaller images/spacing, “minimal” = no images, plain cards without border."
+
+msgid "“1” = show assigned services + people."
+msgstr "“1” = show assigned services + people."
+
+msgid "“1” = show event/calendar image (default in grid); “0” = off."
+msgstr "“1” = show event/calendar image (default in grid); “0” = off."
+
+msgid "“1” = month separators between groups, “0” = off."
+msgstr "“1” = month separators between groups, “0” = off."
+
+msgid "“1” = show description, “0” = title + meta only."
+msgstr "“1” = show description, “0” = title + meta only."
+
+msgid "Max. characters of the description (0 = default 20 words)."
+msgstr "Max. characters of the description (0 = default 20 words)."
+
+msgid "Accent color as hex (e.g. “#2563eb”)."
+msgstr "Accent color as hex (e.g. “#2563eb”)."
+
+msgid "Gap between cards in px (0–80); empty/0 = default."
+msgstr "Gap between cards in px (0–80); empty/0 = default."
+
+msgid "Info type per event: “direct” = info inline, “icon” = ℹ icon (opens modal), “tooltip” = mouseover tooltip, “click” = click opens detail modal, “none” = no info."
+msgstr "Info type per event: “direct” = info inline, “icon” = ℹ icon (opens modal), “tooltip” = mouseover tooltip, “click” = click opens detail modal, “none” = no info."
+
+msgid "Color mode: “calendar” = calendar colors from CT, “theme” = default design, “custom” = own colors."
+msgstr "Color mode: “calendar” = calendar colors from CT, “theme” = default design, “custom” = own colors."
+
+msgid "Month calendar"
+msgstr "Month calendar"
+
+msgid "Calendar with month, week and day views (switchable), navigation without reload, tooltip + click details (modal). Also available as the Gutenberg block “ChurchTools: Calendar”. Ported from cts_calendar."
+msgstr "Calendar with month, week and day views (switchable), navigation without reload, tooltip + click details (modal). Also available as the Gutenberg block “ChurchTools: Calendar”. Ported from cts_calendar."
+
+msgid "Initial view: “month” = month, “week” = week, “day” = day. Switchable in the frontend by clicking."
+msgstr "Initial view: “month” = month, “week” = week, “day” = day. Switchable in the frontend by clicking."
+
+msgid "Anchor date (Y-m-d) for the view; empty = today."
+msgstr "Anchor date (Y-m-d) for the view; empty = today."
+
+msgid "Info type per event – exactly one: “direct” = location directly in the badge, “tooltip” = mouseover tooltip, “click” = click opens detail modal, “icon” = ℹ icon (opens modal), “none” = no info. Empty = automatic."
+msgstr "Info type per event – exactly one: “direct” = location directly in the badge, “tooltip” = mouseover tooltip, “click” = click opens detail modal, “icon” = ℹ icon (opens modal), “none” = no info. Empty = automatic."
+
+msgid "Comma-separated tags (OR filter) – only events with these tags are shown."
+msgstr "Comma-separated tags (OR filter) – only events with these tags are shown."
+
+msgid "“1” = show calendar name in day view and tooltip, “0” = off."
+msgstr "“1” = show calendar name in day view and tooltip, “0” = off."
+
+msgid "“1” = show end time in badge/tooltip (“from – to”), “0” = start time only."
+msgstr "“1” = show end time in badge/tooltip (“from – to”), “0” = start time only."
+
+msgid "“1” = show assigned services in the detail modal, “0” = off."
+msgstr "“1” = show assigned services in the detail modal, “0” = off."
+
+msgid "“1” = show location in tooltip/details, “0” = off."
+msgstr "“1” = show location in tooltip/details, “0” = off."
+
+msgid "“1” = show time in badge/tooltip, “0” = off."
+msgstr "“1” = show time in badge/tooltip, “0” = off."
+
+msgid "Deprecated → event_info; kept for backward compatibility only."
+msgstr "Deprecated → event_info; kept for backward compatibility only."
+
+msgid "Color mode: “calendar” = calendar colors from CT, “theme” = default, “custom” = own colors."
+msgstr "Color mode: “calendar” = calendar colors from CT, “theme” = default, “custom” = own colors."
+
+msgid "Accent color for badges + today highlight (only color_mode=\"custom\")."
+msgstr "Accent color for badges + today highlight (only color_mode=\"custom\")."
+
+msgid "Text color (only color_mode=\"custom\")."
+msgstr "Text color (only color_mode=\"custom\")."
+
+msgid "Calendar background color (only color_mode=\"custom\")."
+msgstr "Calendar background color (only color_mode=\"custom\")."
+
+msgid "Corner radius in px (0–40, 0 = default 12px)."
+msgstr "Corner radius in px (0–40, 0 = default 12px)."
+
+msgid "Gap between day cells in px (0–20, 0 = default)."
+msgstr "Gap between day cells in px (0–20, 0 = default)."
+
+msgid "Single event"
+msgstr "Single event"
+
+msgid "Single event as a card: default is the next upcoming event (or first match of the filters); with id=\"…\" a specific event by database ID. Variants: card | split | minimal. Also available as the Gutenberg block “ChurchTools: Event”. Ported from cts_event."
+msgstr "Single event as a card: default is the next upcoming event (or first match of the filters); with id=\"…\" a specific event by database ID. Variants: card | split | minimal. Also available as the Gutenberg block “ChurchTools: Event”. Ported from cts_event."
+
+msgid "Database ID of the event; 0 = automatic (next upcoming or first match of the filters)."
+msgstr "Database ID of the event; 0 = automatic (next upcoming or first match of the filters)."
+
+msgid "Variant: “card” = card with image on top, “split” = image left/text right, “minimal” = compact row without image."
+msgstr "Variant: “card” = card with image on top, “split” = image left/text right, “minimal” = compact row without image."
+
+msgid "Comma-separated tags (OR filter)."
+msgstr "Comma-separated tags (OR filter)."
+
+msgid "“asc” = chronological ascending, “desc” = descending."
+msgstr "“asc” = chronological ascending, “desc” = descending."
+
+msgid "“1” = also include past events."
+msgstr "“1” = also include past events."
+
+msgid "“now” = from current time, “day” = from today 00:00."
+msgstr "“now” = from current time, “day” = from today 00:00."
+
+msgid "“1” = show event/calendar image, “0” = date placeholder only."
+msgstr "“1” = show event/calendar image, “0” = date placeholder only."
+
+msgid "“1” = show location, “0” = off."
+msgstr "“1” = show location, “0” = off."
+
+msgid "“1” = show time, “0” = off."
+msgstr "“1” = show time, “0” = off."
+
+msgid "“1” = show time range (“from – to”)."
+msgstr "“1” = show time range (“from – to”)."
+
+msgid "“1” = show calendar name, “0” = off."
+msgstr "“1” = show calendar name, “0” = off."
+
+msgid "“1” = show assigned services."
+msgstr "“1” = show assigned services."
+
+msgid "“1” = show description, “0” = off."
+msgstr "“1” = show description, “0” = off."
+
+msgid "Max. characters of the description (0 = automatic)."
+msgstr "Max. characters of the description (0 = automatic)."
+
+msgid "Color mode: “calendar” = calendar colors, “theme” = default, “custom” = own colors."
+msgstr "Color mode: “calendar” = calendar colors, “theme” = default, “custom” = own colors."
+
+msgid "Accent color (only color_mode=\"custom\")."
+msgstr "Accent color (only color_mode=\"custom\")."
+
+msgid "Background color (only color_mode=\"custom\")."
+msgstr "Background color (only color_mode=\"custom\")."
+
+msgid "Corner radius in px (0–40, empty = default)."
+msgstr "Corner radius in px (0–40, empty = default)."
+
+msgid "Gap in px (0–80, empty = default)."
+msgstr "Gap in px (0–80, empty = default)."
+
+msgid "“1” = use calendar colors (when color_mode is empty)."
+msgstr "“1” = use calendar colors (when color_mode is empty)."
+
+msgid "Countdown"
+msgstr "Countdown"
+
+msgid "Single event with countdown timer (days/hrs/min/sec). Six variants: hero, card, ring, split, banner, minimal. Also available as the Gutenberg block “ChurchTools: Countdown”."
+msgstr "Single event with countdown timer (days/hrs/min/sec). Six variants: hero, card, ring, split, banner, minimal. Also available as the Gutenberg block “ChurchTools: Countdown”."
+
+msgid "Variant: “hero” = full screen (timer left), “card” = card, “ring” = centered rings, “split” = image left + timer right, “banner” = slim bar, “minimal” = compact."
+msgstr "Variant: “hero” = full screen (timer left), “card” = card, “ring” = centered rings, “split” = image left + timer right, “banner” = slim bar, “minimal” = compact."
+
+msgid "Agenda of an event (program items, songs, times) from the synced data. Also available as the Gutenberg block “ChurchTools: Agenda”."
+msgstr "Agenda of an event (program items, songs, times) from the synced data. Also available as the Gutenberg block “ChurchTools: Agenda”."
+
+msgid "Event selection; empty = automatic (next event)."
+msgstr "Event selection; empty = automatic (next event)."
+
+msgid "Comma-separated ChurchTools calendar IDs to narrow the automatic event selection."
+msgstr "Comma-separated ChurchTools calendar IDs to narrow the automatic event selection."
+
+msgid "Custom title above the agenda (empty = event title)."
+msgstr "Custom title above the agenda (empty = event title)."
+
+msgid "“1” = show title, “0” = off."
+msgstr "“1” = show title, “0” = off."
+
+msgid "“1” = show times of program items, “0” = off."
+msgstr "“1” = show times of program items, “0” = off."
+
+msgid "“1” = show songs, “0” = off."
+msgstr "“1” = show songs, “0” = off."
+
+msgid "“1” = show song details (e.g. verses)."
+msgstr "“1” = show song details (e.g. verses)."
+
+msgid "“1” = show duration of program items."
+msgstr "“1” = show duration of program items."
+
+msgid "“1” = also show items before the actual start (e.g. eve)."
+msgstr "“1” = also show items before the actual start (e.g. eve)."
+
+msgid "“1” = show section headings, “0” = off."
+msgstr "“1” = show section headings, “0” = off."
+
+msgid "“1” = show note texts, “0” = off."
+msgstr "“1” = show note texts, “0” = off."
+
+msgid "Only show program items whose name matches the pattern (comma-separated, * wildcard)."
+msgstr "Only show program items whose name matches the pattern (comma-separated, * wildcard)."
+
+msgid "Hide program items (comma-separated, * wildcard)."
+msgstr "Hide program items (comma-separated, * wildcard)."
+
+msgid "Only show specific item types (comma-separated)."
+msgstr "Only show specific item types (comma-separated)."
+
+msgid "“1” = apply global agenda filters from suite settings, “0” = ignore."
+msgstr "“1” = apply global agenda filters from suite settings, “0” = ignore."
+
+msgid "Group directory from the synced ChurchTools groups – with image, meeting time and optional leadership. Also available as the Gutenberg block “ChurchTools: Groups”."
+msgstr "Group directory from the synced ChurchTools groups – with image, meeting time and optional leadership. Also available as the Gutenberg block “ChurchTools: Groups”."
+
+msgid "Comma-separated group IDs; empty = all selected groups."
+msgstr "Comma-separated group IDs; empty = all selected groups."
+
+msgid "“grid” = card grid, “list” = list."
+msgstr "“grid” = card grid, “list” = list."
+
+msgid "Number of columns for layout=\"grid\" (1–4)."
+msgstr "Number of columns for layout=\"grid\" (1–4)."
+
+msgid "“1” = show group image, “0” = off."
+msgstr "“1” = show group image, “0” = off."
+
+msgid "“1” = show description/note, “0” = off."
+msgstr "“1” = show description/note, “0” = off."
+
+msgid "Max. characters of the description."
+msgstr "Max. characters of the description."
+
+msgid "“1” = show meeting time/place, “0” = off."
+msgstr "“1” = show meeting time/place, “0” = off."
+
+msgid "“1” = show leadership (requires enabled person sync)."
+msgstr "“1” = show leadership (requires enabled person sync)."
+
+msgid "Shortcode presets"
+msgstr "Shortcode presets"
+
+msgid "Views for embedding synced ChurchTools data in pages and posts."
+msgstr "Views for embedding synced ChurchTools data in pages and posts."
+
+msgid "Note: the old shortcodes (churchtools_events, cts_*) are not carried over – the new ones use the okcts_ prefix."
+msgstr "Note: the old shortcodes (churchtools_events, cts_*) are not carried over – the new ones use the okcts_ prefix."
+
+msgid "Available shortcodes"
+msgstr "Available shortcodes"
+
+msgid "Preset saved."
+msgstr "Preset saved."
+
+msgid "Preset deleted."
+msgstr "Preset deleted."
+
+msgid "Preset could not be saved (name missing or limit reached)."
+msgstr "Preset could not be saved (name missing or limit reached)."
+
+msgid "Saved presets"
+msgstr "Saved presets"
+
+msgid "Presets store frequently used attribute combinations for the [okcts_events] shortcode or the “ChurchTools: List” block. Selectable in the block editor under “Preset”; copyable here as a shortcode."
+msgstr "Presets store frequently used attribute combinations for the [okcts_events] shortcode or the “ChurchTools: List” block. Selectable in the block editor under “Preset”; copyable here as a shortcode."
+
+msgid "No presets created yet."
+msgstr "No presets created yet."
+
+msgid "Shortcode"
+msgstr "Shortcode"
+
+msgid "Copy"
+msgstr "Copy"
+
+msgid "Really delete preset?"
+msgstr "Really delete preset?"
+
+msgid "Create preset"
+msgstr "Create preset"
+
+msgid "e.g. services (4 weeks)"
+msgstr "e.g. services (4 weeks)"
+
+msgid "Attributes"
+msgstr "Attributes"
+
+msgid "Attribute string without brackets (key=\"value\" …). The okcts_events attributes are allowed; a full [okcts_events …] notation is also accepted."
+msgstr "Attribute string without brackets (key=\"value\" …). The okcts_events attributes are allowed; a full [okcts_events …] notation is also accepted."
+
+msgid "All blocks live in the “Oikode ChurchTools” editor category and offer visual configuration in two tabs (Settings, Design) with live preview."
+msgstr "All blocks live in the “Oikode ChurchTools” editor category and offer visual configuration in two tabs (Settings, Design) with live preview."
+
+msgid "Block"
+msgstr "Block"
+
+msgid "ChurchTools: List"
+msgstr "ChurchTools: List"
+
+msgid "Event list with 3 styles (modern, compact, minimal), month separators, tag filter."
+msgstr "Event list with 3 styles (modern, compact, minimal), month separators, tag filter."
+
+msgid "ChurchTools: Grid"
+msgstr "ChurchTools: Grid"
+
+msgid "Card grid with 1–4 columns and dedicated grid styles (modern, compact, minimal)."
+msgstr "Card grid with 1–4 columns and dedicated grid styles (modern, compact, minimal)."
+
+msgid "ChurchTools: Calendar"
+msgstr "ChurchTools: Calendar"
+
+msgid "Month, week and day views with AJAX navigation, info modes (icon, tooltip, click, direct) and detail modal."
+msgstr "Month, week and day views with AJAX navigation, info modes (icon, tooltip, click, direct) and detail modal."
+
+msgid "ChurchTools: Event"
+msgstr "ChurchTools: Event"
+
+msgid "Single event as a card (card, split, minimal) – automatically the next match or via event selection."
+msgstr "Single event as a card (card, split, minimal) – automatically the next match or via event selection."
+
+msgid "ChurchTools: Carousel"
+msgstr "ChurchTools: Carousel"
+
+msgid "Card slider with arrows/dots, 1–4 slides per view, optional autoplay, variants (cards, full, peek, minimal)."
+msgstr "Card slider with arrows/dots, 1–4 slides per view, optional autoplay, variants (cards, full, peek, minimal)."
+
+msgid "ChurchTools: Countdown"
+msgstr "ChurchTools: Countdown"
+
+msgid "Countdown timer until the event – six variants (hero, card, ring, split, banner, minimal)."
+msgstr "Countdown timer until the event – six variants (hero, card, ring, split, banner, minimal)."
+
+msgid "ChurchTools: Agenda"
+msgstr "ChurchTools: Agenda"
+
+msgid "Agenda for the event – program items, songs and times, filterable via only/exclude/types."
+msgstr "Agenda for the event – program items, songs and times, filterable via only/exclude/types."
+
+msgid "ChurchTools: Groups"
+msgstr "ChurchTools: Groups"
+
+msgid "Group directory with image, meeting time and optional leadership – grid or list."
+msgstr "Group directory with image, meeting time and optional leadership – grid or list."
+
+msgid "Available"
+msgstr "Available"
+
+msgid "Scheduled"
+msgstr "Scheduled"
+
+msgid "Usage:"
+msgstr "Usage:"
+
+msgid "Attribute"
+msgstr "Attribute"
+
+msgid "Default"
+msgstr "Default"
+
+msgid "Preview"
+msgstr "Preview"
+
+msgid "ChurchTools instance – the first step of configuration."
+msgstr "ChurchTools instance – the first step of configuration."
+
+msgid "Tenant saved."
+msgstr "Tenant saved."
+
+msgid "ChurchTools instance"
+msgstr "ChurchTools instance"
+
+msgid "Only the name of your ChurchTools instance. Then enter the credentials under “Access”."
+msgstr "Only the name of your ChurchTools instance. Then enter the credentials under “Access”."
+
+msgid "Tenant set: %s"
+msgstr "Tenant set: %s"
+
+msgid "Times saved."
+msgstr "Times saved."
+
+msgid "ChurchTools delivers times in UTC. Here you define how they are displayed on the website and in the admin."
+msgstr "ChurchTools delivers times in UTC. Here you define how they are displayed on the website and in the admin."
+
+msgid "Timezone"
+msgstr "Timezone"
+
+msgid "Use WordPress timezone (%s)"
+msgstr "Use WordPress timezone (%s)"
+
+msgid "Show unconverted (UTC)"
+msgstr "Show unconverted (UTC)"
+
+msgid "Recommended: the WordPress timezone so times match the local display."
+msgstr "Recommended: the WordPress timezone so times match the local display."
+
+msgid "Time format"
+msgstr "Time format"
+
+msgid "Empty = WordPress setting (%1$s, e.g. %2$s). PHP date format, e.g. H:i or G:i."
+msgstr "Empty = WordPress setting (%1$s, e.g. %2$s). PHP date format, e.g. H:i or G:i."
+
+msgid "Extra"
+msgstr "Extra"
+
+msgid "Append “ o’clock” (24-hour format only)"
+msgstr "Append “ o’clock” (24-hour format only)"
+
+msgid "Save times"
+msgstr "Save times"
+
+msgid "Credentials for the ChurchTools instance."
+msgstr "Credentials for the ChurchTools instance."
+
+msgid "Credentials saved."
+msgstr "Credentials saved."
+
+msgid "ChurchTools access"
+msgstr "ChurchTools access"
+
+msgid "Login method"
+msgstr "Login method"
+
+msgid "API token"
+msgstr "API token"
+
+msgid "Username & password"
+msgstr "Username & password"
+
+msgid "API token is recommended – no session, no expiry."
+msgstr "API token is recommended – no session, no expiry."
+
+msgid "•••••••• (stored – leave empty to keep)"
+msgstr "•••••••• (stored – leave empty to keep)"
+
+msgid "Personal API token from ChurchTools (profile picture → API token). Leave empty to keep the existing one."
+msgstr "Personal API token from ChurchTools (profile picture → API token). Leave empty to keep the existing one."
+
+msgid "Username"
+msgstr "Username"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Credentials stored – connection not tested yet."
+msgstr "Credentials stored – connection not tested yet."
+
+msgid "Last login: %s"
+msgstr "Last login: %s"
+
+msgid "Last connection check: %s"
+msgstr "Last connection check: %s"
+
+msgid "Test connection"
+msgstr "Test connection"
+
+msgid "ChurchTools URL and API token are required."
+msgstr "ChurchTools URL and API token are required."
+
+msgid "API token is used – no login needed."
+msgstr "API token is used – no login needed."
+
+msgid "ChurchTools URL, username and password are required."
+msgstr "ChurchTools URL, username and password are required."
+
+msgid "Connection error: "
+msgstr "Connection error: "
+
+msgid "Login failed (HTTP %d). %s"
+msgstr "Login failed (HTTP %d). %s"
+
+msgid "Login failed: "
+msgstr "Login failed: "
+
+msgid "Unknown error"
+msgstr "Unknown error"
+
+msgid "No session cookies received."
+msgstr "No session cookies received."
+
+msgid "Successfully connected to ChurchTools."
+msgstr "Successfully connected to ChurchTools."
+
+msgid "Connection not configured."
+msgstr "Connection not configured."
+
+msgid "whoami without user identity — check credentials."
+msgstr "whoami without user identity — check credentials."
+
+msgid "Connection active."
+msgstr "Connection active."
+
+msgid "Token accepted, but no user identity detected."
+msgstr "Token accepted, but no user identity detected."
+
+msgid "Connection successful! Logged in as %s"
+msgstr "Connection successful! Logged in as %s"
+
+msgid "Pagination: data is not an array."
+msgstr "Pagination: data is not an array."
+
+msgid "API token or ChurchTools URL is missing."
+msgstr "API token or ChurchTools URL is missing."
+
+msgid "ChurchTools API returned an invalid response (HTTP %d)."
+msgstr "ChurchTools API returned an invalid response (HTTP %d)."
+
+msgid "API response is not valid JSON."
+msgstr "API response is not valid JSON."
+
+msgid "API error (HTTP %d). %s"
+msgstr "API error (HTTP %d). %s"
+
+msgid "ChurchTools: Preset"
+msgstr "ChurchTools: Preset"
+
+msgid "Every 15 minutes (CT Suite)"
+msgstr "Every 15 minutes (CT Suite)"
+
+msgid "Every 30 minutes (CT Suite)"
+msgstr "Every 30 minutes (CT Suite)"
+
+msgid "Integration Suite for ChurchTools"
+msgstr "Integration Suite for ChurchTools"
+
+msgid "Help improve the plugin by sharing anonymous usage info (site URL, WP/PHP/plugin version, locale). No content, user or ChurchTools data is sent."
+msgstr "Help improve the plugin by sharing anonymous usage info (site URL, WP/PHP/plugin version, locale). No content, user or ChurchTools data is sent."
+
+msgid "Allow"
+msgstr "Allow"
+
+msgid "No thanks"
+msgstr "No thanks"
+
+msgid "Access denied"
+msgstr "Access denied"
+
+msgid "Event details"
+msgstr "Event details"
+
+msgid "Previous event"
+msgstr "Previous event"
+
+msgid "Next event"
+msgstr "Next event"
+
+msgid "Days"
+msgstr "Days"
+
+msgid "Hrs"
+msgstr "Hrs"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Sec"
+msgstr "Sec"
+
+msgid "D"
+msgstr "D"
+
+msgid "H"
+msgstr "H"
+
+msgid "M"
+msgstr "M"
+
+msgid "S"
+msgstr "S"
+
+msgid "Month"
+msgstr "Month"
+
+msgid "Week"
+msgstr "Week"
+
+msgid "Day"
+msgstr "Day"
+
+msgid "Filter by category"
+msgstr "Filter by category"
+
+msgid "Show all events of the day"
+msgstr "Show all events of the day"
+
+msgid "Monday"
+msgstr "Monday"
+
+msgid "Tuesday"
+msgstr "Tuesday"
+
+msgid "Wednesday"
+msgstr "Wednesday"
+
+msgid "Thursday"
+msgstr "Thursday"
+
+msgid "Friday"
+msgstr "Friday"
+
+msgid "Saturday"
+msgstr "Saturday"
+
+msgid "Sunday"
+msgstr "Sunday"
+
+msgid "No events on this day."
+msgstr "No events on this day."
+
+msgid "Map (OpenStreetMap)"
+msgstr "Map (OpenStreetMap)"
+
+msgid "Plan route"
+msgstr "Plan route"
+
+msgid "Card"
+msgstr "Card"
+
+msgid "Leadership:"
+msgstr "Leadership:"
+
+msgid "Log in"
+msgstr "Log in"
+
+msgid "Login possible"
+msgstr "Login possible"
+
+msgid "Festive template with a calm liturgical look."
+msgstr "Festive template with a calm liturgical look."
+
+msgid "Youth"
+msgstr "Youth"
+
+msgid "Dynamic template for youth nights and teens."
+msgstr "Dynamic template for youth nights and teens."
+
+msgid "Kids"
+msgstr "Kids"
+
+msgid "Friendly, colorful and slightly playful."
+msgstr "Friendly, colorful and slightly playful."
+
+msgid "Prayer"
+msgstr "Prayer"
+
+msgid "Clear and calm for prayer evenings."
+msgstr "Clear and calm for prayer evenings."
+
+msgid "Bible study"
+msgstr "Bible study"
+
+msgid "Subtle template with book imagery."
+msgstr "Subtle template with book imagery."
+
+msgid "Community"
+msgstr "Community"
+
+msgid "General template for meetings and groups."
+msgstr "General template for meetings and groups."
+
+msgid "Image URL is empty"
+msgstr "Image URL is empty"
+
+msgid "Invalid image URL"
+msgstr "Invalid image URL"
+
+msgid "Error downloading %s: %s"
+msgstr "Error downloading %s: %s"
+
+msgid "Only images (JPG, PNG, GIF, WebP) are allowed. Received: \"%s\""
+msgstr "Only images (JPG, PNG, GIF, WebP) are allowed. Received: \"%s\""
+
+msgid "Error moving the file"
+msgstr "Error moving the file"
+
+msgid "Local image file not found."
+msgstr "Local image file not found."
+
+msgid "Upload directory could not be created."
+msgstr "Upload directory could not be created."
+
+msgid "File could not be copied to the media library."
+msgstr "File could not be copied to the media library."
+
+msgid "Calendar ID missing"
+msgstr "Calendar ID missing"
+
+msgid "Calendar could not be saved"
+msgstr "Calendar could not be saved"
+
+msgid "No calendars selected."
+msgstr "No calendars selected."
+
+msgid "Appointment has no ID"
+msgstr "Appointment has no ID"
+
+msgid "Unnamed"
+msgstr "Unnamed"
+
+msgid "Appointment without a valid start date"
+msgstr "Appointment without a valid start date"
+
+msgid "CT posts"
+msgstr "CT posts"
+
+msgid "Service group could not be saved"
+msgstr "Service group could not be saved"
+
+msgid "Service could not be saved"
+msgstr "Service could not be saved"
+
+msgid "Design"
+msgstr "Design"
+
+msgid "No calendars synced."
+msgstr "No calendars synced."
+
+msgid "No tags in the synced events."
+msgstr "No tags in the synced events."
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "No selection = all synced calendars. Tags: OR filter."
+msgstr "No selection = all synced calendars. Tags: OR filter."
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Color mode"
+msgstr "Color mode"
+
+msgid "Theme"
+msgstr "Theme"
+
+msgid "Custom"
+msgstr "Custom"
+
+msgid "Custom colors"
+msgstr "Custom colors"
+
+msgid "Accent color"
+msgstr "Accent color"
+
+msgid "Text color"
+msgstr "Text color"
+
+msgid "Background"
+msgstr "Background"
+
+msgid "Preset"
+msgstr "Preset"
+
+msgid "Apply preset"
+msgstr "Apply preset"
+
+msgid "— Choose preset —"
+msgstr "— Choose preset —"
+
+msgid "Overwrites the attributes with the saved combination."
+msgstr "Overwrites the attributes with the saved combination."
+
+msgid "Style"
+msgstr "Style"
+
+msgid "Tip: for a slider view there is the dedicated block “ChurchTools: Carousel”."
+msgstr "Tip: for a slider view there is the dedicated block “ChurchTools: Carousel”."
+
+msgid "Modern"
+msgstr "Modern"
+
+msgid "Compact"
+msgstr "Compact"
+
+msgid "Minimal"
+msgstr "Minimal"
+
+msgid "Carousel"
+msgstr "Carousel"
+
+msgid "Variant"
+msgstr "Variant"
+
+msgid "Cards"
+msgstr "Cards"
+
+msgid "Large (1)"
+msgstr "Large (1)"
+
+msgid "Peek"
+msgstr "Peek"
+
+msgid "Slides per view"
+msgstr "Slides per view"
+
+msgid "Autoplay (seconds)"
+msgstr "Autoplay (seconds)"
+
+msgid "0 = autoplay off. Pauses on hover/focus."
+msgstr "0 = autoplay off. Pauses on hover/focus."
+
+msgid "Content"
+msgstr "Content"
+
+msgid "Count"
+msgstr "Count"
+
+msgid "Archive"
+msgstr "Archive"
+
+msgid "Time range"
+msgstr "Time range"
+
+msgid "Now"
+msgstr "Now"
+
+msgid "Today 0:00"
+msgstr "Today 0:00"
+
+msgid "Sorting"
+msgstr "Sorting"
+
+msgid "Ascending"
+msgstr "Ascending"
+
+msgid "Descending"
+msgstr "Descending"
+
+msgid "Display"
+msgstr "Display"
+
+msgid "Time"
+msgstr "Time"
+
+msgid "End time"
+msgstr "End time"
+
+msgid "Text length"
+msgstr "Text length"
+
+msgid "Max. characters incl. “…” at the end."
+msgstr "Max. characters incl. “…” at the end."
+
+msgid "Event info"
+msgstr "Event info"
+
+msgid "Direct"
+msgstr "Direct"
+
+msgid "Icon"
+msgstr "Icon"
+
+msgid "Tooltip"
+msgstr "Tooltip"
+
+msgid "Click"
+msgstr "Click"
+
+msgid "None"
+msgstr "None"
+
+msgid "Month separator"
+msgstr "Month separator"
+
+msgid "Design details"
+msgstr "Design details"
+
+msgid "Gap"
+msgstr "Gap"
+
+msgid "Radius"
+msgstr "Radius"
+
+msgid "Custom CSS"
+msgstr "Custom CSS"
+
+msgid "Only for this block."
+msgstr "Only for this block."
+
+msgid "Show upcoming events from ChurchTools as a list"
+msgstr "Show upcoming events from ChurchTools as a list"
+
+msgid "Show upcoming events from ChurchTools as a carousel"
+msgstr "Show upcoming events from ChurchTools as a carousel"
+
+msgid "Month calendar with event badges."
+msgstr "Month calendar with event badges."
+
+msgid "No selection = all synced calendars."
+msgstr "No selection = all synced calendars."
+
+msgid "“from – to” in badge/tooltip"
+msgstr "“from – to” in badge/tooltip"
+
+msgid "Category filter"
+msgstr "Category filter"
+
+msgid "Collapsible bar so visitors can filter by calendar"
+msgstr "Collapsible bar so visitors can filter by calendar"
+
+msgid "In the detail modal"
+msgstr "In the detail modal"
+
+msgid "Automatic (next event)"
+msgstr "Automatic (next event)"
+
+msgid "Optional: “Automatic” = first match of the filters. Calendars/tags below as pre-filter."
+msgstr "Optional: “Automatic” = first match of the filters. Calendars/tags below as pre-filter."
+
+msgid "No selection = all synced calendars. Tags: OR filter. Used as pre-filter for the event selection."
+msgstr "No selection = all synced calendars. Tags: OR filter. Used as pre-filter for the event selection."
+
+msgid "Split (image left)"
+msgstr "Split (image left)"
+
+msgid "Minimal (row)"
+msgstr "Minimal (row)"
+
+msgid "Hero (full screen)"
+msgstr "Hero (full screen)"
+
+msgid "Rings (centered)"
+msgstr "Rings (centered)"
+
+msgid "Banner (bar)"
+msgstr "Banner (bar)"
+
+msgid "Automatic (next event with agenda)"
+msgstr "Automatic (next event with agenda)"
+
+msgid "All calendars"
+msgstr "All calendars"
+
+msgid "Only events with a synced agenda show content."
+msgstr "Only events with a synced agenda show content."
+
+msgid "Calendar (for automatic selection)"
+msgstr "Calendar (for automatic selection)"
+
+msgid "Title row"
+msgstr "Title row"
+
+msgid "Custom title (empty = event title)"
+msgstr "Custom title (empty = event title)"
+
+msgid "Highlight songs"
+msgstr "Highlight songs"
+
+msgid "Subheadings"
+msgstr "Subheadings"
+
+msgid "Before the service (rehearsal etc.)"
+msgstr "Before the service (rehearsal etc.)"
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "Song details (author · copyright · CCLI)"
+msgstr "Song details (author · copyright · CCLI)"
+
+msgid "Duration of items"
+msgstr "Duration of items"
+
+msgid "Only visible when durations are maintained in ChurchTools."
+msgstr "Only visible when durations are maintained in ChurchTools."
+
+msgid "Excerpt (filter)"
+msgstr "Excerpt (filter)"
+
+msgid "Item types"
+msgstr "Item types"
+
+msgid "Headings"
+msgstr "Headings"
+
+msgid "Texts"
+msgstr "Texts"
+
+msgid "Only titles containing … (comma-separated)"
+msgstr "Only titles containing … (comma-separated)"
+
+msgid "e.g. sermon, reading"
+msgstr "e.g. sermon, reading"
+
+msgid "Substring search; “*” can be used as wildcard."
+msgstr "Substring search; “*” can be used as wildcard."
+
+msgid "Exclude titles containing …"
+msgstr "Exclude titles containing …"
+
+msgid "e.g. band rehearsal, time:"
+msgstr "e.g. band rehearsal, time:"
+
+msgid "Apply global allowlist"
+msgstr "Apply global allowlist"
+
+msgid "Off = show all synced items (only for internal pages)."
+msgstr "Off = show all synced items (only for internal pages)."
+
+msgid "Accent color (empty = default)"
+msgstr "Accent color (empty = default)"
+
+msgid "CSS class"
+msgstr "CSS class"
+
+msgid "Only these group IDs (comma-separated, empty = all approved)"
+msgstr "Only these group IDs (comma-separated, empty = all approved)"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "List"
+msgstr "List"
+
+msgid "Columns"
+msgstr "Columns"
+
+msgid "Leaders/contact persons"
+msgstr "Leaders/contact persons"
+
+msgid "Trim description to (chars, 0 = full)"
+msgstr "Trim description to (chars, 0 = full)"
+
+msgid "No presets yet – create them under ChurchTools → Shortcodes → Presets."
+msgstr "No presets yet – create them under ChurchTools → Shortcodes → Presets."
+
+msgid "Additional CSS class"
+msgstr "Additional CSS class"
+
+msgid "Choose a preset in the block settings."
+msgstr "Choose a preset in the block settings."
+
+msgid "Upcoming events from ChurchTools as a card grid"
+msgstr "Upcoming events from ChurchTools as a card grid"
+
+msgid "Grid & style"
+msgstr "Grid & style"
+
+msgid "Grid style"
+msgstr "Grid style"
+
