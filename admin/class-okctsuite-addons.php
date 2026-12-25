@@ -76,11 +76,61 @@ final class Addons {
 	];
 
 	/**
+	 * Andere Oikode-Plugins mit GitHub-Release (live) — Hinweis-Bereich
+	 * „Weitere Oikode-Plugins" in der Addons-Ansicht, gleiche Aktionen.
+	 * 'self' = eigenes Plugin (nicht gelistet).
+	 */
+	public const FAMILY = [
+		'oikode-youtube' => [
+			'file'  => 'oikode-youtube/oikode-youtube.php',
+			'name'  => 'oikode-youtube',
+			'title' => 'Oikode YouTube',
+			'zip'   => 'https://github.com/Oikode/oikode-youtube/releases/latest/download/oikode-youtube.zip',
+			'label' => 'WordPress',
+		],
+		'oikode-forms' => [
+			'file'  => 'oikode-forms/oikode-forms.php',
+			'name'  => 'oikode-forms',
+			'title' => 'Oikode Forms',
+			'zip'   => 'https://github.com/Oikode/oikode-forms/releases/latest/download/oikode-forms.zip',
+			'label' => 'WordPress',
+		],
+		'oikode-forms-elementor' => [
+			'file'  => 'oikode-forms-elementor/oikode-forms-elementor.php',
+			'name'  => 'oikode-forms-elementor',
+			'title' => 'Oikode Forms – Elementor',
+			'zip'   => 'https://github.com/Oikode/oikode-forms-elementor/releases/latest/download/oikode-forms-elementor.zip',
+			'label' => 'Elementor + oikode-forms',
+		],
+		'oikode-ct-suite' => [
+			'file'  => 'oikode-ct-suite/oikode-ct-suite.php',
+			'name'  => 'oikode-ct-suite',
+			'title' => 'Oikode ChurchTools Suite',
+			'self'  => true,
+		],
+	];
+
+	/** Registry-Eintrag: erst ADDONS, dann FAMILY (gleiche Struktur). */
+	public static function entry( string $key ): ?array {
+		return self::ADDONS[ $key ] ?? self::FAMILY[ $key ] ?? null;
+	}
+
+	/** Übersetzte Familien-Beschreibung — Konstanten dürfen kein __() aufrufen. */
+	public static function family_description( string $key ): string {
+		return match ( $key ) {
+			'oikode-youtube'         => __( 'Embed YouTube channels/playlists: videos, livestream status, Gutenberg block.', 'oikode-ct-suite' ),
+			'oikode-forms'           => __( 'Form builder: multi-page forms, conditional logic, mail delivery, entries.', 'oikode-ct-suite' ),
+			'oikode-forms-elementor' => __( 'Elementor widgets for oikode-forms (form + submission feedback).', 'oikode-ct-suite' ),
+			default                  => '',
+		};
+	}
+
+	/**
 	 * Anzeigename: bei installiertem Addon der echte Plugin-Header-Name,
 	 * sonst der hinterlegte Titel (Slug ist kein Anzeigename).
 	 */
 	public static function display_name( string $key ): string {
-		$a = self::ADDONS[ $key ] ?? null;
+		$a = self::entry( $key );
 		if ( ! $a ) {
 			return $key;
 		}
@@ -99,7 +149,7 @@ final class Addons {
 
 	/** Installierte Version oder leer. */
 	public static function installed_version( string $key ): string {
-		$a    = self::ADDONS[ $key ] ?? null;
+		$a    = self::entry( $key );
 		$path = $a ? WP_PLUGIN_DIR . '/' . $a['file'] : '';
 		if ( $a && file_exists( $path ) ) {
 			if ( ! function_exists( 'get_plugin_data' ) ) {
@@ -184,7 +234,7 @@ final class Addons {
 	public function handle(): void {
 		$key = sanitize_key( wp_unslash( $_GET['addon'] ?? '' ) );
 		$do  = sanitize_key( wp_unslash( $_GET['do'] ?? '' ) );
-		$a   = self::ADDONS[ $key ] ?? null;
+		$a   = self::entry( $key );
 
 		// Je Aktion die passende WP-Capability.
 		$cap = [
@@ -205,7 +255,9 @@ final class Addons {
 		$file = $a['file'];
 		switch ( $do ) {
 			case 'dismiss':
-				update_user_meta( get_current_user_id(), $a['dismiss'], 1 );
+				if ( ! empty( $a['dismiss'] ) ) {
+					update_user_meta( get_current_user_id(), $a['dismiss'], 1 );
+				}
 				break;
 			case 'install':
 				if ( ! $this->plugin_installed( $file ) ) {
@@ -267,7 +319,7 @@ final class Addons {
 
 	/** Status eines Addons: missing | inactive | active. */
 	public function status( string $key ): string {
-		$a = self::ADDONS[ $key ] ?? null;
+		$a = self::entry( $key );
 		if ( ! $a || ! $this->plugin_installed( $a['file'] ) ) {
 			return 'missing';
 		}

@@ -230,7 +230,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/events', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [ 'limit' => 3 ] ],
-			'category'         => 'oikode-ct-suite',
+			'category'         => 'oikode',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -252,7 +252,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [ 'limit' => 6 ] ],
 			'title'            => esc_html__( 'ChurchTools: Carousel', 'oikode-ct-suite' ),
 			'icon'             => 'slides',
-			'category'         => 'oikode-ct-suite',
+			'category'         => 'oikode',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -266,7 +266,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/calendar', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [] ],
-			'category'         => 'oikode-ct-suite',
+			'category'         => 'oikode',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -302,7 +302,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/grid', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [ 'limit' => 6 ] ],
-			'category'         => 'oikode-ct-suite',
+			'category'         => 'oikode',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -378,7 +378,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Event', 'oikode-ct-suite' ),
 			'icon'             => 'calendar-alt',
-			'category'         => 'oikode-ct-suite',
+			'category'         => 'oikode',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -412,7 +412,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Countdown', 'oikode-ct-suite' ),
 			'icon'             => 'clock',
-			'category'         => 'oikode-ct-suite',
+			'category'         => 'oikode',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -429,7 +429,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Agenda', 'oikode-ct-suite' ),
 			'icon'             => 'list-view',
-			'category'         => 'oikode-ct-suite',
+			'category'         => 'oikode',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -464,7 +464,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Groups', 'oikode-ct-suite' ),
 			'icon'             => 'groups',
-			'category'         => 'oikode-ct-suite',
+			'category'         => 'oikode',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -490,7 +490,7 @@ final class Blocks {
 			'api_version'      => 3,
 			'title'            => esc_html__( 'ChurchTools: Preset', 'oikode-ct-suite' ),
 			'icon'             => 'star-filled',
-			'category'         => 'oikode-ct-suite',
+			'category'         => 'oikode',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -506,9 +506,11 @@ final class Blocks {
 	}
 
 	public function register_category( array $categories ): array {
+		// Gemeinsamer oikode-Bereich (mit oikode-forms etc.) — Duplikate vermeiden
+		$categories = array_values( array_filter( $categories, fn( $c ) => 'oikode' !== ( $c['slug'] ?? '' ) ) );
 		array_unshift( $categories, [
-			'slug'  => 'oikode-ct-suite',
-			'title' => __( 'Oikode ChurchTools', 'oikode-ct-suite' ),
+			'slug'  => 'oikode',
+			'title' => 'oikode',
 			'icon'  => '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 5h16v14H4z"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 9h16M8 3v4M16 3v4"/><circle cx="12" cy="14" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M12 14V11.5"/></svg>',
 		] );
 		return $categories;
