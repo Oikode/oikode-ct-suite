@@ -170,9 +170,10 @@ final class Settings {
 	}
 
 	private function save_presets(): void {
+		// Der Preset-Manager lebt auf der Shortcodes-Seite (Sektion „presets").
 		$back = static function ( string $notice ) {
 			wp_safe_redirect( add_query_arg( [
-				'page'         => Menu::SLUG_SETTINGS,
+				'page'         => Menu::SLUG_SHORTCODES,
 				'section'      => 'presets',
 				'okcts_notice' => $notice,
 			], admin_url( 'admin.php' ) ) );

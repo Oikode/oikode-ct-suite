@@ -2946,3 +2946,6 @@ msgstr "Speichert Personen-ID und ChurchTools-Foto der zugeordneten Person; aus 
 
 msgid "Activation"
 msgstr "Aktivierung"
+
+msgid "Presets"
+msgstr "Presets"
