@@ -56,6 +56,28 @@ final class Shortcodes {
 		add_shortcode( 'okcts_countdown', [ $this, 'countdown' ] );
 		add_shortcode( 'okcts_agenda', [ $this, 'agenda' ] );
 		add_shortcode( 'okcts_groups', [ $this, 'groups' ] );
+		add_shortcode( 'okcts_preset', [ $this, 'preset' ] );
+	}
+
+	/**
+	 * [okcts_preset id="uuid" class="extra"]
+	 * Rendert ein gespeichertes Preset (Preset-Manager) als okcts_events.
+	 */
+	public function preset( array $atts = [] ): string {
+		$atts   = shortcode_atts( [ 'id' => '', 'class' => '' ], $atts, 'okcts_preset' );
+		$preset = \Oikode\CtSuite\Presets::all()[ (string) $atts['id'] ] ?? null;
+		if ( null === $preset ) {
+			return '';
+		}
+		$p_atts = (array) $preset['atts'];
+		$class  = sanitize_html_class( (string) $atts['class'] );
+		if ( '' !== $class ) {
+			$p_atts['class'] = trim( (string) ( $p_atts['class'] ?? '' ) . ' ' . $class );
+		}
+		self::set_pending_custom_css( (string) ( $p_atts['custom_css'] ?? '' ) );
+		$html = do_shortcode( \Oikode\CtSuite\Presets::to_shortcode( $p_atts ) );
+		self::set_pending_custom_css( '' );
+		return $html;
 	}
 
 	public function register_rest_routes(): void {

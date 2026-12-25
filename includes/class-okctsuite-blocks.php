@@ -749,23 +749,12 @@ final class Blocks {
 		}
 	}
 
-	/** Preset-Block: rendert das gespeicherte Preset als okcts_events-Shortcode. */
+	/** Preset-Block: rendert das gespeicherte Preset als okcts_preset-Shortcode. */
 	public function render_preset( array $attributes ): string {
 		try {
-			$id     = (string) ( $attributes['preset'] ?? '' );
-			$preset = Presets::all()[ $id ] ?? null;
-			if ( null === $preset ) {
-				return '';
-			}
-			$atts   = (array) $preset['atts'];
-			$class  = sanitize_html_class( (string) ( $attributes['class'] ?? '' ) );
-			if ( '' !== $class ) {
-				$atts['class'] = trim( (string) ( $atts['class'] ?? '' ) . ' ' . $class );
-			}
-			Shortcodes::set_pending_custom_css( (string) ( $atts['custom_css'] ?? '' ) );
-			$html = do_shortcode( Presets::to_shortcode( $atts ) );
-			Shortcodes::set_pending_custom_css( '' );
-			return $html;
+			$id    = (string) ( $attributes['preset'] ?? '' );
+			$class = sanitize_html_class( (string) ( $attributes['class'] ?? '' ) );
+			return do_shortcode( sprintf( '[okcts_preset id="%s" class="%s"]', esc_attr( $id ), esc_attr( $class ) ) );
 		} catch ( \Throwable $e ) {
 			Logger::error( 'block_render', 'Preset-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
 			return '';

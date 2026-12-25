@@ -8,6 +8,7 @@
  * @package Oikode\CtSuite
  */
 
+use Oikode\CtSuite\Presets;
 use Oikode\CtSuite\Sync\CalendarsRepository;
 use Oikode\CtSuite\Sync\EventsRepository;
 use Oikode\CtSuite\Sync\GroupsRepository;
@@ -86,5 +87,29 @@ if ( ! function_exists( 'okcts_get_upcoming_events' ) ) {
 			];
 		}
 		return $out;
+	}
+}
+
+if ( ! function_exists( 'okcts_get_presets' ) ) {
+	/**
+	 * Gespeicherte Shortcode-Presets für Auswahlfelder.
+	 *
+	 * @return array<int, array{id:string, name:string}>
+	 */
+	function okcts_get_presets(): array {
+		$out = [];
+		foreach ( Presets::for_editor() as $p ) {
+			$out[] = [ 'id' => (string) $p['id'], 'name' => (string) $p['name'] ];
+		}
+		return $out;
+	}
+}
+
+if ( ! function_exists( 'okcts_render_preset' ) ) {
+	/**
+	 * Preset rendern (HTML). Unbekannte/gelöschte IDs liefern ''.
+	 */
+	function okcts_render_preset( string $id ): string {
+		return do_shortcode( sprintf( '[okcts_preset id="%s"]', esc_attr( $id ) ) );
 	}
 }
