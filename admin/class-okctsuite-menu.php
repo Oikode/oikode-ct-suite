@@ -77,6 +77,14 @@ final class Menu {
 		);
 		add_submenu_page(
 			self::SLUG,
+			__( 'Settings', 'oikode-ct-suite' ),
+			__( 'Settings', 'oikode-ct-suite' ),
+			'manage_options',
+			self::SLUG_SETTINGS,
+			[ $this, 'render_page' ]
+		);
+		add_submenu_page(
+			self::SLUG,
 			__( 'Calendars & events', 'oikode-ct-suite' ),
 			__( 'Calendars & events', 'oikode-ct-suite' ),
 			'manage_options',
@@ -130,14 +138,6 @@ final class Menu {
 			__( 'Addons', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG_ADDONS,
-			[ $this, 'render_page' ]
-		);
-		add_submenu_page(
-			self::SLUG,
-			__( 'Settings', 'oikode-ct-suite' ),
-			__( 'Settings', 'oikode-ct-suite' ),
-			'manage_options',
-			self::SLUG_SETTINGS,
 			[ $this, 'render_page' ]
 		);
 		// Nur relevant bei Alt-Installation (churchtools-suite*-Plugin
