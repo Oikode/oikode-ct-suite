@@ -33,6 +33,11 @@ $ok_sections = [
 	'sync'                   => [ 'label' => __( 'Sync', 'oikode-ct-suite' ),     'group' => '',         'partial' => 'sync' ],
 ];
 
+// Agenda-Modul deaktiviert (Einstellungen → Module): Sektion + Nav-Gruppe ausblenden.
+if ( empty( ApiConnection::instance()->settings()['agenda_enabled'] ) ) {
+	unset( $ok_sections['ablauf'], $ok_groups['ablauf'] );
+}
+
 $ok_section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : 'kalender'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 if ( ! isset( $ok_sections[ $ok_section ] ) ) {
 	$ok_section = 'kalender';

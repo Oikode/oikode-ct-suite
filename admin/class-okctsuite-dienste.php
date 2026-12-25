@@ -75,10 +75,7 @@ final class Dienste {
 			$services->set_selected( (string) $service->service_id, in_array( (string) $service->service_id, $service_ids, true ) );
 		}
 
-		Connection::instance()->update( [
-			'services_persons_enabled' => ! empty( $_POST['services_persons_enabled'] ),
-		] );
-
+		// services_persons_enabled wird zentral unter Einstellungen → Module geschaltet.
 		$this->back( [ 'okcts_notice' => 'selection_saved' ] );
 	}
 }

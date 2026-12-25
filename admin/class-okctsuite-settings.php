@@ -42,6 +42,9 @@ final class Settings {
 		if ( 'import_settings' === $do ) {
 			$this->import_settings();
 		}
+		if ( 'cleanup_data' === $do ) {
+			$this->cleanup_data();
+		}
 
 		$section = isset( $_POST['okcts_section'] ) ? sanitize_key( wp_unslash( $_POST['okcts_section'] ) ) : 'logging';
 
@@ -194,42 +197,87 @@ final class Settings {
 		$back( false !== $result ? 'preset_saved' : 'preset_error' );
 	}
 
-	/** Zentrale Modul-Schalter (Gruppen/Agenda/Beiträge — Default: aus). */
+	/** Zentrale Modul-Schalter (Default: aus) — inkl. Menü-Ausblendung und Lösch-Rückfrage. */
 	private function save_module(): void {
 		$conn = ApiConnection::instance();
 		$old  = $conn->settings();
 
 		$conn->update( [
-			'groups_enabled' => ! empty( $_POST['groups_enabled'] ),
-			'agenda_enabled' => ! empty( $_POST['agenda_enabled'] ),
-			'posts_enabled'  => ! empty( $_POST['posts_enabled'] ),
+			'groups_enabled'           => ! empty( $_POST['groups_enabled'] ),
+			'groups_persons_enabled'   => ! empty( $_POST['groups_persons_enabled'] ),
+			'agenda_enabled'           => ! empty( $_POST['agenda_enabled'] ),
+			'posts_enabled'            => ! empty( $_POST['posts_enabled'] ),
+			'services_persons_enabled' => ! empty( $_POST['services_persons_enabled'] ),
 		] );
 
 		// Bei Deaktivierung mit Bestandsdaten: Rückfrage „löschen oder behalten?"
-		// auf der Modul-Seite (dort rendert der cleanup_ask-Dialog).
+		// direkt auf dieser Sektion (cleanup_ask-Parameter).
+		$back = static function ( array $extra ) {
+			wp_safe_redirect( add_query_arg( array_merge( [
+				'page'    => Menu::SLUG_SETTINGS,
+				'section' => 'module',
+			], $extra ), admin_url( 'admin.php' ) ) );
+			exit;
+		};
+
 		if ( ! empty( $old['groups_enabled'] ) && empty( $_POST['groups_enabled'] )
 			&& ( new \Oikode\CtSuite\Sync\GroupsRepository() )->count() > 0 ) {
-			wp_safe_redirect( add_query_arg( [
-				'page'        => Menu::SLUG_GRUPPEN,
-				'cleanup_ask' => '1',
-			], admin_url( 'admin.php' ) ) );
-			exit;
+			$back( [ 'cleanup_ask' => 'groups' ] );
+		}
+		if ( ! empty( $old['agenda_enabled'] ) && empty( $_POST['agenda_enabled'] )
+			&& (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}okct_agendas" ) > 0 ) { // phpcs:ignore
+			$back( [ 'cleanup_ask' => 'agenda' ] );
 		}
 		if ( ! empty( $old['posts_enabled'] ) && empty( $_POST['posts_enabled'] )
 			&& ( new \Oikode\CtSuite\Sync\CtPostsRepository() )->count_total() > 0 ) {
-			wp_safe_redirect( add_query_arg( [
-				'page'        => Menu::SLUG_BEITRAEGE,
-				'cleanup_ask' => '1',
-			], admin_url( 'admin.php' ) ) );
-			exit;
+			$back( [ 'cleanup_ask' => 'posts' ] );
 		}
 
-		wp_safe_redirect( add_query_arg( [
-			'page'         => Menu::SLUG_SETTINGS,
-			'section'      => 'module',
-			'okcts_notice' => 'general_saved',
-		], admin_url( 'admin.php' ) ) );
-		exit;
+		$back( [ 'okcts_notice' => 'general_saved' ] );
+	}
+
+	/** „Daten löschen oder behalten?" nach Modul-Deaktivierung (Sektion Module). */
+	private function cleanup_data(): void {
+		$module   = isset( $_POST['cleanup_module'] ) ? sanitize_key( wp_unslash( $_POST['cleanup_module'] ) ) : '';
+		$decision = isset( $_POST['cleanup_decision'] ) ? sanitize_key( wp_unslash( $_POST['cleanup_decision'] ) ) : '';
+
+		$back = static function ( string $notice ) {
+			wp_safe_redirect( add_query_arg( [
+				'page'         => Menu::SLUG_SETTINGS,
+				'section'      => 'module',
+				'okcts_notice' => $notice,
+			], admin_url( 'admin.php' ) ) );
+			exit;
+		};
+
+		if ( 'delete' !== $decision || ! in_array( $module, [ 'groups', 'agenda', 'posts' ], true ) ) {
+			$back( 'data_kept' );
+		}
+
+		switch ( $module ) {
+			case 'groups':
+				( new \Oikode\CtSuite\Sync\GroupPersonsRepository() )->clear_all();
+				( new \Oikode\CtSuite\Sync\GroupsRepository() )->clear_all();
+				break;
+			case 'agenda':
+				global $wpdb;
+				$wpdb->query( "TRUNCATE TABLE {$wpdb->prefix}okct_agenda_items" ); // phpcs:ignore
+				$wpdb->query( "TRUNCATE TABLE {$wpdb->prefix}okct_agendas" ); // phpcs:ignore
+				$wpdb->query( "TRUNCATE TABLE {$wpdb->prefix}okct_songs" ); // phpcs:ignore
+				break;
+			case 'posts':
+				$repo = new \Oikode\CtSuite\Sync\CtPostsRepository();
+				foreach ( $repo->all() as $row ) {
+					if ( $row->wp_post_id ) {
+						// Endgültig löschen: CT-Repliken – ein erneuter Sync stellt alles wieder her.
+						wp_delete_post( (int) $row->wp_post_id, true );
+					}
+				}
+				$repo->clear_all();
+				break;
+		}
+
+		$back( 'data_deleted' );
 	}
 
 	private function save_zeiten(): void {

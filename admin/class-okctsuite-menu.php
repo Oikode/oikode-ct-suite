@@ -83,6 +83,9 @@ final class Menu {
 			self::SLUG_DATA,
 			[ $this, 'render_page' ]
 		);
+		// Modul-Seiten immer registrieren (Direktlinks/Cleanup bleiben nutzbar),
+		// Menüeintrag aber nur bei aktiviertem Modul (Einstellungen → Module).
+		$ok_modules = \Oikode\CtSuite\Api\Connection::instance()->settings();
 		add_submenu_page(
 			self::SLUG,
 			__( 'Posts', 'oikode-ct-suite' ),
@@ -99,6 +102,12 @@ final class Menu {
 			self::SLUG_GRUPPEN,
 			[ $this, 'render_page' ]
 		);
+		if ( empty( $ok_modules['posts_enabled'] ) ) {
+			remove_submenu_page( self::SLUG, self::SLUG_BEITRAEGE );
+		}
+		if ( empty( $ok_modules['groups_enabled'] ) ) {
+			remove_submenu_page( self::SLUG, self::SLUG_GRUPPEN );
+		}
 		add_submenu_page(
 			self::SLUG,
 			__( 'Locations', 'oikode-ct-suite' ),

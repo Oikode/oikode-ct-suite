@@ -2904,3 +2904,42 @@ msgstr "Gruppen-Modul ist deaktiviert (Einstellungen → Module)"
 
 msgid "Post sync is disabled (Settings → Modules)"
 msgstr "Beitrags-Sync ist deaktiviert (Einstellungen → Module)"
+
+msgid "Person details for services (name, photo) are toggled centrally under Settings → Modules."
+msgstr "Personendetails bei Diensten (Name, Foto) werden zentral unter Einstellungen → Module geschaltet."
+
+msgid "Leader sync is enabled (Settings → Modules). Currently stored: %d leaders."
+msgstr "Leiter-Sync ist aktiviert (Einstellungen → Module). Aktuell gespeichert: %d Leiter."
+
+msgid "Module data permanently deleted."
+msgstr "Modul-Daten endgültig gelöscht."
+
+msgid "Module data kept."
+msgstr "Modul-Daten behalten."
+
+msgid "There are still %d group data records stored (groups and leaders/contact persons). Deleting removes all of them; a new sync restores the base data. Keeping leaves everything unchanged."
+msgstr "Es sind noch %d Gruppendaten gespeichert (Gruppen und Leiter/Kontaktpersonen). Löschen entfernt alle; ein neuer Sync stellt die Basisdaten wieder her. Behalten lässt alles unverändert."
+
+msgid "There are still %d agendas stored (including items and songs). Deleting removes all of them; a new sync can restore everything. Keeping leaves everything unchanged."
+msgstr "Es sind noch %d Agenden gespeichert (inkl. Einträgen und Liedern). Löschen entfernt alle; ein neuer Sync kann alles wiederherstellen. Behalten lässt alles unverändert."
+
+msgid "Permanently delete agenda data"
+msgstr "Agenda-Daten endgültig löschen"
+
+msgid "Module disabled – what about the data?"
+msgstr "Modul deaktiviert – was mit den Daten?"
+
+msgid "Optional data sources – off by default. Disabling removes the module’s menu entries and output; existing data is only deleted after confirmation."
+msgstr "Optionale Datenquellen – standardmäßig aus. Deaktivieren blendet Menüeinträge und Ausgabe des Moduls aus; Bestandsdaten werden nur nach Rückfrage gelöscht."
+
+msgid "Group leaders"
+msgstr "Gruppen-Leiter"
+
+msgid "Only applies when the groups module is enabled. Turning this off removes stored person data at the next sync."
+msgstr "Wirkt nur bei aktiviertem Gruppen-Modul. Abschalten entfernt gespeicherte Personendaten beim nächsten Sync."
+
+msgid "Service persons"
+msgstr "Dienst-Personen"
+
+msgid "Stores the person ID and the ChurchTools photo of the assigned person; disabled = only the name."
+msgstr "Speichert Personen-ID und ChurchTools-Foto der zugeordneten Person; aus = nur der Name."

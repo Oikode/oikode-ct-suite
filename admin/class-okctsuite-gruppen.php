@@ -79,11 +79,8 @@ final class Gruppen {
 			? array_map( 'absint', wp_unslash( $_POST['group_ids'] ) )
 			: [];
 
-		// groups_enabled wird zentral unter Einstellungen → Module geschaltet.
-		Connection::instance()->update( [
-			'groups_persons_enabled' => ! empty( $_POST['groups_persons_enabled'] ),
-		] );
-
+		// groups_enabled/groups_persons_enabled werden zentral unter
+		// Einstellungen → Module geschaltet.
 		$repo = new GroupsRepository();
 		foreach ( $repo->all() as $group ) {
 			$repo->set_selected( (int) $group->group_id, in_array( (int) $group->group_id, $selected, true ) );

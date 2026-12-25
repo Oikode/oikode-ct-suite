@@ -80,21 +80,16 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 				</p>
 			<?php endif; ?>
 			<table class="ok-form-table">
+				<?php if ( $ok_persons ) : ?>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Leaders/people', 'oikode-ct-suite' ); ?></th>
 					<td>
-						<label>
-							<input type="checkbox" name="groups_persons_enabled" value="1" <?php checked( $ok_persons ); ?> />
-							<?php esc_html_e( 'Sync leaders and contact persons (name, role, photo)', 'oikode-ct-suite' ); ?>
-						</label>
 						<p class="ok-form-description">
-							<?php esc_html_e( 'Only persons with a leader role, only active members, only from the groups selected below. Regular members are never synced. Turning this off removes stored person data.', 'oikode-ct-suite' ); ?>
-							<?php if ( $ok_persons ) : ?>
-								<strong><?php printf( esc_html__( 'Currently stored: %d leaders.', 'oikode-ct-suite' ), (int) $ok_leaders_n ); ?></strong>
-							<?php endif; ?>
+							<?php printf( esc_html__( 'Leader sync is enabled (Settings → Modules). Currently stored: %d leaders.', 'oikode-ct-suite' ), (int) $ok_leaders_n ); ?>
 						</p>
 					</td>
 				</tr>
+				<?php endif; ?>
 				<?php if ( $ok_groups ) : ?>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Show on the website', 'oikode-ct-suite' ); ?></th>

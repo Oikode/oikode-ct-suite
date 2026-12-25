@@ -183,9 +183,57 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 		} elseif ( 'module' === $ok_section ) {
 			$ok_ms      = ApiConnection::instance()->settings();
 			$ok_gnotice = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$ok_ask     = isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_unslash( $_GET['cleanup_ask'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			?>
 			<?php if ( 'general_saved' === $ok_gnotice ) : ?>
 				<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Module settings saved.', 'oikode-ct-suite' ); ?></p></div>
+			<?php elseif ( 'data_deleted' === $ok_gnotice ) : ?>
+				<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Module data permanently deleted.', 'oikode-ct-suite' ); ?></p></div>
+			<?php elseif ( 'data_kept' === $ok_gnotice ) : ?>
+				<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Module data kept.', 'oikode-ct-suite' ); ?></p></div>
+			<?php endif; ?>
+			<?php
+			// „Daten löschen oder behalten?"-Frage direkt nach dem Abschalten.
+			$ok_ask_info = [
+				'groups' => [
+					'count'  => ( new \Oikode\CtSuite\Sync\GroupsRepository() )->count() + ( new \Oikode\CtSuite\Sync\GroupPersonsRepository() )->count(),
+					/* translators: %d: Anzahl gespeicherter Datensätze */
+					'text'   => __( 'There are still %d group data records stored (groups and leaders/contact persons). Deleting removes all of them; a new sync restores the base data. Keeping leaves everything unchanged.', 'oikode-ct-suite' ),
+					'delete' => __( 'Permanently delete group data', 'oikode-ct-suite' ),
+				],
+				'agenda' => [
+					'count'  => (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}okct_agendas" ), // phpcs:ignore
+					/* translators: %d: Anzahl gespeicherter Agenden */
+					'text'   => __( 'There are still %d agendas stored (including items and songs). Deleting removes all of them; a new sync can restore everything. Keeping leaves everything unchanged.', 'oikode-ct-suite' ),
+					'delete' => __( 'Permanently delete agenda data', 'oikode-ct-suite' ),
+				],
+				'posts'  => [
+					'count'  => ( new \Oikode\CtSuite\Sync\CtPostsRepository() )->count_total(),
+					/* translators: %d: Anzahl importierter Beiträge */
+					'text'   => __( 'There are still %d imported posts. Deleting permanently removes the WordPress posts (images remain in the media library); a new sync can restore everything. Keeping leaves everything unchanged.', 'oikode-ct-suite' ),
+					'delete' => __( 'Permanently delete posts', 'oikode-ct-suite' ),
+				],
+			];
+			if ( isset( $ok_ask_info[ $ok_ask ] ) && $ok_ask_info[ $ok_ask ]['count'] > 0 ) :
+				?>
+			<div class="ok-card" style="border-color:#f59e0b;">
+				<div class="ok-card-body">
+					<h4 style="margin-top:0;"><?php esc_html_e( 'Module disabled – what about the data?', 'oikode-ct-suite' ); ?></h4>
+					<p><?php printf( esc_html( $ok_ask_info[ $ok_ask ]['text'] ), (int) $ok_ask_info[ $ok_ask ]['count'] ); ?></p>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:flex;gap:10px;">
+						<input type="hidden" name="action" value="okcts_settings" />
+						<input type="hidden" name="okcts_do" value="cleanup_data" />
+						<input type="hidden" name="cleanup_module" value="<?php echo esc_attr( $ok_ask ); ?>" />
+						<?php wp_nonce_field( 'okcts_settings' ); ?>
+						<button type="submit" name="cleanup_decision" value="delete" class="ok-button" style="background:#b91c1c;color:#fff;border-color:#b91c1c;">
+							<?php echo esc_html( $ok_ask_info[ $ok_ask ]['delete'] ); ?>
+						</button>
+						<button type="submit" name="cleanup_decision" value="keep" class="ok-button ok-button-secondary">
+							<?php esc_html_e( 'Keep data', 'oikode-ct-suite' ); ?>
+						</button>
+					</form>
+				</div>
+			</div>
 			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="okcts_settings" />
@@ -199,7 +247,7 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 					</div>
 					<div class="ok-card-body">
 						<p class="ok-form-description">
-							<?php esc_html_e( 'Optional data sources – off by default. Details are configured in the respective module area; disabling a module with existing data asks whether to keep it.', 'oikode-ct-suite' ); ?>
+							<?php esc_html_e( 'Optional data sources – off by default. Disabling removes the module’s menu entries and output; existing data is only deleted after confirmation.', 'oikode-ct-suite' ); ?>
 						</p>
 						<table class="ok-form-table">
 							<tr>
@@ -209,7 +257,16 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 										<input type="checkbox" id="groups_enabled" name="groups_enabled" value="1" <?php checked( ! empty( $ok_ms['groups_enabled'] ) ); ?>>
 										<?php esc_html_e( 'Sync group base data (name, description, meeting time, image)', 'oikode-ct-suite' ); ?>
 									</label>
-									<span class="ok-form-description"><?php esc_html_e( 'Details under “Groups”.', 'oikode-ct-suite' ); ?></span>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="groups_persons_enabled"><?php esc_html_e( 'Group leaders', 'oikode-ct-suite' ); ?></label></th>
+								<td>
+									<label style="display:inline-flex;align-items:center;gap:8px;">
+										<input type="checkbox" id="groups_persons_enabled" name="groups_persons_enabled" value="1" <?php checked( ! empty( $ok_ms['groups_persons_enabled'] ) ); ?>>
+										<?php esc_html_e( 'Sync leaders and contact persons (name, role, photo)', 'oikode-ct-suite' ); ?>
+									</label>
+									<span class="ok-form-description"><?php esc_html_e( 'Only applies when the groups module is enabled. Turning this off removes stored person data at the next sync.', 'oikode-ct-suite' ); ?></span>
 								</td>
 							</tr>
 							<tr>
@@ -219,7 +276,6 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 										<input type="checkbox" id="agenda_enabled" name="agenda_enabled" value="1" <?php checked( ! empty( $ok_ms['agenda_enabled'] ) ); ?>>
 										<?php esc_html_e( 'Sync agendas and songs', 'oikode-ct-suite' ); ?>
 									</label>
-									<span class="ok-form-description"><?php esc_html_e( 'Details under “Data → Agenda”.', 'oikode-ct-suite' ); ?></span>
 								</td>
 							</tr>
 							<tr>
@@ -229,7 +285,16 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 										<input type="checkbox" id="posts_enabled" name="posts_enabled" value="1" <?php checked( ! empty( $ok_ms['posts_enabled'] ) ); ?>>
 										<?php esc_html_e( 'Sync posts', 'oikode-ct-suite' ); ?>
 									</label>
-									<span class="ok-form-description"><?php esc_html_e( 'Details under “Posts”.', 'oikode-ct-suite' ); ?></span>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="services_persons_enabled"><?php esc_html_e( 'Service persons', 'oikode-ct-suite' ); ?></label></th>
+								<td>
+									<label style="display:inline-flex;align-items:center;gap:8px;">
+										<input type="checkbox" id="services_persons_enabled" name="services_persons_enabled" value="1" <?php checked( ! empty( $ok_ms['services_persons_enabled'] ) ); ?>>
+										<?php esc_html_e( 'Show person details for services', 'oikode-ct-suite' ); ?>
+									</label>
+									<span class="ok-form-description"><?php esc_html_e( 'Stores the person ID and the ChurchTools photo of the assigned person; disabled = only the name.', 'oikode-ct-suite' ); ?></span>
 								</td>
 							</tr>
 						</table>
