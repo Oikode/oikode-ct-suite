@@ -82,11 +82,12 @@ final class Addons {
 	 */
 	public const FAMILY = [
 		'oikode-youtube' => [
-			'file'  => 'oikode-youtube/oikode-youtube.php',
-			'name'  => 'oikode-youtube',
-			'title' => 'Oikode YouTube',
-			'zip'   => 'https://github.com/Oikode/oikode-youtube/releases/latest/download/oikode-youtube.zip',
-			'label' => 'WordPress',
+			'file'   => 'oikode-youtube/oikode-youtube.php',
+			'name'   => 'oikode-youtube',
+			'title'  => 'Oikode YouTube',
+			'zip'    => 'https://github.com/Oikode/oikode-youtube/releases/latest/download/oikode-youtube.zip',
+			'label'  => 'WordPress',
+			'listed' => false,
 		],
 		'oikode-forms' => [
 			'file'  => 'oikode-forms/oikode-forms.php',

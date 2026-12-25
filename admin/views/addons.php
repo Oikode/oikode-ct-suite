@@ -118,6 +118,9 @@ $ok_ad = Addons::instance();
 				continue;
 			}
 			$ok_fstatus = $ok_ad->status( $ok_fkey );
+			if ( isset( $ok_fa['listed'] ) && ! $ok_fa['listed'] && 'missing' === $ok_fstatus ) {
+				continue;
+			}
 			?>
 			<tr class="<?php echo 'active' === $ok_fstatus ? 'active' : 'inactive'; ?>">
 				<td class="plugin-title column-primary">
