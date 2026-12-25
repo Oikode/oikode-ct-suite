@@ -2943,3 +2943,6 @@ msgstr "Dienst-Personen"
 
 msgid "Stores the person ID and the ChurchTools photo of the assigned person; disabled = only the name."
 msgstr "Speichert Personen-ID und ChurchTools-Foto der zugeordneten Person; aus = nur der Name."
+
+msgid "Activation"
+msgstr "Aktivierung"

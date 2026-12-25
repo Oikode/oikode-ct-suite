@@ -14,14 +14,15 @@ defined( 'ABSPATH' ) || exit;
 
 // Gruppen (Reihenfolge = Anzeige-Reihenfolge).
 $ok_groups = [
-	'allgemein'  => __( 'General', 'oikode-ct-suite' ),
+	'module'     => __( 'Modules', 'oikode-ct-suite' ),
 	'verbindung' => __( 'Connection', 'oikode-ct-suite' ),
 	'sync'       => __( 'Sync', 'oikode-ct-suite' ),
+	'allgemein'  => __( 'General', 'oikode-ct-suite' ),
 ];
 
 // Sektionen: label, group ('' = ohne Gruppe, direkte Ebene).
 $ok_sections = [
-	'module'    => [ 'label' => __( 'Modules', 'oikode-ct-suite' ),                   'group' => 'allgemein' ],
+	'module'    => [ 'label' => __( 'Activation', 'oikode-ct-suite' ),                 'group' => 'module' ],
 	'zeiten'    => [ 'label' => __( 'Times', 'oikode-ct-suite' ),                    'group' => 'allgemein' ],
 	'logging'   => [ 'label' => __( 'Logging', 'oikode-ct-suite' ),                  'group' => 'allgemein' ],
 	'presets'   => [ 'label' => __( 'Shortcode presets', 'oikode-ct-suite' ),         'group' => 'allgemein' ],
