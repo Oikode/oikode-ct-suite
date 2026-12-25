@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.3
+- Gemeinsame Gutenberg-Kategorie „oikode" für alle Oikode-Plugins (Blöcke aus „oikode-ct-suite" umgezogen, dedupe-sicher)
+- Addons-Seite: neue Tabelle „More Oikode plugins" (oikode-youtube, oikode-forms, oikode-forms-elementor) mit Ein-Klick-Installation aus GitHub-Releases
 ## 0.15.2
 - Public API: `okcts_module_enabled($module)` — Addons können prüfen, ob ein Modul aktiv ist (Elementor versteckt deaktivierte Widgets damit aus dem Panel)
 
