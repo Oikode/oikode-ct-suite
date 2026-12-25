@@ -2964,3 +2964,6 @@ msgstr "Standard-Bild wählen"
 
 msgid "Default image – fallback for events and calendars without their own image."
 msgstr "Standard-Bild – Fallback für Termine und Kalender ohne eigenes Bild."
+
+msgid "ChurchTools: Preset"
+msgstr "ChurchTools: Preset"

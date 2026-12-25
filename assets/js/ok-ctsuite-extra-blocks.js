@@ -592,4 +592,56 @@
 			save: function () { return null; }
 		} );
 	} )();
+
+	// Preset-Block: rendert ein im Preset-Manager gespeichertes Attribut-Set.
+	( function () {
+		var PanelBody = wp.components.PanelBody;
+		var presets = ( blocks && blocks.presets ) || [];
+
+		wp.blocks.registerBlockType( 'oikode-ct-suite/preset', {
+			apiVersion: 3,
+			title: __( 'ChurchTools: Preset', 'oikode-ct-suite' ),
+			icon: 'star-filled',
+			category: 'oikode-ct-suite',
+			attributes: {
+				preset: { type: 'string', default: '' },
+				class: { type: 'string', default: '' }
+			},
+			edit: function ( props ) {
+				var attributes = props.attributes;
+				var setAttributes = props.setAttributes;
+				var blockProps = useBlockProps();
+
+				return el( 'div', blockProps,
+					el( InspectorControls, {},
+						el( PanelBody, { title: __( 'Preset', 'oikode-ct-suite' ), initialOpen: true },
+							el( SelectControl, {
+								label: __( 'Preset', 'oikode-ct-suite' ),
+								value: attributes.preset || '',
+								options: [ { label: __( '— Choose preset —', 'oikode-ct-suite' ), value: '' } ].concat(
+									presets.map( function ( p ) { return { label: p.name, value: p.id }; } )
+								),
+								onChange: function ( v ) { setAttributes( { preset: v } ); }
+							} ),
+							presets.length === 0 ? el( 'p', { className: 'ok-form-description' },
+								__( 'No presets yet – create them under ChurchTools → Shortcodes → Presets.', 'oikode-ct-suite' )
+							) : null,
+							el( TextControl, {
+								label: __( 'Additional CSS class', 'oikode-ct-suite' ),
+								value: attributes.class || '',
+								onChange: function ( v ) { setAttributes( { class: v } ); }
+							} )
+						)
+					),
+					attributes.preset ? el( ServerSideRender, {
+						block: 'oikode-ct-suite/preset',
+						attributes: attributes
+					} ) : el( 'p', { className: 'ok-form-description' },
+						__( 'Choose a preset in the block settings.', 'oikode-ct-suite' )
+					)
+				);
+			},
+			save: function () { return null; }
+		} );
+	} )();
 } )( window.wp );

@@ -484,6 +484,25 @@ final class Blocks {
 			'render_callback'  => [ $this, 'render_groups' ],
 			'editor_script'    => 'ok-ctsuite-extra-blocks',
 		] );
+
+		// Preset-Block: rendert ein gespeichertes Preset (okcts_events-Attribute).
+		register_block_type( 'oikode-ct-suite/preset', [
+			'api_version'      => 3,
+			'title'            => esc_html__( 'ChurchTools: Preset', 'oikode-ct-suite' ),
+			'icon'             => 'star-filled',
+			'category'         => 'oikode-ct-suite',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => [
+				'preset' => [ 'type' => 'string', 'default' => '' ],
+				'class'  => [ 'type' => 'string', 'default' => '' ],
+			],
+			'render_callback'  => [ $this, 'render_preset' ],
+			'editor_script'    => 'ok-ctsuite-extra-blocks',
+		] );
 	}
 
 	public function register_category( array $categories ): array {
@@ -726,6 +745,29 @@ final class Blocks {
 			return do_shortcode( $sc );
 		} catch ( \Throwable $e ) {
 			Logger::error( 'block_render', 'Gruppen-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '';
+		}
+	}
+
+	/** Preset-Block: rendert das gespeicherte Preset als okcts_events-Shortcode. */
+	public function render_preset( array $attributes ): string {
+		try {
+			$id     = (string) ( $attributes['preset'] ?? '' );
+			$preset = Presets::all()[ $id ] ?? null;
+			if ( null === $preset ) {
+				return '';
+			}
+			$atts   = (array) $preset['atts'];
+			$class  = sanitize_html_class( (string) ( $attributes['class'] ?? '' ) );
+			if ( '' !== $class ) {
+				$atts['class'] = trim( (string) ( $atts['class'] ?? '' ) . ' ' . $class );
+			}
+			Shortcodes::set_pending_custom_css( (string) ( $atts['custom_css'] ?? '' ) );
+			$html = do_shortcode( Presets::to_shortcode( $atts ) );
+			Shortcodes::set_pending_custom_css( '' );
+			return $html;
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Preset-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
 			return '';
 		}
 	}
