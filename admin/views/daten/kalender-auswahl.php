@@ -90,6 +90,33 @@ $ok_hidden_count = count( $ok_calendars ) - count( $ok_filtered );
 					?>
 				</p>
 
+				<?php
+				$ok_def_img_id  = (int) $ok_conn->get( 'default_image_id', 0 );
+				$ok_def_img_url = $ok_def_img_id ? ( wp_get_attachment_image_url( $ok_def_img_id, 'thumbnail' ) ?: wp_get_attachment_url( $ok_def_img_id ) ) : '';
+				?>
+				<div class="ok-media-field" style="flex-direction:row;align-items:center;gap:10px;margin:0 0 14px;">
+					<input type="hidden" class="ok-media-id" name="default_image_id" value="<?php echo esc_attr( (string) $ok_def_img_id ); ?>">
+					<div class="ok-media-preview" style="flex:none;">
+						<?php if ( $ok_def_img_url ) : ?>
+							<img src="<?php echo esc_url( $ok_def_img_url ); ?>" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;">
+						<?php else : ?>
+							<span class="ok-form-description"><?php esc_html_e( 'No image', 'oikode-ct-suite' ); ?></span>
+						<?php endif; ?>
+					</div>
+					<div>
+						<div style="display:flex;gap:6px;flex-wrap:wrap;">
+							<button type="button" class="ok-button ok-button-secondary ok-button-small ok-media-select" data-title="<?php esc_attr_e( 'Choose default image', 'oikode-ct-suite' ); ?>">
+								<svg class="ok-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+								<?php esc_html_e( 'Choose', 'oikode-ct-suite' ); ?>
+							</button>
+							<button type="button" class="ok-button ok-button-danger ok-button-small ok-media-remove" <?php echo $ok_def_img_id ? '' : 'style="display:none;"'; ?>>
+								<?php esc_html_e( 'Remove', 'oikode-ct-suite' ); ?>
+							</button>
+						</div>
+						<span class="ok-form-description"><?php esc_html_e( 'Default image – fallback for events and calendars without their own image.', 'oikode-ct-suite' ); ?></span>
+					</div>
+				</div>
+
 				<table class="ok-table">
 					<thead>
 						<tr>

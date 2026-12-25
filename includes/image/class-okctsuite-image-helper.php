@@ -5,15 +5,15 @@
  * Priorität:
  *   1. Event-Bild (image_attachment_id → image_url)
  *   2. Kalender-Bild (calendar_image_id)
- *   3. Gebündeltes Dummy-Bild (assets/images/fallback-event-image.jpg)
- *
- * Portiert aus churchtools-suite Image_Helper (ohne globales
- * Fallback-Bild – das wurde bewusst weggelassen).
+ *   3. Globales Standard-Bild (default_image_id)
+ *   4. Gebündeltes Dummy-Bild (assets/images/fallback-event-image.jpg)
  *
  * @package Oikode\CtSuite
  */
 
 namespace Oikode\CtSuite\Image;
+
+use Oikode\CtSuite\Api\Connection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,7 +52,16 @@ final class ImageHelper {
 			}
 		}
 
-		// 3. Dummy-Bild.
+		// 3. Globales Standard-Bild (Einstellung).
+		$default_id = (int) Connection::instance()->get( 'default_image_id', 0 );
+		if ( $default_id ) {
+			$url = wp_get_attachment_image_url( $default_id, $size );
+			if ( $url ) {
+				return self::normalize_scheme( (string) $url );
+			}
+		}
+
+		// 4. Dummy-Bild.
 		return OKCTS_URL . 'assets/images/fallback-event-image.jpg';
 	}
 

@@ -2958,3 +2958,9 @@ msgstr "Personendaten synchronisieren (Leiter/Kontaktpersonen und Dienst-Persone
 
 msgid "Used by group leaders (requires the groups module) and service person details. Turning this off removes stored person data at the next sync."
 msgstr "Wird von Gruppen-Leitern (benötigt das Gruppen-Modul) und Personendetails bei Diensten genutzt. Abschalten entfernt gespeicherte Personendaten beim nächsten Sync."
+
+msgid "Choose default image"
+msgstr "Standard-Bild wählen"
+
+msgid "Default image – fallback for events and calendars without their own image."
+msgstr "Standard-Bild – Fallback für Termine und Kalender ohne eigenes Bild."

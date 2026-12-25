@@ -53,6 +53,7 @@ final class Connection {
 		'posts_target_type' => 'cpt',
 		'posts_group_ids'  => [],
 		'posts_category_ids' => [],
+		'default_image_id' => 0,
 	];
 
 	private static ?Connection $instance = null;

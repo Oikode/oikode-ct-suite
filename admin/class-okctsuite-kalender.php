@@ -84,6 +84,11 @@ final class Kalender {
 			? array_map( 'absint', wp_unslash( $_POST['calendar_images'] ) )
 			: [];
 
+		// Globales Standard-Bild (Fallback hinter Event- und Kalenderbild).
+		Connection::instance()->update( [
+			'default_image_id' => isset( $_POST['default_image_id'] ) ? absint( $_POST['default_image_id'] ) : 0,
+		] );
+
 		$repo = new CalendarsRepository();
 		foreach ( $repo->all() as $calendar ) {
 			$ct_id = (string) $calendar->calendar_id;
