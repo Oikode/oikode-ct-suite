@@ -748,3 +748,6 @@
 
 ### Added
 - Grundstruktur angelegt (Platzhalter)
+
+## 0.15.1
+- Admin-Menüeintrag umbenannt: „Integration Suite" → „Oikode ChurchTools"
