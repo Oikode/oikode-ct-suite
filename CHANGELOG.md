@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.1
+- Admin-Menüeintrag umbenannt: „Integration Suite" → „Oikode ChurchTools"
+
 ## 0.15.0
 
 ### Added
