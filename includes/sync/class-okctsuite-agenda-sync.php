@@ -96,6 +96,9 @@ final class AgendaSync {
 			}
 		}
 
+		// Lieder entfernen, die keine Agenda mehr referenziert.
+		$stats['songs_removed'] = $this->songs->delete_orphans();
+
 		SyncState::record( 'agendas', $stats );
 		Logger::info( 'agenda_sync', 'Agenda-Sync abgeschlossen', $stats );
 

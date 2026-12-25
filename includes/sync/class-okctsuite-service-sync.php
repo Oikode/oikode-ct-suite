@@ -43,13 +43,15 @@ final class ServiceSync {
 			return $rows;
 		}
 
-		$stats = [ 'total' => count( $rows ), 'inserted' => 0, 'updated' => 0, 'errors' => 0 ];
+		$stats = [ 'total' => count( $rows ), 'inserted' => 0, 'updated' => 0, 'removed' => 0, 'errors' => 0 ];
+		$seen  = [];
 
 		foreach ( $rows as $group ) {
 			if ( empty( $group['id'] ) || empty( $group['name'] ) ) {
 				$stats['errors']++;
 				continue;
 			}
+			$seen[] = (string) $group['id'];
 			$result = $this->import_group( $group );
 			if ( is_wp_error( $result ) ) {
 				$stats['errors']++;
@@ -59,6 +61,9 @@ final class ServiceSync {
 				$stats['updated']++;
 			}
 		}
+
+		// In CT gelöschte Dienst-Gruppen lokal entfernen.
+		$stats['removed'] = $this->groups->delete_not_in( $seen );
 
 		SyncState::record( 'service_groups', $stats );
 		Logger::info( 'service_sync', 'Service-Gruppen-Sync abgeschlossen', $stats );
@@ -81,9 +86,13 @@ final class ServiceSync {
 			return $rows;
 		}
 
-		$stats = [ 'total' => count( $rows ), 'inserted' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => 0 ];
+		$stats = [ 'total' => count( $rows ), 'inserted' => 0, 'updated' => 0, 'skipped' => 0, 'removed' => 0, 'errors' => 0 ];
+		$seen  = [];
 
 		foreach ( $rows as $service ) {
+			if ( ! empty( $service['id'] ) ) {
+				$seen[] = (string) $service['id'];
+			}
 			if ( ! empty( $selected_groups ) ) {
 				$group_id = isset( $service['serviceGroupId'] ) ? (string) $service['serviceGroupId'] : '';
 				if ( '' === $group_id || ! in_array( $group_id, $selected_groups, true ) ) {
@@ -106,6 +115,9 @@ final class ServiceSync {
 				$stats['updated']++;
 			}
 		}
+
+		// In CT gelöschte Dienste lokal entfernen.
+		$stats['removed'] = $this->services->delete_not_in( $seen );
 
 		SyncState::record( 'services', $stats );
 		Logger::info( 'service_sync', 'Dienste-Sync abgeschlossen', $stats );

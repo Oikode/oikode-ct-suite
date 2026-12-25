@@ -38,9 +38,13 @@ final class CalendarSync {
 			return $rows;
 		}
 
-		$stats = [ 'total' => count( $rows ), 'inserted' => 0, 'updated' => 0, 'errors' => 0 ];
+		$stats = [ 'total' => count( $rows ), 'inserted' => 0, 'updated' => 0, 'removed' => 0, 'errors' => 0 ];
+		$seen  = [];
 
 		foreach ( $rows as $calendar_data ) {
+			if ( ! empty( $calendar_data['id'] ) ) {
+				$seen[] = (string) $calendar_data['id'];
+			}
 			$result = $this->import_calendar( $calendar_data );
 			if ( is_wp_error( $result ) ) {
 				$stats['errors']++;
@@ -52,6 +56,9 @@ final class CalendarSync {
 				$stats['updated']++;
 			}
 		}
+
+		// In CT gelöschte Kalender lokal entfernen.
+		$stats['removed'] = $this->repo->delete_not_in( $seen );
 
 		SyncState::record( 'calendars', $stats );
 		Logger::info( 'calendar_sync', 'Kalender-Sync abgeschlossen', $stats );

@@ -71,12 +71,16 @@ final class EventSync {
 			'events_inserted'     => 0,
 			'events_updated'      => 0,
 			'events_skipped'      => 0,
+			'events_removed'      => 0,
 			'services_imported'   => 0,
 			'errors'              => 0,
 		];
 
+		$seen       = [];
+		$synced_cal = [];
+
 		foreach ( $calendar_ids as $calendar_id ) {
-			$result = $this->sync_calendar( (string) $calendar_id, (string) $args['from'], (string) $args['to'] );
+			$result = $this->sync_calendar( (string) $calendar_id, (string) $args['from'], (string) $args['to'], $seen );
 
 			if ( is_wp_error( $result ) ) {
 				Logger::error( 'event_sync', sprintf( 'Kalender %s fehlgeschlagen', $calendar_id ), [ 'error' => $result->get_error_message() ] );
@@ -84,12 +88,17 @@ final class EventSync {
 				continue;
 			}
 
+			$synced_cal[] = (string) $calendar_id;
 			$stats['calendars_processed']++;
 			$stats['appointments_found'] += $result['appointments_found'];
 			$stats['events_inserted']    += $result['events_inserted'];
 			$stats['events_updated']     += $result['events_updated'];
 			$stats['events_skipped']     += $result['events_skipped'];
 		}
+
+		// In CT gelöschte Termine entfernen – nur für erfolgreich
+		// synchronisierte Kalender (Fehler → nichts anfassen).
+		$stats['events_removed'] = $this->events->delete_not_in( $seen, (string) $args['from'], (string) $args['to'], $synced_cal );
 
 		// Event-Dienste: /events-Lauf mit include=eventServices, den
 		// gerade importierten Terminen (appointment_id + start) zugeordnet.
@@ -104,8 +113,12 @@ final class EventSync {
 		return $stats;
 	}
 
-	/** @return array<string,int>|\WP_Error */
-	private function sync_calendar( string $calendar_id, string $from, string $to ): array|\WP_Error {
+	/**
+	 * @param array<int,string> $seen Sammelt die von CT gelieferten Schlüssel
+	 *                                (appointment_id|start) für den Lösch-Abgleich.
+	 * @return array<string,int>|\WP_Error
+	 */
+	private function sync_calendar( string $calendar_id, string $from, string $to, array &$seen ): array|\WP_Error {
 		$rows = $this->client->get( "/calendars/{$calendar_id}/appointments", [
 			'from'     => $from,
 			'to'       => $to,
@@ -145,6 +158,8 @@ final class EventSync {
 			if ( false === $start_ts || $start_ts < $from_ts || $start_ts > $to_ts ) {
 				continue;
 			}
+
+			$seen[] = (string) $row['appointment_id'] . '|' . (string) $row['start_datetime'];
 
 			$exists = $this->events->exists( (string) $row['appointment_id'], (string) $row['start_datetime'] );
 

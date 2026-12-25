@@ -63,4 +63,11 @@ final class SongsRepository {
 		global $wpdb;
 		return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $this->table() ); // phpcs:ignore
 	}
+
+	/** Lieder entfernen, die kein Agenda-Eintrag mehr referenziert. */
+	public function delete_orphans(): int {
+		global $wpdb;
+		$items = $wpdb->prefix . 'okct_agenda_items';
+		return (int) $wpdb->query( 'DELETE FROM ' . $this->table() . " WHERE song_id NOT IN (SELECT DISTINCT song_id FROM {$items} WHERE song_id IS NOT NULL)" ); // phpcs:ignore
+	}
 }

@@ -80,4 +80,15 @@ final class ServiceGroupsRepository {
 			[ 'service_group_id' => $service_group_id ]
 		);
 	}
+
+	/** Dienst-Gruppen entfernen, die in CT nicht mehr existieren. @param array<int,string> $keep_group_ids */
+	public function delete_not_in( array $keep_group_ids ): int {
+		global $wpdb;
+		$keep = array_filter( array_map( 'strval', $keep_group_ids ) );
+		if ( ! $keep ) {
+			return 0;
+		}
+		$in = "'" . implode( "','", array_map( 'esc_sql', $keep ) ) . "'";
+		return (int) $wpdb->query( 'DELETE FROM ' . $this->table() . ' WHERE service_group_id NOT IN (' . $in . ')' ); // phpcs:ignore
+	}
 }

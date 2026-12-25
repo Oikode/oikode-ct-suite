@@ -89,4 +89,15 @@ final class CalendarsRepository {
 			[ 'calendar_id' => $calendar_id ]
 		);
 	}
+
+	/** Kalender entfernen, die in CT nicht mehr existieren. @param array<int,string> $keep_calendar_ids */
+	public function delete_not_in( array $keep_calendar_ids ): int {
+		global $wpdb;
+		$keep = array_filter( array_map( 'strval', $keep_calendar_ids ) );
+		if ( ! $keep ) {
+			return 0;
+		}
+		$in = "'" . implode( "','", array_map( 'esc_sql', $keep ) ) . "'";
+		return (int) $wpdb->query( 'DELETE FROM ' . $this->table() . ' WHERE calendar_id NOT IN (' . $in . ')' ); // phpcs:ignore
+	}
 }

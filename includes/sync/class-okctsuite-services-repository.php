@@ -81,4 +81,15 @@ final class ServicesRepository {
 			[ 'service_id' => $service_id ]
 		);
 	}
+
+	/** Dienste entfernen, die in CT nicht mehr existieren. @param array<int,string> $keep_service_ids */
+	public function delete_not_in( array $keep_service_ids ): int {
+		global $wpdb;
+		$keep = array_filter( array_map( 'strval', $keep_service_ids ) );
+		if ( ! $keep ) {
+			return 0;
+		}
+		$in = "'" . implode( "','", array_map( 'esc_sql', $keep ) ) . "'";
+		return (int) $wpdb->query( 'DELETE FROM ' . $this->table() . ' WHERE service_id NOT IN (' . $in . ')' ); // phpcs:ignore
+	}
 }

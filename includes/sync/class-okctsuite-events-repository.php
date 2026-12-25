@@ -128,6 +128,31 @@ final class EventsRepository {
 	}
 
 	/** Einzelnen Termin per lokaler DB-ID laden. */
+	/**
+	 * Termine entfernen, die CT im Sync-Fenster nicht mehr liefert.
+	 * Es werden nur Zeilen erfolgreich synchronisierter Kalender bereinigt.
+	 *
+	 * @param array<int,string> $seen_keys    Schlüssel „appointment_id|start_datetime".
+	 * @param array<int,string> $calendar_ids Erfolgreich synchronisierte Kalender.
+	 */
+	public function delete_not_in( array $seen_keys, string $from, string $to, array $calendar_ids ): int {
+		global $wpdb;
+		$cals = array_filter( array_map( 'strval', $calendar_ids ) );
+		if ( ! $cals ) {
+			return 0;
+		}
+		$cal_in = "'" . implode( "','", array_map( 'esc_sql', $cals ) ) . "'";
+		$where  = 'calendar_id IN (' . $cal_in . ')'
+			. $wpdb->prepare( ' AND start_datetime >= %s AND start_datetime <= %s', $from . ' 00:00:00', $to . ' 23:59:59' );
+
+		if ( $seen_keys ) {
+			$keys_in = "'" . implode( "','", array_map( 'esc_sql', $seen_keys ) ) . "'";
+			$where  .= " AND CONCAT(appointment_id,'|',start_datetime) NOT IN (" . $keys_in . ')';
+		}
+
+		return (int) $wpdb->query( 'DELETE FROM ' . $this->table() . ' WHERE ' . $where ); // phpcs:ignore
+	}
+
 	public function get_by_id( int $id ) {
 		global $wpdb;
 		if ( $id <= 0 ) {
