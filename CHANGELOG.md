@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.2
+- Public API: `okcts_module_enabled($module)` — Addons können prüfen, ob ein Modul aktiv ist (Elementor versteckt deaktivierte Widgets damit aus dem Panel)
+
 ## 0.15.1
 - Admin-Menüeintrag umbenannt: „Integration Suite" → „Oikode ChurchTools"
 

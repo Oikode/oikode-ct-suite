@@ -113,3 +113,17 @@ if ( ! function_exists( 'okcts_render_preset' ) ) {
 		return do_shortcode( sprintf( '[okcts_preset id="%s"]', esc_attr( $id ) ) );
 	}
 }
+
+if ( ! function_exists( 'okcts_module_enabled' ) ) {
+	/**
+	 * Modul aktiv? ('agenda'|'groups'|'posts'|'persons')
+	 * Unbekannte Module gelten als aktiv (kein Flag → kein Gate).
+	 */
+	function okcts_module_enabled( string $module ): bool {
+		static $known = [ 'agenda', 'groups', 'posts', 'persons' ];
+		if ( ! in_array( $module, $known, true ) ) {
+			return true;
+		}
+		return (bool) \Oikode\CtSuite\Api\Connection::instance()->get( $module . '_enabled', false );
+	}
+}
