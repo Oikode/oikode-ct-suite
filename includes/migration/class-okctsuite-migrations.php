@@ -21,7 +21,7 @@
 
 namespace Oikode\CtSuite\Migration;
 
-use Oikode\CtSuite\Logger;
+use Oikode\CtSuite\Api\Logger;
 
 defined( 'ABSPATH' ) || exit;
 

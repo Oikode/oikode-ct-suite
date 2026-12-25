@@ -19,7 +19,7 @@ namespace Oikode\CtSuite\Sync;
 use Oikode\CtSuite\Api\Connection;
 use Oikode\CtSuite\Api\CtClient;
 use Oikode\CtSuite\Image\ImageImporter;
-use Oikode\CtSuite\Logger;
+use Oikode\CtSuite\Api\Logger;
 
 defined( 'ABSPATH' ) || exit;
 
