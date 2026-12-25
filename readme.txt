@@ -90,7 +90,8 @@ Das vollständige Changelog steht in [CHANGELOG.md](CHANGELOG.md) bzw. in den [G
 = 0.14.0 =
 * Orte-Modul: kuratierte Adress-Entitaeten (eigene Tabelle), Termine automatisch verknuepft, Parent-Erbe fuer Raeume, Geocoding via OpenStreetMap, Maps-Links nur bei echter Adresse
 * Kalender: Besucher-Filterleiste nach Kalender (show_filter)
-* Addons-Seite: WPBakery, Divi 5, Beaver Builder, Bricks registriert
+* Addons-Seite: WPBakery, Divi 5, Beaver Builder, Bricks registriert; lesbare Plugin-Namen + installierte Versionen
+* Fix: WP-Link-Buttons im Admin wurden von der Linkfarben-Regel eingefaerbt (unlesbar)
 
 = 0.13.2 =
 * Opt-in-Notice im Brand-Look
