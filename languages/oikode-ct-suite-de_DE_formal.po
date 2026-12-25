@@ -2832,3 +2832,27 @@ msgstr "Adresse"
 
 msgid "Map"
 msgstr "Karte"
+
+msgid "Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr."
+msgstr "Suite zur Anbindung an ChurchTools APIs – Kalender, Termine, Dienste und mehr."
+
+msgid "%1$d posts with %2$d occurrences found in Elementor/meta data. Legacy widgets become okcts_events widgets (or shortcode widgets when the Elementor addon is inactive); shortcodes in widget settings and meta fields are replaced."
+msgstr "%1$d Beiträge mit %2$d Vorkommen gefunden. Legacy-Widgets werden zu okcts_events-Widgets (oder Shortcode-Widgets, wenn das Elementor-Addon inaktiv ist); Shortcodes in Widget-Einstellungen und Meta-Feldern werden ersetzt."
+
+msgid "Zip"
+msgstr "PLZ"
+
+msgid "City"
+msgstr "Ort"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Usage info"
+msgstr "Nutzungsinfos"
+
+msgid "Share anonymous usage info with oikode.de"
+msgstr "Anonyme Nutzungsinfos mit oikode.de teilen"
+
+msgid "Off by default. When enabled, the plugin sends site URL, WordPress/PHP/plugin versions, locale and multisite flag to oikode.de on activation and version updates. No content, no user or ChurchTools data."
+msgstr "Standardmäßig aus. Wenn aktiv, sendet das Plugin bei Aktivierung und Versions-Updates Site-URL, WordPress-/PHP-/Plugin-Versionen, Sprache und Multisite-Flag an oikode.de. Keine Inhalte, keine Nutzer- oder ChurchTools-Daten."
