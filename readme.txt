@@ -4,7 +4,7 @@ Tags: churchtools, kirche, kalender, termine, events, api
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 0.14.1
+Stable tag: 0.15.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -86,6 +86,16 @@ Beim Aktivieren und nach einem Plugin-Update sendet die Suite **einmalig eine an
 == Changelog ==
 
 Das vollständige Changelog steht in [CHANGELOG.md](CHANGELOG.md) bzw. in den [GitHub-Releases](https://github.com/Oikode/oikode-ct-suite/releases).
+
+= 0.15.0 =
+* Zentrale Modul-Schalter (Einstellungen → Module): Gruppen, Personen, Agenda, Beiträge – steuern Ausgabe, Admin-Menü und Sync, inkl. Lösch-Rückfrage bei Bestandsdaten
+* Neuer „ChurchTools: Preset"-Block + [okcts_preset]-Shortcode – gespeicherte Presets an jeder Stelle einfügbar und zentral pflegbar; Preset-Element in allen Builder-Addons
+* Globales Standard-Fallback-Bild (Event → Kalender → Standard → Dummy)
+* Mehrtägige Termine mit Datumsbereich in allen Ansichten; laufende Termine erscheinen in kommenden Listen
+* Sync entfernt CT-seitig gelöschte Daten (Termine, Kalender, Dienste, Lieder)
+* Admin-Menü neu sortiert (Einstellungen an 2. Stelle); Addons-Liste zeigt vorerst nur Elementor
+* Deaktivierte Module verstecken ihre Blöcke im Inserter und liefern keine Frontend-Ausgabe
+* i18n-Vervollständigung de_DE + de_DE_formal
 
 = 0.14.1 =
 * Hotfix: Fatal Error beim Upgrade-Migrations-Lauf (falscher Logger-Namespace in Migrations + PostSync) behoben

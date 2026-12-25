@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.15.0
+
+### Added
+- **Zentrale Modul-Schalter** unter *Einstellungen → Module* (eigene Nav-Gruppe): Gruppen, Personen (eigener Schalter), Agenda, Beiträge — steuern Ausgabe (deaktivierte Module liefern leere Shortcode-/Block-Ausgabe), Admin-Menü-Einträge und Sync; beim Deaktivieren mit Bestandsdaten erscheint eine Löschen-oder-Behalten-Rückfrage
+- **Gutenberg-Block „ChurchTools: Preset"** + Shortcode `[okcts_preset id="…" class="…"]`: rendert ein gespeichertes Preset aus dem Manager — nur die Preset-ID wird gespeichert, zentrale Änderungen wirken überall; in allen 5 Builder-Addons als eigenes „CT Preset"-Element verfügbar
+- Public API: `okcts_get_presets()`, `okcts_render_preset()`
+- **Globales Standard-Fallback-Bild** unter *Kalender & Termine → Kalender*: neue Fallback-Stufe Event-Bild → Kalender-Bild → Standard-Bild → gebündeltes Dummy
+- **Mehrtägige Termine** zeigen jetzt überall den Datumsbereich: Datumskästen („12–14 Dez", „30.–2. Dez–Jan", „30.12.–2.1."), Zeit-Texte („12.12. – 14.12. · 9:00 – 18:00 Uhr"), Detail-Modal und Einzeltermin-Karte; laufende mehrtägige Termine erscheinen in kommenden Listen (overlap jetzt generell)
+- **Sync entfernt CT-seitig gelöschte Daten**: Termine im Sync-Fenster (nur für erfolgreich geladene Kalender), Kalender-Liste, Dienste, Dienst-Gruppen und verwaiste Lieder
+
+### Changed
+- Admin-Menü neu sortiert: Übersicht, Einstellungen, Kalender & Termine, Orte, Gruppen*, Beiträge*, Shortcodes, Addons, Migration*, Debug
+- Einstellungen-Navigation in Gruppen: Verbindung → Module → Synchronisieren → Allgemein
+- Preset-Manager von den Einstellungen auf die Shortcodes-Seite verschoben (eigene Sektion „Presets")
+- Shortcodes-Seite: Gutenberg-Blöcke-Tabelle in eigene Nav-Sektion verschoben
+- Deaktivierte Module: Agenda-/Gruppen-Blöcke verschwinden aus dem Block-Inserter (bleiben registriert — keine „ungültiger Block"-Fehler für bestehende Inhalte)
+- Unveröffentlichte Builder-Addons (WPBakery, Divi, Beaver, Bricks) erscheinen in der Addons-Liste nur noch, wenn bereits installiert — angezeigt wird vorerst nur Elementor
+
+### Fixed
+- i18n-Vollständigkeit: fehlende msgids (Telemetry-Opt-in, Orte-Felder, Plugin-Header) in de_DE + de_DE_formal ergänzt
+- Hilfetext am Karten-Toggle in der Block-Sidebar entfernt
+
 ## 0.14.0
 
 ### Added

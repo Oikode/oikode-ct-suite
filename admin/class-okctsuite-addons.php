@@ -20,6 +20,8 @@ final class Addons {
 	 * 'detect' ist eine Liste von Kandidaten – einer muss reichen:
 	 *  - 'plugin-dir/file.php'  → Plugin-Datei existiert (aktiv oder inaktiv)
 	 *  - 'theme:slug'           → Theme mit diesem Slug ist installiert
+	 * 'listed' => false versteckt unreleased Addons in Liste/Hinweisen,
+	 * solange sie nicht lokal installiert sind (Status bleibt abrufbar).
 	 */
 	public const ADDONS = [
 		'elementor'      => [
@@ -32,6 +34,7 @@ final class Addons {
 			'dismiss' => 'okcts_addon_el_dismissed',
 		],
 		'wpbakery'       => [
+			'listed'  => false,
 			'detect'  => [ 'js_composer/js_composer.php' ],
 			'file'    => 'oikode-ct-wpbakery/oikode-ct-wpbakery.php',
 			'name'    => 'oikode-ct-wpbakery',
@@ -41,6 +44,7 @@ final class Addons {
 			'dismiss' => 'okcts_addon_wb_dismissed',
 		],
 		'divi'           => [
+			'listed'  => false,
 			'detect'  => [ 'theme:Divi', 'divi-builder/divi-builder.php' ],
 			'file'    => 'oikode-ct-divi/oikode-ct-divi.php',
 			'name'    => 'oikode-ct-divi',
@@ -50,6 +54,7 @@ final class Addons {
 			'dismiss' => 'okcts_addon_dv_dismissed',
 		],
 		'beaver-builder' => [
+			'listed'  => false,
 			'detect'  => [ 'beaver-builder-lite-version/fl-builder.php', 'bb-plugin/fl-builder.php' ],
 			'file'    => 'oikode-ct-beaver-builder/oikode-ct-beaver-builder.php',
 			'name'    => 'oikode-ct-beaver-builder',
@@ -59,6 +64,7 @@ final class Addons {
 			'dismiss' => 'okcts_addon_bb_dismissed',
 		],
 		'bricks'         => [
+			'listed'  => false,
 			'detect'  => [ 'theme:bricks' ],
 			'file'    => 'oikode-ct-bricks/oikode-ct-bricks.php',
 			'name'    => 'oikode-ct-bricks',
@@ -147,7 +153,7 @@ final class Addons {
 			);
 		}
 		foreach ( self::ADDONS as $key => $a ) {
-			if ( ! $this->detected( $key ) || 'active' === $this->status( $key ) ) {
+			if ( ! $this->listed( $key ) || ! $this->detected( $key ) || 'active' === $this->status( $key ) ) {
 				continue;
 			}
 			if ( get_user_meta( get_current_user_id(), $a['dismiss'], true ) ) {
@@ -245,6 +251,18 @@ final class Addons {
 		$upgrader = new \Plugin_Upgrader( $skin );
 		$res      = $upgrader->install( $url, [ 'overwrite_package' => true ] );
 		return ( true === $res ) ? true : new \WP_Error( 'addon_install', 'Installation fehlgeschlagen' );
+	}
+
+	/**
+	 * Im Admin listen? Unreleased Addons ('listed' => false) nur dann,
+	 * wenn sie bereits installiert sind (Status verwalten bleibt möglich).
+	 */
+	public function listed( string $key ): bool {
+		$a = self::ADDONS[ $key ] ?? null;
+		if ( ! $a ) {
+			return false;
+		}
+		return ! empty( $a['listed'] ) || 'missing' !== $this->status( $key );
 	}
 
 	/** Status eines Addons: missing | inactive | active. */

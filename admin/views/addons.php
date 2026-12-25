@@ -29,6 +29,9 @@ $ok_ad = Addons::instance();
 	<tbody>
 		<?php foreach ( Addons::ADDONS as $ok_key => $ok_a ) : ?>
 			<?php
+			if ( ! $ok_ad->listed( $ok_key ) ) {
+				continue;
+			}
 			$ok_status = $ok_ad->status( $ok_key );
 			$ok_detect = $ok_ad->detected( $ok_key );
 			?>
