@@ -86,6 +86,17 @@ final class Locations {
 				}
 				break;
 
+			case 'bulk_delete':
+				$n = 0;
+				foreach ( array_map( 'absint', (array) ( $_POST['ids'] ?? [] ) ) as $bid ) {
+					if ( $bid > 0 ) {
+						$repo->delete( $bid );
+						$n++;
+					}
+				}
+				$msg = 'bulk_deleted_' . $n;
+				break;
+
 			case 'relink':
 				$n   = $repo->relink_events();
 				$msg = 'relinked_' . $n;

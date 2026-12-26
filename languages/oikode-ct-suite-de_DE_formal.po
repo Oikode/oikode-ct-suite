@@ -4488,3 +4488,15 @@ msgstr "Zusätzliche CSS-Klasse"
 #: assets/js/ok-ctsuite-extra-blocks.js:640
 msgid "Choose a preset in the block settings."
 msgstr "Preset in den Block-Einstellungen wählen."
+msgid "Bulk actions"
+msgstr "Massenaktionen"
+
+msgid "Delete selected"
+msgstr "Auswahl löschen"
+
+msgid "%d locations deleted."
+msgstr "%d Orte gelöscht."
+
+msgid "Really delete the selected locations? Linked events keep their current values but lose the reference."
+msgstr "Ausgewählte Orte wirklich löschen? Verknüpfte Termine behalten ihre Werte, verlieren aber die Referenz."
+

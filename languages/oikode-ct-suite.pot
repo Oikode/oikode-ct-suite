@@ -4485,3 +4485,15 @@ msgstr ""
 #: assets/js/ok-ctsuite-grid-blocks.js:87
 msgid "Grid style"
 msgstr ""
+msgid "Bulk actions"
+msgstr ""
+
+msgid "Delete selected"
+msgstr ""
+
+msgid "%d locations deleted."
+msgstr ""
+
+msgid "Really delete the selected locations? Linked events keep their current values but lose the reference."
+msgstr ""
+

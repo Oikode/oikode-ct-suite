@@ -180,9 +180,15 @@ final class Settings {
 			exit;
 		};
 
-		// Löschen hat Vorrang.
+		// Löschen hat Vorrang (einzeln oder als Auswahl).
 		if ( ! empty( $_POST['preset_delete'] ) ) {
 			\Oikode\CtSuite\Presets::delete( sanitize_text_field( wp_unslash( $_POST['preset_delete'] ) ) );
+			$back( 'preset_deleted' );
+		}
+		if ( ! empty( $_POST['preset_delete_ids'] ) ) {
+			foreach ( (array) $_POST['preset_delete_ids'] as $pid ) {
+				\Oikode\CtSuite\Presets::delete( sanitize_text_field( wp_unslash( $pid ) ) );
+			}
 			$back( 'preset_deleted' );
 		}
 

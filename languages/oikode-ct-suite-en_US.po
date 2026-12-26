@@ -2945,3 +2945,15 @@ msgstr "Grid & style"
 msgid "Grid style"
 msgstr "Grid style"
 
+msgid "Bulk actions"
+msgstr "Bulk actions"
+
+msgid "Delete selected"
+msgstr "Delete selected"
+
+msgid "%d locations deleted."
+msgstr "%d locations deleted."
+
+msgid "Really delete the selected locations? Linked events keep their current values but lose the reference."
+msgstr "Really delete the selected locations? Linked events keep their current values but lose the reference."
+

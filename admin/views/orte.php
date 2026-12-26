@@ -28,6 +28,9 @@ $ok_msg_map = [
 	'err_geo'  => [ 'error',   __( 'Geocoding found no result – check street/zip/city or enter coordinates manually.', 'oikode-ct-suite' ) ],
 	'err_name' => [ 'error',   __( 'Name is required.', 'oikode-ct-suite' ) ],
 ];
+if ( str_starts_with( (string) $ok_msg, 'bulk_deleted_' ) ) {
+	$ok_msg_map[ $ok_msg ] = [ 'success', sprintf( /* translators: %d: count */ __( '%d locations deleted.', 'oikode-ct-suite' ), (int) substr( (string) $ok_msg, 13 ) ) ];
+}
 ?>
 <?php
 $ok_page_title = __( 'Locations', 'oikode-ct-suite' );
@@ -136,9 +139,20 @@ $ok_page_desc  = __( 'Curated addresses for event locations. Events are matched 
 		<a class="button" href="<?php echo esc_url( Locations::action_url( 'relink' ) ); ?>"><?php esc_html_e( 'Re-link events', 'oikode-ct-suite' ); ?></a>
 	</p>
 
+	<?php if ( $ok_locs ) : ?>
+	<form id="okcts-bulk-locs" class="ok-bulk-bar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=okcts_location&do=bulk_delete&id=0' ) ); ?>" onsubmit="return this.do.value !== '' && ( this.do.value !== 'bulk_delete' || confirm('<?php echo esc_js( __( 'Really delete the selected locations? Linked events keep their current values but lose the reference.', 'oikode-ct-suite' ) ); ?>') );">
+		<?php wp_nonce_field( 'okcts_location_bulk_delete_0' ); ?>
+		<select name="do">
+			<option value=""><?php esc_html_e( 'Bulk actions', 'oikode-ct-suite' ); ?></option>
+			<option value="bulk_delete"><?php esc_html_e( 'Delete', 'oikode-ct-suite' ); ?></option>
+		</select>
+		<button class="button" type="submit"><?php esc_html_e( 'Apply', 'oikode-ct-suite' ); ?></button>
+	</form>
+	<?php endif; ?>
 	<table class="ok-table widefat striped">
 		<thead>
 			<tr>
+				<th class="ok-bulk-check"><input type="checkbox" onclick="var c=this.checked;this.closest('table').querySelectorAll('.ok-bulk-id').forEach(function(x){x.checked=c;});"></th>
 				<th><?php esc_html_e( 'Name', 'oikode-ct-suite' ); ?></th>
 				<th><?php esc_html_e( 'Name variants', 'oikode-ct-suite' ); ?></th>
 				<th><?php esc_html_e( 'Address', 'oikode-ct-suite' ); ?></th>
@@ -149,7 +163,7 @@ $ok_page_desc  = __( 'Curated addresses for event locations. Events are matched 
 		</thead>
 		<tbody>
 			<?php if ( ! $ok_locs ) : ?>
-				<tr><td colspan="6"><?php esc_html_e( 'No locations yet – they are created automatically during sync when events carry a location name.', 'oikode-ct-suite' ); ?></td></tr>
+				<tr><td colspan="7"><?php esc_html_e( 'No locations yet – they are created automatically during sync when events carry a location name.', 'oikode-ct-suite' ); ?></td></tr>
 			<?php endif; ?>
 			<?php foreach ( $ok_locs as $ok_l ) : ?>
 				<?php
@@ -159,6 +173,7 @@ $ok_page_desc  = __( 'Curated addresses for event locations. Events are matched 
 				$ok_real = '' !== $ok_addr || $ok_geo;
 				?>
 				<tr>
+					<td class="ok-bulk-check"><input type="checkbox" class="ok-bulk-id" name="ids[]" value="<?php echo (int) $ok_l->id; ?>" form="okcts-bulk-locs"></td>
 					<td>
 						<strong><?php echo esc_html( $ok_l->name ); ?></strong>
 						<?php if ( ! empty( $ok_l->parent_id ) ) : ?>

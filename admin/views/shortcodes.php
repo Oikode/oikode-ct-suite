@@ -333,9 +333,16 @@ $ok_page_desc  = __( 'Views for embedding synced ChurchTools data in pages and p
 					<?php if ( empty( $ok_presets ) ) : ?>
 						<p class="ok-form-description"><?php esc_html_e( 'No presets created yet.', 'oikode-ct-suite' ); ?></p>
 					<?php else : ?>
+						<form id="okcts-bulk-presets" class="ok-bulk-bar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete preset?', 'oikode-ct-suite' ) ); ?>');">
+							<input type="hidden" name="action" value="okcts_settings" />
+							<input type="hidden" name="okcts_section" value="presets" />
+							<?php wp_nonce_field( 'okcts_settings' ); ?>
+							<button type="submit" class="ok-button ok-button-secondary ok-button-small"><?php esc_html_e( 'Delete selected', 'oikode-ct-suite' ); ?></button>
+						</form>
 						<table class="ok-table">
 							<thead>
 								<tr>
+									<th class="ok-bulk-check"><input type="checkbox" onclick="var c=this.checked;this.closest('table').querySelectorAll('.ok-bulk-id').forEach(function(x){x.checked=c;});"></th>
 									<th><?php esc_html_e( 'Name', 'oikode-ct-suite' ); ?></th>
 									<th><?php esc_html_e( 'Shortcode', 'oikode-ct-suite' ); ?></th>
 									<th></th>
@@ -344,6 +351,7 @@ $ok_page_desc  = __( 'Views for embedding synced ChurchTools data in pages and p
 							<tbody>
 								<?php foreach ( $ok_presets as $ok_pid => $ok_p ) : ?>
 									<tr>
+										<td class="ok-bulk-check"><input type="checkbox" class="ok-bulk-id" name="preset_delete_ids[]" value="<?php echo esc_attr( $ok_pid ); ?>" form="okcts-bulk-presets"></td>
 										<td><strong><?php echo esc_html( $ok_p['name'] ); ?></strong></td>
 										<td><code style="word-break:break-all;"><?php echo esc_html( \Oikode\CtSuite\Presets::to_shortcode( (array) $ok_p['atts'] ) ); ?></code></td>
 										<td style="white-space:nowrap;">

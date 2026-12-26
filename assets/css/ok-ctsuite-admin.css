@@ -1587,3 +1587,8 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 .ok-header .ok-subtitle a { color: inherit; text-decoration: underline; }
 .ok-header .ok-subtitle a:hover { opacity: .8; }
 .ok-header .ok-badge { vertical-align: 2px; }
+
+/* Bulk-Aktionen in Listen */
+.ok-bulk-bar { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
+.ok-bulk-check { width: 30px; text-align: center; }
+.ok-bulk-check input { margin: 0; }
