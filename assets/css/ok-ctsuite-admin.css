@@ -43,8 +43,8 @@
 	--ok-admin-font-size: 13px;
 
 	/* Radius & Schatten */
-	--ok-admin-radius: 3px;
-	--ok-admin-radius-lg: 6px;
+	--ok-admin-radius: 8px;
+	--ok-admin-radius-lg: 12px;
 	--ok-admin-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 	--ok-admin-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
@@ -1567,4 +1567,17 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 	border-top: 1px solid var(--ok-admin-border);
 	background: #fff;
 	min-height: 48px;
+}
+
+/* === WP-Standard-Felder im Plugin-Scope: gleiche Rundung wie .ok-form-* === */
+.ok-wrap .button,
+.ok-wrap select,
+.ok-wrap input[type="text"],
+.ok-wrap input[type="email"],
+.ok-wrap input[type="search"],
+.ok-wrap input[type="number"],
+.ok-wrap input[type="url"],
+.ok-wrap input[type="password"],
+.ok-wrap textarea {
+	border-radius: var(--ok-admin-radius);
 }
