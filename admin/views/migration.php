@@ -55,12 +55,10 @@ foreach ( (array) ( $okcts_mig_scan['posts'] ?? [] ) as $okcts_p ) {
 	}
 }
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Migration from churchtools-suite', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'Differences between the old and new plugin and instructions for switching.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Migration from churchtools-suite', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'Differences between the old and new plugin and instructions for switching.', 'oikode-ct-suite' );
+?>
 
 <?php if ( 'content_done' === $okcts_mig_msg ) : ?>
 	<div class="notice notice-success is-dismissible"><p>

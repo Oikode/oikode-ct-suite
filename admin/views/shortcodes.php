@@ -276,12 +276,10 @@ $ok_sec_url = static function ( string $sec ) {
 	);
 };
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Shortcodes', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'Views for embedding synced ChurchTools data in pages and posts.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Shortcodes', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'Views for embedding synced ChurchTools data in pages and posts.', 'oikode-ct-suite' );
+?>
 
 <div class="ok-notice ok-notice-info"><p>
 	<?php esc_html_e( 'Note: the old shortcodes (churchtools_events, cts_*) are not carried over – the new ones use the okcts_ prefix.', 'oikode-ct-suite' ); ?>

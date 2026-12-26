@@ -60,12 +60,10 @@ $ok_render_link = static function ( string $key, string $class = '' ) use ( $ok_
 	);
 };
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Settings', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'Configuration of the ChurchTools connection and general options.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Settings', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'Configuration of the ChurchTools connection and general options.', 'oikode-ct-suite' );
+?>
 
 <div class="ok-settings-layout">
 

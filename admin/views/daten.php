@@ -73,12 +73,10 @@ $ok_conn      = ApiConnection::instance();
 $ok_notice_key  = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $ok_sync_notice = Sync::notice();
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Calendars & events', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'Synced ChurchTools data: calendars, events and services.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Calendars & events', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'Synced ChurchTools data: calendars, events and services.', 'oikode-ct-suite' );
+?>
 
 <?php if ( ! $ok_tables_ok ) : ?>
 	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'Plugin tables are missing. Please deactivate and reactivate the plugin once.', 'oikode-ct-suite' ); ?></p></div>

@@ -29,12 +29,10 @@ $ok_msg_map = [
 	'err_name' => [ 'error',   __( 'Name is required.', 'oikode-ct-suite' ) ],
 ];
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Locations', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'Curated addresses for event locations. Events are matched automatically by ChurchTools resource or name; the maintained address is propagated to all linked events. Map links are only rendered for locations with a real address or coordinates.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Locations', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'Curated addresses for event locations. Events are matched automatically by ChurchTools resource or name; the maintained address is propagated to all linked events. Map links are only rendered for locations with a real address or coordinates.', 'oikode-ct-suite' );
+?>
 
 <?php if ( '' !== $ok_msg ) : ?>
 	<?php

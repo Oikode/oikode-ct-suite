@@ -16,10 +16,10 @@ $install    = Telemetry::install_info();
 $notice_key = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : '';
 ?>
 
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Debug & logs', 'oikode-ct-suite' ); ?></h2>
-	<p><?php esc_html_e( 'The Integration Suite’s own log – API calls, warnings and errors.', 'oikode-ct-suite' ); ?></p>
-</div>
+<?php
+$ok_page_title = __( 'Debug & logs', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'The Integration Suite’s own log – API calls, warnings and errors.', 'oikode-ct-suite' );
+?>
 
 <?php if ( 'cleared' === $notice_key ) : ?>
 	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Log was cleared.', 'oikode-ct-suite' ); ?></p></div>

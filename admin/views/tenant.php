@@ -14,12 +14,10 @@ $ok_conn   = ApiConnection::instance();
 $ok_notice = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
 
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Tenant', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'ChurchTools instance – the first step of configuration.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Tenant', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'ChurchTools instance – the first step of configuration.', 'oikode-ct-suite' );
+?>
 
 <?php if ( 'saved' === $ok_notice ) : ?>
 	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Tenant saved.', 'oikode-ct-suite' ); ?></p></div>

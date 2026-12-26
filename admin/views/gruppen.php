@@ -43,12 +43,10 @@ $ok_conn        = ApiConnection::instance();
 $ok_notice_key  = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $ok_sync_notice = Sync::notice();
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Groups', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'ChurchTools groups on the website: directory with description, meeting times and optional leader contacts.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Groups', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'ChurchTools groups on the website: directory with description, meeting times and optional leader contacts.', 'oikode-ct-suite' );
+?>
 
 <?php if ( ! $ok_table_ok ) : ?>
 	<div class="ok-notice ok-notice-error"><p><?php esc_html_e( 'The groups table is missing. Please deactivate and reactivate the plugin once.', 'oikode-ct-suite' ); ?></p></div>

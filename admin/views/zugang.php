@@ -15,12 +15,10 @@ $ok_user   = $ok_conn->user_info();
 $ok_notice = isset( $_GET['okcts_notice'] ) ? sanitize_key( wp_unslash( $_GET['okcts_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
 
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Password / token', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'Credentials for the ChurchTools instance.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Password / token', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'Credentials for the ChurchTools instance.', 'oikode-ct-suite' );
+?>
 
 <?php if ( 'saved' === $ok_notice ) : ?>
 	<div class="ok-notice ok-notice-success"><p><?php esc_html_e( 'Credentials saved.', 'oikode-ct-suite' ); ?></p></div>

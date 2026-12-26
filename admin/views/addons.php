@@ -12,12 +12,10 @@ defined( 'ABSPATH' ) || exit;
 
 $ok_ad = Addons::instance();
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Addons', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'Optional extensions of the suite – e.g. native widgets for page builders. They use the same data and renderings as the blocks and shortcodes and can be installed individually.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Addons', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'Optional extensions of the suite – e.g. native widgets for page builders. They use the same data and renderings as the blocks and shortcodes and can be installed individually.', 'oikode-ct-suite' );
+?>
 
 <table class="wp-list-table widefat plugins">
 	<thead>

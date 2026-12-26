@@ -9,12 +9,10 @@ use Oikode\CtSuite\Admin\Menu;
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Overview', 'oikode-ct-suite' ); ?></h2>
-	<p class="ok-section-description">
-		<?php esc_html_e( 'Status and entry points of the Integration Suite.', 'oikode-ct-suite' ); ?>
-	</p>
-</div>
+<?php
+$ok_page_title = __( 'Overview', 'oikode-ct-suite' );
+$ok_page_desc  = __( 'Status and entry points of the Integration Suite.', 'oikode-ct-suite' );
+?>
 
 <div class="ok-grid ok-grid-3">
 	<div class="ok-card">
