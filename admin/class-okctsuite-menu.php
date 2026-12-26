@@ -79,14 +79,6 @@ final class Menu {
 		);
 		add_submenu_page(
 			self::SLUG,
-			__( 'Settings', 'oikode-ct-suite' ),
-			__( 'Settings', 'oikode-ct-suite' ),
-			'manage_options',
-			self::SLUG_SETTINGS,
-			[ $this, 'render_page' ]
-		);
-		add_submenu_page(
-			self::SLUG,
 			__( 'Calendars & events', 'oikode-ct-suite' ),
 			__( 'Calendars & events', 'oikode-ct-suite' ),
 			'manage_options',
@@ -134,6 +126,26 @@ final class Menu {
 			self::SLUG_SHORTCODES,
 			[ $this, 'render_page' ]
 		);
+		// Nur relevant bei Alt-Installation (churchtools-suite*-Plugin
+		// oder Rest-Optionen vorhanden) – sonst Menüpunkt ausblenden.
+		if ( Migrator::legacy_detected() ) {
+			add_submenu_page(
+				self::SLUG,
+				__( 'Migration', 'oikode-ct-suite' ),
+				__( 'Migration', 'oikode-ct-suite' ),
+				'manage_options',
+				self::SLUG_MIGRATION,
+				[ $this, 'render_page' ]
+			);
+		}
+		add_submenu_page(
+			self::SLUG,
+			__( 'Settings', 'oikode-ct-suite' ),
+			__( 'Settings', 'oikode-ct-suite' ),
+			'manage_options',
+			self::SLUG_SETTINGS,
+			[ $this, 'render_page' ]
+		);
 		add_submenu_page(
 			self::SLUG,
 			__( 'Addons', 'oikode-ct-suite' ),
@@ -150,18 +162,6 @@ final class Menu {
 			self::SLUG_PLUGINS,
 			[ $this, 'render_page' ]
 		);
-		// Nur relevant bei Alt-Installation (churchtools-suite*-Plugin
-		// oder Rest-Optionen vorhanden) – sonst Menüpunkt ausblenden.
-		if ( Migrator::legacy_detected() ) {
-			add_submenu_page(
-				self::SLUG,
-				__( 'Migration', 'oikode-ct-suite' ),
-				__( 'Migration', 'oikode-ct-suite' ),
-				'manage_options',
-				self::SLUG_MIGRATION,
-				[ $this, 'render_page' ]
-			);
-		}
 		add_submenu_page(
 			self::SLUG,
 			__( 'Debug', 'oikode-ct-suite' ),
