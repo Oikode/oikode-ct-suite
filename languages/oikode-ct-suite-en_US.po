@@ -2972,3 +2972,6 @@ msgstr "Newsletter with campaigns, groups, double opt-in and open/click tracking
 msgid "Other plugins by Oikode – installable directly from GitHub releases. Integrations activate automatically once a plugin is installed and active."
 msgstr "Other plugins by Oikode – installable directly from GitHub releases. Integrations activate automatically once a plugin is installed and active."
 
+msgid "Oikode Plugins"
+msgstr "Oikode Plugins"
+

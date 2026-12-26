@@ -4515,3 +4515,6 @@ msgstr "Newsletter mit Kampagnen, Gruppen, Double-Opt-in und Öffnungs-/Klick-Tr
 msgid "Other plugins by Oikode – installable directly from GitHub releases. Integrations activate automatically once a plugin is installed and active."
 msgstr "Weitere Oikode-Plugins – direkt aus GitHub-Releases installierbar. Integrationen aktivieren sich automatisch, sobald ein Plugin installiert und aktiv ist."
 
+msgid "Oikode Plugins"
+msgstr "Oikode-Plugins"
+

@@ -4512,3 +4512,6 @@ msgstr ""
 msgid "Other plugins by Oikode – installable directly from GitHub releases. Integrations activate automatically once a plugin is installed and active."
 msgstr ""
 
+msgid "Oikode Plugins"
+msgstr ""
+

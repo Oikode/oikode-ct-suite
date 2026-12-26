@@ -22,6 +22,7 @@ final class Menu {
 	public const SLUG_SHORTCODES = 'oikode-ct-suite-shortcodes';
 	public const SLUG_SETTINGS = 'oikode-ct-suite-settings';
 	public const SLUG_ADDONS   = 'oikode-ct-suite-addons';
+	public const SLUG_PLUGINS  = 'oikode-ct-suite-plugins';
 	public const SLUG_MIGRATION = 'oikode-ct-suite-migration';
 	public const SLUG_DEBUG    = 'oikode-ct-suite-debug';
 
@@ -35,6 +36,7 @@ final class Menu {
 		self::SLUG_SHORTCODES => 'shortcodes',
 		self::SLUG_SETTINGS  => 'settings',
 		self::SLUG_ADDONS    => 'addons',
+		self::SLUG_PLUGINS   => 'plugins',
 		self::SLUG_MIGRATION => 'migration',
 		self::SLUG_DEBUG     => 'debug',
 	];
@@ -138,6 +140,14 @@ final class Menu {
 			__( 'Addons', 'oikode-ct-suite' ),
 			'manage_options',
 			self::SLUG_ADDONS,
+			[ $this, 'render_page' ]
+		);
+		add_submenu_page(
+			self::SLUG,
+			__( 'Oikode Plugins', 'oikode-ct-suite' ),
+			__( 'Oikode Plugins', 'oikode-ct-suite' ),
+			'manage_options',
+			self::SLUG_PLUGINS,
 			[ $this, 'render_page' ]
 		);
 		// Nur relevant bei Alt-Installation (churchtools-suite*-Plugin
