@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 0.15.4
+- Admin CSS: rundere Inputs (radius 8px/12px) inkl. ge-scope-ter WP-Controls
+- Addons-Tabelle: oikode-youtube ausgeblendet (unlisted während privat)
+- i18n: POT aktualisiert, de_DE/_formal vervollständigt, en_US neu
+
 ## 0.15.3
 - Gemeinsame Gutenberg-Kategorie „oikode" für alle Oikode-Plugins (Blöcke aus „oikode-ct-suite" umgezogen, dedupe-sicher)
 - Addons-Seite: neue Tabelle „More Oikode plugins" (oikode-youtube, oikode-forms, oikode-forms-elementor) mit Ein-Klick-Installation aus GitHub-Releases
