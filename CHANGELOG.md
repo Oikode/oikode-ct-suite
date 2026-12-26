@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.16.0
+- Einheitlicher Seitenkopf (Plugin › Seite im Hero), Addons + „Oikode Plugins" getrennt (Karten + Integrations-Liste)
+- Massenaktionen: Orte + Shortcode-Presets (Löschen), Menüreihenfolge kanonisch
+
 ## 0.15.4
 - Admin CSS: rundere Inputs (radius 8px/12px) inkl. ge-scope-ter WP-Controls
 - Addons-Tabelle: oikode-youtube ausgeblendet (unlisted während privat)
