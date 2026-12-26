@@ -103,6 +103,13 @@ final class Addons {
 			'zip'   => 'https://github.com/Oikode/oikode-forms-elementor/releases/latest/download/oikode-forms-elementor.zip',
 			'label' => 'Elementor + oikode-forms',
 		],
+		'oikode-newsletter' => [
+			'file'  => 'oikode-newsletter/oikode-newsletter.php',
+			'name'  => 'oikode-newsletter',
+			'title' => 'Oikode Newsletter',
+			'zip'   => 'https://github.com/Oikode/oikode-newsletter/releases/latest/download/oikode-newsletter.zip',
+			'label' => 'WordPress',
+		],
 		'oikode-ct-suite' => [
 			'file'  => 'oikode-ct-suite/oikode-ct-suite.php',
 			'name'  => 'oikode-ct-suite',
@@ -122,7 +129,18 @@ final class Addons {
 			'oikode-youtube'         => __( 'Embed YouTube channels/playlists: videos, livestream status, Gutenberg block.', 'oikode-ct-suite' ),
 			'oikode-forms'           => __( 'Form builder: multi-page forms, conditional logic, mail delivery, entries.', 'oikode-ct-suite' ),
 			'oikode-forms-elementor' => __( 'Elementor widgets for oikode-forms (form + submission feedback).', 'oikode-ct-suite' ),
+			'oikode-newsletter'      => __( 'Newsletter with campaigns, groups, double opt-in and open/click tracking.', 'oikode-ct-suite' ),
 			default                  => '',
+		};
+	}
+
+	/**
+	 * Integrationen, die dieses Familien-Plugin mit der Suite freischaltet.
+	 * Dokumentiert auf der Addons-Seite, welche Kombinationen Mehrwert bringen.
+	 */
+	public static function family_integrations( string $key ): array {
+		return match ( $key ) {
+			default => [],
 		};
 	}
 

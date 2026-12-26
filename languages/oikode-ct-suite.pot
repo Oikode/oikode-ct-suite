@@ -4497,3 +4497,18 @@ msgstr ""
 msgid "Really delete the selected locations? Linked events keep their current values but lose the reference."
 msgstr ""
 
+msgid "Integrations"
+msgstr ""
+
+msgid "Really delete %s?"
+msgstr ""
+
+msgid "Installation failed – please upload the release ZIP manually via Plugins → Add New → “Upload Plugin”."
+msgstr ""
+
+msgid "Newsletter with campaigns, groups, double opt-in and open/click tracking."
+msgstr ""
+
+msgid "Other plugins by Oikode – installable directly from GitHub releases. Integrations activate automatically once a plugin is installed and active."
+msgstr ""
+

@@ -4500,3 +4500,18 @@ msgstr "%d Orte gelöscht."
 msgid "Really delete the selected locations? Linked events keep their current values but lose the reference."
 msgstr "Ausgewählte Orte wirklich löschen? Verknüpfte Termine behalten ihre Werte, verlieren aber die Referenz."
 
+msgid "Integrations"
+msgstr "Integrationen"
+
+msgid "Really delete %s?"
+msgstr "%s wirklich löschen?"
+
+msgid "Installation failed – please upload the release ZIP manually via Plugins → Add New → “Upload Plugin”."
+msgstr "Installation fehlgeschlagen – bitte das Release-ZIP manuell über Plugins → Installieren → „Plugin hochladen\" hochladen."
+
+msgid "Newsletter with campaigns, groups, double opt-in and open/click tracking."
+msgstr "Newsletter mit Kampagnen, Gruppen, Double-Opt-in und Öffnungs-/Klick-Tracking."
+
+msgid "Other plugins by Oikode – installable directly from GitHub releases. Integrations activate automatically once a plugin is installed and active."
+msgstr "Weitere Oikode-Plugins – direkt aus GitHub-Releases installierbar. Integrationen aktivieren sich automatisch, sobald ein Plugin installiert und aktiv ist."
+
