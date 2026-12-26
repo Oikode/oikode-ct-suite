@@ -1590,5 +1590,6 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 
 /* Bulk-Aktionen in Listen */
 .ok-bulk-bar { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
+.ok-bulk-bar select, .ok-bulk-bar button, .ok-bulk-bar .ok-btn { min-height: 32px; height: 32px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; line-height: 30px; }
 .ok-bulk-check { width: 30px; text-align: center; }
 .ok-bulk-check input { margin: 0; }
