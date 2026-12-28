@@ -1,6 +1,12 @@
 # Changelog
 
 
+
+## 1.0.0
+- Erster stabiler Release: Migrations-Assistent (Settings, Inhalte, Elementor-Widgets, Posts) fuehrt von churchtools-suite um, EOL-Uebergabe v9.9.9.11 verteilt
+- Smoke-getestet: Migrationspfad (Legacy-Erkennung, Content-Rewrite, Deaktivierung), Repository-/Sync-Pfade mit sauberem Fehlerverhalten
+- Addon-Abhaengigkeiten: Requires-Plugins-Header erzwingen Hauptplugin
+
 ## 0.16.0
 - Einheitlicher Seitenkopf (Plugin › Seite im Hero), Addons + „Oikode Plugins" getrennt (Karten + Integrations-Liste)
 - Massenaktionen: Orte + Shortcode-Presets (Löschen), Menüreihenfolge kanonisch
