@@ -4522,3 +4522,6 @@ msgstr "Weitere Oikode-Plugins – direkt aus GitHub-Releases installierbar. Int
 msgid "Oikode Plugins"
 msgstr "Oikode-Plugins"
 
+
+msgid "Extends %s with:"
+msgstr "Erweitert %s um:"

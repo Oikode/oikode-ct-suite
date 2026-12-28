@@ -43,7 +43,7 @@ $ok_page_desc  = __( 'Other plugins by Oikode – installable directly from GitH
 			<p class="ok-addon-desc"><?php echo esc_html( Addons::family_description( $ok_fkey ) ); ?></p>
 			<?php if ( $ok_fints ) : ?>
 				<div class="ok-addon-int">
-					<span class="ok-addon-int-label"><?php esc_html_e( "Integrations", "oikode-ct-suite" ); ?></span>
+					<span class="ok-addon-int-label"><?php printf( esc_html__( "Extends %s with:", "oikode-ct-suite" ), 'Oikode ChurchTools Suite' ); ?></span>
 					<ul>
 						<?php foreach ( $ok_fints as $ok_fi ) : ?><li><?php echo esc_html( $ok_fi ); ?></li><?php endforeach; ?>
 					</ul>

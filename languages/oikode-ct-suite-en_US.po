@@ -2978,3 +2978,6 @@ msgstr "Other plugins by Oikode – installable directly from GitHub releases. I
 msgid "Oikode Plugins"
 msgstr "Oikode Plugins"
 
+
+msgid "Extends %s with:"
+msgstr "Extends %s with:"
