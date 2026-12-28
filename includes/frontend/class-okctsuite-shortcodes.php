@@ -2594,11 +2594,7 @@ final class Shortcodes {
 			if ( $show_note && ! empty( $group->note ) ) {
 				$plain = wp_strip_all_tags( (string) $group->note );
 				$plain = $note_chars > 0 ? mb_strimwidth( $plain, 0, $note_chars, '…' ) : $plain;
-				// CT schreibt Markdown-artig: **fett** und Backslash als Zeilenumbruch.
-				$html  = esc_html( $plain );
-				$html  = preg_replace( '/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html );
-				$html  = nl2br( str_replace( "\\\n", "\n", $html ) );
-				$out  .= '<p class="okcts-group-note">' . $html . '</p>';
+				$out  .= '<p class="okcts-group-note">' . self::format_note( $plain ) . '</p>';
 			}
 
 			// Leiter/Kontaktpersonen: nur wenn explizit angefragt und synchronisiert.
@@ -2640,5 +2636,44 @@ final class Shortcodes {
 		$out .= '</div>';
 
 		return $out;
+	}
+
+	/**
+	 * CT-Gruppennotiz → HTML. Markdown-artige Syntax aus ChurchTools:
+	 * **fett**, *kursiv*, ~~durchgestrichen~~, [Text](https://…), -/*-Listen, \ bzw. \n als Umbruch.
+	 */
+	private static function format_note( string $plain ): string {
+		$html = esc_html( $plain );
+		$html = preg_replace( '/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html );
+		$html = preg_replace( '/~~(.+?)~~/s', '<del>$1</del>', $html );
+		$html = preg_replace( '/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/', '<a href="$2" target="_blank" rel="noopener">$1</a>', $html );
+		$html = str_replace( "\\\n", "\n", $html );
+
+		$lines   = [];
+		$in_list = false;
+		foreach ( explode( "\n", $html ) as $line ) {
+			if ( preg_match( '/^\s*[-*•]\s+(.+)/', $line, $m ) ) {
+				if ( ! $in_list ) {
+					$lines[] = '<ul>';
+					$in_list = true;
+				}
+				$lines[] = '<li>' . $m[1] . '</li>';
+				continue;
+			}
+			if ( $in_list ) {
+				$lines[] = '</ul>';
+				$in_list = false;
+			}
+			$lines[] = $line;
+		}
+		if ( $in_list ) {
+			$lines[] = '</ul>';
+		}
+		$html = nl2br( implode( "\n", $lines ) );
+		// <br> nicht direkt in <ul> oder zwischen <li>.
+		$html = preg_replace( '/<br\s*\/?>\s*(<\/?(?:ul|li)>)/', '$1', $html );
+		// Kursiv zuletzt: ** und *-Listenmarker sind bereits verarbeitet.
+		$html = preg_replace( '/(?<!\*)\*([^*<>\n]+)\*(?!\*)/', '<em>$1</em>', $html );
+		return $html;
 	}
 }
