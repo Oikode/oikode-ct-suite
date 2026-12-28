@@ -107,7 +107,9 @@ $ok_sync_actions = [
 		'page'        => 'termine',
 		'prereq'      => ! $ok_conn->is_configured()
 			? __( 'ChurchTools connection missing', 'oikode-ct-suite' )
-			: ( $ok_cals_selected < 1 ? __( 'Select calendars and sync events first', 'oikode-ct-suite' ) : null ),
+			: ( empty( $ok_conn->settings()['agenda_enabled'] )
+				? __( 'Agenda module is disabled (Settings → Modules)', 'oikode-ct-suite' )
+				: ( $ok_cals_selected < 1 ? __( 'Select calendars and sync events first', 'oikode-ct-suite' ) : null ) ),
 	],
 	'sync_groups' => [
 		'label'       => __( 'Sync group directory', 'oikode-ct-suite' ),

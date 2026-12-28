@@ -722,6 +722,9 @@ msgstr "Load group base data (name, description, meeting time, image) for websit
 msgid "Groups module is disabled (Settings → Modules)"
 msgstr "Groups module is disabled (Settings → Modules)"
 
+msgid "Agenda module is disabled (Settings → Modules)"
+msgstr "Agenda module is disabled (Settings → Modules)"
+
 msgid "Sync posts"
 msgstr "Sync posts"
 

@@ -4379,6 +4379,10 @@ msgstr "Das Beiträge-Modul ist deaktiviert. Aktivierung unter %s."
 msgid "Groups module is disabled (Settings → Modules)"
 msgstr "Gruppen-Modul ist deaktiviert (Einstellungen → Module)"
 
+#: admin/views/daten/sync.php:110
+msgid "Agenda module is disabled (Settings → Modules)"
+msgstr "Agenda-Modul ist deaktiviert (Einstellungen → Module)"
+
 #: admin/views/daten/sync.php:126
 msgid "Post sync is disabled (Settings → Modules)"
 msgstr "Beitrags-Sync ist deaktiviert (Einstellungen → Module)"

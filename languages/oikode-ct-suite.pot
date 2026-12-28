@@ -1231,6 +1231,10 @@ msgstr ""
 msgid "Groups module is disabled (Settings → Modules)"
 msgstr ""
 
+#: admin/views/daten/sync.php:110
+msgid "Agenda module is disabled (Settings → Modules)"
+msgstr ""
+
 #: admin/views/daten/sync.php:121
 #: admin/views/settings.php:286
 msgid "Sync posts"
