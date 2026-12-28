@@ -2593,7 +2593,12 @@ final class Shortcodes {
 
 			if ( $show_note && ! empty( $group->note ) ) {
 				$plain = wp_strip_all_tags( (string) $group->note );
-				$out  .= '<p class="okcts-group-note">' . esc_html( $note_chars > 0 ? mb_strimwidth( $plain, 0, $note_chars, '…' ) : $plain ) . '</p>';
+				$plain = $note_chars > 0 ? mb_strimwidth( $plain, 0, $note_chars, '…' ) : $plain;
+				// CT schreibt Markdown-artig: **fett** und Backslash als Zeilenumbruch.
+				$html  = esc_html( $plain );
+				$html  = preg_replace( '/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html );
+				$html  = nl2br( str_replace( "\\\n", "\n", $html ) );
+				$out  .= '<p class="okcts-group-note">' . $html . '</p>';
 			}
 
 			// Leiter/Kontaktpersonen: nur wenn explizit angefragt und synchronisiert.
