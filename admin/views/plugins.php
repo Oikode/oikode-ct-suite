@@ -22,7 +22,7 @@ $ok_page_desc  = __( 'Other plugins by Oikode – installable directly from GitH
 			continue;
 		}
 		$ok_fstatus = $ok_ad->status( $ok_fkey );
-		if ( isset( $ok_fa["listed"] ) && ! $ok_fa["listed"] && "missing" === $ok_fstatus ) {
+		if ( isset( $ok_fa["listed"] ) && ! $ok_fa["listed"] ) {
 			continue;
 		}
 		$ok_fname = Addons::display_name( $ok_fkey );
