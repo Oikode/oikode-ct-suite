@@ -235,7 +235,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/events', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [ 'limit' => 3 ] ],
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -257,7 +257,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [ 'limit' => 6 ] ],
 			'title'            => esc_html__( 'ChurchTools: Carousel', 'oikode-ct-suite' ),
 			'icon'             => 'slides',
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -271,7 +271,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/calendar', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [] ],
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -307,7 +307,7 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/grid', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [ 'limit' => 6 ] ],
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -383,7 +383,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Event', 'oikode-ct-suite' ),
 			'icon'             => 'calendar-alt',
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -417,7 +417,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Countdown', 'oikode-ct-suite' ),
 			'icon'             => 'clock',
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -434,7 +434,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Agenda', 'oikode-ct-suite' ),
 			'icon'             => 'list-view',
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -469,7 +469,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Groups', 'oikode-ct-suite' ),
 			'icon'             => 'groups',
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -495,7 +495,7 @@ final class Blocks {
 			'api_version'      => 3,
 			'title'            => esc_html__( 'ChurchTools: Preset', 'oikode-ct-suite' ),
 			'icon'             => 'star-filled',
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct',
 			'supports'         => [
 				'html'           => false,
 				'customClassName' => true,
@@ -537,7 +537,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Posts List', 'oikode-ct-suite' ),
 			'icon'             => 'list-view',
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct-beitraege',
 			'supports'         => $beitraege_supports,
 			'attributes'       => $beitraege_attrs,
 			'render_callback'  => [ $this, 'render_beitraege' ],
@@ -549,7 +549,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Posts Grid', 'oikode-ct-suite' ),
 			'icon'             => 'grid-view',
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct-beitraege',
 			'supports'         => $beitraege_supports,
 			'attributes'       => array_merge( $beitraege_attrs, [ 'layout' => [ 'type' => 'string', 'default' => 'grid' ] ] ),
 			'render_callback'  => [ $this, 'render_beitraege_grid' ],
@@ -561,7 +561,7 @@ final class Blocks {
 			'example'          => [ 'attributes' => [ 'limit' => 6 ] ],
 			'title'            => esc_html__( 'ChurchTools: Posts Carousel', 'oikode-ct-suite' ),
 			'icon'             => 'slides',
-			'category'         => 'oikode',
+			'category'         => 'oikode-ct-beitraege',
 			'supports'         => $beitraege_supports,
 			'attributes'       => array_merge( $beitraege_attrs, [
 				'layout'            => [ 'type' => 'string', 'default' => 'carousel' ],
@@ -590,12 +590,21 @@ final class Blocks {
 	}
 
 	public function register_category( array $categories ): array {
-		// Gemeinsamer oikode-Bereich (mit oikode-forms etc.) — Duplikate vermeiden
-		$categories = array_values( array_filter( $categories, fn( $c ) => 'oikode' !== ( $c['slug'] ?? '' ) ) );
+		// Gruppierung nach Plugin+Modul: ChurchTools (Termine/Gruppen)
+		// und ChurchTools-Beiträge als eigene Inserter-Bereiche.
+		$categories = array_values( array_filter(
+			$categories,
+			fn( $c ) => ! in_array( $c['slug'] ?? '', [ 'oikode-ct', 'oikode-ct-beitraege' ], true )
+		) );
+		$ok_icon = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 5h16v14H4z"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 9h16M8 3v4M16 3v4"/><circle cx="12" cy="14" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M12 14V11.5"/></svg>';
 		array_unshift( $categories, [
-			'slug'  => 'oikode',
-			'title' => 'oikode',
-			'icon'  => '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 5h16v14H4z"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 9h16M8 3v4M16 3v4"/><circle cx="12" cy="14" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M12 14V11.5"/></svg>',
+			'slug'  => 'oikode-ct',
+			'title' => __( 'oikode · ChurchTools', 'oikode-ct-suite' ),
+			'icon'  => $ok_icon,
+		], [
+			'slug'  => 'oikode-ct-beitraege',
+			'title' => __( 'oikode · ChurchTools Beiträge', 'oikode-ct-suite' ),
+			'icon'  => $ok_icon,
 		] );
 		return $categories;
 	}

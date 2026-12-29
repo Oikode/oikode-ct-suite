@@ -31,7 +31,7 @@
 		title: __('ChurchTools: Calendar', 'oikode-ct-suite'),
 		description: __('Month calendar with event badges.', 'oikode-ct-suite'),
 		icon: blockIcon,
-		category: 'oikode',
+		category: 'oikode-ct',
 		keywords: ['kalender', 'calendar', 'termine', 'churchtools'],
 
 		attributes: {

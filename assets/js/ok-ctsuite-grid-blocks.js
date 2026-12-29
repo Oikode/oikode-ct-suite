@@ -36,7 +36,7 @@
 		title: __('ChurchTools: Grid', 'oikode-ct-suite'),
 		description: __('Upcoming events from ChurchTools as a card grid', 'oikode-ct-suite'),
 		icon: blockIcon,
-		category: 'oikode',
+		category: 'oikode-ct',
 		keywords: ['raster', 'grid', 'karten', 'termine', 'churchtools'],
 
 		attributes: {

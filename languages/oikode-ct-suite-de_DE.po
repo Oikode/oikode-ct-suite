@@ -4054,3 +4054,11 @@ msgstr "Liste"
 #: assets/js/ok-ctsuite-extra-blocks.js
 msgid "ChurchTools: Posts List"
 msgstr "ChurchTools: Beitrags-Liste"
+
+#: includes/class-okctsuite-blocks.php
+msgid "oikode · ChurchTools"
+msgstr "oikode · ChurchTools"
+
+#: includes/class-okctsuite-blocks.php
+msgid "oikode · ChurchTools Beiträge"
+msgstr "oikode · ChurchTools Beiträge"

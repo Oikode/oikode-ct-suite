@@ -256,7 +256,7 @@
 			apiVersion: 3,
 			title: title,
 			icon: icon,
-			category: 'oikode',
+			category: 'oikode-ct',
 			attributes: attributes,
 			edit: makeEdit( Object.assign( { name: name }, cfg ) ),
 			save: function () { return null; }
@@ -335,7 +335,7 @@
 			apiVersion: 3,
 			title: __( 'ChurchTools: Agenda', 'oikode-ct-suite' ),
 			icon: 'list-view',
-			category: 'oikode',
+			category: 'oikode-ct',
 			supports: { inserter: ! blocks.modules || blocks.modules.agenda !== false },
 			attributes: {
 				event: { type: 'number', default: 0 },
@@ -511,7 +511,7 @@
 			apiVersion: 3,
 			title: __( 'ChurchTools: Groups', 'oikode-ct-suite' ),
 			icon: 'groups',
-			category: 'oikode',
+			category: 'oikode-ct',
 			supports: { inserter: ! blocks.modules || blocks.modules.groups !== false },
 			attributes: {
 				ids: { type: 'string', default: '' },
@@ -602,7 +602,7 @@
 			apiVersion: 3,
 			title: __( 'ChurchTools: Preset', 'oikode-ct-suite' ),
 			icon: 'star-filled',
-			category: 'oikode',
+			category: 'oikode-ct',
 			attributes: {
 				preset: { type: 'string', default: '' },
 				class: { type: 'string', default: '' }
@@ -815,7 +815,7 @@
 				apiVersion: 3,
 				title: title,
 				icon: icon,
-				category: 'oikode',
+				category: 'oikode-ct-beitraege',
 				supports: { inserter: ! blocks.modules || blocks.modules.posts !== false },
 				attributes: beitraegeAttrs( view ),
 				edit: beitraegeEdit( name, view ),

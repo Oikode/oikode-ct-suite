@@ -4636,3 +4636,11 @@ msgstr ""
 #: assets/js/ok-ctsuite-extra-blocks.js
 msgid "ChurchTools: Posts List"
 msgstr ""
+
+#: includes/class-okctsuite-blocks.php
+msgid "oikode · ChurchTools"
+msgstr ""
+
+#: includes/class-okctsuite-blocks.php
+msgid "oikode · ChurchTools Beiträge"
+msgstr ""

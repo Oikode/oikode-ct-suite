@@ -3027,3 +3027,11 @@ msgstr "List"
 #: assets/js/ok-ctsuite-extra-blocks.js
 msgid "ChurchTools: Posts List"
 msgstr "ChurchTools: Posts List"
+
+#: includes/class-okctsuite-blocks.php
+msgid "oikode · ChurchTools"
+msgstr "oikode · ChurchTools"
+
+#: includes/class-okctsuite-blocks.php
+msgid "oikode · ChurchTools Beiträge"
+msgstr "oikode · ChurchTools posts"
