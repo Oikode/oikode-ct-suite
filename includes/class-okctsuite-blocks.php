@@ -859,7 +859,6 @@ final class Blocks {
 				$layout,
 				max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
 				max( 0, min( 60, (int) ( $attributes['carousel_autoplay'] ?? 0 ) ) ),
-				max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
 				esc_attr( sanitize_text_field( (string) ( $attributes['group'] ?? '' ) ) ),
 				$bool( 'show_image' ),
 				$bool( 'show_date' ),
