@@ -2999,3 +2999,27 @@ msgstr "Only posts from the checked groups are imported – no selection means a
 #: admin/views/beitraege/konfiguration.php
 msgid "All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first."
 msgstr "All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first."
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "ChurchTools: Posts Grid"
+msgstr "ChurchTools: Posts Grid"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "ChurchTools: Posts Carousel"
+msgstr "ChurchTools: Posts Carousel"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Posts per view"
+msgstr "Posts per view"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Autoplay interval (seconds, 0 = off)"
+msgstr "Autoplay interval (seconds, 0 = off)"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Previous"
+msgstr "Previous"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "List"
+msgstr "List"

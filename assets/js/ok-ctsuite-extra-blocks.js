@@ -645,36 +645,44 @@
 		} );
 	} )();
 
-	// Beiträge-Block: Liste/Raster der importierten CT-Beiträge (ct_beitrag).
-	// Inspector wie die anderen Blöcke: Tabs „Einstellungen | Design",
-	// Gruppen-Filter als Checkboxen (okCtSuiteBlocks.post_groups).
+	// Beiträge-Blöcke: drei Views analog den Terminen – Liste (beitraege),
+	// Grid (beitraege-grid) und Karussell (beitraege-carousel). Gemeinsamer
+	// Inspector: Tabs „Einstellungen | Design", Gruppen-Filter als Checkboxen.
 	( function () {
 		var RangeControl = wp.components.RangeControl;
 		var CheckboxControl = wp.components.CheckboxControl;
 		var PanelColorSettings = wp.blockEditor.PanelColorSettings;
 
-		wp.blocks.registerBlockType( 'oikode-ct-suite/beitraege', {
-			apiVersion: 3,
-			title: __( 'ChurchTools: Posts', 'oikode-ct-suite' ),
-			icon: 'megaphone',
-			category: 'oikode',
-			supports: { inserter: ! blocks.modules || blocks.modules.posts !== false },
-			attributes: {
-				limit: { type: 'number', default: 6 },
-				layout: { type: 'string', default: 'grid' },
-				columns: { type: 'number', default: 3 },
-				group: { type: 'string', default: '' },
-				show_image: { type: 'boolean', default: true },
-				show_date: { type: 'boolean', default: true },
-				show_group: { type: 'boolean', default: false },
-				show_excerpt: { type: 'boolean', default: true },
-				excerpt_words: { type: 'number', default: 25 },
-				order: { type: 'string', default: 'newest' },
-				color_primary: { type: 'string', default: '' },
-				radius: { type: 'number', default: 0 },
-				class: { type: 'string', default: '' }
-			},
-			edit: function ( props ) {
+		var sharedAttrs = {
+			limit: { type: 'number', default: 6 },
+			layout: { type: 'string', default: 'list' },
+			columns: { type: 'number', default: 3 },
+			group: { type: 'string', default: '' },
+			show_image: { type: 'boolean', default: true },
+			show_date: { type: 'boolean', default: true },
+			show_group: { type: 'boolean', default: false },
+			show_excerpt: { type: 'boolean', default: true },
+			excerpt_words: { type: 'number', default: 25 },
+			order: { type: 'string', default: 'newest' },
+			color_primary: { type: 'string', default: '' },
+			radius: { type: 'number', default: 0 },
+			class: { type: 'string', default: '' }
+		};
+
+		function beitraegeAttrs( view ) {
+			var attrs = Object.assign( {}, sharedAttrs );
+			if ( 'grid' === view ) {
+				attrs.layout = { type: 'string', default: 'grid' };
+			}
+			if ( 'carousel' === view ) {
+				attrs.layout = { type: 'string', default: 'carousel' };
+				attrs.carousel_autoplay = { type: 'number', default: 0 };
+			}
+			return attrs;
+		}
+
+		function beitraegeEdit( blockName, view ) {
+			return function ( props ) {
 				var attributes = props.attributes;
 				var setAttributes = props.setAttributes;
 				var blockProps = useBlockProps();
@@ -682,31 +690,46 @@
 				var postGroups = ( blocks && blocks.post_groups ) || [];
 				var selectedGroups = UI.listAttr( attributes.group );
 
+				var auswahl = [
+					el( RangeControl, {
+						label: __( 'Number of posts (0 = all)', 'oikode-ct-suite' ),
+						value: attributes.limit,
+						min: 0,
+						max: 24,
+						onChange: function ( v ) { setAttributes( { limit: v } ); }
+					} ),
+					UI.segControl( __( 'Sort', 'oikode-ct-suite' ), attributes.order || 'newest', [
+						{ label: __( 'Newest', 'oikode-ct-suite' ), value: 'newest' },
+						{ label: __( 'Oldest', 'oikode-ct-suite' ), value: 'oldest' }
+					], function ( v ) { setAttributes( { order: v } ); } )
+				];
+				if ( 'base' === view ) {
+					auswahl.push( UI.segControl( __( 'Layout', 'oikode-ct-suite' ), attributes.layout || 'list', [
+						{ label: __( 'List', 'oikode-ct-suite' ), value: 'list' },
+						{ label: __( 'Grid', 'oikode-ct-suite' ), value: 'grid' }
+					], function ( v ) { setAttributes( { layout: v } ); } ) );
+				}
+				if ( 'grid' === view || 'carousel' === view || ( 'base' === view && 'grid' === ( attributes.layout || 'list' ) ) ) {
+					auswahl.push( el( RangeControl, {
+						label: 'carousel' === view ? __( 'Posts per view', 'oikode-ct-suite' ) : __( 'Columns', 'oikode-ct-suite' ),
+						value: attributes.columns || 3,
+						min: 1,
+						max: 4,
+						onChange: function ( v ) { setAttributes( { columns: v } ); }
+					} ) );
+				}
+				if ( 'carousel' === view ) {
+					auswahl.push( el( RangeControl, {
+						label: __( 'Autoplay interval (seconds, 0 = off)', 'oikode-ct-suite' ),
+						value: attributes.carousel_autoplay || 0,
+						min: 0,
+						max: 60,
+						onChange: function ( v ) { setAttributes( { carousel_autoplay: Math.max( 0, Math.min( 60, parseInt( v, 10 ) || 0 ) ) } ); }
+					} ) );
+				}
+
 				var einstellungen = [
-					UI.panel( __( 'Selection', 'oikode-ct-suite' ), 'auswahl', state, [
-						el( RangeControl, {
-							label: __( 'Number of posts (0 = all)', 'oikode-ct-suite' ),
-							value: attributes.limit,
-							min: 0,
-							max: 24,
-							onChange: function ( v ) { setAttributes( { limit: v } ); }
-						} ),
-						UI.segControl( __( 'Sort', 'oikode-ct-suite' ), attributes.order || 'newest', [
-							{ label: __( 'Newest', 'oikode-ct-suite' ), value: 'newest' },
-							{ label: __( 'Oldest', 'oikode-ct-suite' ), value: 'oldest' }
-						], function ( v ) { setAttributes( { order: v } ); } ),
-						UI.segControl( __( 'Layout', 'oikode-ct-suite' ), attributes.layout || 'grid', [
-							{ label: __( 'Grid', 'oikode-ct-suite' ), value: 'grid' },
-							{ label: __( 'List', 'oikode-ct-suite' ), value: 'list' }
-						], function ( v ) { setAttributes( { layout: v } ); } ),
-						attributes.layout !== 'list' ? el( RangeControl, {
-							label: __( 'Columns', 'oikode-ct-suite' ),
-							value: attributes.columns || 3,
-							min: 1,
-							max: 4,
-							onChange: function ( v ) { setAttributes( { columns: v } ); }
-						} ) : null
-					] ),
+					UI.panel( __( 'Selection', 'oikode-ct-suite' ), 'auswahl', state, auswahl ),
 					UI.panel( __( 'Filter', 'oikode-ct-suite' ), 'filter', state, [
 						el( 'p', { style: { fontSize: '11px', color: '#666', marginBottom: '8px' } },
 							__( 'No selection = all groups.', 'oikode-ct-suite' )
@@ -780,12 +803,28 @@
 				return el( 'div', blockProps,
 					el( InspectorControls, {}, UI.inspector( state, einstellungen, design ) ),
 					el( ServerSideRender, {
-						block: 'oikode-ct-suite/beitraege',
+						block: blockName,
 						attributes: attributes
 					} )
 				);
-			},
-			save: function () { return null; }
-		} );
+			};
+		}
+
+		function registerBeitraege( name, title, icon, view ) {
+			wp.blocks.registerBlockType( name, {
+				apiVersion: 3,
+				title: title,
+				icon: icon,
+				category: 'oikode',
+				supports: { inserter: ! blocks.modules || blocks.modules.posts !== false },
+				attributes: beitraegeAttrs( view ),
+				edit: beitraegeEdit( name, view ),
+				save: function () { return null; }
+			} );
+		}
+
+		registerBeitraege( 'oikode-ct-suite/beitraege', __( 'ChurchTools: Posts', 'oikode-ct-suite' ), 'megaphone', 'base' );
+		registerBeitraege( 'oikode-ct-suite/beitraege-grid', __( 'ChurchTools: Posts Grid', 'oikode-ct-suite' ), 'grid-view', 'grid' );
+		registerBeitraege( 'oikode-ct-suite/beitraege-carousel', __( 'ChurchTools: Posts Carousel', 'oikode-ct-suite' ), 'slides', 'carousel' );
 	} )();
 } )( window.wp );

@@ -2648,8 +2648,9 @@ final class Shortcodes {
 	public function beitraege( array $atts = [] ): string {
 		$atts = shortcode_atts( [
 			'limit'         => '6',   // 0 = alle
-			'layout'        => 'grid', // grid | list
-			'columns'       => '3',   // 1-4 (nur grid)
+			'layout'        => 'grid', // grid | list | carousel
+			'columns'       => '3',   // 1-4 (grid: Spalten, carousel: Karten pro Ansicht)
+			'carousel_autoplay' => '0', // Autoplay-Intervall in Sekunden (0 = aus)
 			'group'         => '',    // ct_gruppe-Term-Slugs (kommagetrennt), leer = alle
 			'show_image'    => '1',
 			'show_date'     => '1',
@@ -2679,7 +2680,8 @@ final class Shortcodes {
 			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
 		);
 
-		$layout  = 'list' === strtolower( (string) $atts['layout'] ) ? 'list' : 'grid';
+		$layout  = in_array( strtolower( (string) $atts['layout'] ), [ 'list', 'carousel' ], true )
+			? strtolower( (string) $atts['layout'] ) : 'grid';
 		$columns = max( 1, min( 4, (int) $atts['columns'] ) );
 		$opts    = [
 			'show_image'    => '1' === (string) $atts['show_image'],
@@ -2694,6 +2696,9 @@ final class Shortcodes {
 		if ( 'grid' === $layout ) {
 			$css_vars['--okcts-beitraege-cols'] = (string) $columns;
 		}
+		if ( 'carousel' === $layout ) {
+			$css_vars['--okcts-per-view'] = (string) $columns;
+		}
 		$primary = sanitize_hex_color( (string) $atts['color_primary'] );
 		if ( $primary ) {
 			$css_vars['--okcts-accent'] = $primary;
@@ -2704,13 +2709,38 @@ final class Shortcodes {
 		}
 		$style_attr = $css_vars ? ' style="' . esc_attr( implode( ';', array_map( fn( $k, $v ) => "$k:$v", array_keys( $css_vars ), $css_vars ) ) . ';"' ) : '';
 
-		$wrapper = trim( 'okcts-beitraege okcts-beitraege-' . $layout . ' ' . sanitize_html_class( (string) $atts['class'] ) );
-		$out     = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . '>';
+		if ( 'carousel' === $layout ) {
+			$autoplay = max( 0, min( 60, (int) $atts['carousel_autoplay'] ) );
+			$wrapper  = trim( 'okcts-beitraege okcts-beitraege-carousel okcts-carousel ' . sanitize_html_class( (string) $atts['class'] ) );
+			$out      = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr
+				. ( $autoplay > 0 ? ' data-okcts-autoplay="' . $autoplay . '"' : '' )
+				. ' role="region" aria-roledescription="carousel" tabindex="0">';
+			$out     .= '<div class="okcts-carousel-viewport"><div class="okcts-carousel-track">';
+			foreach ( $query->posts as $beitrag ) {
+				$out .= '<div class="okcts-carousel-slide" role="group" aria-roledescription="slide">'
+					. self::render_beitrag_card( $beitrag, $opts )
+					. '</div>';
+			}
+			$out   .= '</div></div>';
+			$arrow  = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="%s"/></svg>';
+			$out   .= '<button type="button" class="okcts-carousel-btn okcts-carousel-prev" aria-label="' . esc_attr__( 'Previous', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '15 18 9 12 15 6' ) . '</button>';
+			$out   .= '<button type="button" class="okcts-carousel-btn okcts-carousel-next" aria-label="' . esc_attr__( 'Next', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '9 18 15 12 9 6' ) . '</button>';
+			$out   .= '<div class="okcts-carousel-dots" hidden></div>';
+			$out   .= '</div>';
 
-		foreach ( $query->posts as $beitrag ) {
-			$out .= self::render_beitrag_card( $beitrag, $opts );
+			foreach ( [ 'ok-ctsuite-carousel' ] as $h ) {
+				wp_enqueue_style( $h, OKCTS_URL . 'assets/css/' . $h . '.css', [], (string) filemtime( OKCTS_DIR . 'assets/css/' . $h . '.css' ) );
+				wp_enqueue_script( $h, OKCTS_URL . 'assets/js/' . $h . '.js', [], (string) filemtime( OKCTS_DIR . 'assets/js/' . $h . '.js' ), true );
+			}
+		} else {
+			$wrapper = trim( 'okcts-beitraege okcts-beitraege-' . $layout . ' ' . sanitize_html_class( (string) $atts['class'] ) );
+			$out     = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . '>';
+
+			foreach ( $query->posts as $beitrag ) {
+				$out .= self::render_beitrag_card( $beitrag, $opts );
+			}
+			$out .= '</div>';
 		}
-		$out .= '</div>';
 
 		wp_reset_postdata();
 		return $out;

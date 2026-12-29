@@ -305,6 +305,12 @@ class PostSync {
 			$term = term_exists( 'ct-group-' . $group_id, self::TAX );
 			if ( ! $term ) {
 				$term = wp_insert_term( '' !== $group_name ? $group_name : 'Gruppe ' . $group_id, self::TAX, [ 'slug' => 'ct-group-' . $group_id ] );
+			} elseif ( '' !== $group_name ) {
+				// Alte Fallback-Benennung („Gruppe N") durch den echten Namen ersetzen.
+				$term_obj = get_term( (int) $term['term_id'], self::TAX );
+				if ( $term_obj && ! is_wp_error( $term_obj ) && 'Gruppe ' . $group_id === $term_obj->name ) {
+					wp_update_term( (int) $term['term_id'], self::TAX, [ 'name' => $group_name ] );
+				}
 			}
 			if ( ! is_wp_error( $term ) ) {
 				wp_set_object_terms( $wp_id, [ (int) $term['term_id'] ], self::TAX );

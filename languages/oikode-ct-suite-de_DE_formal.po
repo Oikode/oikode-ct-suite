@@ -4023,3 +4023,27 @@ msgstr "Nur Beiträge der angehakten Gruppen werden importiert – ohne Auswahl 
 #: admin/views/beitraege/konfiguration.php
 msgid "All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first."
 msgstr "Alle Gruppen in ChurchTools werden berücksichtigt. Für die Auswahl einzelner Quell-Gruppen zuerst unter %s das Gruppenverzeichnis laden."
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "ChurchTools: Posts Grid"
+msgstr "ChurchTools: Beitrags-Raster"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "ChurchTools: Posts Carousel"
+msgstr "ChurchTools: Beitrags-Karussell"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Posts per view"
+msgstr "Beiträge pro Ansicht"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Autoplay interval (seconds, 0 = off)"
+msgstr "Autoplay-Intervall (Sekunden, 0 = aus)"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Previous"
+msgstr "Zurück"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "List"
+msgstr "Liste"

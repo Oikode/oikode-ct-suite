@@ -510,33 +510,64 @@ final class Blocks {
 		] );
 
 		// Beiträge-Block: Liste/Raster der importierten CT-Beiträge (ct_beitrag).
+		// Beiträge: drei Views analog den Terminen (Liste/Grid/Karussell).
+		$beitraege_attrs = [
+			'limit'         => [ 'type' => 'number', 'default' => 6 ],
+			'layout'        => [ 'type' => 'string', 'default' => 'list' ],
+			'columns'       => [ 'type' => 'number', 'default' => 3 ],
+			'group'         => [ 'type' => 'string', 'default' => '' ],
+			'show_image'    => [ 'type' => 'boolean', 'default' => true ],
+			'show_date'     => [ 'type' => 'boolean', 'default' => true ],
+			'show_group'    => [ 'type' => 'boolean', 'default' => false ],
+			'show_excerpt'  => [ 'type' => 'boolean', 'default' => true ],
+			'excerpt_words' => [ 'type' => 'number', 'default' => 25 ],
+			'order'         => [ 'type' => 'string', 'default' => 'newest' ],
+			'color_primary' => [ 'type' => 'string', 'default' => '' ],
+			'radius'        => [ 'type' => 'number', 'default' => 0 ],
+			'class'         => [ 'type' => 'string', 'default' => '' ],
+		];
+		$beitraege_supports = [
+			'html'            => false,
+			'customClassName' => true,
+			'anchor'          => true,
+		];
+
 		register_block_type( 'oikode-ct-suite/beitraege', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [] ],
 			'title'            => esc_html__( 'ChurchTools: Posts', 'oikode-ct-suite' ),
 			'icon'             => 'megaphone',
 			'category'         => 'oikode',
-			'supports'         => [
-				'html'           => false,
-				'customClassName' => true,
-				'anchor'         => true,
-			],
-			'attributes'       => [
-				'limit'         => [ 'type' => 'number', 'default' => 6 ],
-				'layout'        => [ 'type' => 'string', 'default' => 'grid' ],
-				'columns'       => [ 'type' => 'number', 'default' => 3 ],
-				'group'         => [ 'type' => 'string', 'default' => '' ],
-				'show_image'    => [ 'type' => 'boolean', 'default' => true ],
-				'show_date'     => [ 'type' => 'boolean', 'default' => true ],
-				'show_group'    => [ 'type' => 'boolean', 'default' => false ],
-				'show_excerpt'  => [ 'type' => 'boolean', 'default' => true ],
-				'excerpt_words' => [ 'type' => 'number', 'default' => 25 ],
-				'order'         => [ 'type' => 'string', 'default' => 'newest' ],
-				'color_primary' => [ 'type' => 'string', 'default' => '' ],
-				'radius'        => [ 'type' => 'number', 'default' => 0 ],
-				'class'         => [ 'type' => 'string', 'default' => '' ],
-			],
+			'supports'         => $beitraege_supports,
+			'attributes'       => $beitraege_attrs,
 			'render_callback'  => [ $this, 'render_beitraege' ],
+			'editor_script'    => 'ok-ctsuite-extra-blocks',
+		] );
+
+		register_block_type( 'oikode-ct-suite/beitraege-grid', [
+			'api_version'      => 3,
+			'example'          => [ 'attributes' => [] ],
+			'title'            => esc_html__( 'ChurchTools: Posts Grid', 'oikode-ct-suite' ),
+			'icon'             => 'grid-view',
+			'category'         => 'oikode',
+			'supports'         => $beitraege_supports,
+			'attributes'       => array_merge( $beitraege_attrs, [ 'layout' => [ 'type' => 'string', 'default' => 'grid' ] ] ),
+			'render_callback'  => [ $this, 'render_beitraege_grid' ],
+			'editor_script'    => 'ok-ctsuite-extra-blocks',
+		] );
+
+		register_block_type( 'oikode-ct-suite/beitraege-carousel', [
+			'api_version'      => 3,
+			'example'          => [ 'attributes' => [ 'limit' => 6 ] ],
+			'title'            => esc_html__( 'ChurchTools: Posts Carousel', 'oikode-ct-suite' ),
+			'icon'             => 'slides',
+			'category'         => 'oikode',
+			'supports'         => $beitraege_supports,
+			'attributes'       => array_merge( $beitraege_attrs, [
+				'layout'            => [ 'type' => 'string', 'default' => 'carousel' ],
+				'carousel_autoplay' => [ 'type' => 'number', 'default' => 0 ],
+			] ),
+			'render_callback'  => [ $this, 'render_beitraege_carousel' ],
 			'editor_script'    => 'ok-ctsuite-extra-blocks',
 		] );
 	}
@@ -819,11 +850,15 @@ final class Blocks {
 	/** Beiträge-Block → [okcts_beitraege]. */
 	public function render_beitraege( array $attributes ): string {
 		try {
-			$bool = static fn( $k ) => ! empty( $attributes[ $k ] ) ? '1' : '0';
-			$sc   = sprintf(
-				'[okcts_beitraege limit="%d" layout="%s" columns="%d" group="%s" show_image="%s" show_date="%s" show_group="%s" show_excerpt="%s" excerpt_words="%d" order="%s" color_primary="%s" radius="%d" class="%s"]',
+			$bool   = static fn( $k ) => ! empty( $attributes[ $k ] ) ? '1' : '0';
+			$layout = in_array( (string) ( $attributes['layout'] ?? '' ), [ 'list', 'carousel' ], true )
+				? (string) $attributes['layout'] : 'grid';
+			$sc     = sprintf(
+				'[okcts_beitraege limit="%d" layout="%s" columns="%d" carousel_autoplay="%d" group="%s" show_image="%s" show_date="%s" show_group="%s" show_excerpt="%s" excerpt_words="%d" order="%s" color_primary="%s" radius="%d" class="%s"]',
 				max( 0, min( 100, (int) ( $attributes['limit'] ?? 6 ) ) ),
-				'list' === (string) ( $attributes['layout'] ?? '' ) ? 'list' : 'grid',
+				$layout,
+				max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
+				max( 0, min( 60, (int) ( $attributes['carousel_autoplay'] ?? 0 ) ) ),
 				max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
 				esc_attr( sanitize_text_field( (string) ( $attributes['group'] ?? '' ) ) ),
 				$bool( 'show_image' ),
@@ -841,6 +876,18 @@ final class Blocks {
 			Logger::error( 'block_render', 'Beiträge-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
 			return '';
 		}
+	}
+
+	/** Beiträge-Grid-Block: immer layout="grid". */
+	public function render_beitraege_grid( array $attributes ): string {
+		$attributes['layout'] = 'grid';
+		return $this->render_beitraege( $attributes );
+	}
+
+	/** Beiträge-Karussell-Block: immer layout="carousel". */
+	public function render_beitraege_carousel( array $attributes ): string {
+		$attributes['layout'] = 'carousel';
+		return $this->render_beitraege( $attributes );
 	}
 
 	public function render_carousel_events( array $attributes ): string {
