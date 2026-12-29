@@ -47,6 +47,23 @@ final class Loader {
 			return $html;
 		} );
 
+		// Templates für Archiv (/aktuelles/) und Einzelansicht liefern –
+		// nur als Fallback, ein Theme-eigenes Template hat immer Vorrang.
+		add_filter( 'template_include', static function ( string $template ): string {
+			$which = is_post_type_archive( Sync\PostSync::CPT ) ? 'archive'
+				: ( is_singular( Sync\PostSync::CPT ) ? 'single' : '' );
+			if ( '' === $which ) {
+				return $template;
+			}
+			$file  = $which . '-' . Sync\PostSync::CPT . '.php';
+			$theme = locate_template( $file );
+			if ( '' !== $theme ) {
+				return $theme;
+			}
+			$plugin = OKCTS_DIR . 'templates/' . $file;
+			return is_readable( $plugin ) ? $plugin : $template;
+		} );
+
 		// Einmaliger Rewrite-Flush nach Aktivierung/Upgrade (Flag kommt aus
 		// dem Activator; muss NACH der CPT-Registrierung laufen).
 		add_action( 'init', static function () {

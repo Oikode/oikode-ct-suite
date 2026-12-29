@@ -112,6 +112,7 @@ final class Blocks {
 				'modules'   => [
 					'agenda' => (bool) Connection::instance()->get( 'agenda_enabled', false ),
 					'groups' => (bool) Connection::instance()->get( 'groups_enabled', false ),
+					'posts'  => (bool) Connection::instance()->get( 'posts_enabled', false ),
 				],
 			] );
 		}
@@ -503,6 +504,35 @@ final class Blocks {
 			'render_callback'  => [ $this, 'render_preset' ],
 			'editor_script'    => 'ok-ctsuite-extra-blocks',
 		] );
+
+		// Beiträge-Block: Liste/Raster der importierten CT-Beiträge (ct_beitrag).
+		register_block_type( 'oikode-ct-suite/beitraege', [
+			'api_version'      => 3,
+			'example'          => [ 'attributes' => [] ],
+			'title'            => esc_html__( 'ChurchTools: Posts', 'oikode-ct-suite' ),
+			'icon'             => 'megaphone',
+			'category'         => 'oikode',
+			'supports'         => [
+				'html'           => false,
+				'customClassName' => true,
+				'anchor'         => true,
+			],
+			'attributes'       => [
+				'limit'         => [ 'type' => 'number', 'default' => 6 ],
+				'layout'        => [ 'type' => 'string', 'default' => 'grid' ],
+				'columns'       => [ 'type' => 'number', 'default' => 3 ],
+				'group'         => [ 'type' => 'string', 'default' => '' ],
+				'show_image'    => [ 'type' => 'boolean', 'default' => true ],
+				'show_date'     => [ 'type' => 'boolean', 'default' => true ],
+				'show_group'    => [ 'type' => 'boolean', 'default' => false ],
+				'show_excerpt'  => [ 'type' => 'boolean', 'default' => true ],
+				'excerpt_words' => [ 'type' => 'number', 'default' => 25 ],
+				'order'         => [ 'type' => 'string', 'default' => 'newest' ],
+				'class'         => [ 'type' => 'string', 'default' => '' ],
+			],
+			'render_callback'  => [ $this, 'render_beitraege' ],
+			'editor_script'    => 'ok-ctsuite-extra-blocks',
+		] );
 	}
 
 	public function register_category( array $categories ): array {
@@ -759,6 +789,31 @@ final class Blocks {
 			return do_shortcode( sprintf( '[okcts_preset id="%s" class="%s"]', esc_attr( $id ), esc_attr( $class ) ) );
 		} catch ( \Throwable $e ) {
 			Logger::error( 'block_render', 'Preset-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '';
+		}
+	}
+
+	/** Beiträge-Block → [okcts_beitraege]. */
+	public function render_beitraege( array $attributes ): string {
+		try {
+			$bool = static fn( $k ) => ! empty( $attributes[ $k ] ) ? '1' : '0';
+			$sc   = sprintf(
+				'[okcts_beitraege limit="%d" layout="%s" columns="%d" group="%s" show_image="%s" show_date="%s" show_group="%s" show_excerpt="%s" excerpt_words="%d" order="%s" class="%s"]',
+				max( 0, min( 100, (int) ( $attributes['limit'] ?? 6 ) ) ),
+				'list' === (string) ( $attributes['layout'] ?? '' ) ? 'list' : 'grid',
+				max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
+				esc_attr( sanitize_text_field( (string) ( $attributes['group'] ?? '' ) ) ),
+				$bool( 'show_image' ),
+				$bool( 'show_date' ),
+				$bool( 'show_group' ),
+				$bool( 'show_excerpt' ),
+				max( 0, (int) ( $attributes['excerpt_words'] ?? 25 ) ),
+				'oldest' === (string) ( $attributes['order'] ?? '' ) ? 'oldest' : 'newest',
+				esc_attr( sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ) )
+			);
+			return do_shortcode( $sc );
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Beiträge-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
 			return '';
 		}
 	}

@@ -1,7 +1,14 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: oikode-ct-suite\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-29T19:55:56+00:00\n"
+"PO-Revision-Date: 2026-12-29T19:55:56+00:00\n"
 "Language: en_US\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
@@ -633,13 +640,9 @@ msgstr[1] ""
 
 #: admin/views/daten/kalender-auswahl.php:169
 msgid "Choose calendar image"
-msgstr "%d event"
 msgid_plural "%d events"
 msgstr[0] ""
 msgstr[1] ""
-
-#: admin/views/daten/kalender-auswahl.php:169
-msgid "Choose calendar image"
 
 msgid "Custom selection"
 msgstr "Custom selection"
@@ -2978,6 +2981,14 @@ msgstr "Other plugins by Oikode – installable directly from GitHub releases. I
 msgid "Oikode Plugins"
 msgstr "Oikode Plugins"
 
-
 msgid "Extends %s with:"
 msgstr "Extends %s with:"
+
+msgid "Read more"
+msgstr "Read more"
+
+msgid "No posts available."
+msgstr "No posts available."
+
+msgid "Back to overview"
+msgstr "Back to overview"

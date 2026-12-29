@@ -152,10 +152,6 @@ msgstr "(kein Titel)"
 msgid "(not set)"
 msgstr "(nicht gesetzt)"
 
-#: assets/js/ok-ctsuite-blocks.js:151
-msgid "0 = autoplay off. Pauses on hover/focus."
-msgstr "0 = Autoplay aus. Pausiert bei Hover/Fokus."
-
 #: admin/views/migration.php:563
 msgid "3 styles (modern, compact, minimal)"
 msgstr "3 Stile (modern, compact, minimal)"
@@ -213,14 +209,6 @@ msgstr "API-Token wird verwendet – keine Anmeldung nötig."
 #: includes/api/class-okctsuite-ct-client.php:346
 msgid "API token or ChurchTools URL is missing."
 msgstr "API-Token oder ChurchTools-URL fehlen."
-
-#: assets/js/ok-ctsuite-block-ui.js:186
-msgid "Accent color"
-msgstr "Akzentfarbe"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:482
-msgid "Accent color (empty = default)"
-msgstr "Akzentfarbe (leer = Standard)"
 
 #: admin/views/shortcodes.php:162
 #: admin/views/shortcodes.php:196
@@ -340,10 +328,6 @@ msgstr "Alias"
 msgid "All blocks live in the “Oikode ChurchTools” editor category and offer visual configuration in two tabs (Settings, Design) with live preview."
 msgstr "Alle Blöcke finden sich in der Editor-Kategorie „Oikode ChurchTools\" und bieten eine visuelle Konfiguration in zwei Tabs (Einstellungen, Design) mit Live-Vorschau."
 
-#: assets/js/ok-ctsuite-extra-blocks.js:369
-msgid "All calendars"
-msgstr "Alle Kalender"
-
 #: admin/views/daten/kalender-auswahl.php:80
 msgid "All calendars from ChurchTools."
 msgstr "Alle Kalender aus ChurchTools."
@@ -376,14 +360,6 @@ msgstr "„ Uhr“ anhängen (nur bei 24-Stunden-Format)"
 msgid "Apply"
 msgstr "Anwenden"
 
-#: assets/js/ok-ctsuite-extra-blocks.js:473
-msgid "Apply global allowlist"
-msgstr "Globale Freigabeliste anwenden"
-
-#: assets/js/ok-ctsuite-blocks.js:107
-msgid "Apply preset"
-msgstr "Preset anwenden"
-
 #: admin/views/migration.php:365
 #: admin/views/migration.php:464
 msgid "Apply selected"
@@ -401,22 +377,10 @@ msgstr "Appointment hat keine ID"
 msgid "Appointment without a valid start date"
 msgstr "Appointment ohne gültiges Startdatum"
 
-#: assets/js/ok-ctsuite-blocks.js:164
-#: assets/js/ok-ctsuite-extra-blocks.js:167
-#: assets/js/ok-ctsuite-grid-blocks.js:103
-msgid "Archive"
-msgstr "Archiv"
-
 #: admin/views/migration.php:648
 #: admin/views/migration.php:717
 msgid "Archive mode"
 msgstr "Archiv-Modus"
-
-#: assets/js/ok-ctsuite-blocks.js:173
-#: assets/js/ok-ctsuite-extra-blocks.js:69
-#: assets/js/ok-ctsuite-grid-blocks.js:112
-msgid "Ascending"
-msgstr "Aufsteigend"
 
 #: admin/views/migration.php:113
 #: admin/views/migration.php:150
@@ -444,14 +408,6 @@ msgstr "Attribute"
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: assets/js/ok-ctsuite-extra-blocks.js:364
-msgid "Automatic (next event with agenda)"
-msgstr "Automatisch (nächster Termin mit Ablauf)"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:45
-msgid "Automatic (next event)"
-msgstr "Automatisch (nächster Termin)"
-
 #: admin/views/dashboard.php:104
 #: admin/views/daten/sync.php:181
 #: admin/views/settings.php:31
@@ -462,10 +418,6 @@ msgstr "Automatische Synchronisation"
 #: admin/views/settings.php:120
 msgid "Automatically sync calendars and events"
 msgstr "Kalender und Termine automatisch synchronisieren"
-
-#: assets/js/ok-ctsuite-blocks.js:145
-msgid "Autoplay (seconds)"
-msgstr "Autoplay (Sekunden)"
 
 #: admin/views/shortcodes.php:38
 msgid "Autoplay interval in seconds (0–60, 0 = off) – only with layout=\"carousel\"; pauses on hover/focus."
@@ -488,22 +440,10 @@ msgstr "Zurück"
 msgid "Back up database and files before switching."
 msgstr "Datenbank und Files sichern vor dem Umstieg."
 
-#: assets/js/ok-ctsuite-block-ui.js:196
-msgid "Background"
-msgstr "Hintergrund"
-
 #: admin/views/shortcodes.php:164
 #: admin/views/shortcodes.php:198
 msgid "Background color (only color_mode=\"custom\")."
 msgstr "Hintergrundfarbe (nur color_mode=\"custom\")."
-
-#: assets/js/ok-ctsuite-extra-blocks.js:324
-msgid "Banner (bar)"
-msgstr "Banner (Leiste)"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:418
-msgid "Before the service (rehearsal etc.)"
-msgstr "Vor dem Gottesdienst (Probe etc.)"
 
 #: includes/image/class-okctsuite-calendar-image-templates.php:89
 msgid "Bible study"
@@ -524,10 +464,6 @@ msgstr "Blöcke & Shortcodes"
 #: admin/views/settings.php:406
 msgid "By default only warnings and errors are logged (or everything with WP_DEBUG). When enabled, every API call is recorded in the debug section."
 msgstr "Standardmäßig werden nur Warnungen und Fehler geloggt (oder alles bei WP_DEBUG). Aktiviert wird jeder API-Aufruf im Debug-Bereich aufgezeichnet."
-
-#: assets/js/ok-ctsuite-extra-blocks.js:489
-msgid "CSS class"
-msgstr "CSS-Klasse"
 
 #: admin/views/migration.php:447
 msgid "CT GUID"
@@ -585,10 +521,6 @@ msgstr "Kalender-&-Termine-Bereiche"
 #: admin/views/daten/kalender-auswahl.php:51
 msgid "Calendar & selection"
 msgstr "Kalender & Auswahl"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:385
-msgid "Calendar (for automatic selection)"
-msgstr "Kalender (bei automatischer Wahl)"
 
 #: admin/views/migration.php:644
 msgid "Calendar (month/week/day)"
@@ -656,14 +588,6 @@ msgstr "Karten-Raster mit 1–4 Spalten und eigenen Grid-Stilen (Modern, Kompakt
 #: admin/views/shortcodes.php:447
 msgid "Card slider with arrows/dots, 1–4 slides per view, optional autoplay, variants (cards, full, peek, minimal)."
 msgstr "Karten-Slider mit Pfeilen/Punkten, 1–4 Slides pro Ansicht, optionaler Autoplay, Varianten (cards, full, peek, minimal)."
-
-#: assets/js/ok-ctsuite-blocks.js:133
-msgid "Cards"
-msgstr "Karten"
-
-#: assets/js/ok-ctsuite-blocks.js:131
-msgid "Carousel"
-msgstr "Karussell"
 
 #: admin/views/shortcodes.php:37
 msgid "Carousel variant: “cards” = N cards (columns), “full” = 1 large slide, “peek” = next card peeks in, “minimal” = compact without image (only layout=\"carousel\")."
@@ -807,13 +731,6 @@ msgstr "Leeren"
 msgid "Clear and calm for prayer evenings."
 msgstr "Klar und ruhig für Gebetsabende."
 
-#: assets/js/ok-ctsuite-blocks.js:232
-#: assets/js/ok-ctsuite-calendar-blocks.js:125
-#: assets/js/ok-ctsuite-extra-blocks.js:80
-#: assets/js/ok-ctsuite-grid-blocks.js:165
-msgid "Click"
-msgstr "Klick"
-
 #: admin/views/daten/termine.php:190
 #: admin/views/migration.php:161
 #: admin/views/migration.php:1146
@@ -828,10 +745,6 @@ msgstr "Schließen"
 #: assets/js/ok-ctsuite-block-ui.js:163
 msgid "Color"
 msgstr "Farbe"
-
-#: assets/js/ok-ctsuite-block-ui.js:159
-msgid "Color mode"
-msgstr "Farbmodus"
 
 #: admin/views/shortcodes.php:63
 msgid "Color mode: “calendar” = calendar colors from CT, “theme” = default design, “custom” = own colors (color_*)."
@@ -849,11 +762,6 @@ msgstr "Farbmodus: „calendar\" = Kalenderfarben aus CT, „theme\" = Standard,
 #: admin/views/shortcodes.php:202
 msgid "Color mode: “calendar” = calendar colors, “theme” = default, “custom” = own colors."
 msgstr "Farbmodus: „calendar\" = Kalenderfarben, „theme\" = Standard, „custom\" = eigene Farben."
-
-#: assets/js/ok-ctsuite-extra-blocks.js:550
-#: assets/js/ok-ctsuite-grid-blocks.js:81
-msgid "Columns"
-msgstr "Spalten"
 
 #: admin/views/shortcodes.php:217
 msgid "Comma-separated ChurchTools calendar IDs to narrow the automatic event selection."
@@ -888,11 +796,6 @@ msgstr "Kommagetrennte Tags als ODER-Filter; leer = alle Tags."
 #: includes/image/class-okctsuite-calendar-image-templates.php:96
 msgid "Community"
 msgstr "Gemeinschaft"
-
-#: assets/js/ok-ctsuite-blocks.js:127
-#: assets/js/ok-ctsuite-grid-blocks.js:89
-msgid "Compact"
-msgstr "Kompakt"
 
 #: admin/views/beitraege.php:19
 #: admin/views/daten.php:32
@@ -960,12 +863,6 @@ msgstr "Anbindung an ChurchTools – Kalender, Termine, Dienste und mehr."
 msgid "Contains …"
 msgstr "Enthält …"
 
-#: assets/js/ok-ctsuite-blocks.js:154
-#: assets/js/ok-ctsuite-extra-blocks.js:176
-#: assets/js/ok-ctsuite-grid-blocks.js:93
-msgid "Content"
-msgstr "Inhalt"
-
 #. translators: 1: updated posts, 2: rewritten shortcodes, 3: skipped
 #: admin/views/migration.php:70
 #, php-format
@@ -1005,11 +902,6 @@ msgstr "Eckenradius in px (0–40, 0 = Standard 12px)."
 msgid "Corner radius in px (0–40, empty = default)."
 msgstr "Eckenradius in px (0–40, leer = Standard)."
 
-#: assets/js/ok-ctsuite-blocks.js:156
-#: assets/js/ok-ctsuite-grid-blocks.js:95
-msgid "Count"
-msgstr "Anzahl"
-
 #: admin/views/shortcodes.php:176
 msgid "Countdown"
 msgstr "Countdown"
@@ -1046,17 +938,6 @@ msgstr "Zugangsdaten hinterlegt"
 msgid "Credentials stored – connection not tested yet."
 msgstr "Zugangsdaten hinterlegt – Verbindung noch nicht getestet."
 
-#: assets/js/ok-ctsuite-block-ui.js:166
-msgid "Custom"
-msgstr "Individuell"
-
-#: assets/js/ok-ctsuite-blocks.js:283
-#: assets/js/ok-ctsuite-calendar-blocks.js:162
-#: assets/js/ok-ctsuite-extra-blocks.js:232
-#: assets/js/ok-ctsuite-grid-blocks.js:215
-msgid "Custom CSS"
-msgstr "Eigenes CSS"
-
 #: admin/views/shortcodes.php:60
 #: admin/views/shortcodes.php:100
 #: admin/views/shortcodes.php:133
@@ -1065,17 +946,9 @@ msgstr "Eigenes CSS"
 msgid "Custom CSS – automatically scoped to this block."
 msgstr "Eigenes CSS – wird automatisch auf diesen Block begrenzt."
 
-#: assets/js/ok-ctsuite-block-ui.js:178
-msgid "Custom colors"
-msgstr "Individuelle Farben"
-
 #: admin/views/daten/kalender-auswahl.php:182
 msgid "Custom selection"
 msgstr "Eigene Auswahl"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:398
-msgid "Custom title (empty = event title)"
-msgstr "Eigener Titel (leer = Termin-Titel)"
 
 #: admin/views/shortcodes.php:218
 msgid "Custom title above the agenda (empty = event title)."
@@ -1198,12 +1071,6 @@ msgstr "Veraltet → okcts_grid (Grid-Spalten 1–4)."
 msgid "Deprecated → okcts_grid; “modern” = large images, “compact” = smaller images, “minimal” = no images."
 msgstr "Veraltet → okcts_grid; „modern\" = große Bilder, „compact\" = kleinere Bilder, „minimal\" = ohne Bilder."
 
-#: assets/js/ok-ctsuite-blocks.js:174
-#: assets/js/ok-ctsuite-extra-blocks.js:70
-#: assets/js/ok-ctsuite-grid-blocks.js:113
-msgid "Descending"
-msgstr "Absteigend"
-
 #: admin/views/addons.php:26
 #: admin/views/addons.php:111
 #: admin/views/gruppen/liste.php:55
@@ -1215,18 +1082,6 @@ msgstr "Absteigend"
 #: assets/js/ok-ctsuite-grid-blocks.js:148
 msgid "Description"
 msgstr "Beschreibung"
-
-#: assets/js/ok-ctsuite-block-ui.js:46
-#: assets/js/ok-ctsuite-extra-blocks.js:481
-msgid "Design"
-msgstr "Design"
-
-#: assets/js/ok-ctsuite-blocks.js:265
-#: assets/js/ok-ctsuite-calendar-blocks.js:144
-#: assets/js/ok-ctsuite-extra-blocks.js:222
-#: assets/js/ok-ctsuite-grid-blocks.js:197
-msgid "Design details"
-msgstr "Design-Details"
 
 #: admin/views/migration.php:632
 msgid "Design tab"
@@ -1252,13 +1107,6 @@ msgstr "Erkennung"
 msgid "Differences between the old and new plugin and instructions for switching."
 msgstr "Unterschiede zwischen dem alten und neuen Plugin und Anleitung zum Umstieg."
 
-#: assets/js/ok-ctsuite-blocks.js:229
-#: assets/js/ok-ctsuite-calendar-blocks.js:122
-#: assets/js/ok-ctsuite-extra-blocks.js:77
-#: assets/js/ok-ctsuite-grid-blocks.js:162
-msgid "Direct"
-msgstr "Direkt"
-
 #: admin/views/dashboard.php:134
 msgid "Disabled"
 msgstr "Deaktiviert"
@@ -1269,22 +1117,9 @@ msgstr "Deaktiviert"
 msgid "Dismiss notice"
 msgstr "Hinweis ausblenden"
 
-#: assets/js/ok-ctsuite-blocks.js:177
-#: assets/js/ok-ctsuite-calendar-blocks.js:76
-#: assets/js/ok-ctsuite-extra-blocks.js:150
-#: assets/js/ok-ctsuite-extra-blocks.js:391
-#: assets/js/ok-ctsuite-extra-blocks.js:557
-#: assets/js/ok-ctsuite-grid-blocks.js:116
-msgid "Display"
-msgstr "Anzeige"
-
 #: admin/views/migration.php:527
 msgid "Download report"
 msgstr "Report herunterladen"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:433
-msgid "Duration of items"
-msgstr "Dauer der Einträge"
 
 #: includes/image/class-okctsuite-calendar-image-templates.php:69
 msgid "Dynamic template for youth nights and teens."
@@ -1321,13 +1156,6 @@ msgstr "Aktiviert (Standard): Beim Löschen des Plugins werden Tabellen, Optione
 #: admin/views/daten/termine.php:203
 msgid "End"
 msgstr "Ende"
-
-#: assets/js/ok-ctsuite-blocks.js:189
-#: assets/js/ok-ctsuite-calendar-blocks.js:88
-#: assets/js/ok-ctsuite-extra-blocks.js:104
-#: assets/js/ok-ctsuite-grid-blocks.js:128
-msgid "End time"
-msgstr "Endzeit"
 
 #: admin/class-okctsuite-connection.php:62
 msgid "Enter ChurchTools URL and credentials"
@@ -1368,13 +1196,6 @@ msgstr "Termin"
 #: includes/frontend/class-okctsuite-shortcodes.php:1162
 msgid "Event details"
 msgstr "Termin-Details"
-
-#: assets/js/ok-ctsuite-blocks.js:228
-#: assets/js/ok-ctsuite-calendar-blocks.js:121
-#: assets/js/ok-ctsuite-extra-blocks.js:145
-#: assets/js/ok-ctsuite-grid-blocks.js:161
-msgid "Event info"
-msgstr "Event-Info"
 
 #: admin/views/migration.php:636
 msgid "Event info modes"
@@ -1438,14 +1259,6 @@ msgstr "Alle 30 Minuten"
 msgid "Every 30 minutes (CT Suite)"
 msgstr "Alle 30 Minuten (CT-Suite)"
 
-#: assets/js/ok-ctsuite-extra-blocks.js:439
-msgid "Excerpt (filter)"
-msgstr "Ausschnitt (Filter)"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:467
-msgid "Exclude titles containing …"
-msgstr "Titel ausschließen …"
-
 #: admin/views/debug.php:65
 msgid "Export (CSV)"
 msgstr "Exportieren (CSV)"
@@ -1478,10 +1291,6 @@ msgstr "Datei konnte nicht in die Mediathek kopiert werden."
 #, php-format
 msgid "File size: %s KB"
 msgstr "Dateigröße: %s KB"
-
-#: assets/js/ok-ctsuite-block-ui.js:138
-msgid "Filter"
-msgstr "Filter"
 
 #. translators: %s: Spaltenname
 #: admin/views/daten/termine.php:87
@@ -1517,12 +1326,6 @@ msgstr "Freitag"
 #: includes/image/class-okctsuite-calendar-image-templates.php:76
 msgid "Friendly, colorful and slightly playful."
 msgstr "Freundlich, bunt und leicht verspielt."
-
-#: assets/js/ok-ctsuite-blocks.js:267
-#: assets/js/ok-ctsuite-calendar-blocks.js:146
-#: assets/js/ok-ctsuite-grid-blocks.js:199
-msgid "Gap"
-msgstr "Abstand"
 
 #: admin/views/shortcodes.php:99
 msgid "Gap between cards in px (0–80); empty/0 = default."
@@ -1563,10 +1366,6 @@ msgstr "GitHub"
 msgid "Grid"
 msgstr "Raster"
 
-#: assets/js/ok-ctsuite-grid-blocks.js:80
-msgid "Grid & style"
-msgstr "Raster & Stil"
-
 #: admin/views/migration.php:687
 msgid "Grid has its own styles, separate from the list style"
 msgstr "Grid hat eigene Stile, getrennt vom Listen-Stil"
@@ -1578,10 +1377,6 @@ msgstr "Grid ist eigener Shortcode/Block; grid_style=\"modern|compact|minimal\",
 #: admin/views/migration.php:640
 msgid "Grid layout"
 msgstr "Grid-Layout"
-
-#: assets/js/ok-ctsuite-grid-blocks.js:87
-msgid "Grid style"
-msgstr "Grid-Stil"
 
 #: admin/views/shortcodes.php:75
 msgid "Grid view of upcoming or past events as cards (image on top, date badge). Supports the same filters and design options as okcts_events, plus dedicated grid styles and column count. Also available as the Gutenberg block “ChurchTools: Grid”."
@@ -1660,21 +1455,9 @@ msgstr "Gutenberg-Blöcke"
 msgid "H"
 msgstr "H"
 
-#: assets/js/ok-ctsuite-extra-blocks.js:456
-msgid "Headings"
-msgstr "Überschriften"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:320
-msgid "Hero (full screen)"
-msgstr "Hero (Vollbild)"
-
 #: admin/views/shortcodes.php:228
 msgid "Hide program items (comma-separated, * wildcard)."
 msgstr "Programmpunkte ausblenden (kommagetrennt, *-Platzhalter)."
-
-#: assets/js/ok-ctsuite-extra-blocks.js:408
-msgid "Highlight songs"
-msgstr "Lieder hervorheben"
 
 #: admin/views/dashboard.php:113
 #: admin/views/settings.php:134
@@ -1694,13 +1477,6 @@ msgstr "Wie viele Tage in die Vergangenheit synchronisiert wird."
 #: includes/frontend/class-okctsuite-shortcodes.php:938
 msgid "Hrs"
 msgstr "Std"
-
-#: assets/js/ok-ctsuite-blocks.js:230
-#: assets/js/ok-ctsuite-calendar-blocks.js:123
-#: assets/js/ok-ctsuite-extra-blocks.js:78
-#: assets/js/ok-ctsuite-grid-blocks.js:163
-msgid "Icon"
-msgstr "Icon"
 
 #: admin/views/daten/kalender-auswahl.php:128
 #: admin/views/gruppen/liste.php:58
@@ -1759,10 +1535,6 @@ msgstr "In Seiten/Posts: cts_list → okcts_events, cts_grid → okcts_grid, cts
 #: admin/views/migration.php:757
 msgid "In the block editor: use the design tab (color mode, colors, radius, gap, custom CSS) – on all eight blocks."
 msgstr "Im Block-Editor: Design-Tab nutzen (Farbmodus, Farben, Radius, Gap, Custom-CSS) – bei allen acht Blöcken."
-
-#: assets/js/ok-ctsuite-calendar-blocks.js:119
-msgid "In the detail modal"
-msgstr "Im Detail-Modal"
 
 #: admin/views/shortcodes.php:61
 msgid "Info type per event – exactly one: “direct” = info inline, “icon” = ℹ icon (opens modal), “tooltip” = mouseover tooltip, “click” = click opens detail modal, “none” = no info. Empty = automatic."
@@ -1829,10 +1601,6 @@ msgstr "Ungültige Anfrage."
 msgid "Irreversibly delete all plugin logs?"
 msgstr "Alle Plugin-Logs unwiderruflich löschen?"
 
-#: assets/js/ok-ctsuite-extra-blocks.js:455
-msgid "Item types"
-msgstr "Eintrags-Typen"
-
 #: admin/views/daten/sync.php:50
 msgid "Items"
 msgstr "Einträge"
@@ -1855,10 +1623,6 @@ msgstr "Daten behalten"
 #: includes/image/class-okctsuite-calendar-image-templates.php:75
 msgid "Kids"
 msgstr "Kinder"
-
-#: assets/js/ok-ctsuite-blocks.js:134
-msgid "Large (1)"
-msgstr "Groß (1)"
 
 #: admin/views/zugang.php:107
 #, php-format
@@ -1894,18 +1658,10 @@ msgstr "Letzte Synchronisation: %1$s – %2$d Beiträge in der Datenbank."
 msgid "Latest report:"
 msgstr "Letzter Report:"
 
-#: assets/js/ok-ctsuite-extra-blocks.js:541
-msgid "Layout"
-msgstr "Layout"
-
 #: admin/views/gruppen/konfiguration.php:153
 #: admin/views/gruppen/liste.php:38
 msgid "Leader"
 msgstr "Leiter"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:574
-msgid "Leaders/contact persons"
-msgstr "Leiter/Kontaktpersonen"
 
 #: admin/views/gruppen/konfiguration.php:85
 msgid "Leaders/people"
@@ -1932,10 +1688,6 @@ msgstr "Alt-Plugins sind deaktiviert bzw. können in Schritt 8 deaktiviert werde
 #, php-format
 msgid "Legacy selection applied: %1$d calendars, %2$d services, %3$d service groups."
 msgstr "Alt-Auswahl übernommen: %1$d Kalender, %2$d Dienste, %3$d Dienstgruppen."
-
-#: assets/js/ok-ctsuite-extra-blocks.js:545
-msgid "List"
-msgstr "Liste"
 
 #: admin/views/shortcodes.php:32
 msgid "List of upcoming or past events from the synced ChurchTools data. Also available as the Gutenberg block “ChurchTools: List” in the “Oikode ChurchTools” category. Grid variant: okcts_grid / block “ChurchTools: Grid”."
@@ -2044,12 +1796,6 @@ msgstr "Manuell"
 msgid "Map (OpenStreetMap)"
 msgstr "Karte (OpenStreetMap)"
 
-#: assets/js/ok-ctsuite-blocks.js:226
-#: assets/js/ok-ctsuite-extra-blocks.js:140
-#: assets/js/ok-ctsuite-grid-blocks.js:159
-msgid "Max. characters incl. “…” at the end."
-msgstr "Max. Zeichen inkl. „…\" am Ende."
-
 #: admin/views/shortcodes.php:160
 #: admin/views/shortcodes.php:195
 msgid "Max. characters of the description (0 = automatic)."
@@ -2103,22 +1849,6 @@ msgstr "Migrations-Assistent"
 msgid "Min"
 msgstr "Min"
 
-#: assets/js/ok-ctsuite-blocks.js:128
-#: assets/js/ok-ctsuite-blocks.js:136
-#: assets/js/ok-ctsuite-extra-blocks.js:325
-#: assets/js/ok-ctsuite-grid-blocks.js:90
-msgid "Minimal"
-msgstr "Minimal"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:304
-msgid "Minimal (row)"
-msgstr "Minimal (Zeile)"
-
-#: assets/js/ok-ctsuite-blocks.js:126
-#: assets/js/ok-ctsuite-grid-blocks.js:88
-msgid "Modern"
-msgstr "Modern"
-
 #: admin/views/gruppen/liste.php:18
 msgid "Mon"
 msgstr "Mo"
@@ -2136,15 +1866,6 @@ msgstr "Monat"
 #: admin/views/shortcodes.php:110
 msgid "Month calendar"
 msgstr "Monatskalender"
-
-#: assets/js/ok-ctsuite-calendar-blocks.js:32
-msgid "Month calendar with event badges."
-msgstr "Monatskalender mit Termin-Badges."
-
-#: assets/js/ok-ctsuite-blocks.js:237
-#: assets/js/ok-ctsuite-grid-blocks.js:169
-msgid "Month separator"
-msgstr "Monatstrenner"
 
 #: admin/views/shortcodes.php:437
 msgid "Month, week and day views with AJAX navigation, info modes (icon, tooltip, click, direct) and detail modal."
@@ -2224,10 +1945,6 @@ msgstr "Keine Kalender vorhanden."
 #: includes/sync/class-okctsuite-event-sync.php:59
 msgid "No calendars selected."
 msgstr "Keine Kalender ausgewählt."
-
-#: assets/js/ok-ctsuite-block-ui.js:116
-msgid "No calendars synced."
-msgstr "Keine Kalender synchronisiert."
 
 #: admin/views/daten/kalender-auswahl.php:56
 msgid "No calendars yet. Load the calendars from ChurchTools under “Sync”."
@@ -2329,20 +2046,6 @@ msgstr "Noch keine Presets angelegt."
 msgid "No selection = all calendars."
 msgstr "Keine Auswahl = alle Kalender."
 
-#: assets/js/ok-ctsuite-calendar-blocks.js:74
-msgid "No selection = all synced calendars."
-msgstr "Keine Auswahl = alle synchronisierten Kalender."
-
-#: assets/js/ok-ctsuite-block-ui.js:144
-#: assets/js/ok-ctsuite-blocks.js:248
-#: assets/js/ok-ctsuite-grid-blocks.js:180
-msgid "No selection = all synced calendars. Tags: OR filter."
-msgstr "Keine Auswahl = alle synchronisierten Kalender. Tags: ODER-Filter."
-
-#: assets/js/ok-ctsuite-extra-blocks.js:205
-msgid "No selection = all synced calendars. Tags: OR filter. Used as pre-filter for the event selection."
-msgstr "Keine Auswahl = alle synchronisierten Kalender. Tags: ODER-Filter. Als Vorfilter für die Termin-Auswahl."
-
 #: admin/views/migration.php:389
 msgid "No selection found in legacy data."
 msgstr "Keine Auswahl im Alt-Bestand gefunden."
@@ -2358,17 +2061,6 @@ msgstr "Keine Session-Cookies erhalten."
 #: admin/views/daten/sync.php:258
 msgid "No sync recorded yet."
 msgstr "Noch keine Synchronisation aufgezeichnet."
-
-#: assets/js/ok-ctsuite-block-ui.js:132
-msgid "No tags in the synced events."
-msgstr "Keine Tags in den synchronisierten Terminen."
-
-#: assets/js/ok-ctsuite-blocks.js:233
-#: assets/js/ok-ctsuite-calendar-blocks.js:126
-#: assets/js/ok-ctsuite-extra-blocks.js:81
-#: assets/js/ok-ctsuite-grid-blocks.js:166
-msgid "None"
-msgstr "Keine"
 
 #: admin/views/dashboard.php:51
 #: admin/views/zugang.php:112
@@ -2396,10 +2088,6 @@ msgstr "Hinweis: Beiträge werden beim Sync überschrieben, solange sie in Churc
 msgid "Note: the old shortcodes (churchtools_events, cts_*) are not carried over – the new ones use the okcts_ prefix."
 msgstr "Hinweis: Die alten Shortcodes (churchtools_events, cts_*) werden nicht übernommen – die neuen nutzen das Präfix okcts_."
 
-#: assets/js/ok-ctsuite-extra-blocks.js:423
-msgid "Notes"
-msgstr "Notizen"
-
 #: admin/views/migration.php:665
 msgid "Notice"
 msgstr "Hinweis"
@@ -2407,12 +2095,6 @@ msgstr "Hinweis"
 #: admin/views/migration.php:255
 msgid "Notices"
 msgstr "Hinweise"
-
-#: assets/js/ok-ctsuite-blocks.js:169
-#: assets/js/ok-ctsuite-extra-blocks.js:73
-#: assets/js/ok-ctsuite-grid-blocks.js:108
-msgid "Now"
-msgstr "Jetzt"
 
 #: admin/views/shortcodes.php:79
 msgid "Number of columns (1–4); automatically reduced on mobile devices."
@@ -2425,10 +2107,6 @@ msgstr "Anzahl Spalten bei layout=\"grid\" (1–4)."
 #: admin/views/daten/sync.php:281
 msgid "OK"
 msgstr "OK"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:474
-msgid "Off = show all synced items (only for internal pages)."
-msgstr "Aus = alle synchronisierten Einträge zeigen (nur für interne Seiten)."
 
 #: admin/class-okctsuite-menu.php:61
 msgid "Oikode ChurchTools"
@@ -2453,17 +2131,6 @@ msgstr "Beim Aktivieren und bei Updates wird eine anonyme Installations-Info (Si
 #, php-format
 msgid "Only calendars that are synced are shown. %d more calendars are hidden."
 msgstr "Es werden nur Kalender angezeigt, die synchronisiert werden. %d weitere Kalender sind ausgeblendet."
-
-#: assets/js/ok-ctsuite-extra-blocks.js:382
-msgid "Only events with a synced agenda show content."
-msgstr "Nur Termine mit synchronisierter Agenda zeigen Inhalt."
-
-#: assets/js/ok-ctsuite-blocks.js:288
-#: assets/js/ok-ctsuite-calendar-blocks.js:167
-#: assets/js/ok-ctsuite-extra-blocks.js:237
-#: assets/js/ok-ctsuite-grid-blocks.js:220
-msgid "Only for this block."
-msgstr "Nur für diesen Block."
 
 #: includes/image/class-okctsuite-image-importer.php:97
 #, php-format
@@ -2494,18 +2161,6 @@ msgstr "Nur bestimmte Punkt-Typen anzeigen (kommagetrennt)."
 msgid "Only the name of your ChurchTools instance. Then enter the credentials under “Access”."
 msgstr "Nur der Name Ihrer ChurchTools-Instanz. Danach den Zugang unter „Zugang\" hinterlegen."
 
-#: assets/js/ok-ctsuite-extra-blocks.js:536
-msgid "Only these group IDs (comma-separated, empty = all approved)"
-msgstr "Nur diese Gruppen-IDs (kommasepariert, leer = alle freigegebenen)"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:460
-msgid "Only titles containing … (comma-separated)"
-msgstr "Nur Titel mit … (kommasepariert)"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:434
-msgid "Only visible when durations are maintained in ChurchTools."
-msgstr "Nur sichtbar, wenn Dauern in ChurchTools gepflegt sind."
-
 #: admin/views/dashboard.php:96
 msgid "Open"
 msgstr "Öffnen"
@@ -2521,10 +2176,6 @@ msgstr "Optionale Erweiterungen der Suite – z. B. native Widgets für Pagebuil
 #: admin/views/migration.php:475
 msgid "Optional: deactivate old churchtools-suite plugins. Nothing is deleted – all legacy data remains untouched and can be reactivated anytime. Only run this once sync and content are migrated!"
 msgstr "Optional: alte churchtools-suite-Plugins deaktivieren. Es wird nichts gelöscht – alle Alt-Daten bleiben unangetastet, eine erneute Aktivierung ist jederzeit möglich. Erst ausführen, wenn Sync und Inhalte migriert sind!"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:159
-msgid "Optional: “Automatic” = first match of the filters. Calendars/tags below as pre-filter."
-msgstr "Optional: „Automatisch\" = erster Treffer der Filter. Kalender/Tags unten als Vorfilter."
 
 #: admin/views/migration.php:504
 msgid "Or “Next” to skip – the plugins will then remain active."
@@ -2546,10 +2197,6 @@ msgstr "Originale werden gesichert – jeder Schritt ist reversibel."
 #: admin/views/shortcodes.php:258
 msgid "Overview"
 msgstr "Übersicht"
-
-#: assets/js/ok-ctsuite-blocks.js:118
-msgid "Overwrites the attributes with the saved combination."
-msgstr "Überschreibt die Attribute mit der gespeicherten Kombination."
 
 #: admin/views/debug.php:41
 msgid "PHP"
@@ -2579,10 +2226,6 @@ msgstr "Passwort / Token"
 #: admin/views/migration.php:366
 msgid "Password/token are re-encrypted with current salts."
 msgstr "Passwort/Token werden mit aktuellen Salts neu verschlüsselt."
-
-#: assets/js/ok-ctsuite-blocks.js:135
-msgid "Peek"
-msgstr "Peek"
 
 #: admin/views/gruppen/konfiguration.php:51
 #: admin/views/settings.php:202
@@ -2734,12 +2377,6 @@ msgstr ""
 msgid "Prayer"
 msgstr "Gebet"
 
-#: assets/js/ok-ctsuite-blocks.js:105
-#: assets/js/ok-ctsuite-extra-blocks.js:617
-#: assets/js/ok-ctsuite-extra-blocks.js:619
-msgid "Preset"
-msgstr "Preset"
-
 #: admin/views/shortcodes.php:323
 msgid "Preset could not be saved (name missing or limit reached)."
 msgstr "Preset konnte nicht gespeichert werden (Name fehlt oder Limit erreicht)."
@@ -2771,13 +2408,6 @@ msgstr "Veröffentlicht"
 #: admin/views/migration.php:387
 msgid "Queued – will be applied automatically on first sync."
 msgstr "Vorgemerkt – wird beim ersten Sync automatisch übernommen."
-
-#: assets/js/ok-ctsuite-blocks.js:275
-#: assets/js/ok-ctsuite-calendar-blocks.js:154
-#: assets/js/ok-ctsuite-extra-blocks.js:224
-#: assets/js/ok-ctsuite-grid-blocks.js:207
-msgid "Radius"
-msgstr "Radius"
 
 #: admin/views/addons.php:56
 #: admin/views/addons.php:130
@@ -2834,10 +2464,6 @@ msgstr "Filter zurücksetzen"
 #: admin/views/migration.php:320
 msgid "Rewrite selected"
 msgstr "Ausgewählte umschreiben"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:322
-msgid "Rings (centered)"
-msgstr "Ringe (zentriert)"
 
 #: admin/views/migration.php:516
 msgid "Run a new sync (Sync → “Sync everything”) – events come fresh from ChurchTools."
@@ -3083,14 +2709,6 @@ msgstr "Nur synchronisierte anzeigen"
 msgid "Show unconverted (UTC)"
 msgstr "Unumgerechnet anzeigen (UTC)"
 
-#: assets/js/ok-ctsuite-blocks.js:333
-msgid "Show upcoming events from ChurchTools as a carousel"
-msgstr "Kommende Termine aus ChurchTools als Karussell anzeigen"
-
-#: assets/js/ok-ctsuite-blocks.js:311
-msgid "Show upcoming events from ChurchTools as a list"
-msgstr "Kommende Termine aus ChurchTools als Liste anzeigen"
-
 #: admin/views/migration.php:697
 msgid "Simplified (no event/terminology split)"
 msgstr "Vereinfacht (keine Trennung Event/Termin)"
@@ -3124,33 +2742,14 @@ msgstr "Einzelner Termin mit Countdown-Timer (Tage/Std/Min/Sek). Sechs Varianten
 msgid "Site"
 msgstr "Site"
 
-#: assets/js/ok-ctsuite-blocks.js:138
-msgid "Slides per view"
-msgstr "Slides pro Ansicht"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:428
-msgid "Song details (author · copyright · CCLI)"
-msgstr "Lied-Details (Autor · Copyright · CCLI)"
-
 #: admin/views/daten/sync.php:51
 #: assets/js/ok-ctsuite-extra-blocks.js:458
 msgid "Songs"
 msgstr "Lieder"
 
-#: assets/js/ok-ctsuite-blocks.js:172
-#: assets/js/ok-ctsuite-extra-blocks.js:173
-#: assets/js/ok-ctsuite-grid-blocks.js:111
-msgid "Sorting"
-msgstr "Sortierung"
-
 #: admin/views/beitraege/konfiguration.php:127
 msgid "Source groups"
 msgstr "Quell-Gruppen"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:303
-#: assets/js/ok-ctsuite-extra-blocks.js:323
-msgid "Split (image left)"
-msgstr "Geteilt (Bild links)"
 
 #: admin/views/migration.php:645
 msgid "Standalone shortcode/block okcts_calendar: three switchable views, AJAX navigation without reload, own colors."
@@ -3203,21 +2802,6 @@ msgstr "Schritt 8: Alt-Plugins deaktivieren"
 #: admin/views/migration.php:514
 msgid "Step 9: Finish"
 msgstr "Schritt 9: Abschluss"
-
-#: assets/js/ok-ctsuite-blocks.js:121
-#: assets/js/ok-ctsuite-blocks.js:125
-#: assets/js/ok-ctsuite-extra-blocks.js:193
-#: assets/js/ok-ctsuite-extra-blocks.js:194
-msgid "Style"
-msgstr "Stil"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:413
-msgid "Subheadings"
-msgstr "Zwischenüberschriften"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:463
-msgid "Substring search; “*” can be used as wildcard."
-msgstr "Teilstring-Suche; „*\" als Platzhalter möglich."
 
 #: includes/image/class-okctsuite-calendar-image-templates.php:90
 msgid "Subtle template with book imagery."
@@ -3333,10 +2917,6 @@ msgstr "Synchronisierte Gruppen"
 msgid "Tag filter"
 msgstr "Tag-Filter"
 
-#: assets/js/ok-ctsuite-block-ui.js:148
-msgid "Tags"
-msgstr "Tags"
-
 #: admin/views/daten/kalender-auswahl.php:129
 #: admin/views/daten/kalender-auswahl.php:181
 msgid "Template"
@@ -3370,10 +2950,6 @@ msgstr "Testen"
 msgid "Test connection"
 msgstr "Verbindung testen"
 
-#: assets/js/ok-ctsuite-block-ui.js:191
-msgid "Text color"
-msgstr "Textfarbe"
-
 #: admin/views/shortcodes.php:128
 #: admin/views/shortcodes.php:163
 #: admin/views/shortcodes.php:197
@@ -3384,16 +2960,6 @@ msgstr "Textfarbe (nur color_mode=\"custom\")."
 #: admin/views/shortcodes.php:96
 msgid "Text color as hex; empty = default."
 msgstr "Textfarbe als Hex; leer = Standard."
-
-#: assets/js/ok-ctsuite-blocks.js:220
-#: assets/js/ok-ctsuite-extra-blocks.js:134
-#: assets/js/ok-ctsuite-grid-blocks.js:153
-msgid "Text length"
-msgstr "Textlänge"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:457
-msgid "Texts"
-msgstr "Texte"
 
 #: admin/class-okctsuite-connection.php:60
 msgid "The ChurchTools connection is not configured yet."
@@ -3431,10 +2997,6 @@ msgstr "Die Beitrags-Tabelle fehlt. Bitte das Plugin einmal deaktivieren und wie
 msgid "The selection is the publishing decision: whatever is checked here may appear in the directory – and leaders are only synced from these groups."
 msgstr "Die Auswahl ist die Publikationsentscheidung: Was hier angehakt ist, darf im Verzeichnis erscheinen – und nur aus diesen Gruppen werden Leiter synchronisiert."
 
-#: assets/js/ok-ctsuite-block-ui.js:165
-msgid "Theme"
-msgstr "Theme"
-
 #. translators: 1: Anzahl Gruppen, 2: Anzahl Leiter
 #: admin/views/gruppen/konfiguration.php:39
 #, php-format
@@ -3457,22 +3019,9 @@ msgstr "Do"
 msgid "Thursday"
 msgstr "Donnerstag"
 
-#: assets/js/ok-ctsuite-blocks.js:184
-#: assets/js/ok-ctsuite-calendar-blocks.js:83
-#: assets/js/ok-ctsuite-extra-blocks.js:99
-#: assets/js/ok-ctsuite-grid-blocks.js:123
-msgid "Time"
-msgstr "Uhrzeit"
-
 #: admin/views/zeiten.php:54
 msgid "Time format"
 msgstr "Zeitformat"
-
-#: assets/js/ok-ctsuite-blocks.js:168
-#: assets/js/ok-ctsuite-extra-blocks.js:171
-#: assets/js/ok-ctsuite-grid-blocks.js:107
-msgid "Time range"
-msgstr "Zeitbereich"
 
 #: admin/views/settings.php:26
 #: admin/views/zeiten.php:26
@@ -3488,17 +3037,9 @@ msgstr "Zeiten gespeichert."
 msgid "Timezone"
 msgstr "Zeitzone"
 
-#: assets/js/ok-ctsuite-blocks.js:123
-msgid "Tip: for a slider view there is the dedicated block “ChurchTools: Carousel”."
-msgstr "Tipp: Für eine Slider-Ansicht gibt es den eigenen Block „ChurchTools: Karussell“."
-
 #: admin/views/daten/termine.php:204
 msgid "Title"
 msgstr "Titel"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:393
-msgid "Title row"
-msgstr "Titel-Zeile"
 
 #. translators: %d: Anzahl verschiedener Eintrags-Titel
 #: admin/views/daten/ablauf.php:120
@@ -3519,22 +3060,9 @@ msgstr "Zum Sync bitte oben die Synchronisation einschalten und mindestens eine 
 msgid "To the calendar selection"
 msgstr "Zur Kalender-Auswahl"
 
-#: assets/js/ok-ctsuite-blocks.js:170
-#: assets/js/ok-ctsuite-extra-blocks.js:74
-#: assets/js/ok-ctsuite-grid-blocks.js:109
-msgid "Today 0:00"
-msgstr "Heute 0:00"
-
 #: includes/api/class-okctsuite-ct-client.php:191
 msgid "Token accepted, but no user identity detected."
 msgstr "Token akzeptiert, aber keine Benutzeridentität erkannt."
-
-#: assets/js/ok-ctsuite-blocks.js:231
-#: assets/js/ok-ctsuite-calendar-blocks.js:124
-#: assets/js/ok-ctsuite-extra-blocks.js:79
-#: assets/js/ok-ctsuite-grid-blocks.js:164
-msgid "Tooltip"
-msgstr "Tooltip"
 
 #: admin/views/settings.php:357
 msgid "Transfers plugin settings between installations (e.g. staging → production). Credentials (token/password) are not exported for security reasons – re-enter them at the target under “Connection”."
@@ -3547,10 +3075,6 @@ msgstr "Papierkorb"
 #: admin/views/daten/sync.php:265
 msgid "Trigger"
 msgstr "Auslöser"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:579
-msgid "Trim description to (chars, 0 = full)"
-msgstr "Beschreibung kürzen auf (Zeichen, 0 = voll)"
 
 #: admin/views/gruppen/liste.php:19
 msgid "Tue"
@@ -3582,10 +3106,6 @@ msgstr "Unbekannter Sync-Typ."
 msgid "Unnamed"
 msgstr "Unbenannt"
 
-#: assets/js/ok-ctsuite-grid-blocks.js:37
-msgid "Upcoming events from ChurchTools as a card grid"
-msgstr "Kommende Termine aus ChurchTools als Karten-Raster"
-
 #: admin/views/migration.php:741
 msgid "Upload and activate oikode-ct-suite."
 msgstr "oikode-ct-suite hochladen und aktivieren."
@@ -3615,10 +3135,6 @@ msgstr "Benutzername & Passwort"
 #: admin/views/migration.php:352
 msgid "Value (old)"
 msgstr "Wert (Alt)"
-
-#: assets/js/ok-ctsuite-blocks.js:132
-msgid "Variant"
-msgstr "Variante"
 
 #: admin/views/shortcodes.php:147
 msgid "Variant: “card” = card with image on top, “split” = image left/text right, “minimal” = compact row without image."
@@ -3727,14 +3243,6 @@ msgstr "color_mode: calendar | theme | custom"
 #: admin/views/addons.php:80
 msgid "detected"
 msgstr "erkannt"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:469
-msgid "e.g. band rehearsal, time:"
-msgstr "z. B. Musikprobe, Zeit:"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:462
-msgid "e.g. sermon, reading"
-msgstr "z. B. Predigt, Lesung"
 
 #: admin/views/shortcodes.php:384
 msgid "e.g. services (4 weeks)"
@@ -3851,11 +3359,6 @@ msgstr "zurückgezogen"
 #: admin/views/daten/sync.php:52
 msgid "without agenda"
 msgstr "ohne Ablauf"
-
-#: assets/js/ok-ctsuite-blocks.js:109
-#: assets/js/ok-ctsuite-extra-blocks.js:621
-msgid "— Choose preset —"
-msgstr "— Preset wählen —"
 
 #: admin/views/shortcodes.php:151
 #: admin/views/shortcodes.php:186
@@ -4041,10 +3544,6 @@ msgstr "„asc\" = aufsteigend (nächste zuerst), „desc\" = absteigend."
 msgid "“asc” = chronological ascending, “desc” = descending."
 msgstr "„asc\" = chronologisch aufsteigend, „desc\" = absteigend."
 
-#: assets/js/ok-ctsuite-calendar-blocks.js:91
-msgid "“from – to” in badge/tooltip"
-msgstr "„von – bis\" in Badge/Tooltip"
-
 #: admin/views/shortcodes.php:244
 msgid "“grid” = card grid, “list” = list."
 msgstr "„grid\" = Karten-Raster, „list\" = Liste."
@@ -4100,14 +3599,6 @@ msgstr "Native Divi-5-Module für Termine, Kalender, Countdown und Gruppen – d
 #: includes/frontend/class-okctsuite-shortcodes.php:1203
 msgid "Filter by category"
 msgstr "Nach Kategorien filtern"
-
-#: assets/js/ok-ctsuite-calendar-blocks.js:110
-msgid "Category filter"
-msgstr "Kategorie-Filter"
-
-#: assets/js/ok-ctsuite-calendar-blocks.js:113
-msgid "Collapsible bar so visitors can filter by calendar"
-msgstr "Aufklappbare Leiste, mit der Besucher nach Kalender filtern können"
 
 #: admin/class-okctsuite-menu.php:96
 #: admin/class-okctsuite-menu.php:97
@@ -4481,20 +3972,6 @@ msgstr "Weitere Oikode-Plugins"
 msgid "Other plugins by Oikode – installable directly from GitHub releases."
 msgstr "Weitere Plugins von Oikode – direkt aus den GitHub-Releases installierbar."
 
-#: assets/js/ok-ctsuite-extra-blocks.js:627
-msgid "No presets yet – create them under ChurchTools → Shortcodes → Presets."
-msgstr "Noch keine Presets – unter ChurchTools → Shortcodes → Presets anlegen."
-
-#: assets/js/ok-ctsuite-extra-blocks.js:630
-msgid "Additional CSS class"
-msgstr "Zusätzliche CSS-Klasse"
-
-#: assets/js/ok-ctsuite-extra-blocks.js:640
-msgid "Choose a preset in the block settings."
-msgstr "Preset in den Block-Einstellungen wählen."
-msgid "Bulk actions"
-msgstr "Massenaktionen"
-
 msgid "Delete selected"
 msgstr "Auswahl löschen"
 
@@ -4522,6 +3999,14 @@ msgstr "Weitere Oikode-Plugins – direkt aus GitHub-Releases installierbar. Int
 msgid "Oikode Plugins"
 msgstr "Oikode-Plugins"
 
-
 msgid "Extends %s with:"
 msgstr "Erweitert %s um:"
+
+msgid "Read more"
+msgstr "Weiterlesen"
+
+msgid "No posts available."
+msgstr "Keine Beiträge vorhanden."
+
+msgid "Back to overview"
+msgstr "Zurück zur Übersicht"

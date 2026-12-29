@@ -4519,3 +4519,40 @@ msgstr ""
 msgid "Oikode Plugins"
 msgstr ""
 
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "ChurchTools: Posts"
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "No posts available."
+msgstr ""
+
+msgid "Back to overview"
+msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Number of posts (0 = all)"
+msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Newest first"
+msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Oldest first"
+msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Only these group slugs (comma-separated, empty = all)"
+msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "e.g. ct-group-12,ct-group-34"
+msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Trim excerpt to (words, 0 = full)"
+msgstr ""

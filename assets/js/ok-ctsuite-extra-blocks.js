@@ -644,4 +644,114 @@
 			save: function () { return null; }
 		} );
 	} )();
+
+	// Beiträge-Block: Liste/Raster der importierten CT-Beiträge (ct_beitrag).
+	( function () {
+		var PanelBody = wp.components.PanelBody;
+		var RangeControl = wp.components.RangeControl;
+
+		wp.blocks.registerBlockType( 'oikode-ct-suite/beitraege', {
+			apiVersion: 3,
+			title: __( 'ChurchTools: Posts', 'oikode-ct-suite' ),
+			icon: 'megaphone',
+			category: 'oikode',
+			supports: { inserter: ! blocks.modules || blocks.modules.posts !== false },
+			attributes: {
+				limit: { type: 'number', default: 6 },
+				layout: { type: 'string', default: 'grid' },
+				columns: { type: 'number', default: 3 },
+				group: { type: 'string', default: '' },
+				show_image: { type: 'boolean', default: true },
+				show_date: { type: 'boolean', default: true },
+				show_group: { type: 'boolean', default: false },
+				show_excerpt: { type: 'boolean', default: true },
+				excerpt_words: { type: 'number', default: 25 },
+				order: { type: 'string', default: 'newest' },
+				class: { type: 'string', default: '' }
+			},
+			edit: function ( props ) {
+				var attributes = props.attributes;
+				var setAttributes = props.setAttributes;
+				var blockProps = useBlockProps();
+
+				return el( 'div', blockProps,
+					el( InspectorControls, {},
+						el( PanelBody, { title: __( 'Selection', 'oikode-ct-suite' ), initialOpen: true },
+							el( RangeControl, {
+								label: __( 'Number of posts (0 = all)', 'oikode-ct-suite' ),
+								value: attributes.limit,
+								min: 0,
+								max: 24,
+								onChange: function ( v ) { setAttributes( { limit: v } ); }
+							} ),
+							el( SelectControl, {
+								label: __( 'Sort', 'oikode-ct-suite' ),
+								value: attributes.order || 'newest',
+								options: [
+									{ label: __( 'Newest first', 'oikode-ct-suite' ), value: 'newest' },
+									{ label: __( 'Oldest first', 'oikode-ct-suite' ), value: 'oldest' }
+								],
+								onChange: function ( v ) { setAttributes( { order: v } ); }
+							} ),
+							el( TextControl, {
+								label: __( 'Only these group slugs (comma-separated, empty = all)', 'oikode-ct-suite' ),
+								help: __( 'e.g. ct-group-12,ct-group-34', 'oikode-ct-suite' ),
+								value: attributes.group || '',
+								onChange: function ( v ) { setAttributes( { group: v } ); }
+							} ),
+							el( SelectControl, {
+								label: __( 'Layout', 'oikode-ct-suite' ),
+								value: attributes.layout || 'grid',
+								options: [
+									{ label: __( 'Grid', 'oikode-ct-suite' ), value: 'grid' },
+									{ label: __( 'List', 'oikode-ct-suite' ), value: 'list' }
+								],
+								onChange: function ( v ) { setAttributes( { layout: v } ); }
+							} ),
+							( attributes.layout !== 'list' ) ? el( RangeControl, {
+								label: __( 'Columns', 'oikode-ct-suite' ),
+								value: attributes.columns || 3,
+								min: 1,
+								max: 4,
+								onChange: function ( v ) { setAttributes( { columns: v } ); }
+							} ) : null
+						),
+						el( PanelBody, { title: __( 'Display', 'oikode-ct-suite' ), initialOpen: true },
+							el( ToggleControl, {
+								label: __( 'Image', 'oikode-ct-suite' ),
+								checked: attributes.show_image !== false,
+								onChange: function ( v ) { setAttributes( { show_image: v } ); }
+							} ),
+							el( ToggleControl, {
+								label: __( 'Date', 'oikode-ct-suite' ),
+								checked: attributes.show_date !== false,
+								onChange: function ( v ) { setAttributes( { show_date: v } ); }
+							} ),
+							el( ToggleControl, {
+								label: __( 'Group', 'oikode-ct-suite' ),
+								checked: attributes.show_group === true,
+								onChange: function ( v ) { setAttributes( { show_group: v } ); }
+							} ),
+							el( ToggleControl, {
+								label: __( 'Excerpt', 'oikode-ct-suite' ),
+								checked: attributes.show_excerpt !== false,
+								onChange: function ( v ) { setAttributes( { show_excerpt: v } ); }
+							} ),
+							attributes.show_excerpt !== false ? el( TextControl, {
+								label: __( 'Trim excerpt to (words, 0 = full)', 'oikode-ct-suite' ),
+								type: 'number',
+								value: attributes.excerpt_words,
+								onChange: function ( v ) { setAttributes( { excerpt_words: Math.max( 0, parseInt( v, 10 ) || 0 ) } ); }
+							} ) : null
+						)
+					),
+					el( ServerSideRender, {
+						block: 'oikode-ct-suite/beitraege',
+						attributes: attributes
+					} )
+				);
+			},
+			save: function () { return null; }
+		} );
+	} )();
 } )( window.wp );
