@@ -535,8 +535,8 @@ final class Blocks {
 		register_block_type( 'oikode-ct-suite/beitraege', [
 			'api_version'      => 3,
 			'example'          => [ 'attributes' => [] ],
-			'title'            => esc_html__( 'ChurchTools: Posts', 'oikode-ct-suite' ),
-			'icon'             => 'megaphone',
+			'title'            => esc_html__( 'ChurchTools: Posts List', 'oikode-ct-suite' ),
+			'icon'             => 'list-view',
 			'category'         => 'oikode',
 			'supports'         => $beitraege_supports,
 			'attributes'       => $beitraege_attrs,

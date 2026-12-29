@@ -4047,3 +4047,7 @@ msgstr "Zurück"
 #: assets/js/ok-ctsuite-extra-blocks.js
 msgid "List"
 msgstr "Liste"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "ChurchTools: Posts List"
+msgstr "ChurchTools: Beitrags-Liste"

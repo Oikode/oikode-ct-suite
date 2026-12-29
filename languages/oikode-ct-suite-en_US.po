@@ -3023,3 +3023,7 @@ msgstr "Previous"
 #: assets/js/ok-ctsuite-extra-blocks.js
 msgid "List"
 msgstr "List"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "ChurchTools: Posts List"
+msgstr "ChurchTools: Posts List"

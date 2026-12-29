@@ -823,7 +823,7 @@
 			} );
 		}
 
-		registerBeitraege( 'oikode-ct-suite/beitraege', __( 'ChurchTools: Posts', 'oikode-ct-suite' ), 'megaphone', 'base' );
+		registerBeitraege( 'oikode-ct-suite/beitraege', __( 'ChurchTools: Posts List', 'oikode-ct-suite' ), 'list-view', 'base' );
 		registerBeitraege( 'oikode-ct-suite/beitraege-grid', __( 'ChurchTools: Posts Grid', 'oikode-ct-suite' ), 'grid-view', 'grid' );
 		registerBeitraege( 'oikode-ct-suite/beitraege-carousel', __( 'ChurchTools: Posts Carousel', 'oikode-ct-suite' ), 'slides', 'carousel' );
 	} )();
