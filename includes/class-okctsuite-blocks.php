@@ -1100,6 +1100,19 @@ final class Blocks {
 			);
 		}
 
+		// Nicht-iframete Editoren (Meta-Boxen vorhanden) lassen enqueue_block_assets
+		// nicht greifen → Frontend-Styles zusätzlich ins Editor-Dokument laden,
+		// damit die SSR-Vorschau identisch zum Frontend aussieht.
+		foreach ( [ 'ok-ctsuite-frontend', 'ok-ctsuite-carousel' ] as $handle ) {
+			$css = OKCTS_DIR . 'assets/css/' . $handle . '.css';
+			if ( is_readable( $css ) ) {
+				wp_enqueue_style( $handle, OKCTS_URL . 'assets/css/' . $handle . '.css', [], (string) filemtime( $css ) );
+			}
+		}
+		if ( wp_script_is( 'ok-ctsuite-carousel', 'registered' ) ) {
+			wp_enqueue_script( 'ok-ctsuite-carousel' );
+		}
+
 		// ok-ctsuite-calendar.js wird als Dependency des Kalender-Block-Skripts geladen.
 	}
 
