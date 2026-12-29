@@ -2985,8 +2985,8 @@ msgid "Back to overview"
 msgstr "Back to overview"
 
 #: admin/views/beitraege/konfiguration.php
-msgid "Data → Sync"
-msgstr "Data → Sync"
+msgid "Calendars & events → Sync"
+msgstr "Calendars & events → Sync"
 
 #: admin/views/beitraege/konfiguration.php
 msgid "Please choose at least one source group above."

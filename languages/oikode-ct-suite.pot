@@ -4594,7 +4594,7 @@ msgid "Filter"
 msgstr ""
 
 #: admin/views/beitraege/konfiguration.php
-msgid "Data → Sync"
+msgid "Calendars & events → Sync"
 msgstr ""
 
 #: admin/views/beitraege/konfiguration.php

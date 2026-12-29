@@ -143,7 +143,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 								printf(
 									/* translators: %s: Link zum Kalender-&-Termine-Bereich */
 									esc_html__( 'No groups synced yet – please load the group directory under %s first.', 'oikode-ct-suite' ),
-									'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_DATA . '&section=sync' ) ) . '">' . esc_html__( 'Sync', 'oikode-ct-suite' ) . '</a>'
+									'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_DATA . '&section=sync' ) ) . '">' . esc_html__( 'Calendars & events → Sync', 'oikode-ct-suite' ) . '</a>'
 								);
 								?>
 							</p>
@@ -224,7 +224,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 					printf(
 						/* translators: %s: Link zum Sync-Bereich */
 						esc_html__( 'No groups synced yet – please load the group directory under %s first.', 'oikode-ct-suite' ),
-						'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_DATA . '&section=sync' ) ) . '">' . esc_html__( 'Data → Sync', 'oikode-ct-suite' ) . '</a>'
+						'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_DATA . '&section=sync' ) ) . '">' . esc_html__( 'Calendars & events → Sync', 'oikode-ct-suite' ) . '</a>'
 					);
 					?>
 				</p>

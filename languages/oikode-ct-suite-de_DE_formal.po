@@ -4009,8 +4009,8 @@ msgid "Back to overview"
 msgstr "Zurück zur Übersicht"
 
 #: admin/views/beitraege/konfiguration.php
-msgid "Data → Sync"
-msgstr "Daten → Synchronisieren"
+msgid "Calendars & events → Sync"
+msgstr "Kalender & Termine → Synchronisieren"
 
 #: admin/views/beitraege/konfiguration.php
 msgid "Please choose at least one source group above."
