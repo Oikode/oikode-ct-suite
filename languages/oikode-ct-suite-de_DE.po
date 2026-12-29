@@ -4010,3 +4010,11 @@ msgstr "Keine Beiträge vorhanden."
 
 msgid "Back to overview"
 msgstr "Zurück zur Übersicht"
+
+#: admin/views/beitraege/konfiguration.php
+msgid "Data → Sync"
+msgstr "Daten → Synchronisieren"
+
+#: admin/views/beitraege/konfiguration.php
+msgid "Please choose at least one source group above."
+msgstr "Bitte oben mindestens eine Quell-Gruppe wählen."

@@ -208,8 +208,28 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 			<button type="submit" class="ok-button ok-button-secondary" <?php disabled( ! $ok_enabled || ! $ok_source_ids ); ?>>
 				<?php esc_html_e( 'Sync posts now', 'oikode-ct-suite' ); ?>
 			</button>
-			<?php if ( ! $ok_enabled || ! $ok_source_ids ) : ?>
-				<p class="ok-form-description"><?php esc_html_e( 'To sync, please enable sync above and choose at least one source group.', 'oikode-ct-suite' ); ?></p>
+			<?php if ( ! $ok_enabled ) : ?>
+				<p class="ok-form-description">
+					<?php
+					printf(
+						/* translators: %s: Link zu Einstellungen → Module */
+						esc_html__( 'The posts module is disabled – enable it under %s.', 'oikode-ct-suite' ),
+						'<a href="' . esc_url( add_query_arg( [ 'page' => Menu::SLUG_SETTINGS, 'section' => 'module' ], admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Settings → Modules', 'oikode-ct-suite' ) . '</a>'
+					);
+					?>
+				</p>
+			<?php elseif ( ! $ok_ct_groups ) : ?>
+				<p class="ok-form-description">
+					<?php
+					printf(
+						/* translators: %s: Link zum Sync-Bereich */
+						esc_html__( 'No groups synced yet – please load the group directory under %s first.', 'oikode-ct-suite' ),
+						'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_DATA . '&section=sync' ) ) . '">' . esc_html__( 'Data → Sync', 'oikode-ct-suite' ) . '</a>'
+					);
+					?>
+				</p>
+			<?php elseif ( ! $ok_source_ids ) : ?>
+				<p class="ok-form-description"><?php esc_html_e( 'Please choose at least one source group above.', 'oikode-ct-suite' ); ?></p>
 			<?php endif; ?>
 		</form>
 	</div>

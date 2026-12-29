@@ -2983,3 +2983,11 @@ msgstr "No posts available."
 
 msgid "Back to overview"
 msgstr "Back to overview"
+
+#: admin/views/beitraege/konfiguration.php
+msgid "Data → Sync"
+msgstr "Data → Sync"
+
+#: admin/views/beitraege/konfiguration.php
+msgid "Please choose at least one source group above."
+msgstr "Please choose at least one source group above."

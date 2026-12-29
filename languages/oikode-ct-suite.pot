@@ -4592,3 +4592,11 @@ msgstr ""
 #: assets/js/ok-ctsuite-extra-blocks.js
 msgid "Filter"
 msgstr ""
+
+#: admin/views/beitraege/konfiguration.php
+msgid "Data → Sync"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php
+msgid "Please choose at least one source group above."
+msgstr ""
