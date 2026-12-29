@@ -136,7 +136,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 									<?php endif; ?>
 								</label>
 							<?php endforeach; ?>
-							<p class="ok-form-description"><?php esc_html_e( 'Only posts from the checked groups are imported. Tip: in ChurchTools a dedicated group (e.g. “Homepage”) works well as an editorial collection point for website posts.', 'oikode-ct-suite' ); ?></p>
+							<p class="ok-form-description"><?php esc_html_e( 'Only posts from the checked groups are imported – no selection means all synced groups. Tip: in ChurchTools a dedicated group (e.g. “Homepage”) works well as an editorial collection point for website posts.', 'oikode-ct-suite' ); ?></p>
 						<?php else : ?>
 							<p class="ok-form-description">
 								<?php
@@ -205,7 +205,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 			<input type="hidden" name="okcts_page" value="beitraege" />
 			<input type="hidden" name="okcts_section" value="konfiguration" />
 			<?php wp_nonce_field( 'okcts_sync' ); ?>
-			<button type="submit" class="ok-button ok-button-secondary" <?php disabled( ! $ok_enabled || ! $ok_source_ids ); ?>>
+			<button type="submit" class="ok-button ok-button-secondary" <?php disabled( ! $ok_enabled || ! $ok_ct_groups ); ?>>
 				<?php esc_html_e( 'Sync posts now', 'oikode-ct-suite' ); ?>
 			</button>
 			<?php if ( ! $ok_enabled ) : ?>
@@ -228,8 +228,6 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 					);
 					?>
 				</p>
-			<?php elseif ( ! $ok_source_ids ) : ?>
-				<p class="ok-form-description"><?php esc_html_e( 'Please choose at least one source group above.', 'oikode-ct-suite' ); ?></p>
 			<?php endif; ?>
 		</form>
 	</div>

@@ -86,6 +86,13 @@ class PostSync {
 		}
 
 		$group_ids = array_filter( array_map( 'absint', (array) ( $settings['posts_group_ids'] ?? [] ) ) );
+		// Keine Auswahl = alle synchronisierten Gruppen.
+		if ( ! $group_ids ) {
+			$group_ids = array_filter( array_map(
+				static fn( $g ) => absint( $g->group_id ?? 0 ),
+				( new GroupsRepository() )->all()
+			) );
+		}
 		$post_type = $this->target_post_type();
 		$seen_guids = [];
 

@@ -2991,3 +2991,7 @@ msgstr "Calendars & events → Sync"
 #: admin/views/beitraege/konfiguration.php
 msgid "Please choose at least one source group above."
 msgstr "Please choose at least one source group above."
+
+#: admin/views/beitraege/konfiguration.php
+msgid "Only posts from the checked groups are imported – no selection means all synced groups. Tip: in ChurchTools a dedicated group (e.g. “Homepage”) works well as an editorial collection point for website posts."
+msgstr "Only posts from the checked groups are imported – no selection means all synced groups. Tip: in ChurchTools a dedicated group (e.g. “Homepage”) works well as an editorial collection point for website posts."

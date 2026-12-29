@@ -4018,3 +4018,7 @@ msgstr "Kalender & Termine → Synchronisieren"
 #: admin/views/beitraege/konfiguration.php
 msgid "Please choose at least one source group above."
 msgstr "Bitte oben mindestens eine Quell-Gruppe wählen."
+
+#: admin/views/beitraege/konfiguration.php
+msgid "Only posts from the checked groups are imported – no selection means all synced groups. Tip: in ChurchTools a dedicated group (e.g. “Homepage”) works well as an editorial collection point for website posts."
+msgstr "Nur Beiträge der angehakten Gruppen werden importiert – ohne Auswahl alle synchronisierten Gruppen. Tipp: In ChurchTools eignet sich eine eigene Gruppe (z. B. „Homepage“) als redaktioneller Sammelpunkt für Website-Beiträge."
