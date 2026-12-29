@@ -2657,6 +2657,8 @@ final class Shortcodes {
 			'show_excerpt'  => '1',
 			'excerpt_words' => '25',  // 0 = kein Kürzen
 			'order'         => 'newest', // newest | oldest
+			'color_primary' => '',    // Akzentfarbe (Links, Gruppen-Badge)
+			'radius'        => '',    // Eckenradius in px (0 = Standard)
 			'class'         => '',
 		], $atts, 'okcts_beitraege' );
 
@@ -2687,8 +2689,23 @@ final class Shortcodes {
 			'excerpt_words' => max( 0, (int) $atts['excerpt_words'] ),
 		];
 
+		// Design-Optionen → CSS-Variablen auf dem Wrapper.
+		$css_vars = [];
+		if ( 'grid' === $layout ) {
+			$css_vars['--okcts-beitraege-cols'] = (string) $columns;
+		}
+		$primary = sanitize_hex_color( (string) $atts['color_primary'] );
+		if ( $primary ) {
+			$css_vars['--okcts-accent'] = $primary;
+		}
+		$radius_px = (int) $atts['radius'];
+		if ( $radius_px > 0 ) {
+			$css_vars['--okcts-radius'] = min( 40, $radius_px ) . 'px';
+		}
+		$style_attr = $css_vars ? ' style="' . esc_attr( implode( ';', array_map( fn( $k, $v ) => "$k:$v", array_keys( $css_vars ), $css_vars ) ) . ';"' ) : '';
+
 		$wrapper = trim( 'okcts-beitraege okcts-beitraege-' . $layout . ' ' . sanitize_html_class( (string) $atts['class'] ) );
-		$out     = '<div class="' . esc_attr( $wrapper ) . '"' . ( 'grid' === $layout ? ' style="--okcts-beitraege-cols:' . $columns . ';"' : '' ) . '>';
+		$out     = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . '>';
 
 		foreach ( $query->posts as $beitrag ) {
 			$out .= self::render_beitrag_card( $beitrag, $opts );

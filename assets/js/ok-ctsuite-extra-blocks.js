@@ -646,9 +646,12 @@
 	} )();
 
 	// Beiträge-Block: Liste/Raster der importierten CT-Beiträge (ct_beitrag).
+	// Inspector wie die anderen Blöcke: Tabs „Einstellungen | Design",
+	// Gruppen-Filter als Checkboxen (okCtSuiteBlocks.post_groups).
 	( function () {
-		var PanelBody = wp.components.PanelBody;
 		var RangeControl = wp.components.RangeControl;
+		var CheckboxControl = wp.components.CheckboxControl;
+		var PanelColorSettings = wp.blockEditor.PanelColorSettings;
 
 		wp.blocks.registerBlockType( 'oikode-ct-suite/beitraege', {
 			apiVersion: 3,
@@ -667,84 +670,115 @@
 				show_excerpt: { type: 'boolean', default: true },
 				excerpt_words: { type: 'number', default: 25 },
 				order: { type: 'string', default: 'newest' },
+				color_primary: { type: 'string', default: '' },
+				radius: { type: 'number', default: 0 },
 				class: { type: 'string', default: '' }
 			},
 			edit: function ( props ) {
 				var attributes = props.attributes;
 				var setAttributes = props.setAttributes;
 				var blockProps = useBlockProps();
+				var state = UI.useInspectorState( 'auswahl' );
+				var postGroups = ( blocks && blocks.post_groups ) || [];
+				var selectedGroups = UI.listAttr( attributes.group );
+
+				var einstellungen = [
+					UI.panel( __( 'Selection', 'oikode-ct-suite' ), 'auswahl', state, [
+						el( RangeControl, {
+							label: __( 'Number of posts (0 = all)', 'oikode-ct-suite' ),
+							value: attributes.limit,
+							min: 0,
+							max: 24,
+							onChange: function ( v ) { setAttributes( { limit: v } ); }
+						} ),
+						UI.segControl( __( 'Sort', 'oikode-ct-suite' ), attributes.order || 'newest', [
+							{ label: __( 'Newest', 'oikode-ct-suite' ), value: 'newest' },
+							{ label: __( 'Oldest', 'oikode-ct-suite' ), value: 'oldest' }
+						], function ( v ) { setAttributes( { order: v } ); } ),
+						UI.segControl( __( 'Layout', 'oikode-ct-suite' ), attributes.layout || 'grid', [
+							{ label: __( 'Grid', 'oikode-ct-suite' ), value: 'grid' },
+							{ label: __( 'List', 'oikode-ct-suite' ), value: 'list' }
+						], function ( v ) { setAttributes( { layout: v } ); } ),
+						attributes.layout !== 'list' ? el( RangeControl, {
+							label: __( 'Columns', 'oikode-ct-suite' ),
+							value: attributes.columns || 3,
+							min: 1,
+							max: 4,
+							onChange: function ( v ) { setAttributes( { columns: v } ); }
+						} ) : null
+					] ),
+					UI.panel( __( 'Filter', 'oikode-ct-suite' ), 'filter', state, [
+						el( 'p', { style: { fontSize: '11px', color: '#666', marginBottom: '8px' } },
+							__( 'No selection = all groups.', 'oikode-ct-suite' )
+						),
+						postGroups.length ? postGroups.map( function ( g ) {
+							return el( CheckboxControl, {
+								key: g.value,
+								label: g.label,
+								checked: selectedGroups.indexOf( g.value ) !== -1,
+								onChange: function ( checked ) {
+									UI.toggleListAttr( attributes, setAttributes, 'group', g.value, checked );
+								}
+							} );
+						} ) : el( 'p', { style: { fontSize: '12px', color: '#999', fontStyle: 'italic' } },
+							__( 'No CT groups synced.', 'oikode-ct-suite' )
+						)
+					] ),
+					UI.panel( __( 'Display', 'oikode-ct-suite' ), 'anzeige', state, [
+						el( ToggleControl, {
+							label: __( 'Image', 'oikode-ct-suite' ),
+							checked: attributes.show_image !== false,
+							onChange: function ( v ) { setAttributes( { show_image: v } ); }
+						} ),
+						el( ToggleControl, {
+							label: __( 'Date', 'oikode-ct-suite' ),
+							checked: attributes.show_date !== false,
+							onChange: function ( v ) { setAttributes( { show_date: v } ); }
+						} ),
+						el( ToggleControl, {
+							label: __( 'Group', 'oikode-ct-suite' ),
+							checked: attributes.show_group === true,
+							onChange: function ( v ) { setAttributes( { show_group: v } ); }
+						} ),
+						el( ToggleControl, {
+							label: __( 'Excerpt', 'oikode-ct-suite' ),
+							checked: attributes.show_excerpt !== false,
+							onChange: function ( v ) { setAttributes( { show_excerpt: v } ); }
+						} ),
+						attributes.show_excerpt !== false ? el( TextControl, {
+							label: __( 'Trim excerpt to (words, 0 = full)', 'oikode-ct-suite' ),
+							type: 'number',
+							value: attributes.excerpt_words,
+							onChange: function ( v ) { setAttributes( { excerpt_words: Math.max( 0, parseInt( v, 10 ) || 0 ) } ); }
+						} ) : null
+					] )
+				];
+
+				var design = [
+					el( PanelColorSettings, {
+						title: __( 'Custom colors', 'oikode-ct-suite' ),
+						initialOpen: true,
+						colorSettings: [
+							{
+								value: attributes.color_primary,
+								onChange: function ( v ) { setAttributes( { color_primary: v } ); },
+								label: __( 'Accent color', 'oikode-ct-suite' )
+							}
+						]
+					} ),
+					UI.designPanel( __( 'Corners', 'oikode-ct-suite' ), 'radius', state,
+						el( RangeControl, {
+							label: __( 'Corner radius (px)', 'oikode-ct-suite' ),
+							value: attributes.radius || 0,
+							min: 0,
+							max: 40,
+							onChange: function ( v ) { setAttributes( { radius: v } ); }
+						} )
+					)
+				];
 
 				return el( 'div', blockProps,
-					el( InspectorControls, {},
-						el( PanelBody, { title: __( 'Selection', 'oikode-ct-suite' ), initialOpen: true },
-							el( RangeControl, {
-								label: __( 'Number of posts (0 = all)', 'oikode-ct-suite' ),
-								value: attributes.limit,
-								min: 0,
-								max: 24,
-								onChange: function ( v ) { setAttributes( { limit: v } ); }
-							} ),
-							el( SelectControl, {
-								label: __( 'Sort', 'oikode-ct-suite' ),
-								value: attributes.order || 'newest',
-								options: [
-									{ label: __( 'Newest first', 'oikode-ct-suite' ), value: 'newest' },
-									{ label: __( 'Oldest first', 'oikode-ct-suite' ), value: 'oldest' }
-								],
-								onChange: function ( v ) { setAttributes( { order: v } ); }
-							} ),
-							el( TextControl, {
-								label: __( 'Only these group slugs (comma-separated, empty = all)', 'oikode-ct-suite' ),
-								help: __( 'e.g. ct-group-12,ct-group-34', 'oikode-ct-suite' ),
-								value: attributes.group || '',
-								onChange: function ( v ) { setAttributes( { group: v } ); }
-							} ),
-							el( SelectControl, {
-								label: __( 'Layout', 'oikode-ct-suite' ),
-								value: attributes.layout || 'grid',
-								options: [
-									{ label: __( 'Grid', 'oikode-ct-suite' ), value: 'grid' },
-									{ label: __( 'List', 'oikode-ct-suite' ), value: 'list' }
-								],
-								onChange: function ( v ) { setAttributes( { layout: v } ); }
-							} ),
-							( attributes.layout !== 'list' ) ? el( RangeControl, {
-								label: __( 'Columns', 'oikode-ct-suite' ),
-								value: attributes.columns || 3,
-								min: 1,
-								max: 4,
-								onChange: function ( v ) { setAttributes( { columns: v } ); }
-							} ) : null
-						),
-						el( PanelBody, { title: __( 'Display', 'oikode-ct-suite' ), initialOpen: true },
-							el( ToggleControl, {
-								label: __( 'Image', 'oikode-ct-suite' ),
-								checked: attributes.show_image !== false,
-								onChange: function ( v ) { setAttributes( { show_image: v } ); }
-							} ),
-							el( ToggleControl, {
-								label: __( 'Date', 'oikode-ct-suite' ),
-								checked: attributes.show_date !== false,
-								onChange: function ( v ) { setAttributes( { show_date: v } ); }
-							} ),
-							el( ToggleControl, {
-								label: __( 'Group', 'oikode-ct-suite' ),
-								checked: attributes.show_group === true,
-								onChange: function ( v ) { setAttributes( { show_group: v } ); }
-							} ),
-							el( ToggleControl, {
-								label: __( 'Excerpt', 'oikode-ct-suite' ),
-								checked: attributes.show_excerpt !== false,
-								onChange: function ( v ) { setAttributes( { show_excerpt: v } ); }
-							} ),
-							attributes.show_excerpt !== false ? el( TextControl, {
-								label: __( 'Trim excerpt to (words, 0 = full)', 'oikode-ct-suite' ),
-								type: 'number',
-								value: attributes.excerpt_words,
-								onChange: function ( v ) { setAttributes( { excerpt_words: Math.max( 0, parseInt( v, 10 ) || 0 ) } ); }
-							} ) : null
-						)
-					),
+					el( InspectorControls, {}, UI.inspector( state, einstellungen, design ) ),
 					el( ServerSideRender, {
 						block: 'oikode-ct-suite/beitraege',
 						attributes: attributes

@@ -2630,9 +2630,6 @@ msgstr "No calendars synced."
 msgid "No tags in the synced events."
 msgstr "No tags in the synced events."
 
-msgid "Filter"
-msgstr "Filter"
-
 msgid "No selection = all synced calendars. Tags: OR filter."
 msgstr "No selection = all synced calendars. Tags: OR filter."
 
@@ -2647,12 +2644,6 @@ msgstr "Theme"
 
 msgid "Custom"
 msgstr "Custom"
-
-msgid "Custom colors"
-msgstr "Custom colors"
-
-msgid "Accent color"
-msgstr "Accent color"
 
 msgid "Text color"
 msgstr "Text color"

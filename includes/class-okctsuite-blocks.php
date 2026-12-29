@@ -35,6 +35,7 @@ final class Blocks {
 	public function run(): void {
 		add_action( 'init', [ $this, 'register' ] );
 		add_action( 'enqueue_block_assets', [ $this, 'enqueue_frontend_styles' ] );
+		add_action( 'enqueue_block_editor_assets', [ $this, 'localize_post_groups' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_editor_styles' ] );
 		add_filter( 'rest_pre_do_block_render_oikode-ct-suite/events', [ $this, 'catch_render_error' ], 10, 2 );
 	}
@@ -107,6 +108,9 @@ final class Blocks {
 				'tags'      => $this->tag_options(),
 				'presets'   => Presets::for_editor(),
 				'events'    => $this->event_options(),
+				// ct_gruppe-Terme folgen später per localize_post_groups()
+				// (init läuft vor der Taxonomie-Registrierung).
+				'post_groups' => [],
 				// Deaktivierte Module: Block bleibt registriert (kein
 				// Invalid-Block-Fehler), ist aber nicht einfügbar.
 				'modules'   => [
@@ -528,11 +532,30 @@ final class Blocks {
 				'show_excerpt'  => [ 'type' => 'boolean', 'default' => true ],
 				'excerpt_words' => [ 'type' => 'number', 'default' => 25 ],
 				'order'         => [ 'type' => 'string', 'default' => 'newest' ],
+				'color_primary' => [ 'type' => 'string', 'default' => '' ],
+				'radius'        => [ 'type' => 'number', 'default' => 0 ],
 				'class'         => [ 'type' => 'string', 'default' => '' ],
 			],
 			'render_callback'  => [ $this, 'render_beitraege' ],
 			'editor_script'    => 'ok-ctsuite-extra-blocks',
 		] );
+	}
+
+	/**
+	 * ct_gruppe-Terme an okCtSuiteBlocks.post_groups hängen – erst nach init,
+	 * weil die Taxonomie selbst auf init registriert wird (Editor-Kontext).
+	 */
+	public function localize_post_groups(): void {
+		$terms = get_terms( [ 'taxonomy' => \Oikode\CtSuite\Sync\PostSync::TAX, 'hide_empty' => false ] );
+		$groups = is_wp_error( $terms ) || ! is_array( $terms ) ? [] : array_values( array_map(
+			fn( $t ) => [ 'value' => $t->slug, 'label' => $t->name ],
+			$terms
+		) );
+		wp_add_inline_script(
+			'ok-ctsuite-block-ui',
+			'window.okCtSuiteBlocks = window.okCtSuiteBlocks || {}; window.okCtSuiteBlocks.post_groups = ' . wp_json_encode( $groups ) . ';',
+			'after'
+		);
 	}
 
 	public function register_category( array $categories ): array {
@@ -798,7 +821,7 @@ final class Blocks {
 		try {
 			$bool = static fn( $k ) => ! empty( $attributes[ $k ] ) ? '1' : '0';
 			$sc   = sprintf(
-				'[okcts_beitraege limit="%d" layout="%s" columns="%d" group="%s" show_image="%s" show_date="%s" show_group="%s" show_excerpt="%s" excerpt_words="%d" order="%s" class="%s"]',
+				'[okcts_beitraege limit="%d" layout="%s" columns="%d" group="%s" show_image="%s" show_date="%s" show_group="%s" show_excerpt="%s" excerpt_words="%d" order="%s" color_primary="%s" radius="%d" class="%s"]',
 				max( 0, min( 100, (int) ( $attributes['limit'] ?? 6 ) ) ),
 				'list' === (string) ( $attributes['layout'] ?? '' ) ? 'list' : 'grid',
 				max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
@@ -809,6 +832,8 @@ final class Blocks {
 				$bool( 'show_excerpt' ),
 				max( 0, (int) ( $attributes['excerpt_words'] ?? 25 ) ),
 				'oldest' === (string) ( $attributes['order'] ?? '' ) ? 'oldest' : 'newest',
+				esc_attr( sanitize_hex_color( (string) ( $attributes['color_primary'] ?? '' ) ) ),
+				max( 0, min( 40, (int) ( $attributes['radius'] ?? 0 ) ) ),
 				esc_attr( sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ) )
 			);
 			return do_shortcode( $sc );
