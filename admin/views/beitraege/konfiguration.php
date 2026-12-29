@@ -142,7 +142,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 								<?php
 								printf(
 									/* translators: %s: Link zum Kalender-&-Termine-Bereich */
-									esc_html__( 'No groups synced yet – please load the group directory under %s first.', 'oikode-ct-suite' ),
+									esc_html__( 'All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first.', 'oikode-ct-suite' ),
 									'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_DATA . '&section=sync' ) ) . '">' . esc_html__( 'Calendars & events → Sync', 'oikode-ct-suite' ) . '</a>'
 								);
 								?>
@@ -205,7 +205,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 			<input type="hidden" name="okcts_page" value="beitraege" />
 			<input type="hidden" name="okcts_section" value="konfiguration" />
 			<?php wp_nonce_field( 'okcts_sync' ); ?>
-			<button type="submit" class="ok-button ok-button-secondary" <?php disabled( ! $ok_enabled || ! $ok_ct_groups ); ?>>
+			<button type="submit" class="ok-button ok-button-secondary" <?php disabled( ! $ok_enabled ); ?>>
 				<?php esc_html_e( 'Sync posts now', 'oikode-ct-suite' ); ?>
 			</button>
 			<?php if ( ! $ok_enabled ) : ?>
@@ -223,7 +223,7 @@ $ok_cleanup_ask = '1' === ( isset( $_GET['cleanup_ask'] ) ? sanitize_key( wp_uns
 					<?php
 					printf(
 						/* translators: %s: Link zum Sync-Bereich */
-						esc_html__( 'No groups synced yet – please load the group directory under %s first.', 'oikode-ct-suite' ),
+						esc_html__( 'All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first.', 'oikode-ct-suite' ),
 						'<a href="' . esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_DATA . '&section=sync' ) ) . '">' . esc_html__( 'Calendars & events → Sync', 'oikode-ct-suite' ) . '</a>'
 					);
 					?>

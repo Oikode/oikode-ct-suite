@@ -85,13 +85,30 @@ class PostSync {
 			return $stats;
 		}
 
-		$group_ids = array_filter( array_map( 'absint', (array) ( $settings['posts_group_ids'] ?? [] ) ) );
-		// Keine Auswahl = alle synchronisierten Gruppen.
+		$group_ids   = array_filter( array_map( 'absint', (array) ( $settings['posts_group_ids'] ?? [] ) ) );
+		$group_names = [];
+		foreach ( ( new GroupsRepository() )->all() as $g ) {
+			$group_names[ (int) $g->group_id ] = (string) $g->name;
+		}
+		// Keine Auswahl = alle Gruppen aus dem lokalen Verzeichnis.
 		if ( ! $group_ids ) {
-			$group_ids = array_filter( array_map(
-				static fn( $g ) => absint( $g->group_id ?? 0 ),
-				( new GroupsRepository() )->all()
-			) );
+			$group_ids = array_keys( $group_names );
+		}
+		// Unabhängig vom Gruppen-Modul: Verzeichnis direkt von CT holen.
+		if ( ! $group_ids ) {
+			$rows = $this->client->get_all_pages( '/groups', [ 'limit' => 100 ] );
+			if ( is_wp_error( $rows ) ) {
+				$stats['errors']++;
+				Logger::error( 'posts', 'Gruppenverzeichnis nicht ladbar', [ 'error' => $rows->get_error_message() ] );
+			} else {
+				foreach ( (array) $rows as $group ) {
+					$gid = absint( $group['id'] ?? 0 );
+					if ( $gid ) {
+						$group_ids[]          = $gid;
+						$group_names[ $gid ]  = (string) ( $group['name'] ?? '' );
+					}
+				}
+			}
 		}
 		$post_type = $this->target_post_type();
 		$seen_guids = [];
@@ -123,7 +140,7 @@ class PostSync {
 				$seen_guids[] = $guid;
 
 				try {
-					$result = $this->upsert_post( $post, (int) $group_id, $post_type );
+					$result = $this->upsert_post( $post, (int) $group_id, $post_type, (string) ( $group_names[ (int) $group_id ] ?? '' ) );
 					$stats[ 'posts_' . $result ]++;
 				} catch ( \Throwable $e ) {
 					$stats['errors']++;
@@ -155,7 +172,7 @@ class PostSync {
 	}
 
 	/** @return 'created'|'updated'|'skipped' */
-	private function upsert_post( array $post, int $group_id, string $post_type ): string {
+	private function upsert_post( array $post, int $group_id, string $post_type, string $group_name = '' ): string {
 		$guid  = (string) $post['guid'];
 		// fmt-Version im Hash: Änderungen der Block-Transformation lösen
 		// damit automatisch ein Re-Import aus (sonst würde skipped).
@@ -287,7 +304,7 @@ class PostSync {
 		if ( self::CPT === $post_type ) {
 			$term = term_exists( 'ct-group-' . $group_id, self::TAX );
 			if ( ! $term ) {
-				$term = wp_insert_term( 'Gruppe ' . $group_id, self::TAX, [ 'slug' => 'ct-group-' . $group_id ] );
+				$term = wp_insert_term( '' !== $group_name ? $group_name : 'Gruppe ' . $group_id, self::TAX, [ 'slug' => 'ct-group-' . $group_id ] );
 			}
 			if ( ! is_wp_error( $term ) ) {
 				wp_set_object_terms( $wp_id, [ (int) $term['term_id'] ], self::TAX );

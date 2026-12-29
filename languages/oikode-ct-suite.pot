@@ -4604,3 +4604,7 @@ msgstr ""
 #: admin/views/beitraege/konfiguration.php
 msgid "Only posts from the checked groups are imported – no selection means all synced groups. Tip: in ChurchTools a dedicated group (e.g. “Homepage”) works well as an editorial collection point for website posts."
 msgstr ""
+
+#: admin/views/beitraege/konfiguration.php
+msgid "All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first."
+msgstr ""
