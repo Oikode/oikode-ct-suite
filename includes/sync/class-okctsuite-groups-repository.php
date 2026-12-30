@@ -44,6 +44,34 @@ final class GroupsRepository {
 	}
 
 	/**
+	 * ChurchTools-Gruppenfarben (information.color) → Hex. CT liefert
+	 * Palette-Namen statt Hexwerte; unbekannte/„default" → null (Fallback
+	 * auf die Akzentfarbe des Ausgabekontexts).
+	 */
+	public static function color_hex( ?string $name ): ?string {
+		$map = [
+			'amber'   => '#f59e0b', 'blue' => '#3b82f6', 'cyan'    => '#06b6d4',
+			'emerald' => '#10b981', 'fuchsia' => '#d946ef', 'gray' => '#6b7280',
+			'green'   => '#22c55e', 'indigo' => '#6366f1', 'lime'  => '#84cc16',
+			'orange'  => '#f97316', 'pink' => '#ec4899', 'purple'  => '#a855f7',
+			'red'     => '#ef4444', 'rose' => '#f43f5e', 'sky'     => '#0ea5e9',
+			'teal'    => '#14b8a6', 'violet' => '#8b5cf6', 'yellow' => '#eab308',
+		];
+		$key = strtolower( trim( (string) $name ) );
+		// Direkter Hex-Wert (falls CT doch einen liefert).
+		if ( preg_match( '/^#?[0-9a-f]{3,8}$/i', $key ) ) {
+			return 0 === strpos( $key, '#' ) ? $key : '#' . $key;
+		}
+		return $map[ $key ] ?? null;
+	}
+
+	/** Gruppenfarbe als Hex (DB-Lookup); null wenn unbekannt/nicht gesetzt. */
+	public function color_for_group( int $group_id ): ?string {
+		$row = $this->get_by_group_id( $group_id );
+		return $row && ! empty( $row->color ) ? self::color_hex( (string) $row->color ) : null;
+	}
+
+	/**
 	 * Gruppe aus dem /groups-Payload anlegen oder aktualisieren.
 	 * is_selected bleibt bei Updates unangetastet (lokale Hoheit).
 	 */
@@ -71,6 +99,7 @@ final class GroupsRepository {
 			'is_public'           => ! empty( $data['is_public'] ) ? 1 : 0,
 			'is_open_for_members' => ! empty( $data['is_open_for_members'] ) ? 1 : 0,
 			'sign_up_headline'    => $data['sign_up_headline'] ?? null,
+			'color'               => $data['color'] ?? null,
 			'raw_payload'         => $data['raw_payload'] ?? null,
 			'updated_at'          => $now,
 		];

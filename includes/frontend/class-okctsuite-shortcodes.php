@@ -2689,6 +2689,7 @@ final class Shortcodes {
 			'show_group'    => '1' === (string) $atts['show_group'],
 			'show_excerpt'  => '1' === (string) $atts['show_excerpt'],
 			'excerpt_words' => max( 0, (int) $atts['excerpt_words'] ),
+			'date_badge'    => 'list' === $layout,
 		];
 
 		// Design-Optionen → CSS-Variablen auf dem Wrapper.
@@ -2781,12 +2782,24 @@ final class Shortcodes {
 			'show_group'    => false,
 			'show_excerpt'  => true,
 			'excerpt_words' => 25,
+			'date_badge'    => false,
 		], $opts );
 
 		$url   = (string) get_permalink( $beitrag );
 		$title = (string) get_the_title( $beitrag );
 
 		$out = '<article class="okcts-beitrag-card">';
+
+		// Datum-Badge in der CT-Gruppenfarbe (Listen-Layout, wie die
+		// farbige Datum-Box der Event-Liste).
+		if ( ! empty( $opts['date_badge'] ) && $opts['show_date'] ) {
+			$hex   = self::beitrag_group_color( $beitrag );
+			$style = $hex ? ' style="--okcts-date-bg:' . esc_attr( $hex ) . '"' : '';
+			$out  .= '<a class="okcts-beitrag-date" href="' . esc_url( $url ) . '"' . $style . '>'
+				. '<span class="okcts-date-day">' . esc_html( get_the_date( 'd', $beitrag ) ) . '</span>'
+				. '<span class="okcts-date-month">' . esc_html( get_the_date( 'M Y', $beitrag ) ) . '</span>'
+				. '</a>';
+		}
 
 		$thumb = $opts['show_image'] ? (string) get_the_post_thumbnail( $beitrag, 'medium_large', [ 'loading' => 'lazy' ] ) : '';
 		if ( '' !== $thumb ) {
@@ -2796,7 +2809,7 @@ final class Shortcodes {
 		$out .= '<div class="okcts-beitrag-body">';
 
 		$meta = [];
-		if ( $opts['show_date'] ) {
+		if ( $opts['show_date'] && empty( $opts['date_badge'] ) ) {
 			$meta[] = '<time datetime="' . esc_attr( get_the_date( 'c', $beitrag ) ) . '">' . esc_html( get_the_date( '', $beitrag ) ) . '</time>';
 		}
 		if ( $opts['show_group'] ) {
@@ -2825,6 +2838,19 @@ final class Shortcodes {
 		$out .= '</div></article>';
 
 		return $out;
+	}
+
+	/** Gruppenfarbe (CT information.color → Hex) des Beitrags, null wenn unbekannt. */
+	private static function beitrag_group_color( \WP_Post $beitrag ): ?string {
+		$terms = get_the_terms( $beitrag, \Oikode\CtSuite\Sync\PostSync::TAX );
+		if ( ! $terms || is_wp_error( $terms ) ) {
+			return null;
+		}
+		$gid = (int) substr( (string) $terms[0]->slug, strlen( 'ct-group-' ) );
+		if ( ! $gid ) {
+			return null;
+		}
+		return ( new \Oikode\CtSuite\Sync\GroupsRepository() )->color_for_group( $gid );
 	}
 
 	/**

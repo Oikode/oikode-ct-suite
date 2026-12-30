@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Activator {
 
-	public const DB_VERSION = '1.6.0';
+	public const DB_VERSION = '1.7.0';
 
 	public static function activate(): void {
 		global $wpdb;
@@ -239,6 +239,7 @@ final class Activator {
 			is_public tinyint(1) NOT NULL DEFAULT 0,
 			is_open_for_members tinyint(1) NOT NULL DEFAULT 0,
 			sign_up_headline varchar(255) DEFAULT NULL,
+			color varchar(32) DEFAULT NULL,
 			is_selected tinyint(1) NOT NULL DEFAULT 0,
 			sort_order int(11) NOT NULL DEFAULT 0,
 			raw_payload mediumtext DEFAULT NULL,

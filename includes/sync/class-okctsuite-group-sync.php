@@ -81,6 +81,7 @@ final class GroupSync {
 				'is_public'           => ! empty( $settings['isPublic'] ),
 				'is_open_for_members' => ! empty( $settings['isOpenForMembers'] ),
 				'sign_up_headline'    => ! empty( $settings['signUpHeadline'] ) ? (string) $settings['signUpHeadline'] : null,
+				'color'               => ! empty( $info['color'] ) ? sanitize_key( (string) $info['color'] ) : null,
 				'raw_payload'         => wp_json_encode( $group ),
 			] );
 

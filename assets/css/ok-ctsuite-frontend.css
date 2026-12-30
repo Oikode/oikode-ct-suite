@@ -2601,61 +2601,90 @@ body.okcts-modal-open {
 /* -- Liste: volle Breite, Einträge untereinander (Core-Listenansicht) ------ */
 
 .okcts-beitraege-list {
-	display: block;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
 }
 
-/* Kompakte Zeilen: Meta | Titel | Weiterlesen, durch Haarlinien getrennt. */
+/* Karten-Zeilen wie die Event-Liste: farbige Datums-Box links (CT-
+   Gruppenfarbe via --okcts-date-bg), Inhalt rechts. */
 .okcts-beitraege-list .okcts-beitrag-card {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	column-gap: 16px;
-	padding: 12px 0;
-	border-bottom: 1px solid #e5e7eb;
+	align-items: stretch;
+	gap: 18px;
+	padding: 18px 20px;
+	background: var(--okcts-bg, #ffffff);
+	border: 1px solid #e5e7eb;
+	border-radius: var(--okcts-radius, 12px);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+	transition: all 0.2s ease;
 }
 
-.okcts-beitraege-list .okcts-beitrag-card:first-child {
-	border-top: 1px solid #e5e7eb;
+.okcts-beitraege-list .okcts-beitrag-card:hover {
+	border-color: var(--okcts-accent, #d1d5db);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+	transform: translateY(-1px);
 }
 
 .okcts-beitraege-list .okcts-beitrag-image {
 	display: none;
 }
 
+/* Datums-Box (Gruppenfarbe, Fallback: Akzent-Gradient wie bei Events). */
+.okcts-beitrag-date {
+	position: relative;
+	z-index: 2;
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 80px;
+	min-width: 80px;
+	padding: 8px 6px;
+	background: var(--okcts-date-bg, linear-gradient(135deg, #3b82f6 0%, #2563eb 100%));
+	color: #ffffff;
+	border-radius: var(--okcts-radius, 12px);
+	text-align: center;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.okcts-beitrag-date .okcts-date-day {
+	font-size: 24px;
+	line-height: 1;
+}
+
+.okcts-beitrag-date .okcts-date-month {
+	font-size: 10.5px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	opacity: 0.9;
+	margin-top: 3px;
+}
+
 .okcts-beitraege-list .okcts-beitrag-body {
-	display: contents;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	flex: 1;
 }
 
 .okcts-beitraege-list .okcts-beitrag-meta {
-	order: 0;
-	flex: 0 0 auto;
-	margin: 0;
-	white-space: nowrap;
+	margin-bottom: 6px;
 }
 
 .okcts-beitraege-list .okcts-beitrag-title {
-	order: 1;
-	flex: 1 1 auto;
-	min-width: 40%;
-	margin: 0;
-	font-size: 1.0625rem;
+	margin: 0 0 6px;
+	font-size: 1.125rem;
 	font-weight: 600;
 }
 
 .okcts-beitraege-list .okcts-beitrag-excerpt {
-	order: 2;
-	flex: 1 0 100%;
-	-webkit-line-clamp: 1;
-	margin: 2px 0 0;
+	-webkit-line-clamp: 2;
+	margin: 0 0 8px;
 	font-size: 0.9063rem;
 	color: #6b7280;
-}
-
-.okcts-beitraege-list .okcts-beitrag-more {
-	order: 3;
-	flex: 0 0 auto;
-	margin: 0;
-	white-space: nowrap;
 }
 
 /* -- Karussell ------------------------------------------------------------ */
@@ -2714,14 +2743,14 @@ body.okcts-modal-open {
 		row-gap: 36px;
 	}
 	.okcts-beitraege-list .okcts-beitrag-card {
-		row-gap: 2px;
+		gap: 12px;
+		padding: 14px;
 	}
-	.okcts-beitraege-list .okcts-beitrag-title {
-		flex-basis: 100%;
-		order: 2;
+	.okcts-beitrag-date {
+		width: 64px;
+		min-width: 64px;
 	}
-	.okcts-beitraege-list .okcts-beitrag-excerpt,
-	.okcts-beitraege-list .okcts-beitrag-more {
-		order: 3;
+	.okcts-beitrag-date .okcts-date-day {
+		font-size: 20px;
 	}
 }
