@@ -4660,3 +4660,7 @@ msgstr ""
 #: assets/js/ok-ctsuite-extra-blocks.js
 msgid "CT group color"
 msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Preview could not be loaded."
+msgstr ""

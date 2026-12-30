@@ -4075,3 +4075,7 @@ msgstr "Theme-Farbe"
 #: assets/js/ok-ctsuite-extra-blocks.js
 msgid "CT group color"
 msgstr "CT-Gruppenfarbe"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Preview could not be loaded."
+msgstr "Vorschau konnte nicht geladen werden."

@@ -17,6 +17,31 @@
 	var __ = wp.i18n.__;
 
 	var UI = window.OkCtSuiteBlockUI;
+	var useServerSideRender = ServerSideRender && ServerSideRender.useServerSideRender;
+
+	// SSR-Vorschau ohne Höhenkollaps: ServerSideRender schrumpft beim
+	// Refetch auf einen Platzhalter -> Editor springt zum Blockanfang.
+	// Der Hook behält die letzte Response (abgedimmt bis neue da ist).
+	function SsrPreview( props ) {
+		var ssr = useServerSideRender( { block: props.block, attributes: props.attributes } );
+		if ( ssr.hasResponse ) {
+			return el( wp.element.RawHTML, {
+				style: ssr.isLoading ? { opacity: 0.6, transition: "opacity .15s" } : { transition: "opacity .15s" }
+			}, ssr.response );
+		}
+		if ( ssr.isLoading ) {
+			return el( "div", { className: "components-placeholder", style: { padding: "24px", textAlign: "center" } },
+				el( wp.components.Spinner, {} )
+			);
+		}
+		return el( "p", { className: "ok-form-description", style: { color: "#cc1818" } },
+			( ssr.error && ssr.error.message ) || __( "Preview could not be loaded.", "oikode-ct-suite" )
+		);
+	}
+
+	function SSR( props ) {
+		return useServerSideRender ? el( SsrPreview, props ) : el( ServerSideRender, props );
+	}
 	var segControl = UI.segControl;
 
 	var blockIcon = el('svg', { viewBox: '0 0 24 24', xmlns: 'http://www.w3.org/2000/svg', width: '24', height: '24' },
@@ -173,7 +198,7 @@
 				el(InspectorControls, {},
 					UI.inspector( state, einstellungenPanels, designPanels )
 				),
-				el(ServerSideRender, {
+				el( SSR, {
 					block: 'oikode-ct-suite/calendar',
 					attributes: attributes
 				})

@@ -22,6 +22,33 @@
 	var segControl = UI.segControl;
 	var listAttr = UI.listAttr;
 
+	var useServerSideRender = ServerSideRender && ServerSideRender.useServerSideRender;
+
+	// SSR-Vorschau ohne Höhenkollaps: die ServerSideRender-Komponente zeigt
+	// während des Refetches einen Platzhalter -> Block schrumpft -> Editor
+	// springt zum Blockanfang. Der Hook behält die letzte Response, wir
+	// zeigen sie (leicht abgedimmt) bis die neue da ist.
+	function SsrPreview( props ) {
+		var ssr = useServerSideRender( { block: props.block, attributes: props.attributes } );
+		if ( ssr.hasResponse ) {
+			return el( wp.element.RawHTML, {
+				style: ssr.isLoading ? { opacity: 0.6, transition: 'opacity .15s' } : { transition: 'opacity .15s' }
+			}, ssr.response );
+		}
+		if ( ssr.isLoading ) {
+			return el( 'div', { className: 'components-placeholder', style: { padding: '24px', textAlign: 'center' } },
+				el( wp.components.Spinner, {} )
+			);
+		}
+		return el( 'p', { className: 'ok-form-description', style: { color: '#cc1818' } },
+			( ssr.error && ssr.error.message ) || __( 'Preview could not be loaded.', 'oikode-ct-suite' )
+		);
+	}
+
+	function SSR( props ) {
+		return useServerSideRender ? el( SsrPreview, props ) : el( ServerSideRender, props );
+	}
+
 	/** Passt der Termin zu den gewählten Kalendern (ODER) und Tags (ODER)? */
 	function eventMatches( e, attributes ) {
 		var cals = listAttr( attributes.calendar );
@@ -243,7 +270,7 @@
 				el( InspectorControls, {},
 					UI.inspector( state, einstellungenPanels, designPanels )
 				),
-				el( ServerSideRender, {
+				el( SSR, {
 					block: cfg.name,
 					attributes: attributes
 				} )
@@ -492,7 +519,7 @@
 							} )
 						)
 					),
-					el( ServerSideRender, {
+					el( SSR, {
 						block: 'oikode-ct-suite/agenda',
 						attributes: attributes
 					} )
@@ -583,7 +610,7 @@
 							} ) : null
 						)
 					),
-					el( ServerSideRender, {
+					el( SSR, {
 						block: 'oikode-ct-suite/groups',
 						attributes: attributes
 					} )
@@ -633,7 +660,7 @@
 							} )
 						)
 					),
-					attributes.preset ? el( ServerSideRender, {
+					attributes.preset ? el( SSR, {
 						block: 'oikode-ct-suite/preset',
 						attributes: attributes
 					} ) : el( 'p', { className: 'ok-form-description' },
@@ -817,7 +844,7 @@
 
 				return el( 'div', blockProps,
 					el( InspectorControls, {}, UI.inspector( state, einstellungen, design ) ),
-					el( ServerSideRender, {
+					el( SSR, {
 						block: blockName,
 						attributes: attributes
 					} )
