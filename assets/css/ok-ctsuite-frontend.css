@@ -2601,26 +2601,61 @@ body.okcts-modal-open {
 /* -- Liste: volle Breite, Einträge untereinander (Core-Listenansicht) ------ */
 
 .okcts-beitraege-list {
-	display: flex;
-	flex-direction: column;
-	gap: 44px;
-}
-
-.okcts-beitraege-list .okcts-beitrag-card {
 	display: block;
 }
 
+/* Kompakte Zeilen: Meta | Titel | Weiterlesen, durch Haarlinien getrennt. */
+.okcts-beitraege-list .okcts-beitrag-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 16px;
+	padding: 12px 0;
+	border-bottom: 1px solid #e5e7eb;
+}
+
+.okcts-beitraege-list .okcts-beitrag-card:first-child {
+	border-top: 1px solid #e5e7eb;
+}
+
 .okcts-beitraege-list .okcts-beitrag-image {
-	margin-bottom: 4px;
+	display: none;
+}
+
+.okcts-beitraege-list .okcts-beitrag-body {
+	display: contents;
+}
+
+.okcts-beitraege-list .okcts-beitrag-meta {
+	order: 0;
+	flex: 0 0 auto;
+	margin: 0;
+	white-space: nowrap;
 }
 
 .okcts-beitraege-list .okcts-beitrag-title {
-	font-size: 1.625rem;
+	order: 1;
+	flex: 1 1 auto;
+	min-width: 40%;
+	margin: 0;
+	font-size: 1.0625rem;
+	font-weight: 600;
 }
 
 .okcts-beitraege-list .okcts-beitrag-excerpt {
-	-webkit-line-clamp: 4;
-	font-size: 1rem;
+	order: 2;
+	flex: 1 0 100%;
+	-webkit-line-clamp: 1;
+	margin: 2px 0 0;
+	font-size: 0.9063rem;
+	color: #6b7280;
+}
+
+.okcts-beitraege-list .okcts-beitrag-more {
+	order: 3;
+	flex: 0 0 auto;
+	margin: 0;
+	white-space: nowrap;
 }
 
 /* -- Karussell ------------------------------------------------------------ */
@@ -2678,7 +2713,15 @@ body.okcts-modal-open {
 		grid-template-columns: 1fr;
 		row-gap: 36px;
 	}
+	.okcts-beitraege-list .okcts-beitrag-card {
+		row-gap: 2px;
+	}
 	.okcts-beitraege-list .okcts-beitrag-title {
-		font-size: 1.375rem;
+		flex-basis: 100%;
+		order: 2;
+	}
+	.okcts-beitraege-list .okcts-beitrag-excerpt,
+	.okcts-beitraege-list .okcts-beitrag-more {
+		order: 3;
 	}
 }
