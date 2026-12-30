@@ -2797,7 +2797,7 @@ final class Shortcodes {
 			$style = $hex ? ' style="--okcts-date-bg:' . esc_attr( $hex ) . '"' : '';
 			$out  .= '<a class="okcts-beitrag-date" href="' . esc_url( $url ) . '"' . $style . '>'
 				. '<span class="okcts-date-day">' . esc_html( get_the_date( 'd', $beitrag ) ) . '</span>'
-				. '<span class="okcts-date-month">' . esc_html( get_the_date( 'M Y', $beitrag ) ) . '</span>'
+				. '<span class="okcts-date-month">' . esc_html( get_the_date( 'M', $beitrag ) ) . '</span>'
 				. '</a>';
 		}
 

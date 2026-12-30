@@ -2610,7 +2610,8 @@ body.okcts-modal-open {
    Gruppenfarbe via --okcts-date-bg), Inhalt rechts. */
 .okcts-beitraege-list .okcts-beitrag-card {
 	display: flex;
-	align-items: stretch;
+	flex-direction: row;
+	align-items: center;
 	gap: 18px;
 	padding: 18px 20px;
 	background: var(--okcts-bg, #ffffff);
