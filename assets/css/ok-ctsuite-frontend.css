@@ -2643,7 +2643,10 @@ body.okcts-modal-open {
 	width: 80px;
 	min-width: 80px;
 	padding: 8px 6px;
-	background: var(--okcts-date-bg, linear-gradient(135deg, #3b82f6 0%, #2563eb 100%));
+	background: var(--okcts-date-bg,
+		var(--okcts-accent,
+			var(--wp--preset--color--primary,
+				var(--wp--preset--color--contrast, #1f2937))));
 	color: #ffffff;
 	border-radius: var(--okcts-radius, 12px);
 	text-align: center;

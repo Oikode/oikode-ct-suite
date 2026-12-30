@@ -665,6 +665,7 @@
 			excerpt_words: { type: 'number', default: 25 },
 			order: { type: 'string', default: 'newest' },
 			color_primary: { type: 'string', default: '' },
+			badge_source: { type: 'string', default: 'theme' },
 			radius: { type: 'number', default: 0 },
 			class: { type: 'string', default: '' }
 		};
@@ -799,6 +800,20 @@
 						} )
 					)
 				];
+				// Datums-Badge gibt's nur im Listen-Layout.
+				if ( 'base' === view && 'list' === ( attributes.layout || 'list' ) ) {
+					design.push( UI.designPanel( __( 'Date badge', 'oikode-ct-suite' ), 'badge', state,
+						el( wp.components.SelectControl, {
+							label: __( 'Badge color', 'oikode-ct-suite' ),
+							value: attributes.badge_source || 'theme',
+							options: [
+								{ label: __( 'Theme color', 'oikode-ct-suite' ), value: 'theme' },
+								{ label: __( 'CT group color', 'oikode-ct-suite' ), value: 'group' }
+							],
+							onChange: function ( v ) { setAttributes( { badge_source: v } ); }
+						} )
+					) );
+				}
 
 				return el( 'div', blockProps,
 					el( InspectorControls, {}, UI.inspector( state, einstellungen, design ) ),

@@ -523,6 +523,7 @@ final class Blocks {
 			'excerpt_words' => [ 'type' => 'number', 'default' => 25 ],
 			'order'         => [ 'type' => 'string', 'default' => 'newest' ],
 			'color_primary' => [ 'type' => 'string', 'default' => '' ],
+			'badge_source'  => [ 'type' => 'string', 'default' => 'theme' ],
 			'radius'        => [ 'type' => 'number', 'default' => 0 ],
 			'class'         => [ 'type' => 'string', 'default' => '' ],
 		];
@@ -863,7 +864,7 @@ final class Blocks {
 			$layout = in_array( (string) ( $attributes['layout'] ?? '' ), [ 'list', 'carousel' ], true )
 				? (string) $attributes['layout'] : 'grid';
 			$sc     = sprintf(
-				'[okcts_beitraege limit="%d" layout="%s" columns="%d" carousel_autoplay="%d" group="%s" show_image="%s" show_date="%s" show_group="%s" show_excerpt="%s" excerpt_words="%d" order="%s" color_primary="%s" radius="%d" class="%s"]',
+				'[okcts_beitraege limit="%d" layout="%s" columns="%d" carousel_autoplay="%d" group="%s" show_image="%s" show_date="%s" show_group="%s" show_excerpt="%s" excerpt_words="%d" order="%s" color_primary="%s" badge_source="%s" radius="%d" class="%s"]',
 				max( 0, min( 100, (int) ( $attributes['limit'] ?? 6 ) ) ),
 				$layout,
 				max( 1, min( 4, (int) ( $attributes['columns'] ?? 3 ) ) ),
@@ -876,6 +877,7 @@ final class Blocks {
 				max( 0, (int) ( $attributes['excerpt_words'] ?? 25 ) ),
 				'oldest' === (string) ( $attributes['order'] ?? '' ) ? 'oldest' : 'newest',
 				esc_attr( sanitize_hex_color( (string) ( $attributes['color_primary'] ?? '' ) ) ),
+				'group' === (string) ( $attributes['badge_source'] ?? '' ) ? 'group' : 'theme',
 				max( 0, min( 40, (int) ( $attributes['radius'] ?? 0 ) ) ),
 				esc_attr( sanitize_html_class( (string) ( $attributes['class'] ?? '' ) ) )
 			);

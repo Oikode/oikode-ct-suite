@@ -3035,3 +3035,19 @@ msgstr "oikode · ChurchTools"
 #: includes/class-okctsuite-blocks.php
 msgid "oikode · ChurchTools Beiträge"
 msgstr "oikode · ChurchTools posts"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Date badge"
+msgstr "Date badge"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Badge color"
+msgstr "Badge color"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Theme color"
+msgstr "Theme color"
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "CT group color"
+msgstr "CT group color"

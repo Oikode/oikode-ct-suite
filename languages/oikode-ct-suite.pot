@@ -4644,3 +4644,19 @@ msgstr ""
 #: includes/class-okctsuite-blocks.php
 msgid "oikode · ChurchTools Beiträge"
 msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Date badge"
+msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Badge color"
+msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "Theme color"
+msgstr ""
+
+#: assets/js/ok-ctsuite-extra-blocks.js
+msgid "CT group color"
+msgstr ""

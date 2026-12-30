@@ -2659,6 +2659,7 @@ final class Shortcodes {
 			'excerpt_words' => '25',  // 0 = kein Kürzen
 			'order'         => 'newest', // newest | oldest
 			'color_primary' => '',    // Akzentfarbe (Links, Gruppen-Badge)
+			'badge_source'  => 'theme', // theme | group — Farbe der Datums-Box
 			'radius'        => '',    // Eckenradius in px (0 = Standard)
 			'class'         => '',
 		], $atts, 'okcts_beitraege' );
@@ -2690,6 +2691,7 @@ final class Shortcodes {
 			'show_excerpt'  => '1' === (string) $atts['show_excerpt'],
 			'excerpt_words' => max( 0, (int) $atts['excerpt_words'] ),
 			'date_badge'    => 'list' === $layout,
+			'badge_source'  => 'group' === strtolower( (string) $atts['badge_source'] ) ? 'group' : 'theme',
 		];
 
 		// Design-Optionen → CSS-Variablen auf dem Wrapper.
@@ -2783,6 +2785,7 @@ final class Shortcodes {
 			'show_excerpt'  => true,
 			'excerpt_words' => 25,
 			'date_badge'    => false,
+			'badge_source'  => 'theme',
 		], $opts );
 
 		$url   = (string) get_permalink( $beitrag );
@@ -2790,10 +2793,11 @@ final class Shortcodes {
 
 		$out = '<article class="okcts-beitrag-card">';
 
-		// Datum-Badge in der CT-Gruppenfarbe (Listen-Layout, wie die
-		// farbige Datum-Box der Event-Liste).
+		// Datum-Badge (Listen-Layout, wie die farbige Datum-Box der
+		// Event-Liste). Standard: Theme-/Akzentfarbe; 'group' = CT-
+		// Gruppenfarbe per Inline-Var.
 		if ( ! empty( $opts['date_badge'] ) && $opts['show_date'] ) {
-			$hex   = self::beitrag_group_color( $beitrag );
+			$hex   = 'group' === $opts['badge_source'] ? self::beitrag_group_color( $beitrag ) : '';
 			$style = $hex ? ' style="--okcts-date-bg:' . esc_attr( $hex ) . '"' : '';
 			$out  .= '<a class="okcts-beitrag-date" href="' . esc_url( $url ) . '"' . $style . '>'
 				. '<span class="okcts-date-day">' . esc_html( get_the_date( 'd', $beitrag ) ) . '</span>'

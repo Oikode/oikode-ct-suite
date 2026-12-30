@@ -223,6 +223,21 @@ class PostSync {
 
 		$featured_id = $images ? $import( $images[0], 1 ) : 0;
 
+		// Liefert CT keine Bilder: erstes im Inhalt gefundenes Bild
+		// (img-Tag oder direkte Bild-URL) als Beitragsbild nutzen.
+		if ( ! $featured_id ) {
+			$content_raw = (string) ( $post['content'] ?? '' );
+			$found       = '';
+			if ( preg_match( '/<img[^>]+src=["\']([^"\']+)["\']/i', $content_raw, $m ) ) {
+				$found = html_entity_decode( (string) $m[1] );
+			} elseif ( preg_match( '#https?://[^\s<>"\']+\.(?:jpe?g|png|webp|gif)(?:\?[^\s<>"\']*)?#i', $content_raw, $m ) ) {
+				$found = (string) $m[0];
+			}
+			if ( '' !== $found ) {
+				$featured_id = $import( $found, 1 );
+			}
+		}
+
 		// Alle Bilder gehören in den Inhalt (sie sind der CT-Beitrag):
 		// ein Bild = core/image, mehrere = core/gallery. Bilder zuerst – so
 		// zeigt ChurchTools sie auch an (Flyer/Grafik führt den Beitrag an).
