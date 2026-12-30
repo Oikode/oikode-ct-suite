@@ -101,11 +101,23 @@ class PostSync {
 				$stats['errors']++;
 				Logger::error( 'posts', 'Gruppenverzeichnis nicht ladbar', [ 'error' => $rows->get_error_message() ] );
 			} else {
+				$groups_repo = new GroupsRepository();
 				foreach ( (array) $rows as $group ) {
 					$gid = absint( $group['id'] ?? 0 );
 					if ( $gid ) {
 						$group_ids[]          = $gid;
 						$group_names[ $gid ]  = (string) ( $group['name'] ?? '' );
+						// Minidaten sichern (Name + CT-Farbe für Datums-Badges)
+						// – nur wenn noch keine Zeile existiert, sonst würde
+						// der Mini-Upsert GroupSync-Felder (Bild, Note …) leeren.
+						if ( ! $groups_repo->get_by_group_id( $gid ) ) {
+							$groups_repo->upsert( [
+								'group_id' => $gid,
+								'name'     => (string) ( $group['name'] ?? '' ),
+								'color'    => ! empty( $group['information']['color'] ?? null )
+									? sanitize_key( (string) $group['information']['color'] ) : null,
+							] );
+						}
 					}
 				}
 			}
