@@ -2476,36 +2476,26 @@ body.okcts-modal-open {
    ========================================================================== */
 
 /* ==========================================================================
-   CT-Beiträge (ct_beitrag): Karten in Liste/Grid/Karussell + Single.
-   Design-Variablen: --okcts-accent, --okcts-radius, --okcts-beitraege-cols,
-   --okcts-per-view (Karussell).
+   CT-Beiträge (ct_beitrag): Liste/Grid/Karussell + Single.
+   Optik orientiert am Core-Query-Loop/„Beitrags-Liste"-Block: keine
+   Karten-Umrahmung, Theme-Typografie, dezente Meta-Zeile, Theme-Linkfarbe.
+   Variablen: --okcts-accent, --okcts-radius (Bild-Ecken),
+   --okcts-beitraege-cols, --okcts-per-view.
    ========================================================================== */
 
 .okcts-beitraege {
 	margin: 0;
 }
 
-/* -- Karte ------------------------------------------------------------- */
+/* -- Einzelbeitrag im Loop ----------------------------------------------- */
 
 .okcts-beitrag-card {
 	position: relative;
-	background: #fff;
-	border: 1px solid var(--okcts-card-border, #e5e7eb);
-	border-radius: var(--okcts-radius, 14px);
-	overflow: hidden;
 	display: flex;
 	flex-direction: column;
-	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-	transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.okcts-beitrag-card:hover {
-	transform: translateY(-2px);
-	border-color: var(--okcts-accent, #3b82f6);
-	box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1);
-}
-
-/* Ganze Karte klickbar (Stretched Link über den Titel-Link). */
+/* Ganzer Eintrag klickbar (Stretched Link über den Titel-Link). */
 .okcts-beitrag-title a::after {
 	content: "";
 	position: absolute;
@@ -2514,11 +2504,11 @@ body.okcts-modal-open {
 }
 
 .okcts-beitrag-image {
-	position: relative;
 	display: block;
 	overflow: hidden;
-	background: #f1f5f9;
+	border-radius: var(--okcts-radius, 0px);
 	aspect-ratio: 16 / 9;
+	background: #f3f4f6;
 }
 
 .okcts-beitrag-image img {
@@ -2526,68 +2516,60 @@ body.okcts-modal-open {
 	height: 100%;
 	object-fit: cover;
 	display: block;
-	transition: transform 0.35s ease;
-}
-
-.okcts-beitrag-card:hover .okcts-beitrag-image img {
-	transform: scale(1.045);
 }
 
 .okcts-beitrag-body {
-	padding: 18px 20px 20px;
+	padding: 14px 0 0;
 	display: flex;
 	flex-direction: column;
 	flex: 1;
-	gap: 0;
 }
 
-/* Meta-Zeile: Datum + Gruppen-Badge. */
+/* Meta-Zeile: Datum + Gruppe als schlichter Text mit Trennpunkt (Core-Look). */
 .okcts-beitrag-meta {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 8px;
-	font-size: 0.7813rem;
-	font-weight: 500;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
-	color: #64748b;
-	margin-bottom: 10px;
+	gap: 6px;
+	font-size: 0.8125rem;
+	color: #6b7280;
+	margin-bottom: 4px;
 }
 
 .okcts-beitrag-group {
-	background: #f1f5f9;
-	background: color-mix(in srgb, var(--okcts-accent, #3b82f6) 12%, #fff);
-	color: var(--okcts-accent, #1d4ed8);
-	border-radius: 999px;
-	padding: 3px 11px;
-	font-size: 0.7188rem;
 	font-weight: 600;
-	letter-spacing: 0.03em;
+	color: var(--okcts-accent, inherit);
+}
+
+.okcts-beitrag-group::before {
+	content: "·";
+	margin-right: 6px;
+	font-weight: 400;
+	color: #9ca3af;
 }
 
 .okcts-beitrag-title {
 	margin: 0 0 8px;
-	font-size: 1.125rem;
-	font-weight: 700;
-	line-height: 1.35;
+	font-size: 1.375rem;
+	font-weight: 600;
+	line-height: 1.3;
 }
 
 .okcts-beitrag-title a {
 	color: inherit;
 	text-decoration: none;
-	transition: color 0.15s ease;
 }
 
-.okcts-beitrag-card:hover .okcts-beitrag-title a {
-	color: var(--okcts-accent, #2563eb);
+.okcts-beitrag-title a:hover {
+	color: var(--okcts-accent, inherit);
+	text-decoration: underline;
 }
 
 .okcts-beitrag-excerpt {
-	margin: 0 0 14px;
-	font-size: 0.9375rem;
-	line-height: 1.55;
-	color: #475569;
+	margin: 0 0 12px;
+	font-size: 0.9688rem;
+	line-height: 1.6;
+	color: inherit;
 	flex: 1;
 	display: -webkit-box;
 	-webkit-line-clamp: 3;
@@ -2598,20 +2580,13 @@ body.okcts-modal-open {
 .okcts-beitrag-more {
 	position: relative;
 	z-index: 2;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-size: 0.875rem;
-	font-weight: 600;
-	color: var(--okcts-accent, #2563eb);
-	text-decoration: none;
+	display: inline-block;
+	font-size: 0.9063rem;
+	font-weight: 500;
+	color: var(--okcts-accent, inherit);
+	text-decoration: underline;
+	text-underline-offset: 3px;
 	margin-top: auto;
-	transition: gap 0.15s ease;
-}
-
-.okcts-beitrag-more:hover {
-	gap: 9px;
-	text-decoration: none;
 }
 
 /* -- Grid --------------------------------------------------------------- */
@@ -2619,42 +2594,42 @@ body.okcts-modal-open {
 .okcts-beitraege-grid {
 	display: grid;
 	grid-template-columns: repeat(var(--okcts-beitraege-cols, 3), minmax(0, 1fr));
-	gap: 22px;
+	column-gap: 32px;
+	row-gap: 40px;
 }
 
-/* -- Liste -------------------------------------------------------------- */
+/* -- Liste: volle Breite, Einträge untereinander (Core-Listenansicht) ------ */
 
 .okcts-beitraege-list {
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
+	gap: 44px;
 }
 
 .okcts-beitraege-list .okcts-beitrag-card {
-	flex-direction: row;
+	display: block;
 }
 
 .okcts-beitraege-list .okcts-beitrag-image {
-	flex: 0 0 240px;
-	aspect-ratio: auto;
-	align-self: stretch;
+	margin-bottom: 4px;
 }
 
-.okcts-beitraege-list .okcts-beitrag-body {
-	padding: 18px 22px;
+.okcts-beitraege-list .okcts-beitrag-title {
+	font-size: 1.625rem;
 }
 
 .okcts-beitraege-list .okcts-beitrag-excerpt {
-	-webkit-line-clamp: 2;
+	-webkit-line-clamp: 4;
+	font-size: 1rem;
 }
 
-/* -- Karussell ----------------------------------------------------------- */
+/* -- Karussell ------------------------------------------------------------ */
 
 .okcts-beitraege-carousel .okcts-beitrag-card {
 	height: 100%;
 }
 
-/* -- Single / Archiv ----------------------------------------------------- */
+/* -- Single / Archiv ------------------------------------------------------- */
 
 .okcts-beitrag-single-wrap {
 	max-width: 1100px;
@@ -2667,7 +2642,7 @@ body.okcts-modal-open {
 }
 
 .okcts-beitrag-single {
-	max-width: 760px;
+	max-width: 720px;
 	margin: 0 auto;
 }
 
@@ -2688,26 +2663,22 @@ body.okcts-modal-open {
 }
 
 .okcts-beitrag-back {
-	font-weight: 600;
-	color: var(--okcts-accent, #2563eb);
-	text-decoration: none;
+	font-weight: 500;
+	color: var(--okcts-accent, inherit);
 }
 
 .okcts-beitrag-back:hover {
 	text-decoration: underline;
 }
 
-/* -- Responsive ----------------------------------------------------------- */
+/* -- Responsive ------------------------------------------------------------ */
 
 @media (max-width: 768px) {
 	.okcts-beitraege-grid {
 		grid-template-columns: 1fr;
+		row-gap: 36px;
 	}
-	.okcts-beitraege-list .okcts-beitrag-card {
-		flex-direction: column;
-	}
-	.okcts-beitraege-list .okcts-beitrag-image {
-		flex: none;
-		aspect-ratio: 16 / 9;
+	.okcts-beitraege-list .okcts-beitrag-title {
+		font-size: 1.375rem;
 	}
 }
