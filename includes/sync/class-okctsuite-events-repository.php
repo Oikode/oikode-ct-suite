@@ -113,6 +113,27 @@ final class EventsRepository {
 	}
 
 	/**
+	 * Event-Bild setzen (Attachment-ID + URL; null = entfernen).
+	 * Quelle ist der /events-Lauf (eventFiles[].imageUrl).
+	 */
+	public function set_image( int $id, ?int $attachment_id, ?string $image_url ): void {
+		global $wpdb;
+		if ( $id <= 0 ) {
+			return;
+		}
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$this->table(),
+			[
+				'image_attachment_id' => $attachment_id,
+				'image_url'           => $image_url,
+			],
+			[ 'id' => $id ],
+			[ '%d', '%s' ],
+			[ '%d' ]
+		);
+	}
+
+	/**
 	 * Termine mit gesetzter ChurchTools-Event-ID im Zeitfenster
 	 * (Kandidaten für Agenda-Sync).
 	 *

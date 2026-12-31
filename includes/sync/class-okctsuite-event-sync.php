@@ -478,6 +478,31 @@ final class EventSync {
 				isset( $event['description'] ) && is_string( $event['description'] ) ? $event['description'] : null
 			);
 
+			// Event-Bild: CT hängt Bilder als Dateien an das Event
+			// (eventFiles[].imageUrl). Nur setzen, wenn der Termin noch
+			// kein Bild hat – das appointment-seitige 'image'-Feld hat
+			// Vorrang, Kalender-/Standard-Bilder kommen im Render danach.
+			if ( empty( $local->image_attachment_id ) && empty( $local->image_url ) ) {
+				$file_img = '';
+				foreach ( (array) ( $event['eventFiles'] ?? [] ) as $file ) {
+					$candidate = is_array( $file ) ? trim( (string) ( $file['imageUrl'] ?? '' ) ) : '';
+					if ( '' !== $candidate && filter_var( $candidate, FILTER_VALIDATE_URL ) ) {
+						$file_img = $candidate;
+						break;
+					}
+				}
+				if ( '' !== $file_img ) {
+					$att = ImageImporter::find_existing_image_by_url( $file_img );
+					if ( ! $att ) {
+						$res = ImageImporter::import_image( $file_img, (string) ( $local->title ?? '' ), (string) $local->appointment_id );
+						$att = is_numeric( $res ) ? (int) $res : (int) ( $res['id'] ?? 0 );
+					}
+					if ( $att ) {
+						$this->events->set_image( (int) $local->id, $att, ImageImporter::get_image_url( $att ) );
+					}
+				}
+			}
+
 			if ( $services_active ) {
 				$stats['services_imported'] += $this->process_event_services( (int) $local->id, $event, $selected_service_ids );
 			}
