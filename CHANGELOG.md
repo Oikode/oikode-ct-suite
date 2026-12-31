@@ -2,6 +2,11 @@
 
 
 
+## 1.2.0.0
+- `info_source`-Attribut (`appointment`|`event`|`both`|`auto`): steuert, ob die Bemerkung des Kalender-Termins und/oder die Beschreibung des verknuepften ChurchTools-Events angezeigt wird — die CT-„Bemerkung" (z. B. Jahreslosung) landet in der Event-Beschreibung und ist jetzt sichtbar
+- Neuer Default `both` (vorher `appointment`): beide Texte werden gezeigt (Dubletten entfernt)
+- Select „Beschreibungs-Quelle" in allen Gutenberg-Bloecken (Termine, Karussell, Raster, Kalender, Termin, Countdown) und den Elementor-Widgets; Admin-Doku ergaenzt
+
 ## 1.1.1.0
 - `show_agenda`-Attribut: Agenda-Eintraege (z. B. „Predigt") in den Detail-Modals von `[okcts_events]`, `[okcts_grid]`, `[okcts_calendar]` sowie in der `[okcts_event]`-Einzelkarte; Toggle in allen Gutenberg-Bloecken und Elementor-Widgets
 - Agenda-Freigabeliste (`agenda_include`) abschnittsweise: matcht ein Muster eine Ueberschrift, wird der ganze Abschnitt bis zur naechsten Ueberschrift freigegeben — „Predigt" zeigt damit auch „Thema: …"

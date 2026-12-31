@@ -178,6 +178,18 @@
 					max: 2000,
 					help: __( 'Max. characters incl. “…” at the end.', 'oikode-ct-suite' )
 				} ) );
+				children.push( el( SelectControl, {
+					label: __( 'Description source', 'oikode-ct-suite' ),
+					value: attributes.info_source || '',
+					options: [
+						{ label: __( 'Both (default)', 'oikode-ct-suite' ), value: '' },
+						{ label: __( 'Appointment only', 'oikode-ct-suite' ), value: 'appointment' },
+						{ label: __( 'Event only', 'oikode-ct-suite' ), value: 'event' },
+						{ label: __( 'Automatic (event, else appointment)', 'oikode-ct-suite' ), value: 'auto' }
+					],
+					onChange: function ( v ) { setAttributes( { info_source: v } ); },
+					help: __( 'Which text to show: the calendar appointment note or the linked ChurchTools event description.', 'oikode-ct-suite' )
+				} ) );
 			}
 		}
 		if ( opts.eventInfo ) {
@@ -316,6 +328,7 @@
 		show_image: { type: 'boolean', default: true },
 		show_info: { type: 'boolean', default: true },
 		info_chars: { type: 'number', default: 0 },
+		info_source: { type: 'string', default: '' }, // '' = Standard (both) | appointment | event | both | auto
 		time_range: { type: 'boolean', default: false },
 		color_primary: { type: 'string', default: '' },
 		color_text: { type: 'string', default: '' },

@@ -138,7 +138,7 @@ final class Shortcodes {
 			'tags'            => '', // kommagetrennt, ODER-Filter
 			'show_tags'       => '0', // '1' = Event-Tags als Badges (Grid/Karussell)
 			'show_info'       => '1', // Beschreibung/Detailinfos
-			'info_source'     => 'appointment', // appointment | event | both | auto
+			'info_source'     => 'both', // appointment | event | both | auto
 			'info_chars'      => '0', // max. Zeichen der Beschreibung (0 = 20 Wörter)
 			'style'           => 'modern', // modern | compact | minimal (nur layout="list")
 			'layout'          => 'list', // list | grid | carousel
@@ -368,7 +368,7 @@ final class Shortcodes {
 			$out .= '<div class="okcts-event-content">';
 			$out .= '<h3 class="okcts-event-title">' . esc_html( (string) $event->title ) . $info_icon . '</h3>';
 			if ( '1' === (string) $atts['show_info'] && 'minimal' !== $style ) {
-				$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'appointment' ) );
+				$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'both' ) );
 				if ( $info_parts ) {
 					$info_chars = (int) $atts['info_chars'];
 					$plain_text = wp_strip_all_tags( implode( "\n\n", $info_parts ) );
@@ -405,7 +405,7 @@ final class Shortcodes {
 
 			// Versteckter Detail-Block für das Klick-Modal.
 			if ( 'modal' === $event_action ) {
-				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $event_agendas[ (int) $event->id ] ?? [] );
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'both' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $event_agendas[ (int) $event->id ] ?? [] );
 			}
 
 			$out .= '</li>';
@@ -713,7 +713,7 @@ final class Shortcodes {
 		}
 
 		if ( '1' === (string) $atts['show_info'] ) {
-			$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'appointment' ) );
+			$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'both' ) );
 			if ( $info_parts ) {
 				$info_chars = (int) $atts['info_chars'];
 				$plain_text = wp_strip_all_tags( implode( "\n\n", $info_parts ) );
@@ -733,7 +733,7 @@ final class Shortcodes {
 		$out .= '</div>'; // .okcts-grid-body
 
 		if ( 'modal' === $event_action ) {
-			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $agenda_items );
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'both' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $agenda_items );
 		}
 
 		return $out . '</article>';
@@ -787,7 +787,7 @@ final class Shortcodes {
 			'show_image'    => '1',
 			'time_range'    => '0',
 			'show_info'     => '1',
-			'info_source'   => 'appointment',
+			'info_source'   => 'both',
 			'info_chars'    => '0',
 			'color_primary' => '',
 			'color_text'    => '',
@@ -1403,7 +1403,7 @@ final class Shortcodes {
 			'show_services'  => '0',
 			'show_agenda'    => '0', // Agenda-Punkte in der Karte
 			'show_info'      => '1',
-			'info_source'   => 'appointment',
+			'info_source'   => 'both',
 			'info_chars'     => '0',
 			'color_mode'     => '',
 			'use_calendar_colors' => '1',
@@ -1543,7 +1543,7 @@ final class Shortcodes {
 
 		$desc = '';
 		if ( '1' === (string) $atts['show_info'] ) {
-			$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'appointment' ) );
+			$info_parts = self::event_info_parts( $event, (string) ( $atts['info_source'] ?? 'both' ) );
 			if ( $info_parts ) {
 				$info_chars = (int) $atts['info_chars'];
 				$plain_text = wp_strip_all_tags( implode( "\n\n", $info_parts ) );
@@ -1685,7 +1685,7 @@ final class Shortcodes {
 				}
 				$out .= $info_icon;
 				if ( 'modal' === $event_action ) {
-					$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $event_agendas[ (int) $event->id ] ?? [] );
+					$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'both' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $event_agendas[ (int) $event->id ] ?? [] );
 				}
 				$out .= '</div>';
 			}
@@ -1955,7 +1955,7 @@ final class Shortcodes {
 			}
 			$out .= '</div></div>';
 			if ( 'modal' === $event_action ) {
-				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $agenda_items );
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'both' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $agenda_items );
 			}
 			return $out . '</div>';
 		}
@@ -1971,7 +1971,7 @@ final class Shortcodes {
 		}
 		$out .= $info_icon;
 		if ( 'modal' === $event_action ) {
-			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $agenda_items );
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'both' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $agenda_items );
 		}
 		return $out . '</div>';
 	}
@@ -2126,7 +2126,7 @@ final class Shortcodes {
 	/**
 	 * Vollständige Detail-Ansicht für das Klick-Modal (versteckt im Listenelement).
 	 */
-	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url, string $info_source = 'appointment', bool $show_map = true, array $agenda_items = [] ): string {
+	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url, string $info_source = 'both', bool $show_map = true, array $agenda_items = [] ): string {
 		$html = '<div class="okcts-event-detail" hidden>';
 
 		$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null, 'large' );

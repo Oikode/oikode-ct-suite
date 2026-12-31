@@ -13,6 +13,7 @@
 	var InspectorControls = wp.blockEditor.InspectorControls;
 	var ToggleControl = wp.components.ToggleControl;
 	var TextControl = wp.components.TextControl;
+	var SelectControl = wp.components.SelectControl;
 	var TextareaControl = wp.components.TextareaControl;
 	var __ = wp.i18n.__;
 
@@ -80,6 +81,7 @@
 			time_range: { type: 'boolean', default: false },
 			show_services: { type: 'boolean', default: true },
 			show_agenda: { type: 'boolean', default: false },
+			info_source: { type: 'string', default: '' }, // '' = Standard (both) | appointment | event | both | auto
 			color_mode: { type: 'string', default: '' },
 			use_calendar_colors: { type: 'boolean', default: true },
 			color_primary: { type: 'string', default: '' },
@@ -156,6 +158,18 @@
 						checked: attributes.show_agenda === true,
 						onChange: function ( v ) { setAttributes( { show_agenda: v } ); },
 						help: __( 'In the detail modal', 'oikode-ct-suite' )
+					} ),
+					el( SelectControl, {
+						label: __( 'Description source', 'oikode-ct-suite' ),
+						value: attributes.info_source || '',
+						options: [
+							{ label: __( 'Both (default)', 'oikode-ct-suite' ), value: '' },
+							{ label: __( 'Appointment only', 'oikode-ct-suite' ), value: 'appointment' },
+							{ label: __( 'Event only', 'oikode-ct-suite' ), value: 'event' },
+							{ label: __( 'Automatic (event, else appointment)', 'oikode-ct-suite' ), value: 'auto' }
+						],
+						onChange: function ( v ) { setAttributes( { info_source: v } ); },
+						help: __( 'Which text to show: the calendar appointment note or the linked ChurchTools event description.', 'oikode-ct-suite' )
 					} ),
 					segControl( __( 'Event info', 'oikode-ct-suite' ), attributes.event_info || 'icon', [
 						{ label: __( 'Direct', 'oikode-ct-suite' ), value: 'direct' },

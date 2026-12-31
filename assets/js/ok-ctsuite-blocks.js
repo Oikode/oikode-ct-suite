@@ -110,6 +110,7 @@
 			tags: { type: 'string', default: '' },
 			show_info: { type: 'boolean', default: true },
 			info_chars: { type: 'number', default: 0 },
+			info_source: { type: 'string', default: '' }, // '' = Standard (both) | appointment | event | both | auto
 			color_primary: { type: 'string', default: '' },
 			color_text: { type: 'string', default: '' },
 			color_bg: { type: 'string', default: '' },
@@ -263,6 +264,18 @@
 						min: 0,
 						max: 2000,
 						help: __( 'Max. characters incl. “…” at the end.', 'oikode-ct-suite' )
+					} ),
+					attributes.style !== 'minimal' && attributes.show_info && el( SelectControl, {
+						label: __( 'Description source', 'oikode-ct-suite' ),
+						value: attributes.info_source || '',
+						options: [
+							{ label: __( 'Both (default)', 'oikode-ct-suite' ), value: '' },
+							{ label: __( 'Appointment only', 'oikode-ct-suite' ), value: 'appointment' },
+							{ label: __( 'Event only', 'oikode-ct-suite' ), value: 'event' },
+							{ label: __( 'Automatic (event, else appointment)', 'oikode-ct-suite' ), value: 'auto' }
+						],
+						onChange: function ( v ) { setAttributes( { info_source: v } ); },
+						help: __( 'Which text to show: the calendar appointment note or the linked ChurchTools event description.', 'oikode-ct-suite' )
 					} ),
 					segControl( __( 'Event info', 'oikode-ct-suite' ), attributes.event_info || ( attributes.event_action === 'modal' ? 'click' : 'direct' ), [
 						{ label: __( 'Direct', 'oikode-ct-suite' ), value: 'direct' },
