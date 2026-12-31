@@ -2079,12 +2079,13 @@ final class Shortcodes {
 				continue;
 			}
 			$person = trim( (string) ( $es->person_name ?? '' ) );
+			if ( '' === $person ) {
+				continue; // unbesetzte Dienste nicht anzeigen
+			}
 			$img    = (int) ( $es->person_image_id ?? 0 );
-			if ( '' !== $person ) {
-				$key = $person . '|' . $img;
-				if ( ! isset( $grouped[ $svc ]['persons'][ $key ] ) ) {
-					$grouped[ $svc ]['persons'][ $key ] = [ 'name' => $person, 'image_id' => $img ];
-				}
+			$key = $person . '|' . $img;
+			if ( ! isset( $grouped[ $svc ]['persons'][ $key ] ) ) {
+				$grouped[ $svc ]['persons'][ $key ] = [ 'name' => $person, 'image_id' => $img ];
 			}
 			$grouped[ $svc ]['name'] = $svc;
 		}

@@ -2,6 +2,9 @@
 
 
 
+## 1.2.0.1
+- Unbesetzte Dienste (keine zugewiesene Person) werden nicht mehr gerendert — gilt fuer Liste, Raster, Einzeltermin-Karte und Detail-Modal, also alle Bloecke und Widgets
+
 ## 1.2.0.0
 - `info_source`-Attribut (`appointment`|`event`|`both`|`auto`): steuert, ob die Bemerkung des Kalender-Termins und/oder die Beschreibung des verknuepften ChurchTools-Events angezeigt wird — die CT-„Bemerkung" (z. B. Jahreslosung) landet in der Event-Beschreibung und ist jetzt sichtbar
 - Neuer Default `both` (vorher `appointment`): beide Texte werden gezeigt (Dubletten entfernt)
