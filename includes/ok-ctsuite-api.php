@@ -12,6 +12,7 @@ use Oikode\CtSuite\Presets;
 use Oikode\CtSuite\Sync\CalendarsRepository;
 use Oikode\CtSuite\Sync\EventsRepository;
 use Oikode\CtSuite\Sync\GroupsRepository;
+use Oikode\CtSuite\Sync\PostSync;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -87,6 +88,52 @@ if ( ! function_exists( 'okcts_get_upcoming_events' ) ) {
 			];
 		}
 		return $out;
+	}
+}
+
+if ( ! function_exists( 'okcts_get_post_groups' ) ) {
+	/**
+	 * Beitrags-Gruppen (Taxonomie ct_gruppe) für Auswahlfelder.
+	 *
+	 * @return array<int, array{id:string, name:string}>  id = Term-Slug
+	 */
+	function okcts_get_post_groups(): array {
+		$terms = get_terms( [
+			'taxonomy'   => PostSync::TAX,
+			'hide_empty' => false,
+		] );
+		if ( is_wp_error( $terms ) || ! is_array( $terms ) ) {
+			return [];
+		}
+		return array_map(
+			fn( $t ) => [ 'id' => (string) $t->slug, 'name' => (string) $t->name ],
+			$terms
+		);
+	}
+}
+
+if ( ! function_exists( 'okcts_get_posts' ) ) {
+	/**
+	 * Importierte CT-Beiträge für Auswahlfelder (Einzel-Teaser).
+	 *
+	 * @return array<int, array{id:int, label:string}>
+	 */
+	function okcts_get_posts( int $limit = 100 ): array {
+		$posts = get_posts( [
+			'post_type'      => PostSync::CPT,
+			'post_status'    => 'publish',
+			'posts_per_page' => max( 1, min( 500, $limit ) ),
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+			'no_found_rows'  => true,
+		] );
+		return array_map(
+			fn( $p ) => [
+				'id'    => (int) $p->ID,
+				'label' => sprintf( '%s – %s', get_the_date( 'd.m.Y', $p ), (string) $p->post_title ),
+			],
+			$posts
+		);
 	}
 }
 

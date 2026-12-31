@@ -2629,8 +2629,8 @@ body.okcts-modal-open {
 .okcts-beitraege-grid {
 	display: grid;
 	grid-template-columns: repeat(var(--okcts-beitraege-cols, 3), minmax(0, 1fr));
-	column-gap: 32px;
-	row-gap: 40px;
+	column-gap: var(--okcts-gap, 32px);
+	row-gap: var(--okcts-gap, 40px);
 }
 
 /* -- Liste: volle Breite, Einträge untereinander (Core-Listenansicht) ------ */
@@ -2638,7 +2638,7 @@ body.okcts-modal-open {
 .okcts-beitraege-list {
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
+	gap: var(--okcts-gap, 18px);
 }
 
 /* Karten-Zeilen wie die Event-Liste: farbige Datums-Box links (CT-
@@ -2791,5 +2791,139 @@ body.okcts-modal-open {
 	}
 	.okcts-beitrag-date .okcts-date-day {
 		font-size: 20px;
+	}
+}
+
+/* -- Bild-Seitenverhältnis (image_ratio) ----------------------------------- */
+
+.okcts-beitrag-image[class*="okcts-ratio-"] {
+	overflow: hidden;
+	border-radius: var(--okcts-radius, 8px);
+}
+
+.okcts-beitrag-image.okcts-ratio-16x9 { aspect-ratio: 16 / 9; }
+.okcts-beitrag-image.okcts-ratio-4x3 { aspect-ratio: 4 / 3; }
+.okcts-beitrag-image.okcts-ratio-1x1 { aspect-ratio: 1 / 1; }
+
+.okcts-beitrag-image[class*="okcts-ratio-"] img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+/* -- Einzel-Teaser ([okcts_beitrag]): Bild links, Text rechts --------------- */
+
+.okcts-beitrag-teaser {
+	margin: 0;
+}
+
+.okcts-beitrag-card-single {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	align-items: stretch;
+	background: var(--okcts-bg, #ffffff);
+	border: 1px solid #e5e7eb;
+	border-radius: var(--okcts-radius, 12px);
+	overflow: hidden;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.okcts-beitrag-card-single .okcts-beitrag-image {
+	border-radius: 0;
+}
+
+.okcts-beitrag-card-single .okcts-beitrag-image img {
+	height: 100%;
+	object-fit: cover;
+}
+
+.okcts-beitrag-card-single .okcts-beitrag-body {
+	padding: 24px 28px;
+	justify-content: center;
+}
+
+.okcts-beitrag-card-single .okcts-beitrag-title {
+	font-size: 1.4em;
+}
+
+/* -- Pagination + Meta-Elemente -------------------------------------------- */
+
+.okcts-beitraege-pagination {
+	margin-top: 28px;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px;
+}
+
+.okcts-beitraege-pagination .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 36px;
+	height: 36px;
+	padding: 0 10px;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	color: inherit;
+	text-decoration: none;
+	font-size: 14px;
+}
+
+.okcts-beitraege-pagination .page-numbers.current {
+	background: var(--okcts-accent, #007cba);
+	border-color: var(--okcts-accent, #007cba);
+	color: #fff;
+}
+
+.okcts-beitraege-pagination a.page-numbers:hover {
+	border-color: var(--okcts-accent, #007cba);
+	color: var(--okcts-accent, #007cba);
+}
+
+.okcts-beitraege-pagination .page-numbers.dots {
+	border: none;
+}
+
+.okcts-beitraege-empty {
+	padding: 28px 20px;
+	text-align: center;
+	color: #6b7280;
+	background: var(--okcts-bg, #f9fafb);
+	border: 1px dashed #e5e7eb;
+	border-radius: var(--okcts-radius, 12px);
+}
+
+.okcts-beitraege-archive {
+	margin: 20px 0 0;
+}
+
+.okcts-beitraege-archive a {
+	font-weight: 600;
+	color: var(--okcts-accent, inherit);
+	text-decoration: none;
+}
+
+.okcts-beitraege-archive a:hover {
+	text-decoration: underline;
+}
+
+/* Weitere Beiträge (Single-Template) */
+.okcts-beitrag-related {
+	margin-top: 48px;
+}
+
+.okcts-beitrag-related-title {
+	margin: 0 0 20px;
+	font-size: 1.3em;
+}
+
+@media (max-width: 768px) {
+	.okcts-beitrag-card-single {
+		grid-template-columns: 1fr;
+	}
+	.okcts-beitrag-card-single .okcts-beitrag-image {
+		aspect-ratio: 16 / 9;
 	}
 }
