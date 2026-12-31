@@ -645,7 +645,7 @@ msgstr "Published"
 #: admin/views/daten/termine.php:231
 #: admin/views/settings.php:271
 #: admin/views/shortcodes.php:215
-#: includes/frontend/class-okctsuite-shortcodes.php:2570
+#: includes/frontend/class-okctsuite-shortcodes.php:2602
 #: assets/js/ok-ctsuite-blocks.js:248
 #: assets/js/ok-ctsuite-calendar-blocks.js:155
 #: assets/js/ok-ctsuite-extra-blocks.js:161
@@ -906,10 +906,6 @@ msgstr "Only show"
 #: admin/views/daten/ablauf.php:106
 msgid "e.g. welcome, sermon, reading, prayer"
 msgstr "e.g. welcome, sermon, reading, prayer"
-
-#: admin/views/daten/ablauf.php:108
-msgid "Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter=\"0\"."
-msgstr "Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter=\"0\"."
 
 #. translators: %d: Anzahl verschiedener Eintrags-Titel
 #: admin/views/daten/ablauf.php:120
@@ -2074,7 +2070,7 @@ msgstr "Originals are backed up – every step is reversible."
 #: admin/views/migration.php:535
 #: admin/views/migration.php:1145
 #: includes/frontend/class-okctsuite-shortcodes.php:1163
-#: includes/frontend/class-okctsuite-shortcodes.php:2797
+#: includes/frontend/class-okctsuite-shortcodes.php:2829
 #: templates/archive-ct_beitrag.php:44
 msgid "Next"
 msgstr "Next"
@@ -3778,38 +3774,38 @@ msgid "Show all events of the day"
 msgstr "Show all events of the day"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2633
+#: includes/frontend/class-okctsuite-shortcodes.php:2665
 msgid "Monday"
 msgstr "Monday"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2634
+#: includes/frontend/class-okctsuite-shortcodes.php:2666
 msgid "Tuesday"
 msgstr "Tuesday"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2634
+#: includes/frontend/class-okctsuite-shortcodes.php:2666
 msgid "Wednesday"
 msgstr "Wednesday"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2635
+#: includes/frontend/class-okctsuite-shortcodes.php:2667
 msgid "Thursday"
 msgstr "Thursday"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2635
+#: includes/frontend/class-okctsuite-shortcodes.php:2667
 msgid "Friday"
 msgstr "Friday"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2636
+#: includes/frontend/class-okctsuite-shortcodes.php:2668
 msgid "Saturday"
 msgstr "Saturday"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2633
-#: includes/frontend/class-okctsuite-shortcodes.php:2636
+#: includes/frontend/class-okctsuite-shortcodes.php:2665
+#: includes/frontend/class-okctsuite-shortcodes.php:2668
 msgid "Sunday"
 msgstr "Sunday"
 
@@ -3835,15 +3831,15 @@ msgstr "Plan route"
 msgid "Card"
 msgstr "Card"
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2672
+#: includes/frontend/class-okctsuite-shortcodes.php:2704
 msgid "Leadership:"
 msgstr "Leadership:"
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2693
+#: includes/frontend/class-okctsuite-shortcodes.php:2725
 msgid "Log in"
 msgstr "Log in"
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2697
+#: includes/frontend/class-okctsuite-shortcodes.php:2729
 msgid "Login possible"
 msgstr "Login possible"
 
@@ -4511,7 +4507,7 @@ msgstr "Oikode Plugins"
 msgid "Extends %s with:"
 msgstr "Extends %s with:"
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2908
+#: includes/frontend/class-okctsuite-shortcodes.php:2940
 msgid "Read more"
 msgstr "Read more"
 
@@ -4540,7 +4536,7 @@ msgstr "Only posts from the checked groups are imported – no selection means a
 msgid "All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first."
 msgstr "All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first."
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2796
+#: includes/frontend/class-okctsuite-shortcodes.php:2828
 #: templates/archive-ct_beitrag.php:43
 msgid "Previous"
 msgstr "Previous"
@@ -4583,3 +4579,7 @@ msgstr ""
 #: assets/js/ok-ctsuite-block-ui.js:186
 msgid "Accent color"
 msgstr ""
+
+#: admin/views/daten/ablauf.php:108
+msgid "Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. A matching section header releases its whole section up to the next header (e.g. “Sermon” also shows “Topic: …”). Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter=\"0\"."
+msgstr "Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. A matching section header releases its whole section up to the next header (e.g. “Sermon” also shows “Topic: …”). Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter=\"0\"."

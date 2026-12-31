@@ -2347,6 +2347,38 @@ final class Shortcodes {
 	}
 
 	/**
+	 * Globale Freigabeliste abschnittsweise anwenden: Ein Header, dessen
+	 * Titel matcht, gibt den ganzen Abschnitt bis zum nächsten Header frei
+	 * (z. B. „Predigt" → auch „Thema: …"). Einträge vor dem ersten Header
+	 * oder ohne passenden Abschnitt werden einzeln gematcht.
+	 *
+	 * @param array<int,object>  $items
+	 * @param array<int,string>  $patterns
+	 * @return array<int,object>
+	 */
+	private static function agenda_filter_by_include( array $items, array $patterns ): array {
+		$out         = [];
+		$section_ok  = false;
+		foreach ( $items as $it ) {
+			if ( 'header' === (string) $it->type ) {
+				$section_ok = self::agenda_title_matches( (string) $it->title, $patterns );
+				if ( $section_ok ) {
+					$out[] = $it;
+				}
+				continue;
+			}
+			// Leere Textzeilen ohne Titel und Notiz erzeugen nur Rauschen.
+			if ( '' === trim( (string) $it->title ) && '' === trim( (string) ( $it->note ?? '' ) ) ) {
+				continue;
+			}
+			if ( $section_ok || self::agenda_title_matches( (string) $it->title, $patterns ) ) {
+				$out[] = $it;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * [okcts_agenda event="0" calendar="" show_times="1" show_songs="1"]
 	 *
 	 * Gottesdienst-Ablauf (Agenda) eines Termins. Ohne event-Attribut
@@ -2421,7 +2453,7 @@ final class Shortcodes {
 		if ( '0' !== (string) ( $atts['global_filter'] ?? '1' ) ) {
 			$global_include = self::agenda_patterns( (string) \Oikode\CtSuite\Api\Connection::instance()->get( 'agenda_include', '' ) );
 			if ( $global_include ) {
-				$items = array_values( array_filter( $items, fn( $it ) => self::agenda_title_matches( (string) $it->title, $global_include ) ) );
+				$items = self::agenda_filter_by_include( $items, $global_include );
 			}
 		}
 
@@ -2561,7 +2593,7 @@ final class Shortcodes {
 		$items = array_values( array_filter( $items, fn( $it ) => ! (int) ( $it->is_before_event ?? 0 ) ) );
 		$global_include = self::agenda_patterns( (string) \Oikode\CtSuite\Api\Connection::instance()->get( 'agenda_include', '' ) );
 		if ( $global_include ) {
-			$items = array_values( array_filter( $items, fn( $it ) => self::agenda_title_matches( (string) $it->title, $global_include ) ) );
+			$items = self::agenda_filter_by_include( $items, $global_include );
 		}
 		if ( ! $items ) {
 			return '';

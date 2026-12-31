@@ -292,7 +292,7 @@ msgstr "Shortcodes anpassen"
 #: admin/views/daten/termine.php:231
 #: admin/views/settings.php:271
 #: admin/views/shortcodes.php:215
-#: includes/frontend/class-okctsuite-shortcodes.php:2570
+#: includes/frontend/class-okctsuite-shortcodes.php:2602
 #: assets/js/ok-ctsuite-blocks.js:248
 #: assets/js/ok-ctsuite-calendar-blocks.js:155
 #: assets/js/ok-ctsuite-extra-blocks.js:161
@@ -344,10 +344,6 @@ msgstr "Alle erkannten Alt-Plugins sind bereits deaktiviert."
 #: admin/views/daten/dienste-auswahl.php:49
 msgid "All visible"
 msgstr "Alle sichtbar"
-
-#: admin/views/daten/ablauf.php:108
-msgid "Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter=\"0\"."
-msgstr "Freigabeliste (Whitelist): Ist sie gesetzt, erscheinen grundsätzlich nur Einträge, deren Titel eines dieser Muster enthält – alles andere bleibt verborgen, egal an welcher Stelle. Leer = keine Einschränkung. Kommasepariert, Teilstring-Suche, „*\" als Platzhalter. Sicherer Ansatz für die öffentliche Website: Neue/umbenannte Einträge in ChurchTools (etwa mit Personennamen) sind damit automatisch unsichtbar, bis sie freigegeben werden. Für interne Seiten kann ein Shortcode die Liste mit global_filter=\"0\" umgehen."
 
 #: admin/views/migration.php:661
 msgid "Alt attribute"
@@ -1326,7 +1322,7 @@ msgid "Fri"
 msgstr "Fr"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2635
+#: includes/frontend/class-okctsuite-shortcodes.php:2667
 msgid "Friday"
 msgstr "Freitag"
 
@@ -1674,7 +1670,7 @@ msgstr "Leiter"
 msgid "Leaders/people"
 msgstr "Leiter/Personen"
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2672
+#: includes/frontend/class-okctsuite-shortcodes.php:2704
 msgid "Leadership:"
 msgstr "Leitung:"
 
@@ -1753,7 +1749,7 @@ msgstr "Debug- und Info-Einträge protokollieren"
 msgid "Log file: %s"
 msgstr "Logdatei: %s"
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2693
+#: includes/frontend/class-okctsuite-shortcodes.php:2725
 msgid "Log in"
 msgstr "Anmelden"
 
@@ -1779,7 +1775,7 @@ msgstr "Login fehlgeschlagen: "
 msgid "Login method"
 msgstr "Anmeldemethode"
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2697
+#: includes/frontend/class-okctsuite-shortcodes.php:2729
 msgid "Login possible"
 msgstr "Anmeldung möglich"
 
@@ -1861,7 +1857,7 @@ msgid "Mon"
 msgstr "Mo"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2633
+#: includes/frontend/class-okctsuite-shortcodes.php:2665
 msgid "Monday"
 msgstr "Montag"
 
@@ -1919,7 +1915,7 @@ msgstr "Neues Plugin"
 #: admin/views/migration.php:535
 #: admin/views/migration.php:1145
 #: includes/frontend/class-okctsuite-shortcodes.php:1163
-#: includes/frontend/class-okctsuite-shortcodes.php:2797
+#: includes/frontend/class-okctsuite-shortcodes.php:2829
 #: templates/archive-ct_beitrag.php:44
 msgid "Next"
 msgstr "Vor"
@@ -2482,7 +2478,7 @@ msgid "Sat"
 msgstr "Sa"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2636
+#: includes/frontend/class-okctsuite-shortcodes.php:2668
 msgid "Saturday"
 msgstr "Samstag"
 
@@ -2816,8 +2812,8 @@ msgid "Sun"
 msgstr "So"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2633
-#: includes/frontend/class-okctsuite-shortcodes.php:2636
+#: includes/frontend/class-okctsuite-shortcodes.php:2665
+#: includes/frontend/class-okctsuite-shortcodes.php:2668
 msgid "Sunday"
 msgstr "Sonntag"
 
@@ -3013,7 +3009,7 @@ msgid "Thu"
 msgstr "Do"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2635
+#: includes/frontend/class-okctsuite-shortcodes.php:2667
 msgid "Thursday"
 msgstr "Donnerstag"
 
@@ -3075,7 +3071,7 @@ msgid "Tue"
 msgstr "Di"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2634
+#: includes/frontend/class-okctsuite-shortcodes.php:2666
 msgid "Tuesday"
 msgstr "Dienstag"
 
@@ -3168,7 +3164,7 @@ msgid "Wed"
 msgstr "Mi"
 
 #: includes/frontend/class-okctsuite-shortcodes.php:1846
-#: includes/frontend/class-okctsuite-shortcodes.php:2634
+#: includes/frontend/class-okctsuite-shortcodes.php:2666
 msgid "Wednesday"
 msgstr "Mittwoch"
 
@@ -3987,7 +3983,7 @@ msgstr "Weitere Oikode-Plugins – direkt aus GitHub-Releases installierbar. Int
 msgid "Oikode Plugins"
 msgstr "Oikode-Plugins"
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2908
+#: includes/frontend/class-okctsuite-shortcodes.php:2940
 msgid "Read more"
 msgstr "Weiterlesen"
 
@@ -4016,7 +4012,7 @@ msgstr "Nur Beiträge der angehakten Gruppen werden importiert – ohne Auswahl 
 msgid "All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first."
 msgstr "Alle Gruppen in ChurchTools werden berücksichtigt. Für die Auswahl einzelner Quell-Gruppen zuerst unter %s das Gruppenverzeichnis laden."
 
-#: includes/frontend/class-okctsuite-shortcodes.php:2796
+#: includes/frontend/class-okctsuite-shortcodes.php:2828
 #: templates/archive-ct_beitrag.php:43
 msgid "Previous"
 msgstr "Zurück"
@@ -4580,3 +4576,7 @@ msgstr ""
 #: assets/js/ok-ctsuite-grid-blocks.js:120
 msgid "Grid style"
 msgstr ""
+
+#: admin/views/daten/ablauf.php:108
+msgid "Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. A matching section header releases its whole section up to the next header (e.g. “Sermon” also shows “Topic: …”). Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter=\"0\"."
+msgstr "Freigabeliste (Whitelist): Ist sie gesetzt, erscheinen grundsätzlich nur Einträge, deren Titel eines dieser Muster enthält – alles andere bleibt verborgen, egal an welcher Stelle. Trifft ein Muster eine Abschnitts-Überschrift, wird der ganze Abschnitt bis zur nächsten Überschrift freigegeben (z. B. „Predigt“ gibt auch „Thema: …“ frei). Leer = keine Einschränkung. Kommasepariert, Teilstring-Suche, „*" als Platzhalter. Sicherer Ansatz für die öffentliche Website: Neue/umbenannte Einträge in ChurchTools (etwa mit Personennamen) sind damit automatisch unsichtbar, bis sie freigegeben werden. Für interne Seiten kann ein Shortcode die Liste mit global_filter=\"0\" umgehen."

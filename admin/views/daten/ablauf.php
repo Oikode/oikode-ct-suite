@@ -105,7 +105,7 @@ if ( $ok_aenabled ) {
 					<td>
 						<input type="text" id="agenda_include" name="agenda_include" class="regular-text" value="<?php echo esc_attr( (string) ( $ok_asettings['agenda_include'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'e.g. welcome, sermon, reading, prayer', 'oikode-ct-suite' ); ?>" />
 						<p class="ok-form-description">
-							<?php esc_html_e( 'Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter="0".', 'oikode-ct-suite' ); ?>
+							<?php esc_html_e( 'Allowlist: if set, only items whose title contains one of these patterns are shown – everything else stays hidden everywhere. A matching section header releases its whole section up to the next header (e.g. “Sermon” also shows “Topic: …”). Empty = no restriction. Comma-separated, substring search, “*” as wildcard. A safe approach for the public website: new or renamed items in ChurchTools (e.g. with person names) are automatically invisible until approved. For internal pages a shortcode can bypass the list with global_filter="0".', 'oikode-ct-suite' ); ?>
 						</p>
 						<?php
 						// Vorschläge aus den tatsächlich synchronisierten Einträgen.
