@@ -255,6 +255,16 @@
 		width: 100%;
 		justify-content: flex-start;
 	}
+
+	/* Compact ist bewusst dicht: Datum bleibt links, Titel daneben. */
+	.okcts-style-compact .okcts-event-item {
+		flex-direction: row;
+		gap: 10px;
+	}
+
+	.okcts-style-compact .okcts-event-meta {
+		width: auto;
+	}
 }
 
 /* === Compact Style === */
