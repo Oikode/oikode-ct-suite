@@ -28,20 +28,27 @@
 	// während des Refetches einen Platzhalter -> Block schrumpft -> Editor
 	// springt zum Blockanfang. Der Hook behält die letzte Response, wir
 	// zeigen sie (leicht abgedimmt) bis die neue da ist.
-	function SsrPreview( props ) {
+		function SsrPreview( props ) {
 		var ssr = useServerSideRender( { block: props.block, attributes: props.attributes } );
-		if ( ssr.hasResponse ) {
-			return el( wp.element.RawHTML, {
-				style: ssr.isLoading ? { opacity: 0.6, transition: 'opacity .15s' } : { transition: 'opacity .15s' }
-			}, ssr.response );
+		var lastHtml = wp.element.useRef( "" );
+		if ( "success" === ssr.status && ssr.content ) {
+			lastHtml.current = ssr.content;
 		}
-		if ( ssr.isLoading ) {
-			return el( 'div', { className: 'components-placeholder', style: { padding: '24px', textAlign: 'center' } },
+		var html = ( "success" === ssr.status && ssr.content ) ? ssr.content : lastHtml.current;
+		if ( html ) {
+			return el( wp.element.RawHTML, {
+				style: "loading" === ssr.status
+					? { opacity: 0.6, transition: "opacity .15s" }
+					: { transition: "opacity .15s" }
+			}, html );
+		}
+		if ( "loading" === ssr.status || "idle" === ssr.status ) {
+			return el( "div", { className: "components-placeholder", style: { padding: "24px", textAlign: "center" } },
 				el( wp.components.Spinner, {} )
 			);
 		}
-		return el( 'p', { className: 'ok-form-description', style: { color: '#cc1818' } },
-			( ssr.error && ssr.error.message ) || __( 'Preview could not be loaded.', 'oikode-ct-suite' )
+		return el( "p", { className: "ok-form-description", style: { color: "#cc1818" } },
+			ssr.error || __( "Preview could not be loaded.", "oikode-ct-suite" )
 		);
 	}
 
