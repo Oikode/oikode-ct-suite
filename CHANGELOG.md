@@ -2,6 +2,17 @@
 
 
 
+## 1.1.1.0
+- `show_agenda`-Attribut: Agenda-Eintraege (z. B. „Predigt") in den Detail-Modals von `[okcts_events]`, `[okcts_grid]`, `[okcts_calendar]` sowie in der `[okcts_event]`-Einzelkarte; Toggle in allen Gutenberg-Bloecken und Elementor-Widgets
+- Agenda-Freigabeliste (`agenda_include`) abschnittsweise: matcht ein Muster eine Ueberschrift, wird der ganze Abschnitt bis zur naechsten Ueberschrift freigegeben — „Predigt" zeigt damit auch „Thema: …"
+- Beitrags-Bloecke nach Review wieder entfernt (CPT, Templates und `[okcts_beitraege]`-Shortcode bleiben)
+
+## 1.1.0.0
+- Beitraege-Sync ohne Gruppen-Modul (direkter `/groups`-Fallback inkl. Namen + CT-Farben), Bild-Fallback aus dem Inhalt, Archiv-/Single-Templates, `[okcts_beitraege]`-Shortcode
+- Editor: kein Scroll-Sprung mehr bei ServerSideRender (`useServerSideRender`-Hook), einheitliche Inspector-Tabs, korrekte Kategorie-Gruppierung
+- Termine: Compact-Style bleibt mobil einzeilig; Event-Bilder aus `eventFiles[].imageUrl` importiert (Fallback-Kette Event → Kalender → Standard)
+- 4-stelliges Versionsschema
+
 ## 1.0.0
 - Erster stabiler Release: Migrations-Assistent (Settings, Inhalte, Elementor-Widgets, Posts) fuehrt von churchtools-suite um, EOL-Uebergabe v9.9.9.11 verteilt
 - Smoke-getestet: Migrationspfad (Legacy-Erkennung, Content-Rewrite, Deaktivierung), Repository-/Sync-Pfade mit sauberem Fehlerverhalten
