@@ -79,6 +79,7 @@
 			show_calendar: { type: 'boolean', default: true },
 			time_range: { type: 'boolean', default: false },
 			show_services: { type: 'boolean', default: true },
+			show_agenda: { type: 'boolean', default: false },
 			color_mode: { type: 'string', default: '' },
 			use_calendar_colors: { type: 'boolean', default: true },
 			color_primary: { type: 'string', default: '' },
@@ -148,6 +149,12 @@
 						label: __( 'Services', 'oikode-ct-suite' ),
 						checked: attributes.show_services !== false,
 						onChange: function ( v ) { setAttributes( { show_services: v } ); },
+						help: __( 'In the detail modal', 'oikode-ct-suite' )
+					} ),
+					el( ToggleControl, {
+						label: __( 'Agenda', 'oikode-ct-suite' ),
+						checked: attributes.show_agenda === true,
+						onChange: function ( v ) { setAttributes( { show_agenda: v } ); },
 						help: __( 'In the detail modal', 'oikode-ct-suite' )
 					} ),
 					segControl( __( 'Event info', 'oikode-ct-suite' ), attributes.event_info || 'icon', [

@@ -95,6 +95,42 @@ final class AgendasRepository {
 	}
 
 	/**
+	 * Agenda-Items für viele lokale Termin-IDs in zwei Queries.
+	 *
+	 * @param array<int,int> $local_event_ids okct_events.id
+	 * @return array<int,array<int,object>> local_event_id => items[]
+	 */
+	public function items_for_local_events( array $local_event_ids ): array {
+		global $wpdb;
+		$ids = array_values( array_filter( array_map( 'intval', $local_event_ids ) ) );
+		if ( ! $ids ) {
+			return [];
+		}
+		$in = implode( ',', $ids );
+		$map = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			'SELECT e.id AS local_id, a.agenda_id FROM ' . $wpdb->prefix . 'okct_events e
+			 INNER JOIN ' . $this->table() . ' a ON a.ct_event_id = e.event_id
+			 WHERE e.id IN (' . $in . ')'
+		);
+		if ( ! $map ) {
+			return [];
+		}
+		$agenda_ids = array_values( array_unique( array_map( fn( $m ) => (int) $m->agenda_id, $map ) ) );
+		$rows       = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			'SELECT * FROM ' . $this->items_table() . ' WHERE agenda_id IN (' . implode( ',', $agenda_ids ) . ') ORDER BY agenda_id, position, id'
+		);
+		$by_agenda = [];
+		foreach ( (array) $rows as $it ) {
+			$by_agenda[ (int) $it->agenda_id ][] = $it;
+		}
+		$out = [];
+		foreach ( $map as $m ) {
+			$out[ (int) $m->local_id ] = $by_agenda[ (int) $m->agenda_id ] ?? [];
+		}
+		return $out;
+	}
+
+	/**
 	 * Items einer Agenda komplett ersetzen – ChurchTools ist die Quelle.
 	 *
 	 * @param array<int,array> $items

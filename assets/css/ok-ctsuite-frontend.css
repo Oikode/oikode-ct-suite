@@ -738,6 +738,31 @@
 	text-align: left;
 }
 
+/* Agenda-Sektion im Detail-Modal / in der Einzeltermin-Karte */
+.okcts-detail-agenda {
+	--okcts-agenda-accent: var(--okcts-accent, #1f4e79);
+	--okcts-agenda-text: var(--okcts-text, #1f2937);
+	--okcts-agenda-muted: #6b7280;
+	--okcts-agenda-border: #e5e7eb;
+	--okcts-agenda-song-bg: #f8fafc;
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px solid var(--okcts-agenda-border);
+}
+
+.okcts-detail-agenda-title {
+	margin: 0 0 8px;
+	font-size: 0.85rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--okcts-agenda-accent);
+}
+
+.okcts-detail-agenda .okcts-agenda-item {
+	padding: 4px 8px;
+}
+
 body.okcts-modal-open {
 	overflow: hidden;
 }

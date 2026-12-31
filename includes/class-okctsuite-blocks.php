@@ -207,6 +207,7 @@ final class Blocks {
 			'show_time'     => [ 'type' => 'boolean', 'default' => true ],
 			'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
 			'show_services' => [ 'type' => 'boolean', 'default' => false ],
+			'show_agenda'   => [ 'type' => 'boolean', 'default' => false ],
 			'show_image'    => [ 'type' => 'boolean', 'default' => false ],
 			'time_range'    => [ 'type' => 'boolean', 'default' => false ],
 			'month_separator' => [ 'type' => 'boolean', 'default' => true ],
@@ -286,6 +287,7 @@ final class Blocks {
 				'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
 				'time_range'    => [ 'type' => 'boolean', 'default' => false ],
 				'show_services' => [ 'type' => 'boolean', 'default' => true ],
+				'show_agenda'   => [ 'type' => 'boolean', 'default' => false ],
 				'color_mode'    => [ 'type' => 'string', 'default' => '' ],
 				'use_calendar_colors' => [ 'type' => 'boolean', 'default' => true ],
 				'color_primary' => [ 'type' => 'string', 'default' => '' ],
@@ -324,6 +326,7 @@ final class Blocks {
 				'show_time'     => [ 'type' => 'boolean', 'default' => true ],
 				'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
 				'show_services' => [ 'type' => 'boolean', 'default' => false ],
+				'show_agenda'   => [ 'type' => 'boolean', 'default' => false ],
 				'show_image'    => [ 'type' => 'boolean', 'default' => false ],
 				'time_range'    => [ 'type' => 'boolean', 'default' => false ],
 				'month_separator' => [ 'type' => 'boolean', 'default' => true ],
@@ -360,6 +363,7 @@ final class Blocks {
 			'show_time'     => [ 'type' => 'boolean', 'default' => true ],
 			'show_calendar' => [ 'type' => 'boolean', 'default' => true ],
 			'show_services' => [ 'type' => 'boolean', 'default' => false ],
+			'show_agenda'   => [ 'type' => 'boolean', 'default' => false ],
 			'show_image'    => [ 'type' => 'boolean', 'default' => true ],
 			'show_info'     => [ 'type' => 'boolean', 'default' => true ],
 			'info_chars'    => [ 'type' => 'number', 'default' => 0 ],
@@ -549,6 +553,7 @@ final class Blocks {
 				'show_time'     => ! empty( $attributes['show_time'] ) ? '1' : '0',
 				'show_calendar' => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
 				'show_services' => ! empty( $attributes['show_services'] ) ? '1' : '0',
+				'show_agenda'   => ! empty( $attributes['show_agenda'] ) ? '1' : '0',
 				'show_image'    => ! empty( $attributes['show_image'] ) ? '1' : '0',
 				'time_range'    => ! empty( $attributes['time_range'] ) ? '1' : '0',
 				'month_separator' => ! empty( $attributes['month_separator'] ) ? '1' : '0',
@@ -576,7 +581,7 @@ final class Blocks {
 			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
 
 			$html = do_shortcode( sprintf(
-				'[%s limit="%d" layout="%s" carousel_autoplay="%d" carousel_variant="%s" columns="%d" grid_style="%s" archive="%s" date_mode="%s" calendar="%s" sort="%s" show_location="%s" show_map="%s" show_time="%s" show_calendar="%s" show_services="%s" show_image="%s" time_range="%s" month_separator="%s" tags="%s" show_info="%s" info_chars="%d" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" event_info="%s" event_action="%s" use_calendar_colors="%s" color_mode="%s" style="%s" class="%s"]',
+				'[%s limit="%d" layout="%s" carousel_autoplay="%d" carousel_variant="%s" columns="%d" grid_style="%s" archive="%s" date_mode="%s" calendar="%s" sort="%s" show_location="%s" show_map="%s" show_time="%s" show_calendar="%s" show_services="%s" show_agenda="%s" show_image="%s" time_range="%s" month_separator="%s" tags="%s" show_info="%s" info_chars="%d" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" event_info="%s" event_action="%s" use_calendar_colors="%s" color_mode="%s" style="%s" class="%s"]',
 				'grid' === $atts['layout'] ? 'okcts_grid' : 'okcts_events',
 				$atts['limit'],
 				$atts['layout'],
@@ -593,6 +598,7 @@ final class Blocks {
 				$atts['show_time'],
 				$atts['show_calendar'],
 				$atts['show_services'],
+				$atts['show_agenda'],
 				$atts['show_image'],
 				$atts['time_range'],
 				$atts['month_separator'],
@@ -800,6 +806,7 @@ final class Blocks {
 			'show_time'      => ! empty( $attributes['show_time'] ) ? '1' : '0',
 			'show_calendar'  => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
 			'show_services'  => ! empty( $attributes['show_services'] ) ? '1' : '0',
+			'show_agenda'    => ! empty( $attributes['show_agenda'] ) ? '1' : '0',
 			'show_image'     => ! empty( $attributes['show_image'] ) ? '1' : '0',
 			'show_info'      => ! empty( $attributes['show_info'] ) ? '1' : '0',
 			'info_chars'     => max( 0, min( 2000, (int) ( $attributes['info_chars'] ?? 0 ) ) ),
@@ -862,6 +869,7 @@ final class Blocks {
 				'show_calendar' => ! empty( $attributes['show_calendar'] ) ? '1' : '0',
 				'time_range'    => ! empty( $attributes['time_range'] ) ? '1' : '0',
 				'show_services' => ! empty( $attributes['show_services'] ) ? '1' : '0',
+				'show_agenda'   => ! empty( $attributes['show_agenda'] ) ? '1' : '0',
 				'color_mode'    => in_array( strtolower( (string) ( $attributes['color_mode'] ?? '' ) ), [ 'calendar', 'theme', 'custom' ], true )
 					? strtolower( (string) ( $attributes['color_mode'] ?? '' ) ) : '',
 				'use_calendar_colors' => ! empty( $attributes['use_calendar_colors'] ) ? '1' : '0',
@@ -877,7 +885,7 @@ final class Blocks {
 			Shortcodes::set_pending_custom_css( $atts['custom_css'] );
 
 			$html = do_shortcode( sprintf(
-				'[okcts_calendar calendar="%s" view="%s" show_location="%s" show_map="%s" show_time="%s" info_icon="%s" event_info="%s" tags="%s" show_filter="%s" show_calendar="%s" time_range="%s" show_services="%s" color_mode="%s" use_calendar_colors="%s" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" class="%s"]',
+				'[okcts_calendar calendar="%s" view="%s" show_location="%s" show_map="%s" show_time="%s" info_icon="%s" event_info="%s" tags="%s" show_filter="%s" show_calendar="%s" time_range="%s" show_services="%s" show_agenda="%s" color_mode="%s" use_calendar_colors="%s" color_primary="%s" color_text="%s" color_bg="%s" radius="%d" gap="%d" class="%s"]',
 				esc_attr( $atts['calendar'] ),
 				esc_attr( $atts['view'] ),
 				$atts['show_location'],
@@ -890,6 +898,7 @@ final class Blocks {
 				$atts['show_calendar'],
 				$atts['time_range'],
 				$atts['show_services'],
+				$atts['show_agenda'],
 				esc_attr( $atts['color_mode'] ),
 				$atts['use_calendar_colors'],
 				$atts['color_primary'],

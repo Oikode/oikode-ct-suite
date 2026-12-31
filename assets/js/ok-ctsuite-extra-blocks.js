@@ -158,6 +158,11 @@
 					onChange: function ( v ) { setAttributes( { show_services: v } ); }
 				} ),
 				el( ToggleControl, {
+					label: __( 'Agenda', 'oikode-ct-suite' ),
+					checked: !! attributes.show_agenda,
+					onChange: function ( v ) { setAttributes( { show_agenda: v } ); }
+				} ),
+				el( ToggleControl, {
 					label: __( 'Description', 'oikode-ct-suite' ),
 					checked: attributes.show_info !== false,
 					onChange: function ( v ) { setAttributes( { show_info: v } ); }
@@ -307,6 +312,7 @@
 		show_time: { type: 'boolean', default: true },
 		show_calendar: { type: 'boolean', default: true },
 		show_services: { type: 'boolean', default: false },
+		show_agenda: { type: 'boolean', default: false },
 		show_image: { type: 'boolean', default: true },
 		show_info: { type: 'boolean', default: true },
 		info_chars: { type: 'number', default: 0 },

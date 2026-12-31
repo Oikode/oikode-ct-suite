@@ -83,6 +83,7 @@
 			show_time: { type: 'boolean', default: true },
 			show_calendar: { type: 'boolean', default: true },
 			show_services: { type: 'boolean', default: false },
+			show_agenda: { type: 'boolean', default: false },
 			show_image: { type: 'boolean', default: false },
 			time_range: { type: 'boolean', default: false },
 			month_separator: { type: 'boolean', default: true },
@@ -175,6 +176,12 @@
 						label: __( 'Services', 'oikode-ct-suite' ),
 						checked: attributes.show_services,
 						onChange: function ( v ) { setAttributes( { show_services: v } ); }
+					} ),
+					attributes.grid_style !== 'minimal' && el( ToggleControl, {
+						label: __( 'Agenda', 'oikode-ct-suite' ),
+						checked: attributes.show_agenda,
+						onChange: function ( v ) { setAttributes( { show_agenda: v } ); },
+						help: __( 'In the detail modal', 'oikode-ct-suite' )
 					} ),
 					attributes.grid_style !== 'minimal' && el( ToggleControl, {
 						label: __( 'Description', 'oikode-ct-suite' ),

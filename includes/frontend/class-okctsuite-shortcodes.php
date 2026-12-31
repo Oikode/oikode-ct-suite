@@ -131,6 +131,7 @@ final class Shortcodes {
 			'show_time'       => '1',
 			'show_calendar'   => '1',
 			'show_services'   => '0',
+			'show_agenda'     => '0', // '1' = Agenda-Punkte im Detail-Modal
 			'show_image'      => '0',
 			'time_range'      => '0', // '1' = „von – bis" mit Endzeit
 			'month_separator' => '1',
@@ -195,6 +196,15 @@ final class Shortcodes {
 		if ( ( '1' === (string) $atts['show_services'] && 'minimal' !== $style ) || 'modal' === $event_action ) {
 			$event_ids = array_map( fn( $e ) => (int) $e->id, $events );
 			$event_services = ( new EventServicesRepository() )->by_event_ids( $event_ids );
+		}
+
+		// Agenda-Items für das Detail-Modal (nur wenn angefordert + Modul an).
+		$event_agendas = [];
+		if ( 'modal' === $event_action && '1' === (string) $atts['show_agenda']
+			&& ! empty( \Oikode\CtSuite\Api\Connection::instance()->settings()['agenda_enabled'] ) ) {
+			$event_agendas = ( new AgendasRepository() )->items_for_local_events(
+				array_map( fn( $e ) => (int) $e->id, $events )
+			);
 		}
 
 		// Design-Optionen → CSS-Variablen auf dem Wrapper.
@@ -268,7 +278,7 @@ final class Shortcodes {
 			return self::render_grid_html(
 				$events, $atts, $calendar_names, $calendar_rows, $event_services,
 				$style_attr, $uid, $custom_css, $event_action, $color_mode,
-				$columns, $show_image_eff, $dummy_url, $grid_style
+				$columns, $show_image_eff, $dummy_url, $grid_style, $event_agendas
 			);
 		}
 
@@ -279,7 +289,7 @@ final class Shortcodes {
 			return self::render_carousel_html(
 				$events, $atts, $calendar_names, $calendar_rows, $event_services,
 				$style_attr, $uid, $custom_css, $event_action, $color_mode,
-				$columns, $show_image_eff, $dummy_url, $carousel_autoplay
+				$columns, $show_image_eff, $dummy_url, $carousel_autoplay, $event_agendas
 			);
 		}
 
@@ -395,7 +405,7 @@ final class Shortcodes {
 
 			// Versteckter Detail-Block für das Klick-Modal.
 			if ( 'modal' === $event_action ) {
-				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $event_agendas[ (int) $event->id ] ?? [] );
 			}
 
 			$out .= '</li>';
@@ -459,7 +469,8 @@ final class Shortcodes {
 		int $per_view,
 		bool $show_image,
 		string $dummy_url,
-		int $autoplay
+		int $autoplay,
+		array $event_agendas = []
 	): string {
 		// Varianten: full = 1 Slide pro Ansicht, peek = nächste Slide blinzelt rein,
 		// minimal = kompakte Karten ohne Bild.
@@ -481,7 +492,7 @@ final class Shortcodes {
 		$out .= '<div class="okcts-carousel-viewport"><div class="okcts-carousel-track">';
 		foreach ( $events as $event ) {
 			$out .= '<div class="okcts-carousel-slide" role="group" aria-roledescription="slide">'
-				. self::grid_card_html( $event, $atts, $calendar_names, $calendar_rows, $event_services, $event_action, $color_mode, $show_image, $dummy_url )
+				. self::grid_card_html( $event, $atts, $calendar_names, $calendar_rows, $event_services, $event_action, $color_mode, $show_image, $dummy_url, $event_agendas[ (int) $event->id ] ?? [] )
 				. '</div>';
 		}
 		$out .= '</div></div>';
@@ -526,7 +537,8 @@ final class Shortcodes {
 		int $columns,
 		bool $show_image,
 		string $dummy_url,
-		string $grid_style
+		string $grid_style,
+		array $event_agendas = []
 	): string {
 		$wrapper = trim( 'okcts-events-wrapper okcts-grid okcts-grid-cols-' . $columns . ' okcts-grid-style-' . $grid_style . ' ' . $uid . ' ' . sanitize_html_class( (string) $atts['class'] ) );
 
@@ -549,7 +561,7 @@ final class Shortcodes {
 				}
 			}
 
-			$out .= self::grid_card_html( $event, $atts, $calendar_names, $calendar_rows, $event_services, $event_action, $color_mode, $show_image, $dummy_url );
+			$out .= self::grid_card_html( $event, $atts, $calendar_names, $calendar_rows, $event_services, $event_action, $color_mode, $show_image, $dummy_url, $event_agendas[ (int) $event->id ] ?? [] );
 		}
 
 		$out .= '</div></div>';
@@ -603,7 +615,8 @@ final class Shortcodes {
 		string $event_action,
 		string $color_mode,
 		bool $show_image,
-		string $dummy_url
+		string $dummy_url,
+		array $agenda_items = []
 	): string {
 		$cal_id    = (string) $event->calendar_id;
 		$cal_row   = $calendar_rows[ $cal_id ] ?? null;
@@ -720,7 +733,7 @@ final class Shortcodes {
 		$out .= '</div>'; // .okcts-grid-body
 
 		if ( 'modal' === $event_action ) {
-			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $agenda_items );
 		}
 
 		return $out . '</article>';
@@ -1010,6 +1023,7 @@ final class Shortcodes {
 			'show_calendar'  => '1', // Kalendername in Tagesansicht/Tooltip
 			'time_range'     => '0', // '1' = Endzeit in Badge/Tooltip („von – bis")
 			'show_services'  => '1', // Dienste im Detail-Modal
+			'show_agenda'    => '0', // Agenda-Punkte im Detail-Modal
 			'color_mode'    => '',
 			'use_calendar_colors' => '1',
 			'color_primary' => '',
@@ -1065,6 +1079,15 @@ final class Shortcodes {
 		if ( 'modal' === $event_action && '1' === (string) $atts['show_services'] && ! empty( $events ) ) {
 			$event_ids       = array_map( fn( $e ) => (int) $e->id, $events );
 			$event_services  = ( new EventServicesRepository() )->by_event_ids( $event_ids );
+		}
+
+		// Agenda-Items für das Detail-Modal (nur wenn angefordert + Modul an).
+		$event_agendas = [];
+		if ( 'modal' === $event_action && '1' === (string) $atts['show_agenda'] && ! empty( $events )
+			&& ! empty( \Oikode\CtSuite\Api\Connection::instance()->settings()['agenda_enabled'] ) ) {
+			$event_agendas = ( new AgendasRepository() )->items_for_local_events(
+				array_map( fn( $e ) => (int) $e->id, $events )
+			);
 		}
 
 		// CSS-Variablen für Design
@@ -1146,12 +1169,12 @@ final class Shortcodes {
 		$out .= '<div class="okcts-calendar-body" data-okcts-view="' . esc_attr( $view ) . '" data-okcts-date="' . esc_attr( $anchor ) . '">';
 
 		if ( 'week' === $view ) {
-			$out .= self::render_week_grid( $events, $atts, $calendar_names, $calendar_rows, $color_mode, $anchor, $event_services, $event_action, $dummy_url );
+			$out .= self::render_week_grid( $events, $atts, $calendar_names, $calendar_rows, $color_mode, $anchor, $event_services, $event_action, $dummy_url, $event_agendas );
 		} elseif ( 'day' === $view ) {
-			$out .= self::render_day_list( $events, $atts, $calendar_names, $calendar_rows, $color_mode, $anchor, $event_services, $event_action, $dummy_url );
+			$out .= self::render_day_list( $events, $atts, $calendar_names, $calendar_rows, $color_mode, $anchor, $event_services, $event_action, $dummy_url, $event_agendas );
 		} else {
 			$out .= '<div class="okcts-calendar-grid">';
-			$out .= self::render_month_grid( $events, $atts, $calendar_names, $calendar_rows, $color_mode, substr( $anchor, 0, 7 ), $event_services, $event_action, $dummy_url );
+			$out .= self::render_month_grid( $events, $atts, $calendar_names, $calendar_rows, $color_mode, substr( $anchor, 0, 7 ), $event_services, $event_action, $dummy_url, $event_agendas );
 			$out .= '</div>';
 		}
 		$out .= '</div></div>'; // body + calendar
@@ -1378,6 +1401,7 @@ final class Shortcodes {
 			'time_range'     => '0',
 			'show_calendar'  => '1',
 			'show_services'  => '0',
+			'show_agenda'    => '0', // Agenda-Punkte in der Karte
 			'show_info'      => '1',
 			'info_source'   => 'appointment',
 			'info_chars'     => '0',
@@ -1413,6 +1437,12 @@ final class Shortcodes {
 		$event_services = [];
 		if ( '1' === (string) $atts['show_services'] ) {
 			$event_services = ( new EventServicesRepository() )->by_event_ids( [ (int) $event->id ] );
+		}
+
+		$agenda_items = [];
+		if ( '1' === (string) $atts['show_agenda']
+			&& ! empty( \Oikode\CtSuite\Api\Connection::instance()->settings()['agenda_enabled'] ) ) {
+			$agenda_items = ( new AgendasRepository() )->items_for_local_events( [ (int) $event->id ] )[ (int) $event->id ] ?? [];
 		}
 
 		// Design-Variablen (wie in okcts_events).
@@ -1462,7 +1492,7 @@ final class Shortcodes {
 		);
 
 		$out = '<div class="okcts-events-wrapper okcts-single okcts-single-' . esc_attr( $style ) . ' ' . esc_attr( $uid ) . ' ' . sanitize_html_class( (string) $atts['class'] ) . '"' . $style_attr . '>';
-		$out .= self::render_single_event_card( $event, $atts, $calendar_names, $cal_row, $cal_name, $img_url, $event_services, $style, $dummy_url );
+		$out .= self::render_single_event_card( $event, $atts, $calendar_names, $cal_row, $cal_name, $img_url, $event_services, $style, $dummy_url, $agenda_items );
 		$out .= '</div>';
 
 		if ( '' !== $custom_css ) {
@@ -1486,7 +1516,8 @@ final class Shortcodes {
 		string $img_url,
 		array $event_services,
 		string $style,
-		string $dummy_url
+		string $dummy_url,
+		array $agenda_items = []
 	): string {
 		$cal_id    = (string) $event->calendar_id;
 		$cal_color = $cal_row && ! empty( $cal_row->color ) ? (string) $cal_row->color : '';
@@ -1564,6 +1595,7 @@ final class Shortcodes {
 				$body .= '<div class="okcts-single-services">' . $services_html . '</div>';
 			}
 		}
+		$body .= self::render_detail_agenda( $agenda_items );
 		$body .= '</div>';
 
 		if ( 'split' === $style ) {
@@ -1588,7 +1620,8 @@ final class Shortcodes {
 		string $month,
 		array $event_services = [],
 		string $event_action = '',
-		string $dummy_url = ''
+		string $dummy_url = '',
+		array $event_agendas = []
 	): string {
 		$month_start = $month . '-01 00:00:00';
 		$first_day   = (int) gmdate( 'N', strtotime( $month_start ) ); // 1=Mo, 7=So
@@ -1652,7 +1685,7 @@ final class Shortcodes {
 				}
 				$out .= $info_icon;
 				if ( 'modal' === $event_action ) {
-					$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
+					$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $event_agendas[ (int) $event->id ] ?? [] );
 				}
 				$out .= '</div>';
 			}
@@ -1805,7 +1838,8 @@ final class Shortcodes {
 		string $anchor,
 		array $event_services = [],
 		string $event_action = '',
-		string $dummy_url = ''
+		string $dummy_url = '',
+		array $event_agendas = []
 	): string {
 		$week_start = gmdate( 'Y-m-d', strtotime( 'monday this week', strtotime( $anchor ) ) );
 		$today      = wp_date( 'Y-m-d' );
@@ -1825,7 +1859,7 @@ final class Shortcodes {
 			$out .= '</div>';
 			$out .= '<div class="okcts-week-day-events">';
 			foreach ( $day_events as $event ) {
-				$out .= self::render_calendar_event( $event, $atts, $calendar_names, $calendar_rows, $color_mode, $event_services, $event_action, $dummy_url, 'week' );
+				$out .= self::render_calendar_event( $event, $atts, $calendar_names, $calendar_rows, $color_mode, $event_services, $event_action, $dummy_url, 'week', $event_agendas[ (int) $event->id ] ?? [] );
 			}
 			if ( empty( $day_events ) ) {
 				$out .= '<div class="okcts-week-empty">–</div>';
@@ -1847,7 +1881,8 @@ final class Shortcodes {
 		string $anchor,
 		array $event_services = [],
 		string $event_action = '',
-		string $dummy_url = ''
+		string $dummy_url = '',
+		array $event_agendas = []
 	): string {
 		$day_events = array_values( array_filter( $events, function ( $e ) use ( $anchor ) {
 			return self::event_covers_date( $e, $anchor );
@@ -1857,7 +1892,7 @@ final class Shortcodes {
 		}
 		$out = '<div class="okcts-day-list">';
 		foreach ( $day_events as $event ) {
-			$out .= self::render_calendar_event( $event, $atts, $calendar_names, $calendar_rows, $color_mode, $event_services, $event_action, $dummy_url, 'day' );
+			$out .= self::render_calendar_event( $event, $atts, $calendar_names, $calendar_rows, $color_mode, $event_services, $event_action, $dummy_url, 'day', $event_agendas[ (int) $event->id ] ?? [] );
 		}
 		return $out . '</div>';
 	}
@@ -1874,7 +1909,8 @@ final class Shortcodes {
 		array $event_services,
 		string $event_action,
 		string $dummy_url,
-		string $context = 'month'
+		string $context = 'month',
+		array $agenda_items = []
 	): string {
 		$cal_id    = (string) $event->calendar_id;
 		$cal_row   = $calendar_rows[ $cal_id ] ?? null;
@@ -1919,7 +1955,7 @@ final class Shortcodes {
 			}
 			$out .= '</div></div>';
 			if ( 'modal' === $event_action ) {
-				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
+				$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $agenda_items );
 			}
 			return $out . '</div>';
 		}
@@ -1935,7 +1971,7 @@ final class Shortcodes {
 		}
 		$out .= $info_icon;
 		if ( 'modal' === $event_action ) {
-			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ) );
+			$out .= self::render_event_detail( $event, $calendar_names, $calendar_rows, $event_services[ (int) $event->id ] ?? [], $dummy_url, (string) ( $atts['info_source'] ?? 'appointment' ), '1' === (string) ( $atts['show_map'] ?? '1' ), $agenda_items );
 		}
 		return $out . '</div>';
 	}
@@ -2090,7 +2126,7 @@ final class Shortcodes {
 	/**
 	 * Vollständige Detail-Ansicht für das Klick-Modal (versteckt im Listenelement).
 	 */
-	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url, string $info_source = 'appointment', bool $show_map = true ): string {
+	private static function render_event_detail( object $event, array $calendar_names, array $calendar_rows, array $services, string $dummy_url, string $info_source = 'appointment', bool $show_map = true, array $agenda_items = [] ): string {
 		$html = '<div class="okcts-event-detail" hidden>';
 
 		$img_url = ImageHelper::get_image_url( $event, $calendar_rows[ (string) $event->calendar_id ] ?? null, 'large' );
@@ -2139,6 +2175,8 @@ final class Shortcodes {
 		if ( '' !== $services_html ) {
 			$html .= '<div class="okcts-detail-services">' . $services_html . '</div>';
 		}
+
+		$html .= self::render_detail_agenda( $agenda_items );
 
 		$html .= self::location_block_html( $event, $show_map );
 
@@ -2438,8 +2476,19 @@ final class Shortcodes {
 			$out .= '</div>';
 		}
 
-		$out .= '<ol class="okcts-agenda-list">';
+		$out .= '<ol class="okcts-agenda-list">'
+			. self::render_agenda_items_html( $items, $show_times, $show_songs, $show_note, $show_headers, $show_song_details, $show_duration, $song_details_map )
+			. '</ol></div>';
 
+		return $out;
+	}
+
+	/**
+	 * Listeneinträge (<li>) einer Agenda – gemeinsames Markup für den
+	 * [okcts_agenda]-Shortcode und die Agenda-Sektion im Event-Detail-Modal.
+	 */
+	private static function render_agenda_items_html( array $items, bool $show_times, bool $show_songs, bool $show_note, bool $show_headers, bool $show_song_details = false, bool $show_duration = false, array $song_details_map = [] ): string {
+		$out = '';
 		foreach ( $items as $item ) {
 			$type  = (string) $item->type;
 			$title = trim( (string) $item->title );
@@ -2500,10 +2549,28 @@ final class Shortcodes {
 
 			$out .= '</li>';
 		}
-
-		$out .= '</ol></div>';
-
 		return $out;
+	}
+
+	/**
+	 * Agenda-Sektion für das Event-Detail-Modal: filtert Vor-dem-Termin-
+	 * Einträge und wendet die globale Freigabeliste (agenda_include) als
+	 * harte Obergrenze an. Rendert nichts, wenn keine sichtbaren Items.
+	 */
+	private static function render_detail_agenda( array $items ): string {
+		$items = array_values( array_filter( $items, fn( $it ) => ! (int) ( $it->is_before_event ?? 0 ) ) );
+		$global_include = self::agenda_patterns( (string) \Oikode\CtSuite\Api\Connection::instance()->get( 'agenda_include', '' ) );
+		if ( $global_include ) {
+			$items = array_values( array_filter( $items, fn( $it ) => self::agenda_title_matches( (string) $it->title, $global_include ) ) );
+		}
+		if ( ! $items ) {
+			return '';
+		}
+		return '<div class="okcts-detail-agenda"><h4 class="okcts-detail-agenda-title">'
+			. esc_html__( 'Agenda', 'oikode-ct-suite' )
+			. '</h4><ol class="okcts-agenda-list">'
+			. self::render_agenda_items_html( $items, true, true, true, true )
+			. '</ol></div>';
 	}
 
 	/**
