@@ -2,12 +2,6 @@
 
 
 
-## 1.3.0.0
-
-- Beitraege-Anzeige komplett: neue Shortcode-Features (Offset, nummerierte Pagination via ?okcts_page, Empty-State, Archiv-Link, Bild-Seitenverhaeltnis, Weiterlesen-Text, Kartenabstand), vier Gutenberg-Bloecke (Liste/Raster/Karussell/Einzel-Teaser), zwei Elementor-Widgets (Beitraege/Beitrag), Single-Template mit „Weitere Beitraege der Gruppe"
-- Neuer Shortcode [okcts_beitrag] (Einzel-Teaser); neue Public-API okcts_get_post_groups() + okcts_get_posts()
-
-
 ## 1.2.0.1
 - Unbesetzte Dienste (keine zugewiesene Person) werden nicht mehr gerendert — gilt fuer Liste, Raster, Einzeltermin-Karte und Detail-Modal, also alle Bloecke und Widgets
 
