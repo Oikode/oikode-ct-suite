@@ -196,6 +196,20 @@ class PostSync {
 		$row   = $this->repo->find_by_guid( $guid );
 		$wp_id = $row ? (int) $row->wp_post_id : 0;
 
+		// Fallback: Zuordnung über Post-Meta – fängt Fälle ab, in denen die
+		// Mapping-Tabelle fehlt/neu ist (Re-Import ohne Repo-Zeile).
+		if ( ! $wp_id ) {
+			$found = get_posts( [
+				'post_type'   => 'any',
+				'post_status' => 'any',
+				'numberposts' => 1,
+				'fields'      => 'ids',
+				'meta_key'    => '_okcts_post_guid',
+				'meta_value'  => $guid,
+			] );
+			$wp_id = (int) ( $found[0] ?? 0 );
+		}
+
 		if ( $row && $row->content_hash === $hash && $wp_id && get_post( $wp_id ) ) {
 			return 'skipped';
 		}
