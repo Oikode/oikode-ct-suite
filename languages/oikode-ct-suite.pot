@@ -1,22 +1,22 @@
-# Copyright (C) 2027 Kai Naumann / Oikode
+# Copyright (C) 2026 Kai Naumann / Oikode
 # This file is distributed under the GPL v3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Oikode ChurchTools Suite 1.2.0.1\n"
+"Project-Id-Version: Oikode ChurchTools Suite 1.1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/oikode-ct-suite\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T13:42:57+00:00\n"
+"POT-Creation-Date: 2026-12-31T17:09:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: oikode-ct-suite\n"
 
 #. Plugin Name of the plugin
 #: oikode-ct-suite.php
-#: admin/class-okctsuite-menu.php:60
+#: admin/class-okctsuite-menu.php:62
 msgid "Oikode ChurchTools Suite"
 msgstr ""
 
@@ -113,6 +113,7 @@ msgid "Invalid request."
 msgstr ""
 
 #: admin/class-okctsuite-addons.php:270
+#: admin/class-okctsuite-beitraege.php:45
 #: admin/class-okctsuite-connection.php:70
 #: admin/class-okctsuite-connection.php:90
 #: admin/class-okctsuite-debug.php:45
@@ -124,7 +125,7 @@ msgstr ""
 #: admin/class-okctsuite-migration.php:91
 #: admin/class-okctsuite-migration.php:108
 #: admin/class-okctsuite-settings.php:34
-#: admin/class-okctsuite-sync.php:55
+#: admin/class-okctsuite-sync.php:56
 msgid "No permission."
 msgstr ""
 
@@ -140,78 +141,89 @@ msgstr ""
 msgid "Log cleared via admin area."
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:61
+#: admin/class-okctsuite-menu.php:63
 msgid "Oikode ChurchTools"
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:72
-#: admin/class-okctsuite-menu.php:73
+#: admin/class-okctsuite-menu.php:74
+#: admin/class-okctsuite-menu.php:75
 #: admin/views/dashboard.php:13
-#: admin/views/migration.php:102
-#: admin/views/migration.php:488
+#: admin/views/migration.php:112
+#: admin/views/migration.php:543
 #: admin/views/shortcodes.php:266
 msgid "Overview"
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:80
-#: admin/class-okctsuite-menu.php:81
+#: admin/class-okctsuite-menu.php:82
+#: admin/class-okctsuite-menu.php:83
 #: admin/views/dashboard.php:64
 #: admin/views/daten.php:77
 msgid "Calendars & events"
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:88
-#: admin/class-okctsuite-menu.php:89
+#: admin/class-okctsuite-menu.php:90
+#: admin/class-okctsuite-menu.php:91
 #: admin/views/orte.php:36
 msgid "Locations"
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:99
-#: admin/class-okctsuite-menu.php:100
+#: admin/class-okctsuite-menu.php:101
+#: admin/class-okctsuite-menu.php:102
 #: admin/views/daten/sync.php:56
-#: admin/views/daten/sync.php:131
+#: admin/views/daten/sync.php:147
 #: admin/views/gruppen.php:20
 #: admin/views/gruppen.php:47
 #: admin/views/gruppen/konfiguration.php:152
-#: admin/views/settings.php:246
+#: admin/views/settings.php:252
 #: admin/views/shortcodes.php:246
 msgid "Groups"
 msgstr ""
 
+#: admin/class-okctsuite-menu.php:109
 #: admin/class-okctsuite-menu.php:110
-#: admin/class-okctsuite-menu.php:111
-#: admin/views/migration.php:103
+#: admin/views/beitraege.php:20
+#: admin/views/beitraege.php:47
+#: admin/views/daten/sync.php:148
+#: admin/views/migration.php:168
+#: admin/views/settings.php:280
+msgid "Posts"
+msgstr ""
+
+#: admin/class-okctsuite-menu.php:123
+#: admin/class-okctsuite-menu.php:124
+#: admin/views/migration.php:113
 #: admin/views/shortcodes.php:288
 msgid "Shortcodes"
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:121
-#: admin/class-okctsuite-menu.php:122
+#: admin/class-okctsuite-menu.php:134
+#: admin/class-okctsuite-menu.php:135
 msgid "Migration"
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:130
-#: admin/class-okctsuite-menu.php:131
-#: admin/views/daten/sync.php:183
+#: admin/class-okctsuite-menu.php:143
+#: admin/class-okctsuite-menu.php:144
+#: admin/views/beitraege.php:24
+#: admin/views/daten/sync.php:200
 #: admin/views/settings.php:64
 #: assets/js/ok-ctsuite-block-ui.js:45
 msgid "Settings"
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:138
-#: admin/class-okctsuite-menu.php:139
+#: admin/class-okctsuite-menu.php:151
+#: admin/class-okctsuite-menu.php:152
 #: admin/views/addons.php:16
 msgid "Addons"
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:146
-#: admin/class-okctsuite-menu.php:147
+#: admin/class-okctsuite-menu.php:159
+#: admin/class-okctsuite-menu.php:160
 #: admin/views/plugins.php:15
 msgid "Oikode Plugins"
 msgstr ""
 
-#: admin/class-okctsuite-menu.php:154
-#: admin/class-okctsuite-menu.php:155
+#: admin/class-okctsuite-menu.php:167
+#: admin/class-okctsuite-menu.php:168
 msgid "Debug"
 msgstr ""
 
@@ -231,62 +243,70 @@ msgid ""
 ""
 msgstr ""
 
-#: admin/class-okctsuite-migration.php:193
+#: admin/class-okctsuite-migration.php:178
+#, php-format
+msgid ""
+"Posts sync migration from %s\n"
+"%d posts applied (okct_ctposts + _okcts_post_guid), %d skipped.\n"
+""
+msgstr ""
+
+#: admin/class-okctsuite-migration.php:211
 msgid "oikode-ct-suite – Migration report"
 msgstr ""
 
-#: admin/class-okctsuite-migration.php:194
+#: admin/class-okctsuite-migration.php:212
 msgid "(no report available)"
 msgstr ""
 
-#: admin/class-okctsuite-sync.php:93
+#: admin/class-okctsuite-sync.php:98
 msgid "A sync is already running – please wait a moment."
 msgstr ""
 
-#: admin/class-okctsuite-sync.php:107
+#: admin/class-okctsuite-sync.php:113
 msgid "Unknown sync type."
 msgstr ""
 
 #. translators: 1: geprüfte Events, 2: Agenden, 3: Ablauf-Einträge, 4: Lieder, 5: Fehler
-#: admin/class-okctsuite-sync.php:134
+#: admin/class-okctsuite-sync.php:140
 #, php-format
 msgid "%1$d events checked, %2$d agendas synced (%3$d items, %4$d songs%5$s)"
 msgstr ""
 
-#: admin/class-okctsuite-sync.php:139
-#: admin/class-okctsuite-sync.php:150
-#: admin/class-okctsuite-sync.php:162
-#: admin/class-okctsuite-sync.php:173
-#: admin/class-okctsuite-sync.php:186
+#: admin/class-okctsuite-sync.php:145
+#: admin/class-okctsuite-sync.php:156
+#: admin/class-okctsuite-sync.php:168
+#: admin/class-okctsuite-sync.php:179
+#: admin/class-okctsuite-sync.php:192
 #, php-format
 msgid "%d errors"
 msgstr ""
 
 #. translators: 1: Gesamt, 2: neu, 3: aktualisiert, 4: Fehler
-#: admin/class-okctsuite-sync.php:146
+#: admin/class-okctsuite-sync.php:152
 #, php-format
 msgid "%1$d service groups synced (%2$d new, %3$d updated%4$s)"
 msgstr ""
 
 #. translators: 1: Gesamt, 2: neu, 3: aktualisiert, 4: übersprungen, 5: Fehler
-#: admin/class-okctsuite-sync.php:157
+#: admin/class-okctsuite-sync.php:163
 #, php-format
 msgid "%1$d services synced (%2$d new, %3$d updated, %4$d skipped%5$s)"
 msgstr ""
 
 #. translators: 1: Kalendertotal, 2: neue Kalender, 3: aktualisierte Kalender, 4: Fehler
-#: admin/class-okctsuite-sync.php:169
+#: admin/class-okctsuite-sync.php:175
 #, php-format
 msgid "%1$d calendars synced (%2$d new, %3$d updated%4$s)"
 msgstr ""
 
 #. translators: 1: Kalender, 2: Appointments, 3: neue Termine, 4: aktualisierte Termine, 5: übersprungene, 6: zugeordnete Dienste, 7: Fehler
-#: admin/class-okctsuite-sync.php:179
+#: admin/class-okctsuite-sync.php:185
 #, php-format
 msgid "%1$d calendars processed, %2$d events found (%3$d new, %4$d updated, %5$d skipped%6$s, %7$d services)"
 msgstr ""
 
-#: admin/class-okctsuite-sync.php:185
+#: admin/class-okctsuite-sync.php:191
 #, php-format
 msgid "%d services"
 msgstr ""
@@ -372,6 +392,338 @@ msgstr ""
 msgid "Not installed"
 msgstr ""
 
+#: admin/views/beitraege.php:19
+#: admin/views/daten.php:32
+#: admin/views/gruppen.php:19
+msgid "Configuration"
+msgstr ""
+
+#: admin/views/beitraege.php:25
+#: admin/views/beitraege/liste.php:25
+msgid "Imported posts"
+msgstr ""
+
+#: admin/views/beitraege.php:48
+msgid "ChurchTools group posts as native WordPress posts: images, title and content become Gutenberg blocks."
+msgstr ""
+
+#: admin/views/beitraege.php:52
+msgid "The posts table is missing. Please deactivate and reactivate the plugin once."
+msgstr ""
+
+#. translators: %s: Link zu den Einstellungen
+#: admin/views/beitraege.php:60
+#: admin/views/daten.php:90
+#: admin/views/gruppen.php:60
+#, php-format
+msgid "ChurchTools connection is not configured. Please provide %s first."
+msgstr ""
+
+#: admin/views/beitraege.php:61
+#: admin/views/daten.php:91
+#: admin/views/gruppen.php:61
+msgid "Tenant and access"
+msgstr ""
+
+#: admin/views/beitraege.php:68
+msgid "Post settings saved."
+msgstr ""
+
+#: admin/views/beitraege.php:70
+msgid "Imported posts were permanently deleted (images remain in the media library)."
+msgstr ""
+
+#: admin/views/beitraege.php:72
+msgid "Post data is kept."
+msgstr ""
+
+#: admin/views/beitraege.php:74
+#: admin/views/daten.php:100
+#: admin/views/gruppen.php:74
+msgid "Invalid action."
+msgstr ""
+
+#: admin/views/beitraege.php:83
+msgid "Post sections"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:34
+#: admin/views/gruppen/konfiguration.php:34
+msgid "Sync disabled – what about the data?"
+msgstr ""
+
+#. translators: %d: Anzahl importierter Beiträge
+#: admin/views/beitraege/konfiguration.php:39
+#: admin/views/settings.php:211
+#, php-format
+msgid "There are still %d imported posts. Deleting permanently removes the WordPress posts (images remain in the media library); a new sync can restore everything. Keeping leaves everything unchanged."
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:50
+#: admin/views/settings.php:212
+msgid "Permanently delete posts"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:53
+#: admin/views/gruppen/konfiguration.php:54
+#: admin/views/settings.php:230
+msgid "Keep data"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:62
+msgid "Post sync"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:66
+msgid "Posts from the selected ChurchTools groups are created as native WordPress posts: first image as featured image, further images as gallery, text as paragraphs (Gutenberg blocks). The selection of source groups is the publishing decision – the author is not carried over."
+msgstr ""
+
+#. translators: %s: Link zu Einstellungen → Module
+#: admin/views/beitraege/konfiguration.php:78
+#, php-format
+msgid "The posts module is disabled. Enable it under %s."
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:79
+#: admin/views/beitraege/konfiguration.php:217
+#: admin/views/daten/ablauf.php:67
+#: admin/views/gruppen/konfiguration.php:77
+msgid "Settings → Modules"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:86
+msgid "Create posts as"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:90
+msgid "CT post (own content type “ct_beitrag”, archive at /aktuelles/)"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:91
+msgid "Post (native WordPress blog)"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:92
+msgid "Page"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:101
+msgid "Recommendation: dedicated content type – cleanly separated from the blog. Switching does not automatically move existing posts."
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:106
+msgid "Categories"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:119
+msgid "Imported posts get assigned the checked WordPress categories (only applies to target type “post”)."
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:121
+msgid "No categories available."
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:127
+msgid "Source groups"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:135
+#: admin/views/gruppen/konfiguration.php:102
+msgid "hidden in CT"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:139
+msgid "Only posts from the checked groups are imported – no selection means all synced groups. Tip: in ChurchTools a dedicated group (e.g. “Homepage”) works well as an editorial collection point for website posts."
+msgstr ""
+
+#. translators: %s: Link zum Kalender-&-Termine-Bereich
+#. translators: %s: Link zum Sync-Bereich
+#: admin/views/beitraege/konfiguration.php:145
+#: admin/views/beitraege/konfiguration.php:226
+#, php-format
+msgid "All groups in ChurchTools are included. To pick individual source groups, load the group directory under %s first."
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:146
+#: admin/views/beitraege/konfiguration.php:227
+msgid "Calendars & events → Sync"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:155
+#: admin/views/daten/ablauf.php:145
+#: admin/views/gruppen/konfiguration.php:124
+#: admin/views/orte.php:124
+#: admin/views/settings.php:175
+#: admin/views/settings.php:293
+#: admin/views/settings.php:342
+#: admin/views/settings.php:425
+#: admin/views/shortcodes.php:415
+#: admin/views/tenant.php:69
+#: admin/views/zugang.php:121
+msgid "Save"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:164
+#: admin/views/daten.php:33
+#: admin/views/daten/sync.php:228
+#: admin/views/gruppen/konfiguration.php:133
+#: admin/views/migration.php:163
+#: admin/views/settings.php:19
+msgid "Sync"
+msgstr ""
+
+#. translators: 1: Zeitpunkt, 2: Anzahl importierter Beiträge
+#: admin/views/beitraege/konfiguration.php:172
+#, php-format
+msgid "Last sync: %1$s – %2$d posts in the database."
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:183
+#: admin/views/daten/sync.php:21
+#: admin/views/daten/sync.php:27
+#: admin/views/daten/sync.php:34
+#: admin/views/daten/sync.php:41
+#: admin/views/daten/sync.php:61
+msgid "new"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:184
+#: admin/views/daten/sync.php:22
+#: admin/views/daten/sync.php:28
+#: admin/views/daten/sync.php:35
+#: admin/views/daten/sync.php:42
+#: admin/views/daten/sync.php:62
+msgid "updated"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:185
+#: admin/views/daten/sync.php:63
+msgid "unchanged"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:186
+#: admin/views/beitraege/liste.php:49
+#: admin/views/daten/sync.php:64
+msgid "withdrawn"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:187
+#: admin/views/daten/sync.php:57
+#: admin/views/daten/sync.php:65
+#: admin/views/gruppen/konfiguration.php:154
+msgid "removed"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:188
+#: admin/views/daten/sync.php:23
+#: admin/views/daten/sync.php:30
+#: admin/views/daten/sync.php:36
+#: admin/views/daten/sync.php:45
+#: admin/views/daten/sync.php:53
+#: admin/views/daten/sync.php:58
+#: admin/views/daten/sync.php:66
+#: admin/views/daten/sync.php:286
+#: admin/views/gruppen/konfiguration.php:155
+msgid "Error"
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:200
+#: admin/views/gruppen/konfiguration.php:167
+msgid "Never synced."
+msgstr ""
+
+#: admin/views/beitraege/konfiguration.php:209
+msgid "Sync posts now"
+msgstr ""
+
+#. translators: %s: Link zu Einstellungen → Module
+#: admin/views/beitraege/konfiguration.php:216
+#, php-format
+msgid "The posts module is disabled – enable it under %s."
+msgstr ""
+
+#: admin/views/beitraege/liste.php:29
+msgid "No posts imported yet."
+msgstr ""
+
+#: admin/views/beitraege/liste.php:34
+#: admin/views/migration.php:250
+#: admin/views/migration.php:444
+msgid "Post"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:35
+#: admin/views/migration.php:446
+#: includes/sync/class-okctsuite-post-sync.php:59
+msgid "CT group"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:36
+msgid "Published"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:37
+#: admin/views/daten.php:23
+#: admin/views/daten/ablauf.php:44
+#: admin/views/daten/termine.php:189
+#: admin/views/daten/termine.php:207
+#: admin/views/daten/termine.php:231
+#: admin/views/settings.php:271
+#: admin/views/shortcodes.php:219
+#: includes/frontend/class-okctsuite-shortcodes.php:2602
+#: assets/js/ok-ctsuite-blocks.js:249
+#: assets/js/ok-ctsuite-calendar-blocks.js:157
+#: assets/js/ok-ctsuite-extra-blocks.js:161
+#: assets/js/ok-ctsuite-grid-blocks.js:183
+msgid "Agenda"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:38
+#: admin/views/daten/sync.php:268
+#: admin/views/migration.php:487
+#: admin/views/migration.php:576
+msgid "Status"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:39
+#: admin/views/orte.php:161
+msgid "Actions"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:48
+msgid "published"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:50
+msgid "Trash"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:51
+msgid "WP post missing"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:58
+msgid "(no title)"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:67
+msgid "(expired)"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:76
+#: admin/views/orte.php:199
+msgid "Edit"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:78
+#: assets/js/ok-ctsuite-calendar-blocks.js:112
+msgid "View"
+msgstr ""
+
+#: admin/views/beitraege/liste.php:89
+msgid "Note: posts are overwritten on sync as long as they are changed in ChurchTools. Manual edits in WordPress are lost on the next update of the CT post."
+msgstr ""
+
 #: admin/views/dashboard.php:14
 msgid "Status and entry points of the Integration Suite."
 msgstr ""
@@ -425,7 +777,7 @@ msgid "Open"
 msgstr ""
 
 #: admin/views/dashboard.php:102
-#: admin/views/daten/sync.php:166
+#: admin/views/daten/sync.php:183
 #: admin/views/settings.php:31
 #: admin/views/settings.php:109
 msgid "Automatic sync"
@@ -474,10 +826,10 @@ msgstr ""
 #: admin/views/daten/ablauf.php:89
 #: admin/views/daten/kalender-auswahl.php:125
 #: admin/views/daten/sync.php:39
-#: admin/views/daten/sync.php:128
-#: admin/views/daten/sync.php:237
+#: admin/views/daten/sync.php:144
+#: admin/views/daten/sync.php:254
 #: admin/views/daten/termine.php:205
-#: admin/views/migration.php:154
+#: admin/views/migration.php:164
 #: assets/js/ok-ctsuite-block-ui.js:164
 #: assets/js/ok-ctsuite-blocks.js:239
 #: assets/js/ok-ctsuite-calendar-blocks.js:140
@@ -488,37 +840,22 @@ msgstr ""
 
 #: admin/views/daten.php:21
 #: admin/views/daten.php:29
-#: admin/views/daten/sync.php:129
-#: admin/views/daten/sync.php:238
+#: admin/views/daten/sync.php:145
+#: admin/views/daten/sync.php:255
 #: admin/views/orte.php:160
 msgid "Events"
 msgstr ""
 
 #: admin/views/daten.php:22
 #: admin/views/daten/dienste-auswahl.php:69
-#: admin/views/daten/sync.php:127
-#: admin/views/daten/sync.php:236
-#: admin/views/migration.php:155
+#: admin/views/daten/sync.php:143
+#: admin/views/daten/sync.php:253
+#: admin/views/migration.php:165
 #: assets/js/ok-ctsuite-blocks.js:244
 #: assets/js/ok-ctsuite-calendar-blocks.js:151
 #: assets/js/ok-ctsuite-extra-blocks.js:156
 #: assets/js/ok-ctsuite-grid-blocks.js:178
 msgid "Services"
-msgstr ""
-
-#: admin/views/daten.php:23
-#: admin/views/daten/ablauf.php:44
-#: admin/views/daten/termine.php:189
-#: admin/views/daten/termine.php:207
-#: admin/views/daten/termine.php:231
-#: admin/views/settings.php:265
-#: admin/views/shortcodes.php:219
-#: includes/frontend/class-okctsuite-shortcodes.php:2602
-#: assets/js/ok-ctsuite-blocks.js:249
-#: assets/js/ok-ctsuite-calendar-blocks.js:157
-#: assets/js/ok-ctsuite-extra-blocks.js:161
-#: assets/js/ok-ctsuite-grid-blocks.js:183
-msgid "Agenda"
 msgstr ""
 
 #: admin/views/daten.php:28
@@ -535,19 +872,6 @@ msgstr ""
 msgid "Imported"
 msgstr ""
 
-#: admin/views/daten.php:32
-#: admin/views/gruppen.php:19
-msgid "Configuration"
-msgstr ""
-
-#: admin/views/daten.php:33
-#: admin/views/daten/sync.php:211
-#: admin/views/gruppen/konfiguration.php:133
-#: admin/views/migration.php:153
-#: admin/views/settings.php:19
-msgid "Sync"
-msgstr ""
-
 #: admin/views/daten.php:78
 msgid "Synced ChurchTools data: calendars, events and services."
 msgstr ""
@@ -556,25 +880,8 @@ msgstr ""
 msgid "Plugin tables are missing. Please deactivate and reactivate the plugin once."
 msgstr ""
 
-#. translators: %s: Link zu den Einstellungen
-#: admin/views/daten.php:90
-#: admin/views/gruppen.php:60
-#, php-format
-msgid "ChurchTools connection is not configured. Please provide %s first."
-msgstr ""
-
-#: admin/views/daten.php:91
-#: admin/views/gruppen.php:61
-msgid "Tenant and access"
-msgstr ""
-
 #: admin/views/daten.php:98
 msgid "Selection saved."
-msgstr ""
-
-#: admin/views/daten.php:100
-#: admin/views/gruppen.php:74
-msgid "Invalid action."
 msgstr ""
 
 #: admin/views/daten.php:102
@@ -607,11 +914,6 @@ msgstr ""
 msgid "The agenda module is disabled. Enable it under %s."
 msgstr ""
 
-#: admin/views/daten/ablauf.php:67
-#: admin/views/gruppen/konfiguration.php:77
-msgid "Settings → Modules"
-msgstr ""
-
 #. translators: 1: Agenden, 2: Ablauf-Einträge, 3: Lieder
 #: admin/views/daten/ablauf.php:77
 #, php-format
@@ -640,19 +942,6 @@ msgstr ""
 msgid "Titles in the synced agendas (%d) – click to adopt"
 msgstr ""
 
-#: admin/views/daten/ablauf.php:145
-#: admin/views/gruppen/konfiguration.php:124
-#: admin/views/orte.php:124
-#: admin/views/settings.php:175
-#: admin/views/settings.php:278
-#: admin/views/settings.php:327
-#: admin/views/settings.php:410
-#: admin/views/shortcodes.php:415
-#: admin/views/tenant.php:69
-#: admin/views/zugang.php:121
-msgid "Save"
-msgstr ""
-
 #: admin/views/daten/dienste-auswahl.php:24
 msgid "Service groups & services"
 msgstr ""
@@ -662,8 +951,8 @@ msgid "No services yet. Load groups and services from ChurchTools under “Sync�
 msgstr ""
 
 #: admin/views/daten/dienste-auswahl.php:39
-#: admin/views/daten/sync.php:126
-#: admin/views/daten/sync.php:235
+#: admin/views/daten/sync.php:142
+#: admin/views/daten/sync.php:252
 msgid "Service groups"
 msgstr ""
 
@@ -844,31 +1133,6 @@ msgstr ""
 msgid "found"
 msgstr ""
 
-#: admin/views/daten/sync.php:21
-#: admin/views/daten/sync.php:27
-#: admin/views/daten/sync.php:34
-#: admin/views/daten/sync.php:41
-msgid "new"
-msgstr ""
-
-#: admin/views/daten/sync.php:22
-#: admin/views/daten/sync.php:28
-#: admin/views/daten/sync.php:35
-#: admin/views/daten/sync.php:42
-msgid "updated"
-msgstr ""
-
-#: admin/views/daten/sync.php:23
-#: admin/views/daten/sync.php:30
-#: admin/views/daten/sync.php:36
-#: admin/views/daten/sync.php:45
-#: admin/views/daten/sync.php:53
-#: admin/views/daten/sync.php:58
-#: admin/views/daten/sync.php:269
-#: admin/views/gruppen/konfiguration.php:155
-msgid "Error"
-msgstr ""
-
 #: admin/views/daten/sync.php:29
 #: admin/views/daten/sync.php:43
 msgid "skipped"
@@ -887,7 +1151,7 @@ msgid "Events checked"
 msgstr ""
 
 #: admin/views/daten/sync.php:49
-#: admin/views/daten/sync.php:130
+#: admin/views/daten/sync.php:146
 msgid "Agendas"
 msgstr ""
 
@@ -904,159 +1168,162 @@ msgstr ""
 msgid "without agenda"
 msgstr ""
 
-#: admin/views/daten/sync.php:57
-#: admin/views/gruppen/konfiguration.php:154
-msgid "removed"
-msgstr ""
-
-#: admin/views/daten/sync.php:69
+#: admin/views/daten/sync.php:77
 msgid "Sync groups"
 msgstr ""
 
-#: admin/views/daten/sync.php:70
+#: admin/views/daten/sync.php:78
 msgid "Load service groups from ChurchTools."
 msgstr ""
 
-#: admin/views/daten/sync.php:72
-#: admin/views/daten/sync.php:79
-#: admin/views/daten/sync.php:86
-#: admin/views/daten/sync.php:93
+#: admin/views/daten/sync.php:80
+#: admin/views/daten/sync.php:87
+#: admin/views/daten/sync.php:94
 #: admin/views/daten/sync.php:101
-#: admin/views/daten/sync.php:111
+#: admin/views/daten/sync.php:109
+#: admin/views/daten/sync.php:119
+#: admin/views/daten/sync.php:127
 msgid "ChurchTools connection missing"
 msgstr ""
 
-#: admin/views/daten/sync.php:75
+#: admin/views/daten/sync.php:83
 msgid "Sync services"
 msgstr ""
 
-#: admin/views/daten/sync.php:76
+#: admin/views/daten/sync.php:84
 msgid "Load services from the selected groups."
 msgstr ""
 
-#: admin/views/daten/sync.php:80
+#: admin/views/daten/sync.php:88
 msgid "Select service groups first"
 msgstr ""
 
-#: admin/views/daten/sync.php:83
+#: admin/views/daten/sync.php:91
 msgid "Sync calendars"
 msgstr ""
 
-#: admin/views/daten/sync.php:84
+#: admin/views/daten/sync.php:92
 msgid "Load calendar list from ChurchTools."
 msgstr ""
 
-#: admin/views/daten/sync.php:89
+#: admin/views/daten/sync.php:97
 msgid "Sync events"
 msgstr ""
 
-#: admin/views/daten/sync.php:90
+#: admin/views/daten/sync.php:98
 msgid "Load events of the selected calendars and assign services."
 msgstr ""
 
-#: admin/views/daten/sync.php:94
+#: admin/views/daten/sync.php:102
 msgid "Select calendars first"
 msgstr ""
 
-#: admin/views/daten/sync.php:97
+#: admin/views/daten/sync.php:105
 msgid "Sync agendas"
 msgstr ""
 
-#: admin/views/daten/sync.php:98
+#: admin/views/daten/sync.php:106
 msgid "Load service agendas and songs for the events."
 msgstr ""
 
-#: admin/views/daten/sync.php:103
+#: admin/views/daten/sync.php:111
 msgid "Agenda module is disabled (Settings → Modules)"
 msgstr ""
 
-#: admin/views/daten/sync.php:104
+#: admin/views/daten/sync.php:112
 msgid "Select calendars and sync events first"
 msgstr ""
 
-#: admin/views/daten/sync.php:107
+#: admin/views/daten/sync.php:115
 msgid "Sync group directory"
 msgstr ""
 
-#: admin/views/daten/sync.php:108
+#: admin/views/daten/sync.php:116
 msgid "Load group base data (name, description, meeting time, image) for website display."
 msgstr ""
 
-#: admin/views/daten/sync.php:112
+#: admin/views/daten/sync.php:120
 msgid "Groups module is disabled (Settings → Modules)"
 msgstr ""
 
-#: admin/views/daten/sync.php:121
+#: admin/views/daten/sync.php:123
+#: admin/views/settings.php:284
+msgid "Sync posts"
+msgstr ""
+
+#: admin/views/daten/sync.php:124
+msgid "Import group posts as WordPress posts (configuration in the “Posts” menu)."
+msgstr ""
+
+#: admin/views/daten/sync.php:128
+msgid "Post sync is disabled (Settings → Modules)"
+msgstr ""
+
+#: admin/views/daten/sync.php:137
 msgid "Last sync"
 msgstr ""
 
-#: admin/views/daten/sync.php:156
+#: admin/views/daten/sync.php:173
 msgid "Never synced"
 msgstr ""
 
-#: admin/views/daten/sync.php:174
+#: admin/views/daten/sync.php:191
 msgid "Sync now"
 msgstr ""
 
 #. translators: %s: Link zu den Einstellungen
-#: admin/views/daten/sync.php:182
+#: admin/views/daten/sync.php:199
 #, php-format
 msgid "Please configure the ChurchTools connection in the %s first."
 msgstr ""
 
-#: admin/views/daten/sync.php:189
+#: admin/views/daten/sync.php:206
 msgid "Recommended order: first load service groups and services, then select calendars and sync the events – the selected services are assigned to the events."
 msgstr ""
 
-#: admin/views/daten/sync.php:229
+#: admin/views/daten/sync.php:246
 msgid "Sync history"
 msgstr ""
 
-#: admin/views/daten/sync.php:239
+#: admin/views/daten/sync.php:256
 #: admin/views/settings.php:17
 msgid "Connection"
 msgstr ""
 
-#: admin/views/daten/sync.php:243
+#: admin/views/daten/sync.php:260
 msgid "No sync recorded yet."
 msgstr ""
 
-#: admin/views/daten/sync.php:248
+#: admin/views/daten/sync.php:265
 msgid "Point in time"
 msgstr ""
 
-#: admin/views/daten/sync.php:249
-#: admin/views/migration.php:379
+#: admin/views/daten/sync.php:266
+#: admin/views/migration.php:397
 msgid "Section"
 msgstr ""
 
-#: admin/views/daten/sync.php:250
+#: admin/views/daten/sync.php:267
 msgid "Trigger"
 msgstr ""
 
-#: admin/views/daten/sync.php:251
-#: admin/views/migration.php:432
-#: admin/views/migration.php:521
-msgid "Status"
-msgstr ""
-
-#: admin/views/daten/sync.php:252
+#: admin/views/daten/sync.php:269
 msgid "Details"
 msgstr ""
 
-#: admin/views/daten/sync.php:260
+#: admin/views/daten/sync.php:277
 msgid "Automatic"
 msgstr ""
 
-#: admin/views/daten/sync.php:260
+#: admin/views/daten/sync.php:277
 msgid "Manual"
 msgstr ""
 
-#: admin/views/daten/sync.php:264
+#: admin/views/daten/sync.php:281
 msgid "Partial success"
 msgstr ""
 
-#: admin/views/daten/sync.php:266
+#: admin/views/daten/sync.php:283
 msgid "OK"
 msgstr ""
 
@@ -1106,12 +1373,12 @@ msgid "Reset filters"
 msgstr ""
 
 #: admin/views/daten/termine.php:190
-#: admin/views/migration.php:149
-#: admin/views/migration.php:1088
-#: includes/frontend/class-okctsuite-shortcodes.php:419
-#: includes/frontend/class-okctsuite-shortcodes.php:507
-#: includes/frontend/class-okctsuite-shortcodes.php:573
-#: includes/frontend/class-okctsuite-shortcodes.php:1186
+#: admin/views/migration.php:159
+#: admin/views/migration.php:1144
+#: includes/frontend/class-okctsuite-shortcodes.php:420
+#: includes/frontend/class-okctsuite-shortcodes.php:508
+#: includes/frontend/class-okctsuite-shortcodes.php:574
+#: includes/frontend/class-okctsuite-shortcodes.php:1187
 msgid "Close"
 msgstr ""
 
@@ -1271,10 +1538,6 @@ msgstr ""
 msgid "Group sections"
 msgstr ""
 
-#: admin/views/gruppen/konfiguration.php:34
-msgid "Sync disabled – what about the data?"
-msgstr ""
-
 #. translators: 1: Anzahl Gruppen, 2: Anzahl Leiter
 #: admin/views/gruppen/konfiguration.php:39
 #, php-format
@@ -1284,11 +1547,6 @@ msgstr ""
 #: admin/views/gruppen/konfiguration.php:51
 #: admin/views/settings.php:200
 msgid "Permanently delete group data"
-msgstr ""
-
-#: admin/views/gruppen/konfiguration.php:54
-#: admin/views/settings.php:224
-msgid "Keep data"
 msgstr ""
 
 #: admin/views/gruppen/konfiguration.php:63
@@ -1314,10 +1572,6 @@ msgstr ""
 msgid "Show on the website"
 msgstr ""
 
-#: admin/views/gruppen/konfiguration.php:102
-msgid "hidden in CT"
-msgstr ""
-
 #: admin/views/gruppen/konfiguration.php:105
 msgid "public registration enabled in CT"
 msgstr ""
@@ -1339,10 +1593,6 @@ msgstr ""
 #: admin/views/gruppen/konfiguration.php:153
 #: admin/views/gruppen/liste.php:38
 msgid "Leader"
-msgstr ""
-
-#: admin/views/gruppen/konfiguration.php:167
-msgid "Never synced."
 msgstr ""
 
 #: admin/views/gruppen/konfiguration.php:176
@@ -1407,673 +1657,706 @@ msgstr ""
 msgid "selected"
 msgstr ""
 
-#: admin/views/migration.php:37
+#: admin/views/migration.php:38
 #, php-format
 msgid "✓ migrated on %s"
 msgstr ""
 
-#: admin/views/migration.php:58
+#: admin/views/migration.php:59
 msgid "Migration from churchtools-suite"
 msgstr ""
 
-#: admin/views/migration.php:59
+#: admin/views/migration.php:60
 msgid "Differences between the old and new plugin and instructions for switching."
 msgstr ""
 
 #. translators: 1: updated posts, 2: rewritten shortcodes, 3: skipped
-#: admin/views/migration.php:67
+#: admin/views/migration.php:68
 #, php-format
 msgid "Content migrated: %1$d posts updated, %2$d shortcodes rewritten, %3$d skipped. Originals are backed up in post meta."
 msgstr ""
 
-#: admin/views/migration.php:75
+#: admin/views/migration.php:76
 #, php-format
 msgid "%d settings adopted."
 msgstr ""
 
-#: admin/views/migration.php:80
+#: admin/views/migration.php:81
 #, php-format
 msgid "Selection: %d items applied immediately."
 msgstr ""
 
-#: admin/views/migration.php:81
+#: admin/views/migration.php:82
 #, php-format
 msgid "Selection: %d items queued – applied on first sync."
 msgstr ""
 
-#: admin/views/migration.php:89
+#: admin/views/migration.php:92
+#, php-format
+msgid "Posts sync applied: %1$d posts linked (okct_ctposts), %2$d skipped. Legacy meta remains untouched – the next sync updates the posts in the new format."
+msgstr ""
+
+#: admin/views/migration.php:99
 #, php-format
 msgid "%d legacy plugin(s) deactivated. Data remains untouched."
 msgstr ""
 
-#: admin/views/migration.php:92
+#: admin/views/migration.php:102
 msgid "Post restored from backup."
 msgstr ""
 
-#: admin/views/migration.php:94
+#: admin/views/migration.php:104
 msgid "No posts selected."
 msgstr ""
 
-#: admin/views/migration.php:99
-#: admin/views/migration.php:152
+#: admin/views/migration.php:109
+#: admin/views/migration.php:162
 msgid "Sections"
 msgstr ""
 
-#: admin/views/migration.php:101
-#: admin/views/migration.php:138
+#: admin/views/migration.php:111
+#: admin/views/migration.php:148
 msgid "Assistant"
 msgstr ""
 
-#: admin/views/migration.php:104
-#: admin/views/migration.php:568
+#: admin/views/migration.php:114
+#: admin/views/migration.php:623
 msgid "New features"
 msgstr ""
 
-#: admin/views/migration.php:105
-#: admin/views/migration.php:602
+#: admin/views/migration.php:115
+#: admin/views/migration.php:657
 msgid "Attribute mapping"
 msgstr ""
 
-#: admin/views/migration.php:106
-#: admin/views/migration.php:672
+#: admin/views/migration.php:116
+#: admin/views/migration.php:727
 msgid "Migration steps"
 msgstr ""
 
-#: admin/views/migration.php:112
-#: admin/views/migration.php:146
-#: admin/views/migration.php:148
+#: admin/views/migration.php:122
+#: admin/views/migration.php:156
+#: admin/views/migration.php:158
 msgid "Migration wizard"
 msgstr ""
 
-#: admin/views/migration.php:116
+#: admin/views/migration.php:126
 msgid "No legacy plugin found."
 msgstr ""
 
-#: admin/views/migration.php:117
+#: admin/views/migration.php:127
 msgid "Neither churchtools-suite options nor an installation of the legacy plugin were detected. The wizard is not needed."
 msgstr ""
 
-#: admin/views/migration.php:123
+#: admin/views/migration.php:133
 msgid "Detection"
 msgstr ""
 
-#: admin/views/migration.php:126
+#: admin/views/migration.php:136
 msgid "churchtools-suite is active – deactivate after migration (do not delete)"
 msgstr ""
 
-#: admin/views/migration.php:127
+#: admin/views/migration.php:137
 msgid "churchtools-suite detected (not active)"
 msgstr ""
 
-#: admin/views/migration.php:128
+#: admin/views/migration.php:138
 #, php-format
 msgid "%d posts with legacy shortcodes/blocks found"
 msgstr ""
 
-#: admin/views/migration.php:130
+#: admin/views/migration.php:140
 #, php-format
 msgid "of which %d Elementor widgets (churchtools-suite-elementor)"
 msgstr ""
 
-#: admin/views/migration.php:133
+#: admin/views/migration.php:143
 #, php-format
 msgid "%d selected calendars/services in the legacy data"
 msgstr ""
 
-#: admin/views/migration.php:139
+#: admin/views/migration.php:149
 msgid "Guided migration in nine steps – you choose what gets carried over. Original content is backed up to post meta, every step is reversible."
 msgstr ""
 
-#: admin/views/migration.php:140
+#: admin/views/migration.php:150
 msgid "Start wizard"
 msgstr ""
 
-#: admin/views/migration.php:141
+#: admin/views/migration.php:151
 msgid "Events/calendars are deliberately not copied – they come fresh from ChurchTools via sync."
 msgstr ""
 
-#: admin/views/migration.php:156
+#: admin/views/migration.php:166
 msgid "Blocks"
 msgstr ""
 
-#: admin/views/migration.php:157
-#: admin/views/migration.php:206
+#: admin/views/migration.php:167
+#: admin/views/migration.php:216
 msgid "Elementor"
 msgstr ""
 
-#: admin/views/migration.php:158
-msgid "Posts"
-msgstr ""
-
-#: admin/views/migration.php:159
+#: admin/views/migration.php:169
 msgid "Plugins"
 msgstr ""
 
-#: admin/views/migration.php:160
+#: admin/views/migration.php:170
 msgid "Finish"
 msgstr ""
 
-#: admin/views/migration.php:165
+#: admin/views/migration.php:175
 msgid "What should be migrated?"
 msgstr ""
 
-#: admin/views/migration.php:166
+#: admin/views/migration.php:176
 msgid "Choose the scopes. Each scope is shown to you for confirmation before it runs – nothing happens automatically."
 msgstr ""
 
-#: admin/views/migration.php:171
+#: admin/views/migration.php:181
 msgid "Connection & sync"
 msgstr ""
 
-#: admin/views/migration.php:172
+#: admin/views/migration.php:182
 msgid "CT URL, auth, username, password/token (re-encrypted), sync window, cron"
 msgstr ""
 
-#: admin/views/migration.php:179
-#: admin/views/migration.php:403
+#: admin/views/migration.php:189
+#: admin/views/migration.php:421
 msgid "Calendar selection"
 msgstr ""
 
-#: admin/views/migration.php:180
+#: admin/views/migration.php:190
 #, php-format
 msgid "Selection, public flag, translations, calendar images, sorting (%d selected in legacy data)"
 msgstr ""
 
-#: admin/views/migration.php:188
-#: admin/views/migration.php:409
+#: admin/views/migration.php:198
+#: admin/views/migration.php:427
 msgid "Service selection"
 msgstr ""
 
-#: admin/views/migration.php:189
+#: admin/views/migration.php:199
 #, php-format
 msgid "Services + service groups: selection, “show all” flag, translations, sorting (%d selected in legacy data)"
 msgstr ""
 
-#: admin/views/migration.php:197
+#: admin/views/migration.php:207
 msgid "Blocks & shortcodes"
 msgstr ""
 
-#: admin/views/migration.php:198
+#: admin/views/migration.php:208
 #, php-format
 msgid "%1$d occurrences in %2$d posts — legacy shortcodes (cts_*) and the legacy block (churchtools-suite/events) are rewritten to the new shortcodes/blocks. Original is backed up, rollback per post"
 msgstr ""
 
-#: admin/views/migration.php:207
+#: admin/views/migration.php:217
 #, php-format
 msgid "%1$d occurrences — legacy widget → shortcode widget + legacy shortcodes (cts_*) in widget/meta settings"
 msgstr ""
 
-#: admin/views/migration.php:213
+#: admin/views/migration.php:225
+msgid "Posts sync (posts)"
+msgstr ""
+
+#: admin/views/migration.php:226
+#, php-format
+msgid "%d posts from the legacy posts-sync addon – the mapping (GUID → WP post) is carried over to the new posts module so sync updates them instead of creating duplicates"
+msgstr ""
+
+#: admin/views/migration.php:231
 msgid "Scan:"
 msgstr ""
 
-#: admin/views/migration.php:213
+#: admin/views/migration.php:231
 msgid "No migratable legacy content found – only configuration is offered."
 msgstr ""
 
-#: admin/views/migration.php:216
+#: admin/views/migration.php:234
 msgid "Note:"
 msgstr ""
 
-#: admin/views/migration.php:216
+#: admin/views/migration.php:234
 msgid "Events/calendars are deliberately not copied – they come fresh from ChurchTools via sync. Legacy tables remain untouched."
 msgstr ""
 
-#: admin/views/migration.php:232
-msgid "Post"
-msgstr ""
-
-#: admin/views/migration.php:233
+#: admin/views/migration.php:251
 msgid "Old"
 msgstr ""
 
-#: admin/views/migration.php:234
+#: admin/views/migration.php:252
 msgid "New"
 msgstr ""
 
-#: admin/views/migration.php:235
+#: admin/views/migration.php:253
 msgid "Notices"
 msgstr ""
 
-#: admin/views/migration.php:249
+#: admin/views/migration.php:267
 msgid "already migrated"
 msgstr ""
 
-#: admin/views/migration.php:262
+#: admin/views/migration.php:280
 msgid "Reset"
 msgstr ""
 
-#: admin/views/migration.php:273
+#: admin/views/migration.php:291
 msgid "Original is backed up to post meta – every post is reversible via “Reset”."
 msgstr ""
 
-#: admin/views/migration.php:292
+#: admin/views/migration.php:310
 msgid "Step 5: Blocks & shortcodes"
 msgstr ""
 
-#: admin/views/migration.php:296
+#: admin/views/migration.php:314
 #, php-format
 msgid "%1$d posts with %2$d occurrences (legacy shortcodes + legacy blocks) found in post_content. Check the box and run."
 msgstr ""
 
-#: admin/views/migration.php:300
+#: admin/views/migration.php:318
 msgid "Rewrite selected"
 msgstr ""
 
-#: admin/views/migration.php:302
+#: admin/views/migration.php:320
 msgid "No legacy shortcodes/blocks found in posts."
 msgstr ""
 
-#: admin/views/migration.php:307
+#: admin/views/migration.php:325
 msgid "Step 6: Elementor"
 msgstr ""
 
-#: admin/views/migration.php:311
+#: admin/views/migration.php:329
 #, php-format
 msgid "%1$d posts with %2$d occurrences found in Elementor/meta data. Legacy widgets become okcts_events widgets (or shortcode widgets when the Elementor addon is inactive); shortcodes in widget settings and meta fields are replaced."
 msgstr ""
 
-#: admin/views/migration.php:315
+#: admin/views/migration.php:333
 msgid "Convert selected"
 msgstr ""
 
-#: admin/views/migration.php:317
+#: admin/views/migration.php:335
 msgid "No Elementor/meta data with legacy shortcodes found."
 msgstr ""
 
-#: admin/views/migration.php:322
+#: admin/views/migration.php:340
 msgid "Step 2: Apply connection & sync"
 msgstr ""
 
-#: admin/views/migration.php:331
+#: admin/views/migration.php:349
 msgid "Setting"
 msgstr ""
 
-#: admin/views/migration.php:332
+#: admin/views/migration.php:350
 msgid "Value (old)"
 msgstr ""
 
-#: admin/views/migration.php:339
+#: admin/views/migration.php:357
 msgid "(not set)"
 msgstr ""
 
-#: admin/views/migration.php:345
+#: admin/views/migration.php:363
+#: admin/views/migration.php:462
 msgid "Apply selected"
 msgstr ""
 
-#: admin/views/migration.php:346
+#: admin/views/migration.php:364
 msgid "Password/token are re-encrypted with current salts."
 msgstr ""
 
-#: admin/views/migration.php:356
+#: admin/views/migration.php:374
 #, php-format
 msgid "Step %1$d: %2$s"
 msgstr ""
 
-#: admin/views/migration.php:360
+#: admin/views/migration.php:378
 #, php-format
 msgid "Legacy selection applied: %1$d calendars, %2$d services, %3$d service groups."
 msgstr ""
 
-#: admin/views/migration.php:367
+#: admin/views/migration.php:385
 msgid "Queued – will be applied automatically on first sync."
 msgstr ""
 
-#: admin/views/migration.php:369
+#: admin/views/migration.php:387
 msgid "No selection found in legacy data."
 msgstr ""
 
-#: admin/views/migration.php:380
+#: admin/views/migration.php:398
 msgid "Legacy data"
 msgstr ""
 
-#: admin/views/migration.php:387
+#: admin/views/migration.php:405
 #, php-format
 msgid "%d items selected – including configuration (see description above)"
 msgstr ""
 
-#: admin/views/migration.php:392
+#: admin/views/migration.php:410
 msgid "Apply selection"
 msgstr ""
 
-#: admin/views/migration.php:393
+#: admin/views/migration.php:411
 msgid "With empty tables, the selection is queued until the first sync."
 msgstr ""
 
-#: admin/views/migration.php:404
+#: admin/views/migration.php:422
 msgid "The configured calendar selection from legacy data: is_selected, public flag, translated names, calendar images, sorting. The calendars themselves come fresh from ChurchTools via sync."
 msgstr ""
 
-#: admin/views/migration.php:410
+#: admin/views/migration.php:428
 msgid "The configured selection of services and service groups: is_selected, view_all, translated names, sorting."
 msgstr ""
 
-#: admin/views/migration.php:417
+#: admin/views/migration.php:434
+msgid "Step 7: Posts (posts sync)"
+msgstr ""
+
+#: admin/views/migration.php:435
+msgid "Posts created by the legacy posts-sync addon from ChurchTools. The GUID → WP post mapping is carried over to the new posts module (okct_ctposts) – the next sync updates these posts instead of creating duplicates. Legacy meta remains untouched."
+msgstr ""
+
+#: admin/views/migration.php:445
+msgid "CT GUID"
+msgstr ""
+
+#: admin/views/migration.php:454
+msgid "already applied"
+msgstr ""
+
+#: admin/views/migration.php:463
+msgid "The first sync rewrites the content once in the new format."
+msgstr ""
+
+#: admin/views/migration.php:467
+msgid "No posts from the legacy posts-sync addon found."
+msgstr ""
+
+#: admin/views/migration.php:472
 msgid "Step 8: Deactivate legacy plugins"
 msgstr ""
 
-#: admin/views/migration.php:418
+#: admin/views/migration.php:473
 msgid "Optional: deactivate old churchtools-suite plugins. Nothing is deleted – all legacy data remains untouched and can be reactivated anytime. Only run this once sync and content are migrated!"
 msgstr ""
 
-#: admin/views/migration.php:422
+#: admin/views/migration.php:477
 msgid "All detected legacy plugins are already deactivated."
 msgstr ""
 
-#: admin/views/migration.php:431
+#: admin/views/migration.php:486
 msgid "Plugin"
 msgstr ""
 
-#: admin/views/migration.php:439
+#: admin/views/migration.php:494
 msgid "active"
 msgstr ""
 
-#: admin/views/migration.php:439
+#: admin/views/migration.php:494
 msgid "inactive"
 msgstr ""
 
-#: admin/views/migration.php:446
+#: admin/views/migration.php:501
 msgid "Deactivate selected"
 msgstr ""
 
-#: admin/views/migration.php:447
+#: admin/views/migration.php:502
 msgid "Or “Next” to skip – the plugins will then remain active."
 msgstr ""
 
-#: admin/views/migration.php:452
+#: admin/views/migration.php:507
 msgid "No legacy plugins installed."
 msgstr ""
 
-#: admin/views/migration.php:457
+#: admin/views/migration.php:512
 msgid "Step 9: Finish"
 msgstr ""
 
-#: admin/views/migration.php:459
+#: admin/views/migration.php:514
 msgid "Run a new sync (Sync → “Sync everything”) – events come fresh from ChurchTools."
 msgstr ""
 
-#: admin/views/migration.php:460
+#: admin/views/migration.php:515
 msgid "Legacy plugins are deactivated or can be deactivated in step 8 – do not delete (data remains untouched)."
 msgstr ""
 
-#: admin/views/migration.php:461
+#: admin/views/migration.php:516
 msgid "Check Elementor pages in the editor – legacy widgets were converted to Elementor shortcode widgets using the new suite shortcodes."
 msgstr ""
 
-#: admin/views/migration.php:464
+#: admin/views/migration.php:519
 msgid "Latest report:"
 msgstr ""
 
-#: admin/views/migration.php:470
+#: admin/views/migration.php:525
 msgid "Download report"
 msgstr ""
 
-#: admin/views/migration.php:478
-#: includes/frontend/class-okctsuite-shortcodes.php:1151
+#: admin/views/migration.php:533
+#: includes/frontend/class-okctsuite-shortcodes.php:1152
 msgid "Back"
 msgstr ""
 
-#: admin/views/migration.php:479
+#: admin/views/migration.php:534
 msgid "Originals are backed up – every step is reversible."
 msgstr ""
 
-#: admin/views/migration.php:480
-#: admin/views/migration.php:1089
-#: includes/frontend/class-okctsuite-shortcodes.php:1162
+#: admin/views/migration.php:535
+#: admin/views/migration.php:1145
+#: includes/frontend/class-okctsuite-shortcodes.php:1163
+#: includes/frontend/class-okctsuite-shortcodes.php:2829
+#: templates/archive-ct_beitrag.php:44
 msgid "Next"
 msgstr ""
 
-#: admin/views/migration.php:490
+#: admin/views/migration.php:545
 msgid "The new plugin oikode-ct-suite fully replaces churchtools-suite. It keeps the core functionality (syncing calendars and events) but simplifies the structure and integrates better with Gutenberg."
 msgstr ""
 
-#: admin/views/migration.php:494
-#: admin/views/migration.php:519
+#: admin/views/migration.php:549
+#: admin/views/migration.php:574
 msgid "Legacy plugin"
 msgstr ""
 
-#: admin/views/migration.php:496
+#: admin/views/migration.php:551
 msgid "7 shortcodes (cts_list, cts_grid, cts_calendar, cts_countdown, cts_carousel, cts_event, churchtools_events)"
 msgstr ""
 
-#: admin/views/migration.php:497
+#: admin/views/migration.php:552
 msgid "5+ list views per shortcode"
 msgstr ""
 
-#: admin/views/migration.php:498
+#: admin/views/migration.php:553
 msgid "Shortcodes + 1 combo block (churchtools-suite/events)"
 msgstr ""
 
-#: admin/views/migration.php:499
+#: admin/views/migration.php:554
 msgid "Lots of configuration per view"
 msgstr ""
 
-#: admin/views/migration.php:503
-#: admin/views/migration.php:520
+#: admin/views/migration.php:558
+#: admin/views/migration.php:575
 msgid "New plugin"
 msgstr ""
 
-#: admin/views/migration.php:505
+#: admin/views/migration.php:560
 msgid "7 shortcodes: okcts_events (list), okcts_grid (grid), okcts_calendar (month/week/day), okcts_event (single event), okcts_countdown, okcts_agenda (agenda), okcts_groups (groups)"
 msgstr ""
 
-#: admin/views/migration.php:506
+#: admin/views/migration.php:561
 msgid "3 styles (modern, compact, minimal)"
 msgstr ""
 
-#: admin/views/migration.php:507
+#: admin/views/migration.php:562
 msgid "8 Gutenberg blocks: ChurchTools: List, Grid, Calendar, Event, Carousel, Countdown, Agenda, Groups"
 msgstr ""
 
-#: admin/views/migration.php:508
+#: admin/views/migration.php:563
 msgid "Design tab (colors, custom CSS)"
 msgstr ""
 
-#: admin/views/migration.php:515
+#: admin/views/migration.php:570
 msgid "Shortcode mapping"
 msgstr ""
 
-#: admin/views/migration.php:528
+#: admin/views/migration.php:583
 msgid "Ported"
 msgstr ""
 
-#: admin/views/migration.php:533
+#: admin/views/migration.php:588
 msgid "Ported (3 grid styles, 1–4 columns)"
 msgstr ""
 
-#: admin/views/migration.php:538
+#: admin/views/migration.php:593
 msgid "Ported (month/week/day, AJAX nav, modal)"
 msgstr ""
 
-#: admin/views/migration.php:543
+#: admin/views/migration.php:598
 msgid "Ported (6 variants: hero/card/ring/split/banner/minimal)"
 msgstr ""
 
-#: admin/views/migration.php:548
+#: admin/views/migration.php:603
 msgid "Ported (card slider, 1–4 slides per view)"
 msgstr ""
 
-#: admin/views/migration.php:553
+#: admin/views/migration.php:608
 msgid "Ported (card/row, id or automatic)"
 msgstr ""
 
-#: admin/views/migration.php:558
+#: admin/views/migration.php:613
 msgid "Alias"
 msgstr ""
 
-#: admin/views/migration.php:563
+#: admin/views/migration.php:618
 msgid "7 shortcodes: okcts_events (list), okcts_grid (grid), okcts_calendar (month/week/day), okcts_event (single event), okcts_countdown, okcts_agenda (agenda), okcts_groups (groups). Plus 8 Gutenberg blocks in the “Oikode ChurchTools” category: ChurchTools: List, Grid, Calendar, Event, Carousel, Countdown, Agenda, Groups – all with live preview and design tab."
 msgstr ""
 
-#: admin/views/migration.php:571
+#: admin/views/migration.php:626
 #: admin/views/shortcodes.php:22
 #: admin/views/shortcodes.php:423
 msgid "Gutenberg blocks"
 msgstr ""
 
-#: admin/views/migration.php:572
+#: admin/views/migration.php:627
 msgid "Eight blocks named ChurchTools: List, Grid, Calendar, Event, Carousel, Countdown, Agenda, Groups – visual configuration, no shortcode parameters needed."
 msgstr ""
 
-#: admin/views/migration.php:575
+#: admin/views/migration.php:630
 msgid "Design tab"
 msgstr ""
 
-#: admin/views/migration.php:576
+#: admin/views/migration.php:631
 msgid "Calendar colors, theme colors or custom colors via picker. Custom CSS per block."
 msgstr ""
 
-#: admin/views/migration.php:579
+#: admin/views/migration.php:634
 msgid "Event info modes"
 msgstr ""
 
-#: admin/views/migration.php:580
+#: admin/views/migration.php:635
 msgid "event_info controls the info display per event: direct (inline), icon (ℹ opens modal), tooltip, click (modal) or none – for list, grid and calendar."
 msgstr ""
 
-#: admin/views/migration.php:583
+#: admin/views/migration.php:638
 msgid "Grid layout"
 msgstr ""
 
-#: admin/views/migration.php:584
+#: admin/views/migration.php:639
 msgid "Grid with cards (image on top, date badge) – responsive 1–4 columns, 3 styles (modern/compact/minimal)."
 msgstr ""
 
-#: admin/views/migration.php:587
+#: admin/views/migration.php:642
 msgid "Calendar (month/week/day)"
 msgstr ""
 
-#: admin/views/migration.php:588
+#: admin/views/migration.php:643
 msgid "Standalone shortcode/block okcts_calendar: three switchable views, AJAX navigation without reload, own colors."
 msgstr ""
 
-#: admin/views/migration.php:591
-#: admin/views/migration.php:660
+#: admin/views/migration.php:646
+#: admin/views/migration.php:715
 msgid "Archive mode"
 msgstr ""
 
-#: admin/views/migration.php:592
+#: admin/views/migration.php:647
 msgid "Show past events (archive=\"1\") – ideal for review pages."
 msgstr ""
 
-#: admin/views/migration.php:595
+#: admin/views/migration.php:650
 msgid "Tag filter"
 msgstr ""
 
-#: admin/views/migration.php:596
+#: admin/views/migration.php:651
 msgid "Filter events by tags (tags=\"Youth,Prayer\"). OR logic."
 msgstr ""
 
-#: admin/views/migration.php:606
+#: admin/views/migration.php:661
 msgid "Alt attribute"
 msgstr ""
 
-#: admin/views/migration.php:607
+#: admin/views/migration.php:662
 msgid "New attribute"
 msgstr ""
 
-#: admin/views/migration.php:608
+#: admin/views/migration.php:663
 msgid "Notice"
 msgstr ""
 
-#: admin/views/migration.php:615
+#: admin/views/migration.php:670
 msgid "Renamed, values: modern, compact, minimal"
 msgstr ""
 
-#: admin/views/migration.php:620
+#: admin/views/migration.php:675
 msgid "Grid is its own shortcode/block; grid_style=\"modern|compact|minimal\", columns 1–4"
 msgstr ""
 
-#: admin/views/migration.php:625
+#: admin/views/migration.php:680
 msgid "Keep (1–4)"
 msgstr ""
 
-#: admin/views/migration.php:630
+#: admin/views/migration.php:685
 msgid "Grid has its own styles, separate from the list style"
 msgstr ""
 
-#: admin/views/migration.php:635
-#: admin/views/migration.php:655
+#: admin/views/migration.php:690
+#: admin/views/migration.php:710
 msgid "Simplified: archive mode + “from today 0:00”"
 msgstr ""
 
-#: admin/views/migration.php:640
+#: admin/views/migration.php:695
 msgid "Simplified (no event/terminology split)"
 msgstr ""
 
-#: admin/views/migration.php:645
+#: admin/views/migration.php:700
 msgid "color_mode: calendar | theme | custom"
 msgstr ""
 
-#: admin/views/migration.php:650
+#: admin/views/migration.php:705
 msgid "Design tab in the block, custom CSS per block"
 msgstr ""
 
-#: admin/views/migration.php:665
+#: admin/views/migration.php:720
 msgid "Unified: direct | icon | tooltip | click | none (applies to list, grid and calendar)"
 msgstr ""
 
-#: admin/views/migration.php:675
+#: admin/views/migration.php:730
 msgid "Create backup"
 msgstr ""
 
-#: admin/views/migration.php:676
+#: admin/views/migration.php:731
 msgid "Back up database and files before switching."
 msgstr ""
 
-#: admin/views/migration.php:679
+#: admin/views/migration.php:734
 msgid "Deactivate legacy plugin"
 msgstr ""
 
-#: admin/views/migration.php:680
+#: admin/views/migration.php:735
 msgid "In Plugins → deactivate churchtools-suite."
 msgstr ""
 
-#: admin/views/migration.php:683
+#: admin/views/migration.php:738
 msgid "Install new plugin"
 msgstr ""
 
-#: admin/views/migration.php:684
+#: admin/views/migration.php:739
 msgid "Upload and activate oikode-ct-suite."
 msgstr ""
 
-#: admin/views/migration.php:687
+#: admin/views/migration.php:742
 msgid "Configure connection"
 msgstr ""
 
-#: admin/views/migration.php:688
+#: admin/views/migration.php:743
 msgid "Integration Suite → Settings → ChurchTools connection (tenant, API token)."
 msgstr ""
 
-#: admin/views/migration.php:691
+#: admin/views/migration.php:746
 msgid "Run sync"
 msgstr ""
 
-#: admin/views/migration.php:692
+#: admin/views/migration.php:747
 msgid "Calendars & Events → trigger sync manually."
 msgstr ""
 
-#: admin/views/migration.php:695
+#: admin/views/migration.php:750
 msgid "Adjust shortcodes"
 msgstr ""
 
-#: admin/views/migration.php:696
+#: admin/views/migration.php:751
 msgid "In pages/posts: cts_list → okcts_events, cts_grid → okcts_grid, cts_calendar → okcts_calendar (or the same-named blocks “ChurchTools: List/Grid/Calendar”)."
 msgstr ""
 
-#: admin/views/migration.php:699
+#: admin/views/migration.php:754
 msgid "Customize design"
 msgstr ""
 
-#: admin/views/migration.php:700
+#: admin/views/migration.php:755
 msgid "In the block editor: use the design tab (color mode, colors, radius, gap, custom CSS) – on all eight blocks."
 msgstr ""
 
-#: admin/views/migration.php:703
+#: admin/views/migration.php:758
 msgid "Test"
 msgstr ""
 
-#: admin/views/migration.php:704
+#: admin/views/migration.php:759
 msgid "Check frontend – events, calendar colors, modal."
 msgstr ""
 
@@ -2226,10 +2509,6 @@ msgstr ""
 msgid "Map"
 msgstr ""
 
-#: admin/views/orte.php:161
-msgid "Actions"
-msgstr ""
-
 #: admin/views/orte.php:166
 msgid "No locations yet – they are created automatically during sync when events carry a location name."
 msgstr ""
@@ -2264,10 +2543,6 @@ msgstr ""
 msgid "No map"
 msgstr ""
 
-#: admin/views/orte.php:199
-msgid "Edit"
-msgstr ""
-
 #: admin/views/orte.php:200
 msgid "Geocode"
 msgstr ""
@@ -2290,7 +2565,7 @@ msgid "Extends %s with:"
 msgstr ""
 
 #: admin/views/settings.php:18
-#: admin/views/settings.php:238
+#: admin/views/settings.php:244
 msgid "Modules"
 msgstr ""
 
@@ -2309,12 +2584,12 @@ msgid "Times"
 msgstr ""
 
 #: admin/views/settings.php:27
-#: admin/views/settings.php:377
+#: admin/views/settings.php:392
 msgid "Logging"
 msgstr ""
 
 #: admin/views/settings.php:28
-#: admin/views/settings.php:306
+#: admin/views/settings.php:321
 msgid "Data & uninstallation"
 msgstr ""
 
@@ -2410,99 +2685,99 @@ msgstr ""
 msgid "Permanently delete agenda data"
 msgstr ""
 
-#: admin/views/settings.php:213
+#: admin/views/settings.php:219
 msgid "Module disabled – what about the data?"
 msgstr ""
 
-#: admin/views/settings.php:242
+#: admin/views/settings.php:248
 msgid "Optional data sources – off by default. Disabling removes the module’s menu entries and output; existing data is only deleted after confirmation."
 msgstr ""
 
-#: admin/views/settings.php:250
+#: admin/views/settings.php:256
 msgid "Sync group base data (name, description, meeting time, image)"
 msgstr ""
 
-#: admin/views/settings.php:255
+#: admin/views/settings.php:261
 msgid "Persons"
 msgstr ""
 
-#: admin/views/settings.php:259
+#: admin/views/settings.php:265
 msgid "Sync person data (leaders/contact persons and service persons: name, role/service, photo)"
 msgstr ""
 
-#: admin/views/settings.php:261
+#: admin/views/settings.php:267
 msgid "Used by group leaders (requires the groups module) and service person details. Turning this off removes stored person data at the next sync."
 msgstr ""
 
-#: admin/views/settings.php:269
+#: admin/views/settings.php:275
 msgid "Sync agendas and songs"
 msgstr ""
 
-#: admin/views/settings.php:292
+#: admin/views/settings.php:307
 msgid "Data settings saved."
 msgstr ""
 
-#: admin/views/settings.php:294
+#: admin/views/settings.php:309
 msgid "Configuration imported. Credentials are not included – please check under “Connection” and re-enter if needed."
 msgstr ""
 
-#: admin/views/settings.php:296
+#: admin/views/settings.php:311
 msgid "Import failed – the file is not a valid oikode-ct-suite export."
 msgstr ""
 
-#: admin/views/settings.php:311
+#: admin/views/settings.php:326
 msgid "Remove data on delete"
 msgstr ""
 
-#: admin/views/settings.php:315
+#: admin/views/settings.php:330
 msgid "Delete all data on plugin uninstall"
 msgstr ""
 
-#: admin/views/settings.php:318
+#: admin/views/settings.php:333
 msgid "Enabled (default): deleting the plugin removes tables, options, transients, cron hooks, the debug log file and imported media. Disabled: only plugin files are removed, synced data is kept."
 msgstr ""
 
-#: admin/views/settings.php:336
+#: admin/views/settings.php:351
 msgid "Export / import configuration"
 msgstr ""
 
-#: admin/views/settings.php:340
+#: admin/views/settings.php:355
 msgid "Transfers plugin settings between installations (e.g. staging → production). Credentials (token/password) are not exported for security reasons – re-enter them at the target under “Connection”."
 msgstr ""
 
-#: admin/views/settings.php:348
+#: admin/views/settings.php:363
 msgid "Export (JSON)"
 msgstr ""
 
-#: admin/views/settings.php:356
+#: admin/views/settings.php:371
 msgid "Import"
 msgstr ""
 
-#: admin/views/settings.php:367
+#: admin/views/settings.php:382
 msgid "General settings saved."
 msgstr ""
 
-#: admin/views/settings.php:382
+#: admin/views/settings.php:397
 msgid "Verbose logging"
 msgstr ""
 
-#: admin/views/settings.php:386
+#: admin/views/settings.php:401
 msgid "Log debug and info entries"
 msgstr ""
 
-#: admin/views/settings.php:389
+#: admin/views/settings.php:404
 msgid "By default only warnings and errors are logged (or everything with WP_DEBUG). When enabled, every API call is recorded in the debug section."
 msgstr ""
 
-#: admin/views/settings.php:394
+#: admin/views/settings.php:409
 msgid "Usage info"
 msgstr ""
 
-#: admin/views/settings.php:398
+#: admin/views/settings.php:413
 msgid "Share anonymous usage info with oikode.de"
 msgstr ""
 
-#: admin/views/settings.php:401
+#: admin/views/settings.php:416
 msgid "Off by default. When enabled, the plugin sends site URL, WordPress/PHP/plugin versions, locale and multisite flag to oikode.de on activation and version updates. No content, no user or ChurchTools data."
 msgstr ""
 
@@ -3170,7 +3445,7 @@ msgid "Month, week and day views with AJAX navigation, info modes (icon, tooltip
 msgstr ""
 
 #: admin/views/shortcodes.php:454
-#: includes/class-okctsuite-blocks.php:387
+#: includes/class-okctsuite-blocks.php:388
 #: assets/js/ok-ctsuite-extra-blocks.js:344
 msgid "ChurchTools: Event"
 msgstr ""
@@ -3180,7 +3455,7 @@ msgid "Single event as a card (card, split, minimal) – automatically the next 
 msgstr ""
 
 #: admin/views/shortcodes.php:459
-#: includes/class-okctsuite-blocks.php:255
+#: includes/class-okctsuite-blocks.php:256
 #: assets/js/ok-ctsuite-blocks.js:384
 msgid "ChurchTools: Carousel"
 msgstr ""
@@ -3190,7 +3465,7 @@ msgid "Card slider with arrows/dots, 1–4 slides per view, optional autoplay, v
 msgstr ""
 
 #: admin/views/shortcodes.php:464
-#: includes/class-okctsuite-blocks.php:421
+#: includes/class-okctsuite-blocks.php:422
 #: assets/js/ok-ctsuite-extra-blocks.js:362
 msgid "ChurchTools: Countdown"
 msgstr ""
@@ -3200,7 +3475,7 @@ msgid "Countdown timer until the event – six variants (hero, card, ring, split
 msgstr ""
 
 #: admin/views/shortcodes.php:469
-#: includes/class-okctsuite-blocks.php:438
+#: includes/class-okctsuite-blocks.php:439
 #: assets/js/ok-ctsuite-extra-blocks.js:389
 msgid "ChurchTools: Agenda"
 msgstr ""
@@ -3210,7 +3485,7 @@ msgid "Agenda for the event – program items, songs and times, filterable via o
 msgstr ""
 
 #: admin/views/shortcodes.php:474
-#: includes/class-okctsuite-blocks.php:473
+#: includes/class-okctsuite-blocks.php:474
 #: assets/js/ok-ctsuite-extra-blocks.js:565
 msgid "ChurchTools: Groups"
 msgstr ""
@@ -3458,12 +3733,12 @@ msgstr ""
 msgid "API error (HTTP %d). %s"
 msgstr ""
 
-#: includes/class-okctsuite-blocks.php:499
+#: includes/class-okctsuite-blocks.php:500
 #: assets/js/ok-ctsuite-extra-blocks.js:656
 msgid "ChurchTools: Preset"
 msgstr ""
 
-#: includes/class-okctsuite-blocks.php:527
+#: includes/class-okctsuite-blocks.php:528
 msgid "oikode · ChurchTools"
 msgstr ""
 
@@ -3495,125 +3770,125 @@ msgstr ""
 msgid "Access denied"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:418
-#: includes/frontend/class-okctsuite-shortcodes.php:506
-#: includes/frontend/class-okctsuite-shortcodes.php:572
-#: includes/frontend/class-okctsuite-shortcodes.php:1185
+#: includes/frontend/class-okctsuite-shortcodes.php:419
+#: includes/frontend/class-okctsuite-shortcodes.php:507
+#: includes/frontend/class-okctsuite-shortcodes.php:573
+#: includes/frontend/class-okctsuite-shortcodes.php:1186
 msgid "Event details"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:499
+#: includes/frontend/class-okctsuite-shortcodes.php:500
 msgid "Previous event"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:500
+#: includes/frontend/class-okctsuite-shortcodes.php:501
 msgid "Next event"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:886
-#: includes/frontend/class-okctsuite-shortcodes.php:903
-#: includes/frontend/class-okctsuite-shortcodes.php:951
+#: includes/frontend/class-okctsuite-shortcodes.php:887
+#: includes/frontend/class-okctsuite-shortcodes.php:904
+#: includes/frontend/class-okctsuite-shortcodes.php:952
 msgid "Days"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:886
-#: includes/frontend/class-okctsuite-shortcodes.php:903
-#: includes/frontend/class-okctsuite-shortcodes.php:951
+#: includes/frontend/class-okctsuite-shortcodes.php:887
+#: includes/frontend/class-okctsuite-shortcodes.php:904
+#: includes/frontend/class-okctsuite-shortcodes.php:952
 msgid "Hrs"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:886
-#: includes/frontend/class-okctsuite-shortcodes.php:903
-#: includes/frontend/class-okctsuite-shortcodes.php:951
+#: includes/frontend/class-okctsuite-shortcodes.php:887
+#: includes/frontend/class-okctsuite-shortcodes.php:904
+#: includes/frontend/class-okctsuite-shortcodes.php:952
 msgid "Min"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:886
-#: includes/frontend/class-okctsuite-shortcodes.php:903
-#: includes/frontend/class-okctsuite-shortcodes.php:951
+#: includes/frontend/class-okctsuite-shortcodes.php:887
+#: includes/frontend/class-okctsuite-shortcodes.php:904
+#: includes/frontend/class-okctsuite-shortcodes.php:952
 msgid "Sec"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:931
-#: includes/frontend/class-okctsuite-shortcodes.php:960
+#: includes/frontend/class-okctsuite-shortcodes.php:932
+#: includes/frontend/class-okctsuite-shortcodes.php:961
 msgid "D"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:931
-#: includes/frontend/class-okctsuite-shortcodes.php:960
+#: includes/frontend/class-okctsuite-shortcodes.php:932
+#: includes/frontend/class-okctsuite-shortcodes.php:961
 msgid "H"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:931
-#: includes/frontend/class-okctsuite-shortcodes.php:960
+#: includes/frontend/class-okctsuite-shortcodes.php:932
+#: includes/frontend/class-okctsuite-shortcodes.php:961
 msgid "M"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:931
-#: includes/frontend/class-okctsuite-shortcodes.php:960
+#: includes/frontend/class-okctsuite-shortcodes.php:932
+#: includes/frontend/class-okctsuite-shortcodes.php:961
 msgid "S"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1158
+#: includes/frontend/class-okctsuite-shortcodes.php:1159
 #: assets/js/ok-ctsuite-calendar-blocks.js:113
 msgid "Month"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1158
+#: includes/frontend/class-okctsuite-shortcodes.php:1159
 #: assets/js/ok-ctsuite-calendar-blocks.js:114
 msgid "Week"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1158
+#: includes/frontend/class-okctsuite-shortcodes.php:1159
 #: assets/js/ok-ctsuite-calendar-blocks.js:115
 msgid "Day"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1226
+#: includes/frontend/class-okctsuite-shortcodes.php:1227
 msgid "Filter by category"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1692
+#: includes/frontend/class-okctsuite-shortcodes.php:1693
 msgid "Show all events of the day"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1845
+#: includes/frontend/class-okctsuite-shortcodes.php:1846
 #: includes/frontend/class-okctsuite-shortcodes.php:2665
 msgid "Monday"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1845
+#: includes/frontend/class-okctsuite-shortcodes.php:1846
 #: includes/frontend/class-okctsuite-shortcodes.php:2666
 msgid "Tuesday"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1845
+#: includes/frontend/class-okctsuite-shortcodes.php:1846
 #: includes/frontend/class-okctsuite-shortcodes.php:2666
 msgid "Wednesday"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1845
+#: includes/frontend/class-okctsuite-shortcodes.php:1846
 #: includes/frontend/class-okctsuite-shortcodes.php:2667
 msgid "Thursday"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1845
+#: includes/frontend/class-okctsuite-shortcodes.php:1846
 #: includes/frontend/class-okctsuite-shortcodes.php:2667
 msgid "Friday"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1845
+#: includes/frontend/class-okctsuite-shortcodes.php:1846
 #: includes/frontend/class-okctsuite-shortcodes.php:2668
 msgid "Saturday"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1845
+#: includes/frontend/class-okctsuite-shortcodes.php:1846
 #: includes/frontend/class-okctsuite-shortcodes.php:2665
 #: includes/frontend/class-okctsuite-shortcodes.php:2668
 msgid "Sunday"
 msgstr ""
 
-#: includes/frontend/class-okctsuite-shortcodes.php:1890
+#: includes/frontend/class-okctsuite-shortcodes.php:1891
 msgid "No events on this day."
 msgstr ""
 
@@ -3645,6 +3920,15 @@ msgstr ""
 
 #: includes/frontend/class-okctsuite-shortcodes.php:2729
 msgid "Login possible"
+msgstr ""
+
+#: includes/frontend/class-okctsuite-shortcodes.php:2828
+#: templates/archive-ct_beitrag.php:43
+msgid "Previous"
+msgstr ""
+
+#: includes/frontend/class-okctsuite-shortcodes.php:2940
+msgid "Read more"
 msgstr ""
 
 #: includes/image/class-okctsuite-calendar-image-templates.php:62
@@ -3749,12 +4033,25 @@ msgstr ""
 msgid "Appointment without a valid start date"
 msgstr ""
 
+#: includes/sync/class-okctsuite-post-sync.php:47
+#: templates/archive-ct_beitrag.php:27
+msgid "CT posts"
+msgstr ""
+
 #: includes/sync/class-okctsuite-service-sync.php:141
 msgid "Service group could not be saved"
 msgstr ""
 
 #: includes/sync/class-okctsuite-service-sync.php:158
 msgid "Service could not be saved"
+msgstr ""
+
+#: templates/archive-ct_beitrag.php:48
+msgid "No posts available."
+msgstr ""
+
+#: templates/single-ct_beitrag.php:41
+msgid "Back to overview"
 msgstr ""
 
 #: assets/js/ok-ctsuite-block-ui.js:46
@@ -4130,10 +4427,6 @@ msgstr ""
 
 #: assets/js/ok-ctsuite-calendar-blocks.js:109
 msgid "No selection = all synced calendars."
-msgstr ""
-
-#: assets/js/ok-ctsuite-calendar-blocks.js:112
-msgid "View"
 msgstr ""
 
 #: assets/js/ok-ctsuite-calendar-blocks.js:126

@@ -1,7 +1,7 @@
 # Oikode ChurchTools Integration Suite
 
 Suite zur Anbindung an ChurchTools – drei Module, jeweils mit eigenem Admin-Bereich:
-**Kalender & Termine** und **Gruppen** (Verzeichnis + Leiter).
+**Kalender & Termine**, **Gruppen** (Verzeichnis + Leiter) und **Beiträge** (CT-Posts → WP-Inhalte).
 
 ## Module
 
@@ -20,18 +20,30 @@ Suite zur Anbindung an ChurchTools – drei Module, jeweils mit eigenem Admin-Be
 - **Leiter/Kontaktpersonen:** optionaler Sync – **nur Leiter-Rollen** (type=leader/isLeader), nur ausgewählter Gruppen, Fotos lokal; beim Deaktivieren werden alle Personendaten gelöscht
 - **Ausgabe:** Raster oder Liste, Leiter optional mit `show_leaders`
 
+### Beiträge
+
+- **CT-Posts → WP:** Beiträge ausgewählter Gruppen werden als native WordPress-Beiträge importiert – als eigenes CPT `ct_beitrag` (Archiv `/aktuelles/`), `post` oder `page`
+- **Blöcke statt Brei:** Plaintext → `core/paragraph`, alle Bilder lokal in voller Auflösung – ein Bild = `core/image`, mehrere = `core/gallery` mit Bildunterschriften; erstes Bild zusätzlich als Beitragsbild
+- **Redaktioneller Workflow:** nur veröffentlichte, nicht gesperrte Beiträge; `expirationDate` zieht zurück (Draft), in CT gelöschte Beiträge → Papierkorb
+- **Kein Autor:** der CT-Actor wird aus Datenschutzgründen nicht übernommen
+- **Idempotent:** Hash-Abgleich – unveränderte Beiträge werden nicht angefasst
+
 ## Admin-Bereiche
 
 ```
 Integration Suite
 ├── Kalender & Termine   Synchronisation, Kalenderauswahl, Daten
-└── Gruppen              Konfiguration (Sync an/aus, Leiter an/aus, Auswahl) + Liste
+├── Gruppen              Konfiguration (Sync an/aus, Leiter an/aus, Auswahl) + Liste
+├── Beiträge             Konfiguration (Sync, Zieltyp, Quell-Gruppen) + importierte Beiträge
+└── CT-Beiträge          WP-Beitragsliste des CPT (nur bei aktivem Beiträge-Sync)
 ```
 
 Beim Deaktivieren eines Moduls fragt die Suite, ob importierte Daten gelöscht oder behalten werden sollen.
 
 ## Shortcodes
 
+### Terminliste
+```
 [okcts_events style="modern" limit="5" show_location="1" show_time="1"]
 ```
 

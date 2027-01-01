@@ -250,6 +250,27 @@ final class Activator {
 			KEY is_selected (is_selected)
 		) {$charset};" );
 
+		// CT-Beiträge → WP-Mapping (KONZEPT §2a, Modul posts). Die Inhalte
+		// selbst leben als WP-Posts (CPT ct_beitrag/post/page – einstellbar);
+		// diese Tabelle hält nur die Sync-Zuordnung: guid → wp_post_id,
+		// Änderungs-Hash gegen Rewrite-Rauschen, Ablaufdatum für Rückzug.
+		$ctposts_table = $wpdb->prefix . 'okct_ctposts';
+		dbDelta( "CREATE TABLE {$ctposts_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			post_guid varchar(64) NOT NULL,
+			ct_post_id bigint(20) unsigned NOT NULL,
+			ct_group_id bigint(20) unsigned NOT NULL,
+			wp_post_id bigint(20) unsigned DEFAULT NULL,
+			content_hash varchar(32) NOT NULL DEFAULT '',
+			published_date datetime DEFAULT NULL,
+			expiration_date datetime DEFAULT NULL,
+			synced_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			PRIMARY KEY  (id),
+			UNIQUE KEY post_guid (post_guid),
+			KEY wp_post_id (wp_post_id),
+			KEY ct_group_id (ct_group_id)
+		) {$charset};" );
+
 		// Leiter/Kontaktpersonen der Gruppen (KONZEPT §2a, v0.9.0). Bewusst
 		// nur Personen mit Leiter-Rolle (type=leader/isLeader), keine
 		// einfachen Mitglieder. Sync nur bei groups_persons_enabled und nur
@@ -273,8 +294,9 @@ final class Activator {
 
 		update_option( 'okctsuite_db_version', self::DB_VERSION );
 
-		// Rewrite-Rules einmalig nach Aktivierung/Upgrade flushen – Flag
-		// setzen, der Loader erledigt es auf init:20.
+		// Rewrite-Rules müssen nach CPT-Registrierung (init) geflusht werden –
+		// Flag setzen, der Loader erledigt es auf init:20. Sonst 404 auf
+		// /aktuelles/ und den Beitrags-Permalinks.
 		update_option( 'okcts_flush_needed', 1, false );
 	}
 

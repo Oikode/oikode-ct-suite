@@ -24,6 +24,7 @@ if ( $okcts_sel_applied ) {
 // Anzahl ausgewählter Alt-Einträge pro Bereich.
 $okcts_sel_n_cal = (int) ( $okcts_mig_sel['counts']['calendars'] ?? 0 );
 $okcts_sel_n_svc = (int) ( $okcts_mig_sel['counts']['services'] ?? 0 ) + (int) ( $okcts_mig_sel['counts']['service_groups'] ?? 0 );
+$okcts_ps_posts     = Migrator::scan_postsync();
 $okcts_mig_plugins  = Migrator::legacy_plugins();
 $okcts_mig_report   = Migrator::get_report();
 $okcts_ran          = Migrator::ran_map();
@@ -82,6 +83,15 @@ $ok_page_desc  = __( 'Differences between the old and new plugin and instruction
 				(int) ( $_GET['sel'] ?? 0 )
 			);
 		}
+		?>
+	</p></div>
+<?php elseif ( 'postsync_done' === $okcts_mig_msg ) : ?>
+	<div class="notice notice-success is-dismissible"><p>
+		<?php
+		printf(
+			esc_html__( 'Posts sync applied: %1$d posts linked (okct_ctposts), %2$d skipped. Legacy meta remains untouched – the next sync updates the posts in the new format.', 'oikode-ct-suite' ),
+			(int) ( $_GET['upd'] ?? 0 ), (int) ( $_GET['skip'] ?? 0 )
+		);
 		?>
 	</p></div>
 <?php elseif ( 'plugins_done' === $okcts_mig_msg ) : ?>
@@ -208,7 +218,15 @@ $ok_page_desc  = __( 'Differences between the old and new plugin and instruction
 										</span>
 									</label>
 									<?php endif; ?>
-
+									<?php if ( $okcts_ps_posts ) : ?>
+									<label class="ok-mig-scope">
+										<input type="checkbox" class="ok-mig-scope-cb" value="postsync" checked />
+										<span>
+											<strong><?php esc_html_e( 'Posts sync (posts)', 'oikode-ct-suite' ); ?></strong><?php $okcts_ran_badge( 'postsync' ); ?>
+											<small><?php printf( esc_html__( '%d posts from the legacy posts-sync addon – the mapping (GUID → WP post) is carried over to the new posts module so sync updates them instead of creating duplicates', 'oikode-ct-suite' ), count( $okcts_ps_posts ) ); ?></small>
+										</span>
+									</label>
+									<?php endif; ?>
 									<?php if ( ! $okcts_mig_scan['totals']['content_items'] && ! $okcts_mig_scan['totals']['elementor_items'] ) : ?>
 									<p class="ok-mig-hint"><strong><?php esc_html_e( 'Scan:', 'oikode-ct-suite' ); ?></strong> <?php esc_html_e( 'No migratable legacy content found – only configuration is offered.', 'oikode-ct-suite' ); ?></p>
 									<?php endif; ?>
@@ -412,6 +430,43 @@ $ok_page_desc  = __( 'Differences between the old and new plugin and instruction
 							);
 							?>
 
+							<div class="ok-mig-pane" data-pane="7" hidden>
+								<h4><?php esc_html_e( 'Step 7: Posts (posts sync)', 'oikode-ct-suite' ); ?><?php $okcts_ran_badge( 'postsync' ); ?></h4>
+								<p><?php esc_html_e( 'Posts created by the legacy posts-sync addon from ChurchTools. The GUID → WP post mapping is carried over to the new posts module (okct_ctposts) – the next sync updates these posts instead of creating duplicates. Legacy meta remains untouched.', 'oikode-ct-suite' ); ?></p>
+								<?php if ( $okcts_ps_posts ) : ?>
+									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+										<input type="hidden" name="action" value="okcts_migration" />
+										<input type="hidden" name="okcts_do" value="apply_postsync" />
+										<?php wp_nonce_field( 'okcts_migration' ); ?>
+										<table class="ok-migration-table">
+											<thead><tr>
+												<th style="width:26px;"></th>
+												<th><?php esc_html_e( 'Post', 'oikode-ct-suite' ); ?></th>
+												<th><?php esc_html_e( 'CT GUID', 'oikode-ct-suite' ); ?></th>
+												<th><?php esc_html_e( 'CT group', 'oikode-ct-suite' ); ?></th>
+											</tr></thead>
+											<tbody>
+											<?php foreach ( $okcts_ps_posts as $okcts_pp ) : ?>
+												<tr>
+													<td><input type="checkbox" name="mig_posts[]" value="<?php echo (int) $okcts_pp['id']; ?>" <?php checked( ! $okcts_pp['done'] ); ?> /></td>
+													<td><strong><?php echo esc_html( $okcts_pp['title'] ); ?></strong><br>
+														<small><?php echo esc_html( $okcts_pp['type'] . ' · ' . $okcts_pp['status'] . ' · #' . $okcts_pp['id'] ); ?></small>
+														<?php if ( $okcts_pp['done'] ) : ?><br><span class="ok-status-success"><?php esc_html_e( 'already applied', 'oikode-ct-suite' ); ?></span><?php endif; ?></td>
+													<td><code><?php echo esc_html( $okcts_pp['guid'] ); ?></code></td>
+													<td><?php echo $okcts_pp['group'] ? (int) $okcts_pp['group'] : '—'; ?></td>
+												</tr>
+											<?php endforeach; ?>
+											</tbody>
+										</table>
+										<p style="margin-top:12px;">
+											<button type="submit" class="button button-primary"><?php esc_html_e( 'Apply selected', 'oikode-ct-suite' ); ?></button>
+											<small style="margin-left:8px;color:#64748b;"><?php esc_html_e( 'The first sync rewrites the content once in the new format.', 'oikode-ct-suite' ); ?></small>
+										</p>
+									</form>
+								<?php else : ?>
+									<p class="ok-status-success"><?php esc_html_e( 'No posts from the legacy posts-sync addon found.', 'oikode-ct-suite' ); ?></p>
+								<?php endif; ?>
+							</div>
 
 							<div class="ok-mig-pane" data-pane="8" hidden>
 								<h4><?php esc_html_e( 'Step 8: Deactivate legacy plugins', 'oikode-ct-suite' ); ?><?php $okcts_ran_badge( 'plugins' ); ?></h4>
@@ -1058,6 +1113,7 @@ $ok_page_desc  = __( 'Differences between the old and new plugin and instruction
 		if (scopeChecked('sel_svc')) s.push(4);
 		if (scopeChecked('content')) s.push(5);
 		if (scopeChecked('elementor')) s.push(6);
+		if (scopeChecked('postsync')) s.push(7);
 		if (hasLegacyPlugins) s.push(8);
 		s.push(9);
 		return s;

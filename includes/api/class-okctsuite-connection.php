@@ -49,6 +49,10 @@ final class Connection {
 		'groups_enabled'   => false,
 		'groups_persons_enabled' => false,
 		'services_persons_enabled' => false,
+		'posts_enabled'    => false,
+		'posts_target_type' => 'cpt',
+		'posts_group_ids'  => [],
+		'posts_category_ids' => [],
 		'default_image_id' => 0,
 	];
 

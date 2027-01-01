@@ -168,6 +168,24 @@ final class Migration {
 				$this->back( $args );
 				break;
 
+			case 'apply_postsync':
+				$ids   = isset( $_POST['mig_posts'] ) && is_array( $_POST['mig_posts'] )
+					? array_map( 'absint', wp_unslash( $_POST['mig_posts'] ) )
+					: [];
+				$stats = Migrator::apply_postsync( $ids );
+				Migrator::mark_ran( 'postsync' );
+				Migrator::save_report( sprintf(
+					__( "Posts sync migration from %s\n%d posts applied (okct_ctposts + _okcts_post_guid), %d skipped.\n", 'oikode-ct-suite' ),
+					current_time( 'mysql' ), $stats['migrated'], $stats['skipped']
+				) );
+				$this->back( [
+					'mig'    => 'postsync_done',
+					'upd'    => $stats['migrated'],
+					'skip'   => $stats['skipped'],
+					'wizard' => 1,
+					'step'   => 7,
+				] );
+				break;
 
 			case 'deactivate_plugins':
 				$files = isset( $_POST['mig_plugins'] ) && is_array( $_POST['mig_plugins'] )

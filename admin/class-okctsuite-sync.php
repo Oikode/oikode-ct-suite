@@ -41,6 +41,7 @@ final class Sync {
 			'kalender'  => Menu::SLUG_DATA,
 			'termine'   => Menu::SLUG_DATA,
 			'dienste'   => Menu::SLUG_DATA,
+			'beitraege' => Menu::SLUG_BEITRAEGE,
 			'gruppen'   => Menu::SLUG_GRUPPEN,
 		];
 		wp_safe_redirect( add_query_arg( array_merge( [
@@ -74,6 +75,10 @@ final class Sync {
 			$this->run_sync( 'groups' );
 			return;
 		}
+		if ( 'sync_posts' === $do ) {
+			$this->run_sync( 'posts' );
+			return;
+		}
 		if ( 'sync_service_groups' === $do ) {
 			$this->run_sync( 'service_groups' );
 			return;
@@ -102,6 +107,7 @@ final class Sync {
 			'events'           => ( new EventSync() )->sync(),
 			'agendas'          => ( new AgendaSync() )->sync(),
 			'groups'           => ( new GroupSync() )->sync(),
+			'posts'            => ( new \Oikode\CtSuite\Sync\PostSync() )->sync(),
 			'service_groups'   => ( new ServiceSync() )->sync_groups(),
 			'services'         => ( new ServiceSync() )->sync_services(),
 			default            => new \WP_Error( 'unknown_sync', __( 'Unknown sync type.', 'oikode-ct-suite' ) ),

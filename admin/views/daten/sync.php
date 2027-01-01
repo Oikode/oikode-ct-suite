@@ -57,6 +57,14 @@ $ok_stat_labels = [
 		'groups_removed' => __( 'removed', 'oikode-ct-suite' ),
 		'errors'         => __( 'Error', 'oikode-ct-suite' ),
 	],
+	'posts' => [
+		'posts_created' => __( 'new', 'oikode-ct-suite' ),
+		'posts_updated' => __( 'updated', 'oikode-ct-suite' ),
+		'posts_skipped' => __( 'unchanged', 'oikode-ct-suite' ),
+		'posts_expired' => __( 'withdrawn', 'oikode-ct-suite' ),
+		'posts_removed' => __( 'removed', 'oikode-ct-suite' ),
+		'errors'        => __( 'Error', 'oikode-ct-suite' ),
+	],
 ];
 
 // Sync-Aktionen in empfohlener Reihenfolge: do, Label, Beschreibung,
@@ -111,6 +119,14 @@ $ok_sync_actions = [
 			? __( 'ChurchTools connection missing', 'oikode-ct-suite' )
 			: ( empty( $ok_conn->settings()['groups_enabled'] ) ? __( 'Groups module is disabled (Settings → Modules)', 'oikode-ct-suite' ) : null ),
 	],
+	'sync_posts' => [
+		'label'       => __( 'Sync posts', 'oikode-ct-suite' ),
+		'description' => __( 'Import group posts as WordPress posts (configuration in the “Posts” menu).', 'oikode-ct-suite' ),
+		'page'        => 'beitraege',
+		'prereq'      => ! $ok_conn->is_configured()
+			? __( 'ChurchTools connection missing', 'oikode-ct-suite' )
+			: ( empty( $ok_conn->settings()['posts_enabled'] ) ? __( 'Post sync is disabled (Settings → Modules)', 'oikode-ct-suite' ) : null ),
+	],
 ];
 ?>
 <div class="ok-grid ok-grid-2">
@@ -129,6 +145,7 @@ $ok_sync_actions = [
 					'events'         => __( 'Events', 'oikode-ct-suite' ),
 					'agendas'        => __( 'Agendas', 'oikode-ct-suite' ),
 					'groups'         => __( 'Groups', 'oikode-ct-suite' ),
+					'posts'          => __( 'Posts', 'oikode-ct-suite' ),
 				] as $ok_kind => $ok_label ) : ?>
 					<?php
 					$ok_last  = SyncState::last_sync( $ok_kind );

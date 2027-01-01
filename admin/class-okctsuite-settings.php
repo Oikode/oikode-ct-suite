@@ -217,6 +217,7 @@ final class Settings {
 			'groups_enabled'           => ! empty( $_POST['groups_enabled'] ),
 			'groups_persons_enabled'   => $persons,
 			'agenda_enabled'           => ! empty( $_POST['agenda_enabled'] ),
+			'posts_enabled'            => ! empty( $_POST['posts_enabled'] ),
 			'services_persons_enabled' => $persons,
 		] );
 
@@ -238,6 +239,11 @@ final class Settings {
 			&& (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}okct_agendas" ) > 0 ) { // phpcs:ignore
 			$back( [ 'cleanup_ask' => 'agenda' ] );
 		}
+		if ( ! empty( $old['posts_enabled'] ) && empty( $_POST['posts_enabled'] )
+			&& ( new \Oikode\CtSuite\Sync\CtPostsRepository() )->count_total() > 0 ) {
+			$back( [ 'cleanup_ask' => 'posts' ] );
+		}
+
 		$back( [ 'okcts_notice' => 'general_saved' ] );
 	}
 
@@ -255,7 +261,7 @@ final class Settings {
 			exit;
 		};
 
-		if ( 'delete' !== $decision || ! in_array( $module, [ 'groups', 'agenda' ], true ) ) {
+		if ( 'delete' !== $decision || ! in_array( $module, [ 'groups', 'agenda', 'posts' ], true ) ) {
 			$back( 'data_kept' );
 		}
 
@@ -269,6 +275,16 @@ final class Settings {
 				$wpdb->query( "TRUNCATE TABLE {$wpdb->prefix}okct_agenda_items" ); // phpcs:ignore
 				$wpdb->query( "TRUNCATE TABLE {$wpdb->prefix}okct_agendas" ); // phpcs:ignore
 				$wpdb->query( "TRUNCATE TABLE {$wpdb->prefix}okct_songs" ); // phpcs:ignore
+				break;
+			case 'posts':
+				$repo = new \Oikode\CtSuite\Sync\CtPostsRepository();
+				foreach ( $repo->all() as $row ) {
+					if ( $row->wp_post_id ) {
+						// Endgültig löschen: CT-Repliken – ein erneuter Sync stellt alles wieder her.
+						wp_delete_post( (int) $row->wp_post_id, true );
+					}
+				}
+				$repo->clear_all();
 				break;
 		}
 

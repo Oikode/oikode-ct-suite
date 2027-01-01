@@ -2505,3 +2505,291 @@ body.okcts-modal-open {
 .okcts-cal-filter-chip:not(.active) .okcts-cal-filter-dot {
 	opacity: 0.5;
 }
+
+/* ==========================================================================
+   CT-Beiträge (okcts_beitraege / ct_beitrag-Archiv)
+   ========================================================================== */
+
+/* ==========================================================================
+   CT-Beiträge (ct_beitrag): Liste/Grid/Karussell + Single.
+   Optik orientiert am Core-Query-Loop/„Beitrags-Liste"-Block: keine
+   Karten-Umrahmung, Theme-Typografie, dezente Meta-Zeile, Theme-Linkfarbe.
+   Variablen: --okcts-accent, --okcts-radius (Bild-Ecken),
+   --okcts-beitraege-cols, --okcts-per-view.
+   ========================================================================== */
+
+.okcts-beitraege {
+	margin: 0;
+}
+
+/* -- Einzelbeitrag im Loop ----------------------------------------------- */
+
+.okcts-beitrag-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Ganzer Eintrag klickbar (Stretched Link über den Titel-Link). */
+.okcts-beitrag-title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+}
+
+.okcts-beitrag-image {
+	display: block;
+	overflow: hidden;
+	border-radius: var(--okcts-radius, 0px);
+	aspect-ratio: 16 / 9;
+	background: #f3f4f6;
+}
+
+.okcts-beitrag-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.okcts-beitrag-body {
+	padding: 14px 0 0;
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+}
+
+/* Meta-Zeile: Datum + Gruppe als schlichter Text mit Trennpunkt (Core-Look). */
+.okcts-beitrag-meta {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	font-size: 0.8125rem;
+	color: #6b7280;
+	margin-bottom: 4px;
+}
+
+.okcts-beitrag-group {
+	font-weight: 600;
+	color: var(--okcts-accent, inherit);
+}
+
+.okcts-beitrag-group::before {
+	content: "·";
+	margin-right: 6px;
+	font-weight: 400;
+	color: #9ca3af;
+}
+
+.okcts-beitrag-title {
+	margin: 0 0 8px;
+	font-size: 1.375rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.okcts-beitrag-title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.okcts-beitrag-title a:hover {
+	color: var(--okcts-accent, inherit);
+	text-decoration: underline;
+}
+
+.okcts-beitrag-excerpt {
+	margin: 0 0 12px;
+	font-size: 0.9688rem;
+	line-height: 1.6;
+	color: inherit;
+	flex: 1;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.okcts-beitrag-more {
+	position: relative;
+	z-index: 2;
+	display: inline-block;
+	font-size: 0.9063rem;
+	font-weight: 500;
+	color: var(--okcts-accent, inherit);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	margin-top: auto;
+}
+
+/* -- Grid --------------------------------------------------------------- */
+
+.okcts-beitraege-grid {
+	display: grid;
+	grid-template-columns: repeat(var(--okcts-beitraege-cols, 3), minmax(0, 1fr));
+	column-gap: 32px;
+	row-gap: 40px;
+}
+
+/* -- Liste: volle Breite, Einträge untereinander (Core-Listenansicht) ------ */
+
+.okcts-beitraege-list {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+/* Karten-Zeilen wie die Event-Liste: farbige Datums-Box links (CT-
+   Gruppenfarbe via --okcts-date-bg), Inhalt rechts. */
+.okcts-beitraege-list .okcts-beitrag-card {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 18px;
+	padding: 18px 20px;
+	background: var(--okcts-bg, #ffffff);
+	border: 1px solid #e5e7eb;
+	border-radius: var(--okcts-radius, 12px);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+	transition: all 0.2s ease;
+}
+
+.okcts-beitraege-list .okcts-beitrag-card:hover {
+	border-color: var(--okcts-accent, #d1d5db);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+	transform: translateY(-1px);
+}
+
+.okcts-beitraege-list .okcts-beitrag-image {
+	display: none;
+}
+
+/* Datums-Box (Gruppenfarbe, Fallback: Akzent-Gradient wie bei Events). */
+.okcts-beitrag-date {
+	position: relative;
+	z-index: 2;
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 80px;
+	min-width: 80px;
+	padding: 8px 6px;
+	background: var(--okcts-date-bg,
+		var(--okcts-accent,
+			var(--wp--preset--color--primary,
+				var(--wp--preset--color--contrast, #1f2937))));
+	color: #ffffff;
+	border-radius: var(--okcts-radius, 12px);
+	text-align: center;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.okcts-beitrag-date .okcts-date-day {
+	font-size: 24px;
+	line-height: 1;
+}
+
+.okcts-beitrag-date .okcts-date-month {
+	font-size: 10.5px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	opacity: 0.9;
+	margin-top: 3px;
+}
+
+.okcts-beitraege-list .okcts-beitrag-body {
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+}
+
+.okcts-beitraege-list .okcts-beitrag-meta {
+	margin-bottom: 6px;
+}
+
+.okcts-beitraege-list .okcts-beitrag-title {
+	margin: 0 0 6px;
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+
+.okcts-beitraege-list .okcts-beitrag-excerpt {
+	-webkit-line-clamp: 2;
+	margin: 0 0 8px;
+	font-size: 0.9063rem;
+	color: #6b7280;
+}
+
+/* -- Karussell ------------------------------------------------------------ */
+
+.okcts-beitraege-carousel .okcts-beitrag-card {
+	height: 100%;
+}
+
+/* -- Single / Archiv ------------------------------------------------------- */
+
+.okcts-beitrag-single-wrap {
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 24px 16px;
+}
+
+.okcts-beitraege-headline {
+	margin: 0 0 24px;
+}
+
+.okcts-beitrag-single {
+	max-width: 720px;
+	margin: 0 auto;
+}
+
+.okcts-beitrag-single-title {
+	margin: 8px 0 24px;
+	line-height: 1.25;
+}
+
+.okcts-beitrag-single-content {
+	font-size: 1.0625rem;
+	line-height: 1.7;
+}
+
+.okcts-beitrag-single-footer {
+	margin-top: 40px;
+	padding-top: 20px;
+	border-top: 1px solid #e5e7eb;
+}
+
+.okcts-beitrag-back {
+	font-weight: 500;
+	color: var(--okcts-accent, inherit);
+}
+
+.okcts-beitrag-back:hover {
+	text-decoration: underline;
+}
+
+/* -- Responsive ------------------------------------------------------------ */
+
+@media (max-width: 768px) {
+	.okcts-beitraege-grid {
+		grid-template-columns: 1fr;
+		row-gap: 36px;
+	}
+	.okcts-beitraege-list .okcts-beitrag-card {
+		gap: 12px;
+		padding: 14px;
+	}
+	.okcts-beitrag-date {
+		width: 64px;
+		min-width: 64px;
+	}
+	.okcts-beitrag-date .okcts-date-day {
+		font-size: 20px;
+	}
+}
