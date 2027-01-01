@@ -22,31 +22,34 @@ wp_enqueue_style(
 
 get_header();
 ?>
-<main id="primary" class="site-main okcts-beitrag-single-wrap">
-	<header class="okcts-beitraege-header">
-		<h1 class="okcts-beitraege-headline"><?php echo esc_html( post_type_archive_title( '', false ) ?: __( 'CT posts', 'oikode-ct-suite' ) ); ?></h1>
-	</header>
+<main id="primary" class="site-main">
+	<div class="okcts-beitraege-wrap">
+		<header class="okcts-beitraege-header">
+			<h1 class="okcts-beitraege-heading"><?php echo esc_html( post_type_archive_title( '', false ) ?: __( 'CT posts', 'oikode-ct-suite' ) ); ?></h1>
+		</header>
 
-	<?php if ( have_posts() ) : ?>
-		<div class="okcts-beitraege okcts-beitraege-grid" style="--okcts-beitraege-cols:3;">
+		<?php if ( have_posts() ) : ?>
+			<div class="okcts-beitraege okcts-beitraege-grid okcts-bp-card" style="--okcts-bp-cols:3;">
+				<?php
+				while ( have_posts() ) :
+					the_post();
+					echo Shortcodes::render_beitrag_card( get_post(), [ 'show_group' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				endwhile;
+				?>
+			</div>
+
 			<?php
-			while ( have_posts() ) :
-				the_post();
-				echo Shortcodes::render_beitrag_card( get_post(), [ 'show_group' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			endwhile;
+			the_posts_pagination( [
+				'mid_size'  => 2,
+				'class'     => 'okcts-beitraege-pagination',
+				'prev_text' => __( 'Previous', 'oikode-ct-suite' ),
+				'next_text' => __( 'Next', 'oikode-ct-suite' ),
+			] );
 			?>
-		</div>
-
-		<?php
-		the_posts_pagination( [
-			'mid_size'  => 2,
-			'prev_text' => __( 'Previous', 'oikode-ct-suite' ),
-			'next_text' => __( 'Next', 'oikode-ct-suite' ),
-		] );
-		?>
-	<?php else : ?>
-		<p class="okcts-beitraege-empty"><?php esc_html_e( 'No posts available.', 'oikode-ct-suite' ); ?></p>
-	<?php endif; ?>
+		<?php else : ?>
+			<p class="okcts-beitraege-empty"><?php esc_html_e( 'No posts found.', 'oikode-ct-suite' ); ?></p>
+		<?php endif; ?>
+	</div>
 </main>
 <?php
 get_footer();

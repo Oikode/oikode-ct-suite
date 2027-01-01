@@ -58,6 +58,7 @@ final class Shortcodes {
 		add_shortcode( 'okcts_groups', [ $this, 'groups' ] );
 		add_shortcode( 'okcts_preset', [ $this, 'preset' ] );
 		add_shortcode( 'okcts_beitraege', [ $this, 'beitraege' ] );
+		add_shortcode( 'okcts_beitrag', [ $this, 'beitrag' ] );
 	}
 
 	/**
@@ -2739,222 +2740,1008 @@ final class Shortcodes {
 		return $out;
 	}
 
-	/**
-	 * [okcts_beitraege limit="6" layout="grid" columns="3" group="ct-group-12"]
-	 * Liste der importierten CT-Beiträge (CPT ct_beitrag). Der CPT bleibt auch
-	 * bei deaktiviertem Modul öffentlich – daher keine posts_enabled-Prüfung
-	 * (Konsistenz mit dem Archiv unter /aktuelles/).
+		/**
+
+	 * [okcts_beitraege limit="6" layout="grid" style="card" columns="3"]
+
+	 * Liste der importierten CT-Beiträge (CPT ct_beitrag). Der CPT bleibt
+
+	 * auch bei deaktiviertem Modul öffentlich – Konsistenz mit dem
+
+	 * Archiv unter /aktuelles/.
+
+	 *
+
+	 * Styles (Karten-Look): card | overlay | minimal.
+
+	 * Layouts (Anordnung):  grid | list | carousel.
+
+	 * Filter-Bar (GET):     filter="group,search,sort" – Parameter
+
+	 * okcts_group / okcts_s / okcts_order; Pagination ?okcts_page=N.
+
 	 */
+
 	public function beitraege( array $atts = [] ): string {
+
 		$atts = shortcode_atts( [
-			'limit'         => '6',   // 0 = alle
-			'layout'        => 'grid', // grid | list | carousel
-			'columns'       => '3',   // 1-4 (grid: Spalten, carousel: Karten pro Ansicht)
-			'carousel_autoplay' => '0', // Autoplay-Intervall in Sekunden (0 = aus)
-			'group'         => '',    // ct_gruppe-Term-Slugs (kommagetrennt), leer = alle
-			'show_image'    => '1',
-			'show_date'     => '1',
-			'show_group'    => '0',   // CT-Gruppe als Badge in der Meta-Zeile
-			'show_excerpt'  => '1',
-			'excerpt_words' => '25',  // 0 = kein Kürzen
-			'order'         => 'newest', // newest | oldest
-			'color_primary' => '',    // Akzentfarbe (Links, Gruppen-Badge)
-			'badge_source'  => 'theme', // theme | group — Farbe der Datums-Box
-			'radius'        => '',    // Eckenradius in px (0 = Standard)
-			'class'         => '',
+
+			'limit'             => '6',   // 0 = alle
+
+			'layout'            => 'grid', // grid | list | carousel
+
+			'style'             => 'card', // card | overlay | minimal
+
+			'columns'           => '3',   // 1-4 (grid: Spalten, carousel: Karten pro Ansicht)
+
+			'carousel_autoplay' => '0',   // Autoplay-Intervall in Sekunden (0 = aus)
+
+			'group'             => '',    // ct_gruppe-Term-Slugs (kommagetrennt), leer = alle
+
+			'offset'            => '0',   // erste N Beiträge überspringen
+
+			'order'             => 'newest', // newest | oldest
+
+			'show_image'        => '1',
+
+			'image_ratio'       => '16x9', // 16x9 | 4x3 | 1x1 | original
+
+			'show_date'         => '1',
+
+			'show_group'        => '1',   // CT-Gruppe in der Meta-Zeile
+
+			'show_excerpt'      => '1',
+
+			'excerpt_words'     => '25',  // 0 = kein Kürzen
+
+			'read_more'         => '1',   // 0 = aus, sonst Label-Text
+
+			'title_tag'         => 'h3',  // h2 | h3 | h4 | p
+
+			'filter'            => '',    // kommagetrennt: group,search,sort
+
+			'pagination'        => '0',   // 1 = nummerierte Pagination
+
+			'heading'           => '',    // optionale Überschrift über der Liste
+
+			'show_archive_link' => '0',   // „Alle Beiträge →" unter der Liste
+
+			'empty_text'        => '',    // Text statt Standard-Empty-State
+
+			'show_empty'        => '1',   // 0 = leere Ausgabe wenn keine Beiträge
+
+			'color_mode'        => 'theme', // theme | group (Akzent = Gruppenfarbe)
+
+			'color_primary'     => '',    // Akzentfarbe (Links, Chips)
+
+			'radius'            => '',    // Eckenradius in px (0 = Standard)
+
+			'gap'               => '',    // Abstand in px zwischen den Karten
+
+			'class'             => '',
+
 		], $atts, 'okcts_beitraege' );
 
-		$query = self::beitraege_query( [
-			'limit' => (int) $atts['limit'],
-			'group' => (string) $atts['group'],
-			'order' => (string) $atts['order'],
+
+
+		// Filter-Bar: aktivierte Felder lesen ihre GET-Parameter.
+
+		$filter_fields = array_intersect( [ 'group', 'search', 'sort' ], array_filter( array_map( 'trim', explode( ',', strtolower( (string) $atts['filter'] ) ) ) ) );
+
+		$f_group  = in_array( 'group', $filter_fields, true ) ? sanitize_text_field( (string) ( $_GET['okcts_group'] ?? '' ) ) : ''; // phpcs:ignore
+
+		$f_search = in_array( 'search', $filter_fields, true ) ? sanitize_text_field( (string) ( $_GET['okcts_s'] ?? '' ) ) : ''; // phpcs:ignore
+
+		$f_order  = in_array( 'sort', $filter_fields, true ) && 'oldest' === ( $_GET['okcts_order'] ?? '' ) ? 'oldest' : null; // phpcs:ignore
+
+
+
+		$paged     = '1' === (string) $atts['pagination'] ? max( 1, (int) ( $_GET['okcts_page'] ?? 1 ) ) : 1; // phpcs:ignore
+
+		$query     = self::beitraege_query( [
+
+			'limit'  => (int) $atts['limit'],
+
+			'group'  => '' !== $f_group ? $f_group : (string) $atts['group'],
+
+			'order'  => $f_order ?? (string) $atts['order'],
+
+			'search' => $f_search,
+
+			'offset' => (int) $atts['offset'],
+
+			'paged'  => $paged,
+
 		] );
-		if ( ! $query->have_posts() ) {
+
+		$has_posts = $query->have_posts();
+
+
+
+		if ( ! $has_posts && '1' !== (string) $atts['show_empty'] && ! $filter_fields ) {
+
 			wp_reset_postdata();
+
 			return '';
+
 		}
+
+
 
 		wp_enqueue_style(
+
 			'ok-ctsuite-frontend',
+
 			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+
 			[],
+
 			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+
 		);
 
+
+
 		$layout  = in_array( strtolower( (string) $atts['layout'] ), [ 'list', 'carousel' ], true )
+
 			? strtolower( (string) $atts['layout'] ) : 'grid';
+
+		$style   = in_array( strtolower( (string) $atts['style'] ), [ 'overlay', 'minimal' ], true )
+
+			? strtolower( (string) $atts['style'] ) : 'card';
+
 		$columns = max( 1, min( 4, (int) $atts['columns'] ) );
-		$opts    = [
-			'show_image'    => '1' === (string) $atts['show_image'],
+
+
+
+		$read_more = trim( (string) $atts['read_more'] );
+
+		$read_more = '0' === $read_more ? '' : ( '1' === $read_more ? __( 'Read more', 'oikode-ct-suite' ) : $read_more );
+
+
+
+		$opts = [
+
+			'style'         => $style,
+
+			'variant'       => 'list' === $layout ? 'list' : '',
+
+			'show_image'    => '1' === (string) $atts['show_image'] && 'minimal' !== $style,
+
+			'image_ratio'   => (string) $atts['image_ratio'],
+
 			'show_date'     => '1' === (string) $atts['show_date'],
+
 			'show_group'    => '1' === (string) $atts['show_group'],
+
 			'show_excerpt'  => '1' === (string) $atts['show_excerpt'],
+
 			'excerpt_words' => max( 0, (int) $atts['excerpt_words'] ),
-			'date_badge'    => 'list' === $layout,
-			'badge_source'  => 'group' === strtolower( (string) $atts['badge_source'] ) ? 'group' : 'theme',
+
+			'read_more'     => $read_more,
+
+			'title_tag'     => (string) $atts['title_tag'],
+
+			'color_mode'    => 'group' === strtolower( (string) $atts['color_mode'] ) ? 'group' : 'theme',
+
 		];
+
+
 
 		// Design-Optionen → CSS-Variablen auf dem Wrapper.
+
 		$css_vars = [];
+
 		if ( 'grid' === $layout ) {
-			$css_vars['--okcts-beitraege-cols'] = (string) $columns;
+
+			$css_vars['--okcts-bp-cols'] = (string) $columns;
+
 		}
-		if ( 'carousel' === $layout ) {
-			$css_vars['--okcts-per-view'] = (string) $columns;
-		}
-		$primary = sanitize_hex_color( (string) $atts['color_primary'] );
-		if ( $primary ) {
-			$css_vars['--okcts-accent'] = $primary;
-		}
-		$radius_px = (int) $atts['radius'];
-		if ( $radius_px > 0 ) {
-			$css_vars['--okcts-radius'] = min( 40, $radius_px ) . 'px';
-		}
-		$style_attr = $css_vars ? ' style="' . esc_attr( implode( ';', array_map( fn( $k, $v ) => "$k:$v", array_keys( $css_vars ), $css_vars ) ) . ';"' ) : '';
 
 		if ( 'carousel' === $layout ) {
+
+			$css_vars['--okcts-per-view'] = (string) $columns;
+
+		}
+
+		$primary = sanitize_hex_color( (string) $atts['color_primary'] );
+
+		if ( $primary ) {
+
+			$css_vars['--okcts-accent'] = $primary;
+
+		}
+
+		$radius_px = (int) $atts['radius'];
+
+		if ( $radius_px > 0 ) {
+
+			$css_vars['--okcts-radius'] = min( 40, $radius_px ) . 'px';
+
+		}
+
+		$gap_px = (int) $atts['gap'];
+
+		if ( $gap_px > 0 ) {
+
+			$css_vars['--okcts-bp-gap'] = min( 80, $gap_px ) . 'px';
+
+		}
+
+		$style_attr = $css_vars ? ' style="' . esc_attr( implode( ';', array_map( fn( $k, $v ) => "$k:$v", array_keys( $css_vars ), $css_vars ) ) ) . '"' : '';
+
+
+
+		$out = '<div class="okcts-beitraege-wrap ' . esc_attr( sanitize_html_class( (string) $atts['class'] ) ) . '">';
+
+
+
+		$heading = trim( (string) $atts['heading'] );
+
+		if ( '' !== $heading ) {
+
+			$out .= '<h2 class="okcts-beitraege-heading">' . esc_html( $heading ) . '</h2>';
+
+		}
+
+
+
+		if ( $filter_fields ) {
+
+			$out .= self::beitraege_filter_bar( $filter_fields, [
+
+				'group'  => '' !== $f_group ? $f_group : (string) $atts['group'],
+
+				'search' => $f_search,
+
+				'order'  => $f_order ?? (string) $atts['order'],
+
+			] );
+
+		}
+
+
+
+		if ( ! $has_posts ) {
+
+			$empty = trim( (string) $atts['empty_text'] );
+
+			$out  .= '<p class="okcts-beitraege-empty">' . esc_html( '' !== $empty ? $empty : __( 'No posts found.', 'oikode-ct-suite' ) ) . '</p></div>';
+
+			wp_reset_postdata();
+
+			return $out;
+
+		}
+
+
+
+		if ( 'carousel' === $layout ) {
+
 			$autoplay = max( 0, min( 60, (int) $atts['carousel_autoplay'] ) );
-			$wrapper  = trim( 'okcts-beitraege okcts-beitraege-carousel okcts-carousel ' . sanitize_html_class( (string) $atts['class'] ) );
-			$out      = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr
+
+			$out     .= '<div class="okcts-beitraege okcts-beitraege-carousel okcts-carousel okcts-bp-' . esc_attr( $style ) . '"' . $style_attr
+
 				. ( $autoplay > 0 ? ' data-okcts-autoplay="' . $autoplay . '"' : '' )
+
 				. ' role="region" aria-roledescription="carousel" tabindex="0">';
+
 			$out     .= '<div class="okcts-carousel-viewport"><div class="okcts-carousel-track">';
+
 			foreach ( $query->posts as $beitrag ) {
+
 				$out .= '<div class="okcts-carousel-slide" role="group" aria-roledescription="slide">'
+
 					. self::render_beitrag_card( $beitrag, $opts )
+
 					. '</div>';
+
 			}
+
 			$out   .= '</div></div>';
+
 			$arrow  = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="%s"/></svg>';
+
 			$out   .= '<button type="button" class="okcts-carousel-btn okcts-carousel-prev" aria-label="' . esc_attr__( 'Previous', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '15 18 9 12 15 6' ) . '</button>';
+
 			$out   .= '<button type="button" class="okcts-carousel-btn okcts-carousel-next" aria-label="' . esc_attr__( 'Next', 'oikode-ct-suite' ) . '">' . sprintf( $arrow, '9 18 15 12 9 6' ) . '</button>';
+
 			$out   .= '<div class="okcts-carousel-dots" hidden></div>';
+
 			$out   .= '</div>';
 
+
+
 			foreach ( [ 'ok-ctsuite-carousel' ] as $h ) {
+
 				wp_enqueue_style( $h, OKCTS_URL . 'assets/css/' . $h . '.css', [], (string) filemtime( OKCTS_DIR . 'assets/css/' . $h . '.css' ) );
+
 				wp_enqueue_script( $h, OKCTS_URL . 'assets/js/' . $h . '.js', [], (string) filemtime( OKCTS_DIR . 'assets/js/' . $h . '.js' ), true );
+
 			}
+
 		} else {
-			$wrapper = trim( 'okcts-beitraege okcts-beitraege-' . $layout . ' ' . sanitize_html_class( (string) $atts['class'] ) );
-			$out     = '<div class="' . esc_attr( $wrapper ) . '"' . $style_attr . '>';
+
+			$out .= '<div class="okcts-beitraege okcts-beitraege-' . esc_attr( $layout ) . ' okcts-bp-' . esc_attr( $style ) . '"' . $style_attr . '>';
 
 			foreach ( $query->posts as $beitrag ) {
+
 				$out .= self::render_beitrag_card( $beitrag, $opts );
+
 			}
+
 			$out .= '</div>';
+
 		}
+
+
+
+		if ( '1' === (string) $atts['pagination'] && $query->max_num_pages > 1 ) {
+
+			$out .= self::beitraege_pagination( $paged, (int) $query->max_num_pages );
+
+		}
+
+
+
+		if ( '1' === (string) $atts['show_archive_link'] ) {
+
+			$archive = (string) get_post_type_archive_link( \Oikode\CtSuite\Sync\PostSync::CPT );
+
+			if ( '' !== $archive ) {
+
+				$out .= '<p class="okcts-beitraege-archivelink"><a href="' . esc_url( $archive ) . '">' . esc_html__( 'All posts', 'oikode-ct-suite' ) . ' →</a></p>';
+
+			}
+
+		}
+
+
+
+		$out .= '</div>';
 
 		wp_reset_postdata();
+
 		return $out;
+
 	}
 
-	/** WP_Query für CT-Beiträge (limit<=0 = alle). */
-	public static function beitraege_query( array $args = [] ): \WP_Query {
-		$group = trim( (string) ( $args['group'] ?? '' ) );
-		$query_args = [
-			'post_type'      => \Oikode\CtSuite\Sync\PostSync::CPT,
-			'post_status'    => 'publish',
-			'posts_per_page' => (int) ( $args['limit'] ?? 6 ) > 0 ? min( 100, (int) $args['limit'] ) : -1,
-			'orderby'        => 'date',
-			'order'          => 'oldest' === strtolower( (string) ( $args['order'] ?? 'newest' ) ) ? 'ASC' : 'DESC',
-			'no_found_rows'  => true,
-		];
-		if ( '' !== $group ) {
-			$query_args['tax_query'] = [ [
-				'taxonomy' => \Oikode\CtSuite\Sync\PostSync::TAX,
-				'field'    => 'slug',
-				'terms'    => array_filter( array_map( 'trim', explode( ',', $group ) ) ),
-			] ];
-			unset( $query_args['no_found_rows'] );
-		}
-		return new \WP_Query( $query_args );
-	}
+
 
 	/**
-	 * Eine Beitrags-Karte – wird vom Shortcode/Block UND vom Archiv-Template
-	 * (templates/archive-ct_beitrag.php) verwendet.
-	 *
-	 * @param array{show_image?:bool,show_date?:bool,show_group?:bool,show_excerpt?:bool,excerpt_words?:int} $opts
+
+	 * [okcts_beitrag id="0" group="ct-group-12"] – einzelner Beitrag als
+
+	 * große Teaser-Karte (Bild links, Inhalt rechts). id=0 → neuester
+
+	 * Beitrag (optional gruppengefiltert).
+
 	 */
-	public static function render_beitrag_card( \WP_Post $beitrag, array $opts = [] ): string {
-		$opts = array_merge( [
+
+	public function beitrag( array $atts = [] ): string {
+
+		$atts = shortcode_atts( [
+
+			'id'            => '0',   // Beitrags-ID; 0 = neuester
+
+			'group'         => '',    // bei id=0: auf Gruppe(n) begrenzen
+
+			'style'         => 'card', // card | overlay
+
+			'image_ratio'   => 'original', // 16x9 | 4x3 | 1x1 | original
+
+			'show_date'     => '1',
+
+			'show_group'    => '1',
+
+			'show_excerpt'  => '1',
+
+			'excerpt_words' => '40',
+
+			'read_more'     => '1',
+
+			'title_tag'     => 'h2',
+
+			'color_mode'    => 'theme',
+
+			'color_primary' => '',
+
+			'radius'        => '',
+
+			'class'         => '',
+
+		], $atts, 'okcts_beitrag' );
+
+
+
+		$id = (int) $atts['id'];
+
+		if ( $id > 0 ) {
+
+			$post = get_post( $id );
+
+			if ( ! $post || \Oikode\CtSuite\Sync\PostSync::CPT !== $post->post_type || 'publish' !== $post->post_status ) {
+
+				return '';
+
+			}
+
+		} else {
+
+			$query = self::beitraege_query( [ 'limit' => 1, 'group' => (string) $atts['group'] ] );
+
+			$post  = $query->have_posts() ? $query->posts[0] : null;
+
+			wp_reset_postdata();
+
+			if ( ! $post ) {
+
+				return '';
+
+			}
+
+		}
+
+
+
+		wp_enqueue_style(
+
+			'ok-ctsuite-frontend',
+
+			OKCTS_URL . 'assets/css/ok-ctsuite-frontend.css',
+
+			[],
+
+			(string) filemtime( OKCTS_DIR . 'assets/css/ok-ctsuite-frontend.css' )
+
+		);
+
+
+
+		$read_more = trim( (string) $atts['read_more'] );
+
+		$read_more = '0' === $read_more ? '' : ( '1' === $read_more ? __( 'Read more', 'oikode-ct-suite' ) : $read_more );
+
+
+
+		$style = 'overlay' === strtolower( (string) $atts['style'] ) ? 'overlay' : 'card';
+
+		$card  = self::render_beitrag_card( $post, [
+
+			'style'         => $style,
+
+			'variant'       => 'single',
+
 			'show_image'    => true,
+
+			'image_ratio'   => (string) $atts['image_ratio'],
+
+			'show_date'     => '1' === (string) $atts['show_date'],
+
+			'show_group'    => '1' === (string) $atts['show_group'],
+
+			'show_excerpt'  => '1' === (string) $atts['show_excerpt'],
+
+			'excerpt_words' => max( 0, (int) $atts['excerpt_words'] ),
+
+			'read_more'     => $read_more,
+
+			'title_tag'     => (string) $atts['title_tag'],
+
+			'color_mode'    => 'group' === strtolower( (string) $atts['color_mode'] ) ? 'group' : 'theme',
+
+		] );
+
+
+
+		$css_vars = [];
+
+		$primary  = sanitize_hex_color( (string) $atts['color_primary'] );
+
+		if ( $primary ) {
+
+			$css_vars['--okcts-accent'] = $primary;
+
+		}
+
+		$radius_px = (int) $atts['radius'];
+
+		if ( $radius_px > 0 ) {
+
+			$css_vars['--okcts-radius'] = min( 40, $radius_px ) . 'px';
+
+		}
+
+		$style_attr = $css_vars ? ' style="' . esc_attr( implode( ';', array_map( fn( $k, $v ) => "$k:$v", array_keys( $css_vars ), $css_vars ) ) ) . '"' : '';
+
+
+
+		return '<div class="okcts-beitrag-wrap okcts-bp-' . esc_attr( $style ) . ' ' . esc_attr( sanitize_html_class( (string) $atts['class'] ) ) . '"' . $style_attr . '>' . $card . '</div>';
+
+	}
+
+
+
+	/**
+
+	 * Basis-Query für Beitrags-Views.
+
+	 *
+
+	 * @param array{limit?:int,group?:string,order?:string,search?:string,offset?:int,paged?:int} $args
+
+	 */
+
+	public static function beitraege_query( array $args = [] ): \WP_Query {
+
+		$group    = trim( (string) ( $args['group'] ?? '' ) );
+
+		$search   = trim( (string) ( $args['search'] ?? '' ) );
+
+		$limit    = (int) ( $args['limit'] ?? 6 );
+
+		$offset   = max( 0, (int) ( $args['offset'] ?? 0 ) );
+
+		$paged    = max( 1, (int) ( $args['paged'] ?? 1 ) );
+
+		$paginate = $paged > 1 || ! empty( $args['paged'] );
+
+
+
+		$query_args = [
+
+			'post_type'      => \Oikode\CtSuite\Sync\PostSync::CPT,
+
+			'post_status'    => 'publish',
+
+			'posts_per_page' => $limit > 0 ? min( 100, $limit ) : -1,
+
+			'orderby'        => 'date',
+
+			'order'          => 'oldest' === strtolower( (string) ( $args['order'] ?? 'newest' ) ) ? 'ASC' : 'DESC',
+
+			'no_found_rows'  => ! $paginate,
+
+		];
+
+		// WP_Query ignoriert offset bei posts_per_page=-1 → dort manuell slicen.
+
+		if ( $offset > 0 && $limit > 0 ) {
+
+			$query_args['offset'] = ( $paged - 1 ) * $limit + $offset;
+
+		}
+
+		if ( $paginate && $limit > 0 ) {
+
+			$query_args['paged'] = $paged;
+
+		}
+
+		if ( '' !== $group ) {
+
+			$query_args['tax_query'] = [ [
+
+				'taxonomy' => \Oikode\CtSuite\Sync\PostSync::TAX,
+
+				'field'    => 'slug',
+
+				'terms'    => array_filter( array_map( 'trim', explode( ',', $group ) ) ),
+
+			] ];
+
+		}
+
+		if ( '' !== $search ) {
+
+			$query_args['s'] = $search;
+
+		}
+
+		$query = new \WP_Query( $query_args );
+
+
+
+		if ( $offset > 0 && $limit <= 0 && $query->posts ) {
+
+			$query->posts = array_slice( $query->posts, $offset );
+
+			$query->post_count = count( $query->posts );
+
+		}
+
+		return $query;
+
+	}
+
+
+
+	/**
+
+	 * Eine Beitrags-Karte – wird vom Shortcode/Block UND vom Archiv-
+
+	 * Template (templates/archive-ct_beitrag.php) verwendet.
+
+	 *
+
+	 * Styles: card (Bild oben) | overlay (Text auf Bild mit Gradient) |
+
+	 * minimal (ohne Bild). Varianten: '' (Standard) | 'list' | 'single'.
+
+	 *
+
+	 * @param array<string,mixed> $opts
+
+	 */
+
+	public static function render_beitrag_card( \WP_Post $beitrag, array $opts = [] ): string {
+
+		$opts = array_merge( [
+
+			'style'         => 'card',
+
+			'variant'       => '',
+
+			'show_image'    => true,
+
+			'image_ratio'   => '16x9',
+
 			'show_date'     => true,
-			'show_group'    => false,
+
+			'show_group'    => true,
+
 			'show_excerpt'  => true,
+
 			'excerpt_words' => 25,
-			'date_badge'    => false,
-			'badge_source'  => 'theme',
+
+			'read_more'     => '',
+
+			'title_tag'     => 'h3',
+
+			'color_mode'    => 'theme',
+
 		], $opts );
 
+
+
 		$url   = (string) get_permalink( $beitrag );
+
 		$title = (string) get_the_title( $beitrag );
 
-		$out = '<article class="okcts-beitrag-card">';
+		$group = self::beitrag_group_meta( $beitrag );
 
-		// Datum-Badge (Listen-Layout, wie die farbige Datum-Box der
-		// Event-Liste). Standard: Theme-/Akzentfarbe; 'group' = CT-
-		// Gruppenfarbe per Inline-Var.
-		if ( ! empty( $opts['date_badge'] ) && $opts['show_date'] ) {
-			$hex   = 'group' === $opts['badge_source'] ? self::beitrag_group_color( $beitrag ) : '';
-			$style = $hex ? ' style="--okcts-date-bg:' . esc_attr( $hex ) . '"' : '';
-			$out  .= '<a class="okcts-beitrag-date" href="' . esc_url( $url ) . '"' . $style . '>'
-				. '<span class="okcts-date-day">' . esc_html( get_the_date( 'd', $beitrag ) ) . '</span>'
-				. '<span class="okcts-date-month">' . esc_html( get_the_date( 'M', $beitrag ) ) . '</span>'
-				. '</a>';
+
+
+		$classes = 'okcts-bc okcts-bc-' . (string) $opts['style'];
+
+		if ( '' !== (string) $opts['variant'] ) {
+
+			$classes .= ' okcts-bc-' . (string) $opts['variant'];
+
 		}
 
-		$thumb = $opts['show_image'] ? (string) get_the_post_thumbnail( $beitrag, 'medium_large', [ 'loading' => 'lazy' ] ) : '';
-		if ( '' !== $thumb ) {
-			$out .= '<a class="okcts-beitrag-image" href="' . esc_url( $url ) . '">' . $thumb . '</a>';
+		if ( $group['color'] && 'group' === $opts['color_mode'] ) {
+
+			$classes .= ' okcts-bc-groupcolor';
+
 		}
 
-		$out .= '<div class="okcts-beitrag-body">';
+
+
+		$style_attr = '';
+
+		if ( $group['color'] ) {
+
+			$style_attr = ' style="--okcts-bgroup:' . esc_attr( $group['color'] ) . '"';
+
+		}
+
+
+
+		$out = '<article class="' . esc_attr( $classes ) . '"' . $style_attr . '>';
+
+
+
+		// Bild (+ Gruppen-Chip auf dem Bild).
+
+		$thumb = $opts['show_image'] ? (string) get_the_post_thumbnail( $beitrag, 'single' === $opts['variant'] ? 'large' : 'medium_large', [ 'loading' => 'lazy' ] ) : '';
+
+		$ratio = in_array( (string) $opts['image_ratio'], [ '16x9', '4x3', '1x1' ], true ) ? ' okcts-ratio-' . (string) $opts['image_ratio'] : '';
+
+		if ( '' !== $thumb || 'overlay' === $opts['style'] ) {
+
+			$out .= '<a class="okcts-bc-media' . esc_attr( $ratio ) . '" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">';
+
+			if ( '' !== $thumb ) {
+
+				$out .= $thumb;
+
+			}
+
+			if ( $opts['show_group'] && '' !== $group['name'] ) {
+
+				$out .= '<span class="okcts-bc-chip">' . esc_html( $group['name'] ) . '</span>';
+
+			}
+
+			$out .= '</a>';
+
+		}
+
+
+
+		$out .= '<div class="okcts-bc-body">';
+
+
+
+		// Meta-Zeile mit Icons (Datum · Gruppe).
 
 		$meta = [];
-		if ( $opts['show_date'] && empty( $opts['date_badge'] ) ) {
-			$meta[] = '<time datetime="' . esc_attr( get_the_date( 'c', $beitrag ) ) . '">' . esc_html( get_the_date( '', $beitrag ) ) . '</time>';
-		}
-		if ( $opts['show_group'] ) {
-			$terms = get_the_terms( $beitrag, \Oikode\CtSuite\Sync\PostSync::TAX );
-			if ( $terms && ! is_wp_error( $terms ) ) {
-				$meta[] = '<span class="okcts-beitrag-group">' . esc_html( (string) $terms[0]->name ) . '</span>';
-			}
-		}
-		if ( $meta ) {
-			$out .= '<div class="okcts-beitrag-meta">' . implode( '', $meta ) . '</div>';
+
+		if ( $opts['show_date'] ) {
+
+			$meta[] = '<span class="okcts-bc-meta-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+
+				. '<time datetime="' . esc_attr( get_the_date( 'c', $beitrag ) ) . '">' . esc_html( get_the_date( '', $beitrag ) ) . '</time></span>';
+
 		}
 
-		$out .= '<h3 class="okcts-beitrag-title"><a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a></h3>';
+		if ( $opts['show_group'] && '' !== $group['name'] && '' === $thumb && 'overlay' !== $opts['style'] ) {
+
+			// Gruppe nur hier zeigen, wenn sie nicht schon als Chip auf dem Bild sitzt.
+
+			$meta[] = '<span class="okcts-bc-meta-item okcts-bc-meta-group"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>'
+
+				. esc_html( $group['name'] ) . '</span>';
+
+		}
+
+		if ( $meta ) {
+
+			$out .= '<div class="okcts-bc-meta">' . implode( '', $meta ) . '</div>';
+
+		}
+
+
+
+		$tag  = in_array( strtolower( (string) $opts['title_tag'] ), [ 'h2', 'h3', 'h4' ], true ) ? strtolower( (string) $opts['title_tag'] ) : 'h3';
+
+		$out .= '<' . $tag . ' class="okcts-bc-title"><a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a></' . $tag . '>';
+
+
 
 		if ( $opts['show_excerpt'] ) {
-			$text = trim( (string) $beitrag->post_excerpt );
-			if ( '' === $text ) {
-				$text = wp_trim_words( wp_strip_all_tags( (string) $beitrag->post_content ), $opts['excerpt_words'] > 0 ? $opts['excerpt_words'] : 200, '…' );
-			}
+
+			$text = self::beitrag_excerpt( $beitrag, (int) $opts['excerpt_words'] );
+
 			if ( '' !== $text ) {
-				$out .= '<p class="okcts-beitrag-excerpt">' . esc_html( $text ) . '</p>';
+
+				$out .= '<p class="okcts-bc-excerpt">' . esc_html( $text ) . '</p>';
+
 			}
+
 		}
 
-		$out .= '<a class="okcts-beitrag-more" href="' . esc_url( $url ) . '">' . esc_html__( 'Read more', 'oikode-ct-suite' ) . ' →</a>';
+
+
+		if ( '' !== (string) $opts['read_more'] ) {
+
+			$out .= '<a class="okcts-bc-more" href="' . esc_url( $url ) . '">' . esc_html( (string) $opts['read_more'] )
+
+				. ' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>';
+
+		}
+
+
+
 		$out .= '</div></article>';
 
 		return $out;
+
 	}
 
-	/** Gruppenfarbe (CT information.color → Hex) des Beitrags, null wenn unbekannt. */
-	private static function beitrag_group_color( \WP_Post $beitrag ): ?string {
+
+
+	/**
+
+	 * Excerpt: manueller Auszug oder gekürzter Content.
+
+	 */
+
+	private static function beitrag_excerpt( \WP_Post $beitrag, int $words ): string {
+
+		$text = trim( (string) $beitrag->post_excerpt );
+
+		if ( '' !== $text ) {
+
+			return $text;
+
+		}
+
+		return wp_trim_words( wp_strip_all_tags( (string) $beitrag->post_content ), $words > 0 ? $words : 200, '…' );
+
+	}
+
+
+
+	/**
+
+	 * Gruppen-Meta des Beitrags: [name, slug, color(Hex|null)].
+
+	 *
+
+	 * @return array{name:string,slug:string,color:?string}
+
+	 */
+
+	public static function beitrag_group_meta( \WP_Post $beitrag ): array {
+
 		$terms = get_the_terms( $beitrag, \Oikode\CtSuite\Sync\PostSync::TAX );
+
 		if ( ! $terms || is_wp_error( $terms ) ) {
-			return null;
+
+			return [ 'name' => '', 'slug' => '', 'color' => null ];
+
 		}
-		$gid = (int) substr( (string) $terms[0]->slug, strlen( 'ct-group-' ) );
-		if ( ! $gid ) {
-			return null;
+
+		$slug  = (string) $terms[0]->slug;
+
+		$gid   = (int) substr( $slug, strlen( 'ct-group-' ) );
+
+		$color = $gid ? ( new \Oikode\CtSuite\Sync\GroupsRepository() )->color_for_group( $gid ) : null;
+
+		return [ 'name' => (string) $terms[0]->name, 'slug' => $slug, 'color' => $color ];
+
+	}
+
+
+
+	/**
+
+	 * Filter-Bar (GET-Formular): Gruppen-Dropdown, Suche, Sortierung.
+
+	 * Auto-Submit bei Änderung; okcts_page wird zurückgesetzt.
+
+	 *
+
+	 * @param array<int,string>               $fields  group|search|sort
+
+	 * @param array{group:string,search:string,order:string} $current
+
+	 */
+
+	private static function beitraege_filter_bar( array $fields, array $current ): string {
+
+		$out = '<form class="okcts-beitrag-filter" method="get" action="">';
+
+
+
+		// Bestehende GET-Parameter erhalten (Seite/Slug etc.), eigene + Seite überschreiben.
+
+		foreach ( (array) $_GET as $k => $v ) { // phpcs:ignore
+
+			$k = (string) $k;
+
+			if ( in_array( $k, [ 'okcts_group', 'okcts_s', 'okcts_order', 'okcts_page' ], true ) || ! is_scalar( $v ) ) {
+
+				continue;
+
+			}
+
+			$out .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( (string) $v ) . '">';
+
 		}
-		return ( new \Oikode\CtSuite\Sync\GroupsRepository() )->color_for_group( $gid );
+
+
+
+		if ( in_array( 'group', $fields, true ) ) {
+
+			$terms = get_terms( [ 'taxonomy' => \Oikode\CtSuite\Sync\PostSync::TAX, 'hide_empty' => true ] );
+
+			$out  .= '<label class="okcts-bf-field"><span class="screen-reader-text">' . esc_html__( 'Group', 'oikode-ct-suite' ) . '</span>'
+
+				. '<select name="okcts_group" onchange="this.form.submit()">'
+
+				. '<option value="">' . esc_html__( 'All groups', 'oikode-ct-suite' ) . '</option>';
+
+			foreach ( (array) $terms as $t ) {
+
+				if ( $t instanceof \WP_Term ) {
+
+					$out .= '<option value="' . esc_attr( $t->slug ) . '"' . selected( $current['group'], $t->slug, false ) . '>' . esc_html( $t->name ) . '</option>';
+
+				}
+
+			}
+
+			$out .= '</select></label>';
+
+		}
+
+
+
+		if ( in_array( 'search', $fields, true ) ) {
+
+			$out .= '<label class="okcts-bf-field okcts-bf-search"><span class="screen-reader-text">' . esc_html__( 'Search', 'oikode-ct-suite' ) . '</span>'
+
+				. '<input type="search" name="okcts_s" value="' . esc_attr( $current['search'] ) . '" placeholder="' . esc_attr__( 'Search…', 'oikode-ct-suite' ) . '">'
+
+				. '</label>';
+
+		}
+
+
+
+		if ( in_array( 'sort', $fields, true ) ) {
+
+			$out .= '<label class="okcts-bf-field"><span class="screen-reader-text">' . esc_html__( 'Sorting', 'oikode-ct-suite' ) . '</span>'
+
+				. '<select name="okcts_order" onchange="this.form.submit()">'
+
+				. '<option value="newest"' . selected( $current['order'], 'newest', false ) . '>' . esc_html__( 'Newest first', 'oikode-ct-suite' ) . '</option>'
+
+				. '<option value="oldest"' . selected( $current['order'], 'oldest', false ) . '>' . esc_html__( 'Oldest first', 'oikode-ct-suite' ) . '</option>'
+
+				. '</select></label>';
+
+		}
+
+
+
+		$out .= '<button type="submit" class="okcts-bf-submit">' . esc_html__( 'Apply', 'oikode-ct-suite' ) . '</button>';
+
+		$out .= '</form>';
+
+		return $out;
+
+	}
+
+
+
+	/** Nummerierte Pagination über ?okcts_page=N (kollidiert nicht mit WP-Pagination). */
+
+	private static function beitraege_pagination( int $page, int $pages ): string {
+
+		$links = paginate_links( [
+
+			'base'      => add_query_arg( 'okcts_page', '%#%' ),
+
+			'format'    => '',
+
+			'current'   => max( 1, $page ),
+
+			'total'     => $pages,
+
+			'type'      => 'array',
+
+			'prev_text' => '‹',
+
+			'next_text' => '›',
+
+		] );
+
+		if ( ! $links ) {
+
+			return '';
+
+		}
+
+		return '<nav class="okcts-beitraege-pagination" aria-label="' . esc_attr__( 'Posts pages', 'oikode-ct-suite' ) . '">'
+
+			. implode( '', array_map( static fn( $l ) => '<span class="okcts-page-item">' . $l . '</span>', $links ) )
+
+			. '</nav>';
+
+	}
+
+
+
+	/** Gruppenfarbe (CT information.color → Hex) des Beitrags, null wenn unbekannt. */
+
+	private static function beitrag_group_color( \WP_Post $beitrag ): ?string {
+
+		return self::beitrag_group_meta( $beitrag )['color'];
+
 	}
 
 	/**

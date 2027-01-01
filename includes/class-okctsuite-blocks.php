@@ -107,6 +107,8 @@ final class Blocks {
 				'tags'      => $this->tag_options(),
 				'presets'   => Presets::for_editor(),
 				'events'    => $this->event_options(),
+				'post_groups' => $this->post_group_options(),
+				'posts'     => $this->post_options(),
 				// Deaktivierte Module: Block bleibt registriert (kein
 				// Invalid-Block-Fehler), ist aber nicht einfügbar.
 				'modules'   => [
@@ -177,6 +179,17 @@ final class Blocks {
 			);
 		}
 
+		$post_script_path = OKCTS_DIR . 'assets/js/ok-ctsuite-post-blocks.js';
+		if ( is_readable( $post_script_path ) ) {
+			wp_register_script(
+				'ok-ctsuite-post-blocks',
+				OKCTS_URL . 'assets/js/ok-ctsuite-post-blocks.js',
+				[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'ok-ctsuite-block-ui', 'ok-ctsuite-carousel' ],
+				(string) filemtime( $post_script_path ),
+				false
+			);
+		}
+
 		// Editor-Übersetzungen: WP lädt {domain}-{locale}-{md5(src)}.json aus languages/.
 		foreach ( [
 			'ok-ctsuite-block-ui',
@@ -184,6 +197,7 @@ final class Blocks {
 			'ok-ctsuite-calendar-blocks',
 			'ok-ctsuite-grid-blocks',
 			'ok-ctsuite-extra-blocks',
+			'ok-ctsuite-post-blocks',
 		] as $ok_i18n_handle ) {
 			wp_set_script_translations( $ok_i18n_handle, 'oikode-ct-suite', OKCTS_DIR . 'languages' );
 		}
@@ -513,6 +527,104 @@ final class Blocks {
 			'editor_script'    => 'ok-ctsuite-extra-blocks',
 		] );
 
+		// ---------------------------------------------------------------
+		// Beitrags-Blöcke: Liste / Raster / Karussell / Einzel-Teaser.
+		// Gleiche Attribute, ein Render-Pfad ([okcts_beitraege]).
+		// ---------------------------------------------------------------
+		$bp_attrs = [
+			'limit'         => [ 'type' => 'number', 'default' => 6 ],
+			'style'         => [ 'type' => 'string', 'default' => 'card' ], // card | overlay | minimal
+			'columns'       => [ 'type' => 'number', 'default' => 3 ],
+			'group'         => [ 'type' => 'string', 'default' => '' ],   // ct_gruppe-Slugs (kommagetrennt)
+			'offset'        => [ 'type' => 'number', 'default' => 0 ],
+			'order'         => [ 'type' => 'string', 'default' => 'newest' ],
+			'show_image'    => [ 'type' => 'boolean', 'default' => true ],
+			'image_ratio'   => [ 'type' => 'string', 'default' => '16x9' ],
+			'show_date'     => [ 'type' => 'boolean', 'default' => true ],
+			'show_group'    => [ 'type' => 'boolean', 'default' => true ],
+			'show_excerpt'  => [ 'type' => 'boolean', 'default' => true ],
+			'excerpt_words' => [ 'type' => 'number', 'default' => 25 ],
+			'read_more'     => [ 'type' => 'string', 'default' => '1' ],
+			'title_tag'     => [ 'type' => 'string', 'default' => 'h3' ],
+			'filter_group'  => [ 'type' => 'boolean', 'default' => false ],
+			'filter_search' => [ 'type' => 'boolean', 'default' => false ],
+			'filter_sort'   => [ 'type' => 'boolean', 'default' => false ],
+			'pagination'    => [ 'type' => 'boolean', 'default' => false ],
+			'heading'       => [ 'type' => 'string', 'default' => '' ],
+			'show_archive_link' => [ 'type' => 'boolean', 'default' => false ],
+			'color_mode'    => [ 'type' => 'string', 'default' => '' ], // '' | theme | group
+			'color_primary' => [ 'type' => 'string', 'default' => '' ],
+			'radius'        => [ 'type' => 'number', 'default' => 0 ],
+			'gap'           => [ 'type' => 'number', 'default' => 0 ],
+			'class'         => [ 'type' => 'string', 'default' => '' ],
+		];
+
+		register_block_type( 'oikode-ct-suite/beitraege-list', [
+			'api_version'      => 3,
+			'example'          => [ 'attributes' => [ 'limit' => 4 ] ],
+			'title'            => esc_html__( 'ChurchTools: Posts list', 'oikode-ct-suite' ),
+			'icon'             => 'excerpt-view',
+			'category'         => 'oikode-ct',
+			'supports'         => [ 'html' => false, 'customClassName' => true, 'anchor' => true ],
+			'attributes'       => $bp_attrs,
+			'render_callback'  => [ $this, 'render_beitraege_list' ],
+			'editor_script'    => 'ok-ctsuite-post-blocks',
+		] );
+
+		register_block_type( 'oikode-ct-suite/beitraege-grid', [
+			'api_version'      => 3,
+			'example'          => [ 'attributes' => [ 'limit' => 6, 'columns' => 3 ] ],
+			'title'            => esc_html__( 'ChurchTools: Posts grid', 'oikode-ct-suite' ),
+			'icon'             => 'grid-view',
+			'category'         => 'oikode-ct',
+			'supports'         => [ 'html' => false, 'customClassName' => true, 'anchor' => true ],
+			'attributes'       => $bp_attrs,
+			'render_callback'  => [ $this, 'render_beitraege_grid' ],
+			'editor_script'    => 'ok-ctsuite-post-blocks',
+		] );
+
+		$bp_carousel_attrs                      = $bp_attrs;
+		$bp_carousel_attrs['carousel_autoplay'] = [ 'type' => 'number', 'default' => 0 ];
+
+		register_block_type( 'oikode-ct-suite/beitraege-carousel', [
+			'api_version'      => 3,
+			'example'          => [ 'attributes' => [ 'limit' => 6, 'columns' => 3 ] ],
+			'title'            => esc_html__( 'ChurchTools: Posts carousel', 'oikode-ct-suite' ),
+			'icon'             => 'slides',
+			'category'         => 'oikode-ct',
+			'supports'         => [ 'html' => false, 'customClassName' => true, 'anchor' => true ],
+			'attributes'       => $bp_carousel_attrs,
+			'render_callback'  => [ $this, 'render_beitraege_carousel' ],
+			'editor_script'    => 'ok-ctsuite-post-blocks',
+		] );
+
+		register_block_type( 'oikode-ct-suite/beitrag', [
+			'api_version'      => 3,
+			'example'          => [ 'attributes' => [ 'id' => 0 ] ],
+			'title'            => esc_html__( 'ChurchTools: Post', 'oikode-ct-suite' ),
+			'icon'             => 'media-text',
+			'category'         => 'oikode-ct',
+			'supports'         => [ 'html' => false, 'customClassName' => true, 'anchor' => true ],
+			'attributes'       => [
+				'id'            => [ 'type' => 'number', 'default' => 0 ], // 0 = neuester
+				'group'         => [ 'type' => 'string', 'default' => '' ],
+				'style'         => [ 'type' => 'string', 'default' => 'card' ], // card | overlay
+				'image_ratio'   => [ 'type' => 'string', 'default' => 'original' ],
+				'show_date'     => [ 'type' => 'boolean', 'default' => true ],
+				'show_group'    => [ 'type' => 'boolean', 'default' => true ],
+				'show_excerpt'  => [ 'type' => 'boolean', 'default' => true ],
+				'excerpt_words' => [ 'type' => 'number', 'default' => 40 ],
+				'read_more'     => [ 'type' => 'string', 'default' => '1' ],
+				'title_tag'     => [ 'type' => 'string', 'default' => 'h2' ],
+				'color_mode'    => [ 'type' => 'string', 'default' => '' ],
+				'color_primary' => [ 'type' => 'string', 'default' => '' ],
+				'radius'        => [ 'type' => 'number', 'default' => 0 ],
+				'class'         => [ 'type' => 'string', 'default' => '' ],
+			],
+			'render_callback'  => [ $this, 'render_beitrag' ],
+			'editor_script'    => 'ok-ctsuite-post-blocks',
+		] );
+
 	}
 
 	public function register_category( array $categories ): array {
@@ -784,6 +896,137 @@ final class Blocks {
 			Logger::error( 'block_render', 'Preset-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
 			return '';
 		}
+	}
+
+	/** Beitragsliste → [okcts_beitraege layout="list"]. */
+	public function render_beitraege_list( array $attributes ): string {
+		return $this->render_beitraege( $attributes, 'list' );
+	}
+
+	/** Beitragsraster → [okcts_beitraege layout="grid"]. */
+	public function render_beitraege_grid( array $attributes ): string {
+		return $this->render_beitraege( $attributes, 'grid' );
+	}
+
+	/** Beitragskarussell → [okcts_beitraege layout="carousel"]. */
+	public function render_beitraege_carousel( array $attributes ): string {
+		return $this->render_beitraege( $attributes, 'carousel' );
+	}
+
+	/** Einzel-Teaser → [okcts_beitrag]. */
+	public function render_beitrag( array $attributes ): string {
+		try {
+			return do_shortcode( '[okcts_beitrag' . self::atts_string( [
+				'id'            => (int) ( $attributes['id'] ?? 0 ),
+				'group'         => (string) ( $attributes['group'] ?? '' ),
+				'style'         => (string) ( $attributes['style'] ?? 'card' ),
+				'image_ratio'   => (string) ( $attributes['image_ratio'] ?? 'original' ),
+				'show_date'     => ! empty( $attributes['show_date'] ) ? '1' : '0',
+				'show_group'    => ! empty( $attributes['show_group'] ) ? '1' : '0',
+				'show_excerpt'  => ! empty( $attributes['show_excerpt'] ) ? '1' : '0',
+				'excerpt_words' => (int) ( $attributes['excerpt_words'] ?? 40 ),
+				'read_more'     => (string) ( $attributes['read_more'] ?? '1' ),
+				'title_tag'     => (string) ( $attributes['title_tag'] ?? 'h2' ),
+				'color_mode'    => (string) ( $attributes['color_mode'] ?? '' ),
+				'color_primary' => (string) ( $attributes['color_primary'] ?? '' ),
+				'radius'        => (int) ( $attributes['radius'] ?? 0 ),
+				'class'         => (string) ( $attributes['class'] ?? '' ),
+			] ) . ']' );
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Beitrag-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '';
+		}
+	}
+
+	/** Gemeinsamer Render-Pfad der drei Beitrags-Blöcke. */
+	private function render_beitraege( array $attributes, string $layout ): string {
+		try {
+			$filter = [];
+			foreach ( [ 'group' => 'filter_group', 'search' => 'filter_search', 'sort' => 'filter_sort' ] as $name => $attr ) {
+				if ( ! empty( $attributes[ $attr ] ) ) {
+					$filter[] = $name;
+				}
+			}
+			return do_shortcode( '[okcts_beitraege' . self::atts_string( [
+				'layout'            => $layout,
+				'limit'             => (int) ( $attributes['limit'] ?? 6 ),
+				'style'             => (string) ( $attributes['style'] ?? 'card' ),
+				'columns'           => (int) ( $attributes['columns'] ?? 3 ),
+				'group'             => (string) ( $attributes['group'] ?? '' ),
+				'offset'            => (int) ( $attributes['offset'] ?? 0 ),
+				'order'             => (string) ( $attributes['order'] ?? 'newest' ),
+				'show_image'        => ! empty( $attributes['show_image'] ) ? '1' : '0',
+				'image_ratio'       => (string) ( $attributes['image_ratio'] ?? '16x9' ),
+				'show_date'         => ! empty( $attributes['show_date'] ) ? '1' : '0',
+				'show_group'        => ! empty( $attributes['show_group'] ) ? '1' : '0',
+				'show_excerpt'      => ! empty( $attributes['show_excerpt'] ) ? '1' : '0',
+				'excerpt_words'     => (int) ( $attributes['excerpt_words'] ?? 25 ),
+				'read_more'         => (string) ( $attributes['read_more'] ?? '1' ),
+				'title_tag'         => (string) ( $attributes['title_tag'] ?? 'h3' ),
+				'filter'            => implode( ',', $filter ),
+				'pagination'        => ! empty( $attributes['pagination'] ) ? '1' : '0',
+				'heading'           => (string) ( $attributes['heading'] ?? '' ),
+				'show_archive_link' => ! empty( $attributes['show_archive_link'] ) ? '1' : '0',
+				'carousel_autoplay' => (int) ( $attributes['carousel_autoplay'] ?? 0 ),
+				'color_mode'        => (string) ( $attributes['color_mode'] ?? '' ),
+				'color_primary'     => (string) ( $attributes['color_primary'] ?? '' ),
+				'radius'            => (int) ( $attributes['radius'] ?? 0 ),
+				'gap'               => (int) ( $attributes['gap'] ?? 0 ),
+				'class'             => (string) ( $attributes['class'] ?? '' ),
+			] ) . ']' );
+		} catch ( \Throwable $e ) {
+			Logger::error( 'block_render', 'Beitrags-Block-Render fehlgeschlagen', [ 'error' => $e->getMessage() ] );
+			return '';
+		}
+	}
+
+	/**
+	 * Attribut-Map → ` key="value"`-String für den Shortcode.
+	 * Leere Werte werden weggelassen.
+	 *
+	 * @param array<string,string|int> $atts
+	 */
+	private static function atts_string( array $atts ): string {
+		$out = '';
+		foreach ( $atts as $k => $v ) {
+			$v = (string) $v;
+			if ( '' === $v ) {
+				continue;
+			}
+			$out .= ' ' . $k . '="' . esc_attr( $v ) . '"';
+		}
+		return $out;
+	}
+
+	/** ct_gruppe-Terme als Optionen für die Gruppen-Checkboxen. */
+	private function post_group_options(): array {
+		$terms = get_terms( [ 'taxonomy' => \Oikode\CtSuite\Sync\PostSync::TAX, 'hide_empty' => false ] );
+		$out   = [];
+		foreach ( (array) $terms as $t ) {
+			if ( $t instanceof \WP_Term ) {
+				$out[] = [ 'value' => (string) $t->slug, 'label' => (string) $t->name ];
+			}
+		}
+		return $out;
+	}
+
+	/** ct_beitrag-Posts als Optionen für den Beitrag-Block (id=0 = neuester). */
+	private function post_options(): array {
+		$posts = get_posts( [
+			'post_type'      => \Oikode\CtSuite\Sync\PostSync::CPT,
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		] );
+		$out   = [];
+		foreach ( (array) $posts as $p ) {
+			$out[] = [
+				'id'    => (int) $p->ID,
+				'label' => get_the_date( 'd.m.Y', $p ) . ' – ' . (string) $p->post_title,
+			];
+		}
+		return $out;
 	}
 
 	public function render_carousel_events( array $attributes ): string {

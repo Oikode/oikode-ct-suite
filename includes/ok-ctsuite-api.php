@@ -90,6 +90,51 @@ if ( ! function_exists( 'okcts_get_upcoming_events' ) ) {
 	}
 }
 
+if ( ! function_exists( 'okcts_get_post_groups' ) ) {
+	/**
+	 * ct_gruppe-Terme für Auswahlfelder (Beitrags-Gruppen).
+	 *
+	 * @return array<int, array{slug:string, name:string}>
+	 */
+	function okcts_get_post_groups(): array {
+		$out = [];
+		foreach ( (array) get_terms( [
+			'taxonomy'   => \Oikode\CtSuite\Sync\PostSync::TAX,
+			'hide_empty' => false,
+		] ) as $t ) {
+			if ( $t instanceof \WP_Term ) {
+				$out[] = [ 'slug' => (string) $t->slug, 'name' => (string) $t->name ];
+			}
+		}
+		return $out;
+	}
+}
+
+if ( ! function_exists( 'okcts_get_posts' ) ) {
+	/**
+	 * Synchronisierte CT-Beiträge für Auswahlfelder.
+	 *
+	 * @return array<int, array{id:int, label:string}>
+	 */
+	function okcts_get_posts( int $limit = 100 ): array {
+		$posts = get_posts( [
+			'post_type'      => \Oikode\CtSuite\Sync\PostSync::CPT,
+			'post_status'    => 'publish',
+			'posts_per_page' => $limit,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		] );
+		$out   = [];
+		foreach ( (array) $posts as $p ) {
+			$out[] = [
+				'id'    => (int) $p->ID,
+				'label' => sprintf( '%s – %s', get_the_date( 'd.m.Y', $p ), (string) $p->post_title ),
+			];
+		}
+		return $out;
+	}
+}
+
 if ( ! function_exists( 'okcts_get_presets' ) ) {
 	/**
 	 * Gespeicherte Shortcode-Presets für Auswahlfelder.

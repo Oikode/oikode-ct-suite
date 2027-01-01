@@ -2506,290 +2506,590 @@ body.okcts-modal-open {
 	opacity: 0.5;
 }
 
-/* ==========================================================================
-   CT-Beiträge (okcts_beitraege / ct_beitrag-Archiv)
-   ========================================================================== */
+/* ==========================================================================
+   CT-Beiträge — moderne Karten-Styles
+   Karten-Styles:  card | overlay | minimal   (.okcts-bc-<style>)
+   Layouts:        grid | list | carousel     (.okcts-beitraege-<layout>)
+   Varianten:      .okcts-bc-list, .okcts-bc-single
+   Variablen:      --okcts-accent, --okcts-radius, --okcts-bp-cols,
+                   --okcts-bp-gap, --okcts-per-view (Karussell),
+                   --okcts-bgroup (Gruppenfarbe je Karte)
+   ========================================================================== */
+
+.okcts-beitraege-wrap {
+	margin: 0 0 1.5em;
+}
+
+.okcts-beitraege-heading {
+	margin: 0 0 1em;
+	font-size: 1.5em;
+	line-height: 1.3;
+}
+
+/* -- Filter-Bar ------------------------------------------------------------ */
+
+.okcts-beitrag-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+	margin: 0 0 1.4em;
+}
+
+.okcts-beitrag-filter .okcts-bf-field {
+	display: inline-flex;
+}
+
+.okcts-beitrag-filter select,
+.okcts-beitrag-filter input[type="search"] {
+	appearance: auto;
+	padding: 8px 34px 8px 14px;
+	border: 1px solid rgba(100, 116, 139, 0.35);
+	border-radius: var(--okcts-radius, 10px);
+	background-color: #fff;
+	font: inherit;
+	font-size: 0.875em;
+	line-height: 1.5;
+	color: inherit;
+	min-height: 40px;
+	max-width: 100%;
+}
+
+.okcts-beitrag-filter input[type="search"] {
+	padding-right: 14px;
+	min-width: 220px;
+}
+
+.okcts-beitrag-filter select {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	-webkit-appearance: none;
+	appearance: none;
+	padding-right: 34px;
+}
+
+.okcts-beitrag-filter select:focus,
+.okcts-beitrag-filter input[type="search"]:focus {
+	outline: 2px solid var(--okcts-accent, #2563eb);
+	outline-offset: -1px;
+	border-color: var(--okcts-accent, #2563eb);
+}
+
+.okcts-beitrag-filter .okcts-bf-submit {
+	padding: 8px 18px;
+	min-height: 40px;
+	border: 0;
+	border-radius: var(--okcts-radius, 10px);
+	background: var(--okcts-accent, #2563eb);
+	color: #fff;
+	font: inherit;
+	font-size: 0.875em;
+	cursor: pointer;
+}
+
+/* -- Listen-Anordnungen ----------------------------------------------------- */
+
+.okcts-beitraege {
+	margin: 0;
+}
+
+.okcts-beitraege-grid {
+	display: grid;
+	grid-template-columns: repeat(var(--okcts-bp-cols, 3), minmax(0, 1fr));
+	gap: var(--okcts-bp-gap, 28px);
+}
+
+.okcts-beitraege-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--okcts-bp-gap, 22px);
+}
+
+/* -- Karte: Basis ----------------------------------------------------------- */
+
+.okcts-bc {
+	position: relative;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.okcts-bc-media {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	border-radius: var(--okcts-radius, 14px);
+	background: rgba(100, 116, 139, 0.12);
+}
+
+.okcts-bc-media img {
+	display: block;
+	width: 100%;
+	height: auto;
+	transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.okcts-bc-media.okcts-ratio-16x9 { aspect-ratio: 16 / 9; }
+.okcts-bc-media.okcts-ratio-4x3  { aspect-ratio: 4 / 3; }
+.okcts-bc-media.okcts-ratio-1x1  { aspect-ratio: 1 / 1; }
+
+.okcts-bc-media[class*="okcts-ratio"] img {
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Gruppen-Chip auf dem Bild (oben links) */
+.okcts-bc-chip {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	z-index: 2;
+	display: inline-block;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: var(--okcts-bgroup, var(--okcts-accent, #2563eb));
+	color: #fff;
+	font-size: 0.72em;
+	font-weight: 600;
+	line-height: 1.5;
+	letter-spacing: 0.02em;
+}
+
+.okcts-bc-body {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	padding-top: 16px;
+}
+
+.okcts-bc-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 14px;
+	margin-bottom: 8px;
+	font-size: 0.8em;
+	color: rgba(100, 116, 139, 0.95);
+}
+
+.okcts-bc-meta-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.okcts-bc-meta-item svg {
+	flex: none;
+	opacity: 0.7;
+}
+
+.okcts-bc-meta-group {
+	color: var(--okcts-bgroup, var(--okcts-accent, #2563eb));
+	font-weight: 600;
+}
+
+.okcts-bc-meta-group svg {
+	opacity: 1;
+}
+
+.okcts-bc-title {
+	margin: 0 0 6px;
+	font-size: 1.15em;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.okcts-bc-title a {
+	color: inherit;
+	text-decoration: none;
+	transition: color 0.2s;
+}
+
+.okcts-bc-title a:hover {
+	color: var(--okcts-bgroup, var(--okcts-accent, #2563eb));
+}
+
+.okcts-bc-excerpt {
+	margin: 0 0 12px;
+	font-size: 0.92em;
+	line-height: 1.6;
+	color: rgba(71, 85, 105, 0.9);
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.okcts-bc-more {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: auto;
+	font-size: 0.88em;
+	font-weight: 600;
+	color: var(--okcts-bgroup, var(--okcts-accent, #2563eb));
+	text-decoration: none;
+}
+
+.okcts-bc-more svg {
+	transition: transform 0.25s;
+}
+
+.okcts-bc-more:hover {
+	text-decoration: underline;
+}
+
+.okcts-bc-more:hover svg {
+	transform: translateX(3px);
+}
+
+/* -- Karte: card (Bild oben, Hover-Lift) ------------------------------------ */
+
+.okcts-bc-card {
+	transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.okcts-bc-card:hover .okcts-bc-media img {
+	transform: scale(1.06);
+}
+
+/* -- Karte: overlay (Text auf Bild, Gradient) -------------------------------- */
+
+.okcts-bc-overlay {
+	border-radius: var(--okcts-radius, 14px);
+	overflow: hidden;
+	min-height: 300px;
+	justify-content: flex-end;
+}
+
+.okcts-bc-overlay .okcts-bc-media {
+	position: absolute;
+	inset: 0;
+	border-radius: 0;
+}
+
+.okcts-bc-overlay .okcts-bc-media img {
+	height: 100%;
+	object-fit: cover;
+}
+
+.okcts-bc-overlay .okcts-bc-media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to top, rgba(15, 23, 42, 0.82) 0%, rgba(15, 23, 42, 0.35) 45%, rgba(15, 23, 42, 0) 70%);
+}
+
+.okcts-bc-overlay .okcts-bc-body {
+	position: relative;
+	z-index: 1;
+	padding: 22px;
+	justify-content: flex-end;
+}
+
+.okcts-bc-overlay .okcts-bc-title,
+.okcts-bc-overlay .okcts-bc-title a {
+	color: #fff;
+}
+
+.okcts-bc-overlay .okcts-bc-title a:hover {
+	color: #fff;
+	opacity: 0.85;
+}
+
+.okcts-bc-overlay .okcts-bc-meta {
+	color: rgba(255, 255, 255, 0.85);
+}
+
+.okcts-bc-overlay .okcts-bc-meta-group {
+	color: #fff;
+}
+
+.okcts-bc-overlay .okcts-bc-excerpt {
+	color: rgba(255, 255, 255, 0.8);
+	-webkit-line-clamp: 2;
+}
+
+.okcts-bc-overlay .okcts-bc-more {
+	color: #fff;
+}
+
+.okcts-bc-overlay:hover .okcts-bc-media img {
+	transform: scale(1.06);
+}
+
+/* -- Karte: minimal (ohne Bild) ---------------------------------------------- */
+
+.okcts-bc-minimal {
+	padding: 20px 22px;
+	border-radius: var(--okcts-radius, 14px);
+	background: rgba(100, 116, 139, 0.07);
+	border-top: 3px solid var(--okcts-bgroup, var(--okcts-accent, #2563eb));
+}
+
+.okcts-bc-minimal .okcts-bc-body {
+	padding-top: 0;
+}
+
+/* -- Variante: list (Zeile, Bild links) -------------------------------------- */
+
+.okcts-bc-list {
+	flex-direction: row;
+	align-items: stretch;
+	gap: 0 22px;
+}
+
+.okcts-bc-list .okcts-bc-media {
+	flex: 0 0 34%;
+	max-width: 280px;
+	align-self: flex-start;
+}
+
+.okcts-bc-list .okcts-bc-body {
+	padding-top: 4px;
+}
+
+.okcts-bc-list .okcts-bc-title {
+	font-size: 1.05em;
+}
+
+.okcts-bc-list .okcts-bc-excerpt {
+	-webkit-line-clamp: 2;
+}
+
+/* -- Variante: single (Featured-Teaser, Bild links groß) ---------------------- */
+
+.okcts-bc-single {
+	flex-direction: row;
+	align-items: stretch;
+	gap: 0 32px;
+}
+
+.okcts-bc-single .okcts-bc-media {
+	flex: 0 0 45%;
+}
+
+.okcts-bc-single .okcts-bc-body {
+	justify-content: center;
+	padding: 8px 0;
+}
+
+.okcts-bc-single .okcts-bc-title {
+	font-size: 1.6em;
+	line-height: 1.25;
+}
+
+.okcts-bc-single .okcts-bc-excerpt {
+	font-size: 1em;
+	-webkit-line-clamp: 4;
+}
+
+.okcts-bc-single .okcts-bc-more {
+	margin-top: 8px;
+	padding: 10px 22px;
+	border-radius: 999px;
+	background: var(--okcts-bgroup, var(--okcts-accent, #2563eb));
+	color: #fff;
+}
+
+.okcts-bc-single .okcts-bc-more:hover {
+	text-decoration: none;
+	opacity: 0.9;
+}
+
+/* Einzelkarte im overlay-Style: höher */
+.okcts-beitrag-wrap .okcts-bc-overlay.okcts-bc-single {
+	min-height: 380px;
+}
+
+/* -- Pagination -------------------------------------------------------------- */
+
+.okcts-beitraege-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px;
+	margin-top: 2em;
+}
+
+.okcts-beitraege-pagination .okcts-page-item .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 38px;
+	height: 38px;
+	padding: 0 10px;
+	border: 1px solid rgba(100, 116, 139, 0.3);
+	border-radius: var(--okcts-radius, 10px);
+	color: inherit;
+	text-decoration: none;
+	font-size: 0.9em;
+	transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.okcts-beitraege-pagination .okcts-page-item a.page-numbers:hover {
+	border-color: var(--okcts-accent, #2563eb);
+	color: var(--okcts-accent, #2563eb);
+}
+
+.okcts-beitraege-pagination .okcts-page-item .page-numbers.current {
+	background: var(--okcts-accent, #2563eb);
+	border-color: var(--okcts-accent, #2563eb);
+	color: #fff;
+}
+
+.okcts-beitraege-pagination .okcts-page-item .page-numbers.dots {
+	border: 0;
+}
+
+/* -- Leere Ausgabe + Archiv-Link ---------------------------------------------- */
+
+.okcts-beitraege-empty {
+	margin: 0;
+	padding: 28px 22px;
+	border-radius: var(--okcts-radius, 14px);
+	background: rgba(100, 116, 139, 0.07);
+	color: rgba(71, 85, 105, 0.9);
+	text-align: center;
+}
+
+.okcts-beitraege-archivelink {
+	margin: 1.4em 0 0;
+	text-align: center;
+}
+
+.okcts-beitraege-archivelink a {
+	font-weight: 600;
+	color: var(--okcts-accent, #2563eb);
+	text-decoration: none;
+}
+
+.okcts-beitraege-archivelink a:hover {
+	text-decoration: underline;
+}
+
+/* -- Karussell-Integration ----------------------------------------------------- */
+
+.okcts-beitraege-carousel .okcts-carousel-slide {
+	display: flex;
+}
+
+.okcts-beitraege-carousel .okcts-bc {
+	flex: 1;
+	height: 100%;
+}
+
+.okcts-beitraege-carousel .okcts-bc-overlay {
+	min-height: 280px;
+}
+
+/* -- Responsive ----------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+	.okcts-beitraege-grid {
+		grid-template-columns: repeat(min(var(--okcts-bp-cols, 3), 2), minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.okcts-beitraege-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.okcts-bc-list,
+	.okcts-bc-single {
+		flex-direction: column;
+	}
+
+	.okcts-bc-list .okcts-bc-media,
+	.okcts-bc-single .okcts-bc-media {
+		flex: none;
+		max-width: none;
+		margin-bottom: 14px;
+	}
+
+	.okcts-bc-single .okcts-bc-media {
+		aspect-ratio: 16 / 9;
+	}
+
+	.okcts-beitrag-filter input[type="search"] {
+		min-width: 0;
+		flex: 1;
+	}
+}
 
-/* ==========================================================================
-   CT-Beiträge (ct_beitrag): Liste/Grid/Karussell + Single.
-   Optik orientiert am Core-Query-Loop/„Beitrags-Liste"-Block: keine
-   Karten-Umrahmung, Theme-Typografie, dezente Meta-Zeile, Theme-Linkfarbe.
-   Variablen: --okcts-accent, --okcts-radius (Bild-Ecken),
-   --okcts-beitraege-cols, --okcts-per-view.
-   ========================================================================== */
-
-.okcts-beitraege {
-	margin: 0;
-}
-
-/* -- Einzelbeitrag im Loop ----------------------------------------------- */
-
-.okcts-beitrag-card {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-}
-
-/* Ganzer Eintrag klickbar (Stretched Link über den Titel-Link). */
-.okcts-beitrag-title a::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: 1;
-}
-
-.okcts-beitrag-image {
-	display: block;
-	overflow: hidden;
-	border-radius: var(--okcts-radius, 0px);
-	aspect-ratio: 16 / 9;
-	background: #f3f4f6;
-}
-
-.okcts-beitrag-image img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	display: block;
-}
-
-.okcts-beitrag-body {
-	padding: 14px 0 0;
-	display: flex;
-	flex-direction: column;
-	flex: 1;
-}
-
-/* Meta-Zeile: Datum + Gruppe als schlichter Text mit Trennpunkt (Core-Look). */
-.okcts-beitrag-meta {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 6px;
-	font-size: 0.8125rem;
-	color: #6b7280;
-	margin-bottom: 4px;
-}
-
-.okcts-beitrag-group {
-	font-weight: 600;
-	color: var(--okcts-accent, inherit);
-}
-
-.okcts-beitrag-group::before {
-	content: "·";
-	margin-right: 6px;
-	font-weight: 400;
-	color: #9ca3af;
-}
-
-.okcts-beitrag-title {
-	margin: 0 0 8px;
-	font-size: 1.375rem;
-	font-weight: 600;
-	line-height: 1.3;
-}
-
-.okcts-beitrag-title a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.okcts-beitrag-title a:hover {
-	color: var(--okcts-accent, inherit);
-	text-decoration: underline;
-}
-
-.okcts-beitrag-excerpt {
-	margin: 0 0 12px;
-	font-size: 0.9688rem;
-	line-height: 1.6;
-	color: inherit;
-	flex: 1;
-	display: -webkit-box;
-	-webkit-line-clamp: 3;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.okcts-beitrag-more {
-	position: relative;
-	z-index: 2;
-	display: inline-block;
-	font-size: 0.9063rem;
-	font-weight: 500;
-	color: var(--okcts-accent, inherit);
-	text-decoration: underline;
-	text-underline-offset: 3px;
-	margin-top: auto;
-}
-
-/* -- Grid --------------------------------------------------------------- */
-
-.okcts-beitraege-grid {
-	display: grid;
-	grid-template-columns: repeat(var(--okcts-beitraege-cols, 3), minmax(0, 1fr));
-	column-gap: 32px;
-	row-gap: 40px;
-}
-
-/* -- Liste: volle Breite, Einträge untereinander (Core-Listenansicht) ------ */
-
-.okcts-beitraege-list {
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
-}
-
-/* Karten-Zeilen wie die Event-Liste: farbige Datums-Box links (CT-
-   Gruppenfarbe via --okcts-date-bg), Inhalt rechts. */
-.okcts-beitraege-list .okcts-beitrag-card {
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	gap: 18px;
-	padding: 18px 20px;
-	background: var(--okcts-bg, #ffffff);
-	border: 1px solid #e5e7eb;
-	border-radius: var(--okcts-radius, 12px);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-	transition: all 0.2s ease;
-}
-
-.okcts-beitraege-list .okcts-beitrag-card:hover {
-	border-color: var(--okcts-accent, #d1d5db);
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-	transform: translateY(-1px);
-}
-
-.okcts-beitraege-list .okcts-beitrag-image {
-	display: none;
-}
-
-/* Datums-Box (Gruppenfarbe, Fallback: Akzent-Gradient wie bei Events). */
-.okcts-beitrag-date {
-	position: relative;
-	z-index: 2;
-	flex-shrink: 0;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	width: 80px;
-	min-width: 80px;
-	padding: 8px 6px;
-	background: var(--okcts-date-bg,
-		var(--okcts-accent,
-			var(--wp--preset--color--primary,
-				var(--wp--preset--color--contrast, #1f2937))));
-	color: #ffffff;
-	border-radius: var(--okcts-radius, 12px);
-	text-align: center;
-	font-weight: 600;
-	text-decoration: none;
-}
-
-.okcts-beitrag-date .okcts-date-day {
-	font-size: 24px;
-	line-height: 1;
-}
-
-.okcts-beitrag-date .okcts-date-month {
-	font-size: 10.5px;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
-	opacity: 0.9;
-	margin-top: 3px;
-}
-
-.okcts-beitraege-list .okcts-beitrag-body {
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	flex: 1;
-}
-
-.okcts-beitraege-list .okcts-beitrag-meta {
-	margin-bottom: 6px;
-}
-
-.okcts-beitraege-list .okcts-beitrag-title {
-	margin: 0 0 6px;
-	font-size: 1.125rem;
-	font-weight: 600;
-}
-
-.okcts-beitraege-list .okcts-beitrag-excerpt {
-	-webkit-line-clamp: 2;
-	margin: 0 0 8px;
-	font-size: 0.9063rem;
-	color: #6b7280;
-}
-
-/* -- Karussell ------------------------------------------------------------ */
-
-.okcts-beitraege-carousel .okcts-beitrag-card {
-	height: 100%;
-}
-
-/* -- Single / Archiv ------------------------------------------------------- */
+/* ---------------------------------------------------------------------------
+   Beitrag: Einzelansicht + verwandte Beiträge (Templates)
+--------------------------------------------------------------------------- */
 
 .okcts-beitrag-single-wrap {
-	max-width: 1100px;
-	margin: 0 auto;
-	padding: 24px 16px;
+	max-width: 860px;
 }
 
-.okcts-beitraege-headline {
-	margin: 0 0 24px;
+.okcts-beitrag-single-header {
+	margin-bottom: 24px;
 }
 
-.okcts-beitrag-single {
-	max-width: 720px;
-	margin: 0 auto;
+.okcts-beitrag-single-header .okcts-bc-meta {
+	margin-bottom: 12px;
 }
 
 .okcts-beitrag-single-title {
-	margin: 8px 0 24px;
-	line-height: 1.25;
+	font-size: 2rem;
+	line-height: 1.2;
+	margin: 0 0 8px;
 }
 
 .okcts-beitrag-single-content {
-	font-size: 1.0625rem;
+	font-size: 1.05rem;
 	line-height: 1.7;
 }
 
+.okcts-beitrag-single-content img {
+	border-radius: 10px;
+	height: auto;
+}
+
 .okcts-beitrag-single-footer {
-	margin-top: 40px;
+	margin-top: 32px;
 	padding-top: 20px;
-	border-top: 1px solid #e5e7eb;
+	border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .okcts-beitrag-back {
-	font-weight: 500;
-	color: var(--okcts-accent, inherit);
+	font-weight: 600;
+	color: var(--okcts-accent, #2563eb);
+	text-decoration: none;
 }
 
 .okcts-beitrag-back:hover {
 	text-decoration: underline;
 }
 
-/* -- Responsive ------------------------------------------------------------ */
+.okcts-beitrag-related {
+	margin-top: 48px;
+	padding-top: 28px;
+	border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
 
-@media (max-width: 768px) {
-	.okcts-beitraege-grid {
+.okcts-beitrag-related .okcts-beitraege-heading {
+	font-size: 1.25rem;
+	margin-bottom: 18px;
+}
+
+@media (max-width: 900px) {
+	.okcts-beitrag-related .okcts-beitraege-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.okcts-beitrag-related .okcts-beitraege-grid {
 		grid-template-columns: 1fr;
-		row-gap: 36px;
 	}
-	.okcts-beitraege-list .okcts-beitrag-card {
-		gap: 12px;
-		padding: 14px;
-	}
-	.okcts-beitrag-date {
-		width: 64px;
-		min-width: 64px;
-	}
-	.okcts-beitrag-date .okcts-date-day {
-		font-size: 20px;
+
+	.okcts-beitrag-single-title {
+		font-size: 1.55rem;
 	}
 }
