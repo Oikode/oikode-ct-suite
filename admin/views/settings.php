@@ -205,12 +205,6 @@ $ok_page_desc  = __( 'Configuration of the ChurchTools connection and general op
 					'text'   => __( 'There are still %d agendas stored (including items and songs). Deleting removes all of them; a new sync can restore everything. Keeping leaves everything unchanged.', 'oikode-ct-suite' ),
 					'delete' => __( 'Permanently delete agenda data', 'oikode-ct-suite' ),
 				],
-				'posts'  => [
-					'count'  => ( new \Oikode\CtSuite\Sync\CtPostsRepository() )->count_total(),
-					/* translators: %d: Anzahl importierter Beiträge */
-					'text'   => __( 'There are still %d imported posts. Deleting permanently removes the WordPress posts (images remain in the media library); a new sync can restore everything. Keeping leaves everything unchanged.', 'oikode-ct-suite' ),
-					'delete' => __( 'Permanently delete posts', 'oikode-ct-suite' ),
-				],
 			];
 			if ( isset( $ok_ask_info[ $ok_ask ] ) && $ok_ask_info[ $ok_ask ]['count'] > 0 ) :
 				?>
@@ -273,15 +267,6 @@ $ok_page_desc  = __( 'Configuration of the ChurchTools connection and general op
 									<label style="display:inline-flex;align-items:center;gap:8px;">
 										<input type="checkbox" id="agenda_enabled" name="agenda_enabled" value="1" <?php checked( ! empty( $ok_ms['agenda_enabled'] ) ); ?>>
 										<?php esc_html_e( 'Sync agendas and songs', 'oikode-ct-suite' ); ?>
-									</label>
-								</td>
-							</tr>
-							<tr>
-								<th scope="row"><label for="posts_enabled"><?php esc_html_e( 'Posts', 'oikode-ct-suite' ); ?></label></th>
-								<td>
-									<label style="display:inline-flex;align-items:center;gap:8px;">
-										<input type="checkbox" id="posts_enabled" name="posts_enabled" value="1" <?php checked( ! empty( $ok_ms['posts_enabled'] ) ); ?>>
-										<?php esc_html_e( 'Sync posts', 'oikode-ct-suite' ); ?>
 									</label>
 								</td>
 							</tr>

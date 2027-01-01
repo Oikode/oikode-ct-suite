@@ -112,7 +112,6 @@ final class Blocks {
 				'modules'   => [
 					'agenda' => (bool) Connection::instance()->get( 'agenda_enabled', false ),
 					'groups' => (bool) Connection::instance()->get( 'groups_enabled', false ),
-					'posts'  => (bool) Connection::instance()->get( 'posts_enabled', false ),
 				],
 			] );
 		}

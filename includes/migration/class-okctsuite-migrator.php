@@ -1282,104 +1282,6 @@ final class Migrator {
 	}
 
 	/* ---------------------------------------------------------------
-	 * Posts Sync (churchtools-suite-posts-sync → Beiträge-Modul)
-	 * ------------------------------------------------------------- */
-
-	/** Alt-Posts-Sync-Meta: guid ist der Anker der Zuordnung. */
-	private const PS_GUID_META = '_cts_ct_post_guid';
-
-	/**
-	 * Findet WP-Beiträge, die vom alten posts-sync-Addon angelegt wurden
-	 * (_cts_ct_post_guid). Für jeden wird eine okct_ctposts-Zeile gebraucht,
-	 * damit das neue Beiträge-Modul ihn erkennt statt Duplikate zu bauen.
-	 *
-	 * @return array<int,array{id:int,title:string,type:string,status:string,guid:string,group:int,done:bool}>
-	 */
-	public static function scan_postsync(): array {
-		global $wpdb;
-		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT p.ID, p.post_title, p.post_type, p.post_status, pm.meta_value AS guid
-			 FROM {$wpdb->postmeta} pm
-			 JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-			 WHERE pm.meta_key = %s AND pm.meta_value != ''
-			   AND p.post_status NOT IN ('trash','auto-draft')
-			 ORDER BY p.post_type, p.post_title",
-			self::PS_GUID_META
-		) );
-
-		$out = [];
-		foreach ( (array) $rows as $r ) {
-			$pid  = (int) $r->ID;
-			$guid = (string) $r->guid;
-			$out[ $pid ] = [
-				'id'     => $pid,
-				'title'  => (string) $r->post_title ?: '(ohne Titel)',
-				'type'   => (string) $r->post_type,
-				'status' => (string) $r->post_status,
-				'guid'   => $guid,
-				'group'  => (int) get_post_meta( $pid, '_cts_ct_group_id', true ),
-				'done'   => '' !== (string) get_post_meta( $pid, '_okcts_post_guid', true ),
-			];
-		}
-		return array_values( $out );
-	}
-
-	/**
-	 * Übernimmt die posts-sync-Zuordnung: okct_ctposts-Zeile +
-	 * _okcts_post_guid-Meta je Beitrag. Alt-Meta bleibt unangetastet.
-	 * content_hash wird leer gelassen → der erste Sync schreibt den
-	 * Beitrag einmalig im neuen Format neu (Absicht).
-	 *
-	 * @return array{migrated:int, skipped:int}
-	 */
-	public static function apply_postsync( array $post_ids = [] ): array {
-		global $wpdb;
-		$table  = $wpdb->prefix . 'okct_ctposts';
-		$stats  = [ 'migrated' => 0, 'skipped' => 0 ];
-		$posts  = self::scan_postsync();
-		$wanted = $post_ids ? array_map( 'intval', $post_ids ) : null;
-
-		foreach ( $posts as $p ) {
-			if ( null !== $wanted && ! in_array( $p['id'], $wanted, true ) ) {
-				continue;
-			}
-			if ( $p['done'] ) {
-				$stats['skipped']++;
-				continue;
-			}
-			$row = [
-				'post_guid'   => $p['guid'],
-				'ct_post_id'  => (int) get_post_meta( $p['id'], '_cts_ct_post_id', true ),
-				'ct_group_id' => $p['group'],
-				'wp_post_id'  => $p['id'],
-				'content_hash' => '',
-				'synced_at'   => current_time( 'mysql' ),
-			];
-			foreach ( [ '_cts_ct_published_date' => 'published_date', '_cts_ct_publication_date' => 'published_date', '_cts_ct_expiration_date' => 'expiration_date' ] as $meta_key => $col ) {
-				$val = (string) get_post_meta( $p['id'], $meta_key, true );
-				if ( '' !== $val && ! isset( $row[ $col ] ) ) {
-					$row[ $col ] = $val;
-				}
-			}
-			$wpdb->replace( $table, $row );
-			update_post_meta( $p['id'], '_okcts_post_guid', $p['guid'] );
-
-			// CPT-Beiträge bekommen die CT-Gruppen-Taxonomie wie beim Sync.
-			if ( \Oikode\CtSuite\Sync\PostSync::CPT === $p['type'] && $p['group'] ) {
-				$term = term_exists( 'ct-group-' . $p['group'], \Oikode\CtSuite\Sync\PostSync::TAX );
-				if ( ! $term ) {
-					$term = wp_insert_term( 'Gruppe ' . $p['group'], \Oikode\CtSuite\Sync\PostSync::TAX, [ 'slug' => 'ct-group-' . $p['group'] ] );
-				}
-				if ( ! is_wp_error( $term ) ) {
-					wp_set_object_terms( $p['id'], [ (int) $term['term_id'] ], \Oikode\CtSuite\Sync\PostSync::TAX );
-				}
-			}
-			$stats['migrated']++;
-		}
-		return $stats;
-	}
-
-	/* ---------------------------------------------------------------
 	 * Einstellungen
 	 * ------------------------------------------------------------- */
 
@@ -1668,7 +1570,7 @@ final class Migrator {
 	/**
 	 * Merken, dass ein Bereich des Assistenten ausgeführt wurde
 	 * ('settings', 'sel_cal', 'sel_svc', 'content', 'elementor',
-	 * 'postsync', 'plugins', 'general') – mit Zeitstempel der letzten Ausführung.
+	 * 'plugins', 'general') – mit Zeitstempel der letzten Ausführung.
 	 */
 	public static function mark_ran( string $area = 'general' ): void {
 		$ran          = self::ran_map();

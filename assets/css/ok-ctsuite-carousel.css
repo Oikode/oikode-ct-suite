@@ -47,8 +47,7 @@
 }
 
 /* Karte füllt den Slide komplett. */
-.okcts-carousel-slide .okcts-grid-item,
-.okcts-carousel-slide .okcts-beitrag-card {
+.okcts-carousel-slide .okcts-grid-item {
 	flex: 1;
 	min-width: 0;
 	display: flex;
