@@ -174,7 +174,13 @@ final class Menu {
 
 	private static function current_view(): string {
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		return self::PAGES[ $page ] ?? 'dashboard';
+		$view = self::PAGES[ $page ] ?? 'dashboard';
+		// Migrations-Assistent nur bei Alt-Installation – direkte URL-Aufrufe
+		// (Bookmarks, Browser-Verlauf) ohne Alt-Daten aufs Dashboard umleiten.
+		if ( 'migration' === $view && ! Migrator::legacy_detected() ) {
+			return 'dashboard';
+		}
+		return $view;
 	}
 
 	private static function is_admin_screen(): bool {
