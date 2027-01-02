@@ -2776,7 +2776,7 @@ final class Shortcodes {
 
 			'carousel_autoplay' => '0',   // Autoplay-Intervall in Sekunden (0 = aus)
 
-			'group'             => '',    // ct_gruppe-Term-Slugs (kommagetrennt), leer = alle
+			'group'             => '',    // CT-Gruppe: ID, ct-group-<id>-Slug oder Name (kommagetrennt), leer = alle
 
 			'offset'            => '0',   // erste N Beiträge überspringen
 
@@ -3320,15 +3320,47 @@ final class Shortcodes {
 
 		if ( '' !== $group ) {
 
-			$query_args['tax_query'] = [ [
+			// Gruppen-Referenzen flexibel auflösen: CT-ID ("1111" / "CT #1111"),
+			// Term-Slug ("ct-group-1111") oder Gruppenname.
+			$slugs = [];
 
-				'taxonomy' => \Oikode\CtSuite\Sync\PostSync::TAX,
+			$names = [];
 
-				'field'    => 'slug',
+			foreach ( array_filter( array_map( 'trim', explode( ',', $group ) ) ) as $token ) {
 
-				'terms'    => array_filter( array_map( 'trim', explode( ',', $group ) ) ),
+				if ( preg_match( '/^ct-group-\d+$/', $token ) ) {
 
-			] ];
+					$slugs[] = $token;
+
+				} elseif ( preg_match( '/(\d+)/', $token, $m ) ) {
+
+					$slugs[] = 'ct-group-' . (int) $m[1];
+
+				} else {
+
+					$names[] = $token;
+
+					$slugs[] = sanitize_title( $token );
+
+				}
+
+			}
+
+			$tax = [ 'relation' => 'OR' ];
+
+			if ( $slugs ) {
+
+				$tax[] = [ 'taxonomy' => \Oikode\CtSuite\Sync\PostSync::TAX, 'field' => 'slug', 'terms' => $slugs ];
+
+			}
+
+			if ( $names ) {
+
+				$tax[] = [ 'taxonomy' => \Oikode\CtSuite\Sync\PostSync::TAX, 'field' => 'name', 'terms' => $names ];
+
+			}
+
+			$query_args['tax_query'] = $tax;
 
 		}
 

@@ -273,7 +273,7 @@ $ok_shortcodes = [
 			[ 'style', '"card"', __( 'Card style: “card” = image on top, “overlay” = text on image, “minimal” = text only.', 'oikode-ct-suite' ) ],
 			[ 'limit', '6', __( 'Posts per page.', 'oikode-ct-suite' ) ],
 			[ 'columns', '3', __( 'Columns for grid/carousel (1–4).', 'oikode-ct-suite' ) ],
-			[ 'group', '""', __( 'Comma-separated ct_gruppe slugs; empty = all groups.', 'oikode-ct-suite' ) ],
+			[ 'group', '""', __( 'ChurchTools group: ID, ct-group-<id> slug or name, comma-separated; empty = all groups.', 'oikode-ct-suite' ) ],
 			[ 'order', '"newest"', __( '“newest” or “oldest” first.', 'oikode-ct-suite' ) ],
 			[ 'offset', '0', __( 'Skip the first N posts.', 'oikode-ct-suite' ) ],
 			[ 'filter', '""', __( 'Filter bar fields: “group”, “search”, “sort” (comma-separated).', 'oikode-ct-suite' ) ],
@@ -307,7 +307,7 @@ $ok_shortcodes = [
 		'example'     => '[okcts_beitrag id="0" style="card" show_date="1" show_group="1" show_excerpt="1"]',
 		'attributes'  => [
 			[ 'id', '0', __( 'Post ID; 0 = newest post.', 'oikode-ct-suite' ) ],
-			[ 'group', '""', __( 'Limit to groups when id="0" (ct_gruppe slugs).', 'oikode-ct-suite' ) ],
+			[ 'group', '""', __( 'Limit to groups when id="0" (ID, slug or name).', 'oikode-ct-suite' ) ],
 			[ 'style', '"card"', __( '“card” = side-by-side, “overlay” = text on image.', 'oikode-ct-suite' ) ],
 			[ 'image_ratio', '"original"', __( 'Image ratio: “16x9”, “4x3”, “1x1” or “original”.', 'oikode-ct-suite' ) ],
 			[ 'show_date', '"1"', __( '“1” = show date, “0” = off.', 'oikode-ct-suite' ) ],
